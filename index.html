@@ -1554,6 +1554,7 @@ function route() {
   else if (a === 'livrari') { html = viewLivrari(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'zi') { html = viewZi(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'standarde') { html = viewStandarde(params); nav = areTura() ? 'tura' : 'echipa'; }
+  else if (a === 'bilant' && ME && ME.vedeTot) { html = viewBilant(params); nav = 'echipa'; }
   else if (a === 'orarul-meu') { html = viewOrarulMeu(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'orar' && ORAR_SEF) { html = viewOrar(params); nav = 'echipa'; }
   else if (a === 'acoperire' && vedeEchipa()) { html = viewAcoperire(params); nav = 'echipa'; }
@@ -4450,7 +4451,7 @@ function viewEchipa(params) {
       <p class="sub">Cine e în tură, cum merg fișele și ce probleme au apărut, la fiecare locație. Programul pe ture îl faci tot aici.</p>
     </div></section>
     <section class="block"><div class="wrap lat">
-      <nav class="tabs">${locatiiOperative().length > 1 ? `<a href="#/echipa?tab=toate" class="${tab === 'toate' ? 'on' : ''}">Toate locațiile</a>` : ''}<a href="#/echipa?tab=azi" class="${tab === 'azi' ? 'on' : ''}">${locatiiOperative().length > 1 ? 'Pe locație' : 'Azi'}</a>${ORAR_SEF ? '<a href="#/orar">Orar general</a>' : `<a href="#/echipa?tab=program" class="${tab === 'program' ? 'on' : ''}">Program pe ture</a>`}<a href="#/echipa?tab=oameni" class="${tab === 'oameni' ? 'on' : ''}">Oameni și puncte</a><a href="#/acoperire">Acoperire</a><a href="#/activitate">Activitate</a><a href="#/comenzi">Comenzi</a><a href="#/livrari">Livrări</a><a href="#/standarde">Standarde</a><a href="#/mesaje">Mesaje</a><a href="#/semnalari">Semnalări</a>${BONUS_LOC.length ? '<a href="#/bonus">Bonus</a>' : ''}</nav>
+      <nav class="tabs">${locatiiOperative().length > 1 ? `<a href="#/echipa?tab=toate" class="${tab === 'toate' ? 'on' : ''}">Toate locațiile</a>` : ''}<a href="#/echipa?tab=azi" class="${tab === 'azi' ? 'on' : ''}">${locatiiOperative().length > 1 ? 'Pe locație' : 'Azi'}</a>${ORAR_SEF ? '<a href="#/orar">Orar general</a>' : `<a href="#/echipa?tab=program" class="${tab === 'program' ? 'on' : ''}">Program pe ture</a>`}<a href="#/echipa?tab=oameni" class="${tab === 'oameni' ? 'on' : ''}">Oameni și puncte</a><a href="#/acoperire">Acoperire</a><a href="#/activitate">Activitate</a>${ME && ME.vedeTot ? '<a href="#/bilant">Bilanț</a>' : ''}<a href="#/comenzi">Comenzi</a><a href="#/livrari">Livrări</a><a href="#/standarde">Standarde</a><a href="#/mesaje">Mesaje</a><a href="#/semnalari">Semnalări</a>${BONUS_LOC.length ? '<a href="#/bonus">Bonus</a>' : ''}</nav>
       <div id="echipaBody"><p class="muted">Se încarcă…</p></div></div></section>`;
 }
 const locatiiOperative = () => D.spatii.filter(s => s.tip === 'magazin' || s.tip === 'productie');
@@ -5528,6 +5529,47 @@ function ctLocatii(tel) {
       `<li class="ct" data-q="${esc(plNorm([c.nume, c.functie, c.telefon, numeLoc(s.id)].join(' ')))}"><div><b>${c.nume ? esc(c.nume) : '<span class="todo">nume de completat</span>'}</b><small>${esc(c.functie)}</small></div>
         <div class="ct-d">${c.telefon ? `<a class="btn sm" href="tel:${esc(tel(c.telefon))}">${esc(c.telefon)}</a>` : '<small class="muted">fără telefon</small>'}</div></li>`).join('')}</ul>
       <p class="mic" style="margin:8px 0 0"><a href="#/s/${enc(s.id)}">Pagina locației</a></p></div>`; }).join('');
+}
+// ---------- Bilanțul zilei, pentru conducere (migrarea 0038) ----------
+// Pe fiecare locație: prezența, sarcinile, cifrele și problemele zilei. Același conținut pleacă la 10:00 și la 21:30.
+function viewBilant(params) {
+  setTimeout(() => incarcaBilant(params), 0);
+  return `<section class="band tura-band"><div class="wrap lat">
+      <span class="eyebrow">Pentru conducere</span><h1>Bilanțul zilei</h1>
+      <p class="sub">Prezența, sarcinile, cifrele și problemele fiecărei locații. Îl primești la 10:00 și la 21:30; pe loc vine doar ce cere o decizie.</p>
+    </div></section>
+    <section class="block"><div class="wrap tura lat">${tabsOm('echipa')}<div id="biBody"><p class="muted">Se încarcă…</p></div></div></section>`;
+}
+async function incarcaBilant(params) {
+  const box = document.getElementById('biBody'); if (!box) return;
+  const { data: d, error } = await SB.rpc('bilant_zi', { p_zi: /^\d{4}-\d{2}-\d{2}$/.test(params.zi || '') ? params.zi : null });
+  if (!document.getElementById('biBody')) return;
+  if (error) { box.innerHTML = `<p class="err">${esc(/PGRST20|42883|schema cache|does not exist/i.test((error.code || '') + ' ' + (error.message || '')) ? 'Bilanțul se activează după ce rulezi în Supabase migrarea 0038_bilant_conducere.sql.' : error.message || 'Bilanțul nu s-a putut încărca.')}</p>`; return; }
+  const L = d.locatii, mag = L.filter(l => l.tip === 'magazin'), P = l => l.prezenta.filter(p => p.stare !== 'urmeaza');
+  const inc = mag.map(l => l.incasari).filter(Boolean), total = inc.reduce((n, i) => n + Number(i.incasari), 0), bonuri = inc.reduce((n, i) => n + Number(i.bonuri), 0);
+  const lipsa = L.reduce((n, l) => n + l.prezenta.filter(p => p.stare === 'lipsa').length, 0), tarziu = L.reduce((n, l) => n + l.prezenta.filter(p => p.intarziere > 5).length, 0);
+  const nef = mag.reduce((n, l) => n + (l.agenda ? l.agenda.nefacute.length : 0), 0), semn = L.reduce((n, l) => n + (l.semnalari ? l.semnalari.deschise : 0), 0);
+  const ST = { lipsa: 'a lipsit', urmeaza: 'urmează', in_tura: 'în tură', fara_clockout: 'fără clock-out', plecat: 'a plecat' }, s = (t, h) => `<div class="pan-s"><span class="eyebrow">${t}</span>${h}</div>`;
+  const card = l => { const pr = P(l), veniti = pr.filter(p => p.venit).length, i = l.incasari, w = l.incasari_sapt, ag = l.agenda, std = l.standarde, sm = l.semnalari || { noi: 0, deschise: 0, urgente: 0, lista: [] };
+    const rau = l.prezenta.some(p => p.stare === 'lipsa') || sm.urgente || l.refuzate.length || l.livrari_probleme.length || (std && std.sub.length);
+    return `<article class="pan-card ${rau ? 'atentie' : ''}"><header><div><span class="eyebrow">${l.tip === 'magazin' ? 'Magazin' : 'Laborator'}</span><h3>${esc(l.nume)}</h3></div>
+        <span class="pill ${l.deschis_la ? 'st-rezolvata' : ''}">${l.deschis_la ? `Primul clock-in la ${l.deschis_la}` : l.prezenta.length ? 'Niciun clock-in' : 'Nimeni în orar'}</span></header>
+      ${s(`Prezența${pr.length ? ` · ${veniti} din ${pr.length}` : ''}`, `${l.prezenta.length ? `<ul class="or-l">${l.prezenta.map(p => `<li class="${p.stare === 'lipsa' ? 'rosu' : ''}"><b>${esc(p.nume)}</b> <small>${esc(p.rol)}${p.deschide ? ' · deschide' : ''}</small>
+          <span>program ${p.program}${p.venit ? ` · venit ${p.venit}${p.plecat ? `, plecat ${p.plecat}` : ''}` : ''} · ${p.intarziere > 5 ? `<em>întârziat ${p.intarziere} min</em>` : p.stare === 'lipsa' || p.stare === 'fara_clockout' ? `<em>${ST[p.stare]}</em>` : ST[p.stare]}</span></li>`).join('')}</ul>` : '<p class="muted mic">Nimeni pus în orar.</p>'}
+        ${l.neprogramati.length ? `<p class="muted mic">Clock-in fără să fie în orar: ${l.neprogramati.map(esc).join(', ')}</p>` : ''}`)}
+      ${s('Sarcinile zilei', `${l.fise.length ? l.fise.map(f => `<p class="${f.gata ? '' : 'pan-rosu'}">${esc(f.titlu)}: ${f.gata ? `gata la ${f.la}` : `${f.facuti + f.nefacuti} din ${f.pasi} pași`}${f.nefacuti ? ` · ${f.nefacuti} nefăcuți` : ''}</p>`).join('') : '<p class="muted mic">Nicio fișă începută.</p>'}
+        ${ag && ag.toate ? `<p class="${ag.nefacute.length ? 'pan-rosu' : ''}">Agenda responsabilului: ${ag.gata} din ${ag.toate} zilnice${ag.nefacute.length ? ` · nefăcute: ${ag.nefacute.map(esc).join(' · ')}` : ''}</p>` : ''}
+        ${std && std.verificate ? `<p class="${std.sub.length ? 'pan-rosu' : ''}">Standarde: ${std.in_standard} din ${std.verificate} în standard${std.sub.length ? ` · sub standard: ${std.sub.map(esc).join(', ')}` : ''}</p>` : l.tip === 'magazin' ? '<p class="muted mic">Nicio verificare de standard.</p>' : ''}`)}
+      ${l.tip === 'magazin' ? s('Cifrele', i ? `<div class="pan-3"><div><b>${panLei(i.incasari)}</b><small>încasări ${panFata(i.incasari, w && w.incasari)}</small></div><div><b>${Number(i.bonuri).toLocaleString('ro-RO')}</b><small>bonuri ${panFata(i.bonuri, w && w.bonuri)}</small></div>
+          <div><b>${i.medie == null ? '—' : plIn(i.medie) + ' lei'}</b><small>media bonului ${panFata(i.medie, w && w.medie)}</small></div></div>${i.nota ? `<p class="muted mic">Notă: ${esc(i.nota)}</p>` : ''}` : '<p class="pan-rosu">Încasările nu sunt scrise.</p>') : ''}
+      ${s('Problemele', `${sm.noi || sm.deschise ? `<p class="${sm.urgente ? 'pan-rosu' : ''}"><a href="#/semnalari?s=${enc(l.id)}">${sm.deschise} semnalări deschise</a>${sm.urgente ? ` · ${sm.urgente} urgente` : ''}${sm.noi ? ` · ${sm.noi} noi în ziua asta` : ''}</p>${sm.lista.map(x => `<p class="pan-obs">„${esc(x)}”</p>`).join('')}` : ''}
+        ${l.refuzate.length ? `<p class="pan-rosu">Comenzi refuzate: ${l.refuzate.map(esc).join('; ')}</p>` : ''}${l.livrari_probleme.length ? `<p class="pan-rosu">Livrări cu probleme: ${l.livrari_probleme.map(esc).join('; ')}</p>` : ''}
+        ${!sm.noi && !sm.deschise && !l.refuzate.length && !l.livrari_probleme.length ? '<p class="muted mic">Nimic de semnalat.</p>' : ''}`)}</article>`; };
+  box.innerHTML = `<div class="act-sus"><a class="btn ghost sm" href="#/bilant?zi=${actZi(d.zi, -1)}">← ${ziScurta(actZi(d.zi, -1))}</a><b>${d.zi === d.azi ? `Azi · ora ${d.acum}` : ziUman(d.zi)}</b>${d.zi < d.azi ? `<a class="btn ghost sm" href="#/bilant?zi=${actZi(d.zi, 1)}">${ziScurta(actZi(d.zi, 1))} →</a>` : '<span></span>'}</div>
+    <div class="pan-sus"><div><b>${inc.length ? panLei(total) : '—'}</b><small>încasări${inc.length < mag.length ? ` · ${inc.length} din ${mag.length} magazine` : ''}${bonuri ? ` · ${bonuri.toLocaleString('ro-RO')} bonuri` : ''}</small></div>
+      <div class="${lipsa ? 'rosu' : ''}"><b>${lipsa}</b><small>au lipsit</small></div><div class="${tarziu ? 'rosu' : ''}"><b>${tarziu}</b><small>au întârziat peste 5 min</small></div>
+      <div class="${nef ? 'rosu' : ''}"><b>${nef}</b><small>sarcini de agendă nefăcute</small></div><div class="${semn ? 'rosu' : ''}"><b>${semn}</b><small>semnalări deschise</small></div></div>
+    <div class="pan-grid">${L.map(card).join('')}</div>`;
 }
 // ---------- Orarul meu (migrarea 0037) ----------
 // Turele mele pe 14 zile, cu colegii din aceeași zi. Pe pagina Tura apare pe scurt, sus.
