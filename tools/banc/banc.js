@@ -67,7 +67,8 @@ async function deschide(b, { k, user, vp = { width: 390, height: 844 }, mob = tr
   p.on('pageerror', e => err.push('pageerror: ' + String(e.stack).split('\n').slice(0, 4).join(' | '))); p.on('console', m => { if (m.type() === 'error') err.push(m.text()); });
   p.on('dialog', d => d.accept());
   await p.goto('http://localhost:8765/' + hash); await p.fill('#user', user); await p.fill('#pw', 'p'); await p.click('#unlockBtn');
-  await p.waitForSelector('#app:not(.hidden)');
+  try { await p.waitForSelector('#app:not(.hidden)', { timeout: 20000 }); }
+  catch (e) { console.log('NU S-A DESCHIS:', err.slice(0, 5), log.filter(x => x[2] !== 'ok').slice(0, 8), (await p.locator('body').innerText()).slice(0, 300)); throw e; }
   return { p, ctx, log, err, mergi: async (h, sel) => { await p.evaluate(x => { location.hash = x; }, h); await p.waitForSelector(sel); await p.waitForTimeout(700); } };
 }
 const sqlAdmin = sql => { const f = path.join(TMP, `adm_${process.pid}.sql`); fs.writeFileSync(f, sql, { mode: 0o644 });

@@ -160,3 +160,5 @@ Migrarea 0032 (jurnalul de activitate, rezumatul pentru șefi) se verifică în 
 Migrarea 0033 (contacte, acoperire pe ore, sarcini din agendă care se bifează singure) se verifică în banc.
 
 Migrarea 0036 (orarul general, notificări la fiecare mutare, „Acum”) se verifică în banc. Testul 16 își face conturi cu aceleași id-uri ca bancul (…a1–a9); pe o bază în care bancul a rulat deja, o parte din verificările lui pică din cauza asta.
+
+Baza locală de probă se reface de la zero cu `bash tools/banc/refa_baza.sh` (clusterul „test”, portul 54329): rulează toate migrările și pune conturile inventate ale bancului din `tools/banc/fixture_*.sql`.

@@ -610,6 +610,20 @@ Rulează `supabase/migrations/0037_orarul_meu_si_magazinul_meu.sql`.
   rezumat) doar de la locațiile lui. Ce îl privește pe el (tura lui la alt magazin, mementourile) ajunge
   de oriunde. Cine nu are niciun rând rămâne ca înainte. Nu schimbă ce vede omul în aplicație.
 
+## 36. Conducerea: bilanț dimineața și seara, pe loc doar ce cere o decizie (migrarea 0038)
+
+Rulează `supabase/migrations/0038_bilant_conducere.sql` (cere 0037).
+
+- **Fără rutină una câte una**: cine e admin sau vede tot nu mai primește clock-in, clock-out, fișă gata,
+  pas nefăcut, bife, comenzi obișnuite, livrări făcute, mutări în orar și rezumatul de trei ori pe zi.
+  Responsabilii le primesc ca înainte.
+- **Pe loc**: semnalările, comenzile refuzate, anulate sau trimise după ora-limită, livrările cu probleme,
+  produsele sub standard, omul fără clock-in la 10 minute după începutul turei, fișa de deschidere sau
+  de închidere neterminată la termen.
+- **Deschiderea de azi** (10:00) și **Bilanțul zilei** (21:30): un mesaj cu un rând pe locație.
+- **Pagina Bilanț** (*Echipa → Bilanț*, doar pentru conducere): pe fiecare locație, prezența, sarcinile
+  zilei, cifrele față de aceeași zi de săptămâna trecută și problemele; se poate merge înapoi pe zile.
+
 ## Variabilele, pe scurt
 
 | Ce | Unde | Public? |
