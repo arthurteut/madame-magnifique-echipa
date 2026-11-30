@@ -702,7 +702,7 @@ Fila „Import contabilitate” din P&L citește, doar în browser, trei fișier
 
 1. **Balanța de verificare** a lunii (coloanele `cod_contb`, `den_cont`, `col_db_3`, `col_cr_3`): toate veniturile și cheltuielile.
 2. **Statul de plată** (`cod_locm`, `brut1`), opțional: salariile brute pe locuri de muncă.
-3. **Cost Margin — Departament din Gesto**, recomandat: împărțirea vânzărilor pe cafenea, patiserie, brutărie.
+3. **Rapoartele din Gesto**, recomandat, încărcate pe rând în același loc: „Sales overview” pe locații (încasări cu TVA, bonuri și bon mediu pe magazin; din el iese TVA-ul real al lunii, salvat în `_tva`) și „Cost Margin — Departament” (împărțirea vânzărilor pe cafenea, patiserie, brutărie).
 
 Reguli:
 
