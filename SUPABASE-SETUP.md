@@ -685,3 +685,13 @@ Rulează `supabase/migrations/0043_agenda_programare.sql` (cere 0033 și 0038).
   nimic. Parola uitată o resetează adminul, din pagina **Admin**.
 - **Spațiul de fișiere** (planul gratuit): 1 GB în Storage. Îl vezi în
   dashboard → **Storage**. Fișierele șterse din editor se șterg și din Storage.
+
+## 40. Ziua ta și Cupa magazinelor (migrarea 0046)
+
+Rulează `supabase/migrations/0046_cupa_magazinelor.sql`. Progresul devine primul lucru de pe tabloul de bord:
+
+- **Ziua ta**: ce are omul de închis azi (clock-in, deschidere, standarde, agendă, încasări, închidere, clock-out), cu un inel „4 din 6” și seria de zile închise la rând.
+- **Cupa magazinelor** (`#/cupa`): un scor săptămânal pe magazin din patru părți: ziua completă 35%, vânzări 25% (față de media ultimelor 4 săptămâni), calitate 25%, creștere 15%. Pagina arată clasamentul, ce ține magazinul pe loc și cine din echipă și-a închis zilele.
+- Luni la 8:00 toată echipa primește „Magazinul săptămânii”; pe 1 ale lunii, „Magazinul lunii”. Anunțul unei săptămâni pleacă o singură dată.
+
+Legătura cu bonusul nu e schimbată de această migrare.
