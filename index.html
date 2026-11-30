@@ -723,6 +723,8 @@
   .act-sus { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin: 14px 0; } .act-loc { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
   .act-l { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line); } .act-l li { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--line); }
   .act-l time { font: 500 .9rem 'Montserrat', sans-serif; color: var(--muted); } .act-l small { display: block; color: var(--muted); font-size: .82rem; } .act-l .go { text-decoration: none; }
+  .ag-sub { display: block; margin: 16px 0 6px; padding-top: 12px; border-top: 1px solid var(--line); } .ag-cal { color: var(--ink) !important; font-weight: 500; }
+  .ag-zile-puse { list-style: none; margin: 10px 0 0; padding: 0; } .ag-zile-puse li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
   .ag-sus { margin-top: 14px; } .tura-ag { margin: 14px 0; } .tura-ag h3 { margin: 4px 0 0; font-size: 1.3rem; } .tura-ag-sus { display: flex; gap: 8px 20px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; } .tura-ag-sus p { margin: 0; } .rol-ag { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; align-items: start; } .rol-ag .ag-grup { margin-top: 0; }
   .rol-ag-r { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); }
   @media (max-width: 640px) { .ag-r { grid-template-columns: 34px minmax(0, 1fr); } .ag-d { grid-column: 2; justify-content: flex-start; } }
@@ -6088,21 +6090,32 @@ const agCand = t => { const pl = t.plan || {}, ora = pl.ora || t.ora, zl = pl.zi
     : t.ritm === 'saptamanal' ? ((pl.zile || []).length ? pl.zile.map(z => AG_ZILE[z]).join(', ') + (ora ? ' · ' + ora : '') : t.zi_sapt ? `${AG_ZILE[t.zi_sapt]}${ora ? ', ' + ora : ''}` : (t.tinta > 1 ? `de ${t.tinta} ori pe săptămână` : 'o dată pe săptămână') + (ora ? ' · ' + ora : ''))
     : t.ritm === 'lunar' ? (zl ? (zl >= 30 ? 'în ultima zi a lunii' : `pe ${zl} ale lunii`) : 'o dată pe lună') + (ora ? ' · ' + ora : '') : 'când e cazul'; };
 // Programarea unei sarcini la un magazin: zilele (săptămânale), ziua din lună (lunare) și ora mementoului.
+const agData = z => new Intl.DateTimeFormat('ro-RO', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(z + 'T12:00:00Z'));
 function agProgrameaza(t, loc, gata) {
-  const pl = t.plan || {}, zile = pl.zile || [], el = document.createElement('div'); el.className = 'qr-modal or-modal';
-  el.innerHTML = `<form class="qr-card or-form frm" autocomplete="off"><span class="eyebrow">Programează · ${esc(numeLoc(loc))}</span><h3>${esc(t.titlu)}</h3>
-    ${t.ritm === 'saptamanal' ? `<p class="muted mic">Alege zilele în care o faci${t.tinta > 1 ? ` (cel puțin ${t.tinta})` : ''}. În ziua aleasă apare la „De făcut acum”.</p>
-      <div class="or-zile">${AG_ZILE.slice(1).map((z, i) => `<label><input type="checkbox" name="zi" value="${i + 1}" ${zile.includes(i + 1) ? 'checked' : ''}><span>${ZI_SCURT[i]}</span></label>`).join('')}</div>` : ''}
-    ${t.ritm === 'lunar' ? `<label>Ziua din lună<input class="field" name="zi_luna" type="number" min="1" max="31" value="${pl.zi_luna || t.zi_luna || ''}" placeholder="31 = ultima zi"></label>` : ''}
-    <label>Ora la care vrei mementoul${t.ritm === 'zilnic' ? '' : ' (opțional)'}<input class="field" name="ora" type="time" value="${pl.ora || t.ora || ''}"></label>
-    <div class="calc-act"><button class="btn" type="submit">Salvează</button>${t.plan ? '<button class="btn ghost" type="button" data-scoate>Scoate programarea</button>' : ''}<button class="btn ghost" type="button" data-renunt>Renunț</button></div>
-    <p class="muted mic">Conducerea vede programarea în agenda magazinului.</p></form>`;
+  const pl = t.plan || {}, zile = pl.zile || [], D = t.date || [], repeta = t.ritm !== 'la_nevoie', el = document.createElement('div'); el.className = 'qr-modal or-modal';
+  el.innerHTML = `<div class="qr-card or-form"><span class="eyebrow">Programează · ${esc(numeLoc(loc))}</span><h3>${esc(t.titlu)}</h3>
+    ${repeta ? `<form class="frm" id="agPlanF" autocomplete="off"><span class="eyebrow ag-sub">De fiecare dată</span>
+      ${t.ritm === 'saptamanal' ? `<p class="muted mic">Alege zilele săptămânii în care o faci${t.tinta > 1 ? ` (cel puțin ${t.tinta})` : ''}.</p>
+        <div class="or-zile">${AG_ZILE.slice(1).map((z, i) => `<label><input type="checkbox" name="zi" value="${i + 1}" ${zile.includes(i + 1) ? 'checked' : ''}><span>${ZI_SCURT[i]}</span></label>`).join('')}</div>` : ''}
+      ${t.ritm === 'lunar' ? `<label>Ziua din lună<input class="field" name="zi_luna" type="number" min="1" max="31" value="${pl.zi_luna || t.zi_luna || ''}" placeholder="31 = ultima zi"></label>` : ''}
+      <label>Ora la care vrei mementoul${t.ritm === 'zilnic' ? '' : ' (opțional)'}<input class="field" name="ora" type="time" value="${pl.ora || t.ora || ''}"></label>
+      <div class="calc-act"><button class="btn sm" type="submit">Salvează</button>${t.plan ? '<button class="btn ghost sm" type="button" data-scoate>Scoate programarea</button>' : ''}</div></form>` : ''}
+    <form class="frm" id="agDataF" autocomplete="off"><span class="eyebrow ag-sub">Într-o zi anume din calendar</span>
+      <p class="muted mic">În ziua aleasă sarcina apare la „De făcut acum”, iar mementoul vine la ora pusă.</p>
+      <div class="frm-2"><label>Ziua<input class="field" name="zi" type="date" required min="${ziLocala()}" value="${ziLocala()}"></label><label>Ora (opțional)<input class="field" name="ora" type="time" value="${pl.ora || t.ora || ''}"></label></div>
+      <div class="calc-act"><button class="btn sm" type="submit">Pune în calendar</button></div>
+      ${D.length ? `<ul class="ag-zile-puse">${D.map(x => `<li><span><b>${x.zi === ziLocala() ? 'Azi' : agData(x.zi)}</b>${x.ora ? ' · ' + x.ora : ''}</span><button class="rez-anul" type="button" data-scoate-zi="${x.zi}">scoate</button></li>`).join('')}</ul>` : ''}</form>
+    <div class="calc-act"><button class="btn ghost" type="button" data-renunt>Închide</button></div>
+    <p class="muted mic">Conducerea vede programarea în agenda magazinului.</p></div>`;
   document.body.appendChild(el);
-  const inchide = () => el.remove(), trimite = async (z, zl, o, mesaj) => { const { error } = await SB.rpc('agenda_programeaza', { p_sarcina: t.id, p_space: loc, p_zile: z, p_zi_luna: zl, p_ora: o });
-    if (error) return toast(error.message || 'Nu s-a salvat.', true); inchide(); toast(mesaj); gata(); };
-  el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-renunt]')) return inchide(); if (e.target.closest('[data-scoate]')) trimite([], null, null, 'Programarea e scoasă.'); });
-  el.querySelector('form').onsubmit = e => { e.preventDefault(); const f = e.target.elements;
-    trimite([...el.querySelectorAll('[name=zi]:checked')].map(x => +x.value), f.zi_luna && f.zi_luna.value ? +f.zi_luna.value : null, f.ora.value || null, 'Programarea e salvată.'); };
+  const inchide = () => el.remove(), dupa = (error, mesaj) => { if (error) return toast(error.message || 'Nu s-a salvat.', true); inchide(); toast(mesaj); gata(); };
+  const trimite = async (z, zl, o, mesaj) => dupa((await SB.rpc('agenda_programeaza', { p_sarcina: t.id, p_space: loc, p_zile: z, p_zi_luna: zl, p_ora: o })).error, mesaj);
+  el.addEventListener('click', async e => { if (e.target === el || e.target.closest('[data-renunt]')) return inchide(); if (e.target.closest('[data-scoate]')) return trimite([], null, null, 'Programarea e scoasă.');
+    const sz = e.target.closest('[data-scoate-zi]'); if (sz) dupa((await SB.rpc('agenda_programeaza_data', { p_sarcina: t.id, p_space: loc, p_zi: sz.dataset.scoateZi, p_ora: null, p_scoate: true })).error, 'Ziua e scoasă din calendar.'); });
+  if (repeta) el.querySelector('#agPlanF').onsubmit = e => { e.preventDefault(); const f = e.target.elements;
+    trimite([...e.target.querySelectorAll('[name=zi]:checked')].map(x => +x.value), f.zi_luna && f.zi_luna.value ? +f.zi_luna.value : null, f.ora.value || null, 'Programarea e salvată.'); };
+  el.querySelector('#agDataF').onsubmit = async e => { e.preventDefault(); const f = e.target.elements;
+    dupa((await SB.rpc('agenda_programeaza_data', { p_sarcina: t.id, p_space: loc, p_zi: f.zi.value, p_ora: f.ora.value || null, p_scoate: false })).error, `Pusă în calendar: ${agData(f.zi.value)}${f.ora.value ? ' la ' + f.ora.value : ''}.`); };
 }
 function agRand(t, sef) {
   const multe = t.ritm !== 'zilnic' && t.ritm !== 'la_nevoie' && t.tinta > 1, u = t.ultima;
@@ -6110,9 +6123,10 @@ function agRand(t, sef) {
   return `<li class="ag-r ${t.stare} ${t.activ ? '' : 'oprit'}" data-ag="${t.id}">
     <label class="ag-b"><input type="checkbox" data-ag-bifa ${t.bifat_azi ? 'checked' : ''} ${t.pot_bifa && !t.auto ? '' : 'disabled'} aria-label="${esc(t.titlu)}"></label>
     <div class="ag-t"><b>${esc(t.titlu)}</b>${t.proprie ? ' <span class="pill">a magazinului</span>' : ''}<small>${esc(agCand(t))}${t.plan ? ' · programat de ' + esc(t.plan.de || 'responsabil') : ''}${t.detaliu ? ' · ' + esc(t.detaliu) : ''}</small>
+      ${(t.date || []).length ? `<small class="ag-cal">În calendar: ${t.date.slice(0, 4).map(x => `${x.zi === ziLocala() ? 'azi' : agData(x.zi)}${x.ora ? ' ' + x.ora : ''}`).join(' · ')}${t.date.length > 4 ? ` · și încă ${t.date.length - 4}` : ''}</small>` : ''}
       ${u ? `<small class="muted">Ultima dată: ${u.zi === ziLocala() ? 'azi' : ziScurta(u.zi)}, ${oraLocala(u.la)} · ${esc(u.de || '')}${u.nota ? ` · „${esc(u.nota)}”` : ''}</small>` : ''}</div>
     <div class="ag-d">${multe ? `<span class="ag-nr">${Math.min(t.facute, t.tinta)} din ${t.tinta}</span>` : ''}<em>${t.activ ? AG_STARE[t.stare] : 'Scoasă'}</em>${link}
-      ${t.auto ? '<small class="muted">se bifează singură</small>' : ''}${t.pot_programa ? `<button class="rez-anul" type="button" data-ag-plan>${t.plan ? 'schimbă programarea' : 'programează'}</button>` : ''}${t.pot_sterge && sef === 'edit' ? '<button class="rez-anul" type="button" data-ag-sterge>șterge</button>' : ''}${t.bifat_azi && t.pot_bifa && !t.auto ? '<button class="rez-anul" type="button" data-ag-nota>notă</button>' : ''}${sef === 'edit' ? `<button class="rez-anul" type="button" data-ag-comuta="${t.activ ? 0 : 1}">${t.activ ? 'scoate' : 'pune la loc'}</button>` : ''}</div></li>`;
+      ${t.auto ? '<small class="muted">se bifează singură</small>' : ''}${(t.pot_programa || (t.pot_bifa && t.ritm === 'la_nevoie')) && !t.auto ? `<button class="rez-anul" type="button" data-ag-plan>${t.plan || (t.date || []).length ? 'schimbă programarea' : 'programează'}</button>` : ''}${t.pot_sterge && sef === 'edit' ? '<button class="rez-anul" type="button" data-ag-sterge>șterge</button>' : ''}${t.bifat_azi && t.pot_bifa && !t.auto ? '<button class="rez-anul" type="button" data-ag-nota>notă</button>' : ''}${sef === 'edit' ? `<button class="rez-anul" type="button" data-ag-comuta="${t.activ ? 0 : 1}">${t.activ ? 'scoate' : 'pune la loc'}</button>` : ''}</div></li>`;
 }
 async function incarcaAgenda(params) {
   const box = document.getElementById('agBody'); if (!box) return;
