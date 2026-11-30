@@ -6,3 +6,4 @@
   la orarul general (noiembrie 2026), ca regulă pentru tot ce se construiește de acum.
 - Conținutul intern (proceduri, cifre, telefoane, liste de sarcini) nu intră în depozit: stă în Supabase.
 - Pagina se construiește din `src/template.html` cu `python3 tools/pagina.py`; `index.html` nu se editează de mână.
+- **Nicio a doua cale între `profiles` și `roles`.** Funcția `admin-users` citește `profiles … roles(is_admin)`; o tabelă nouă cu chei străine spre amândouă face citirea ambiguă și blochează gestionarea conturilor (s-a întâmplat cu `profile_roles`, reparat în 0040). La tabele de legătură noi, verifică și funcțiile Edge.

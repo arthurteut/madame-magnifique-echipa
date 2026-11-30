@@ -634,6 +634,9 @@ Rulează `supabase/migrations/0039_mai_multe_roluri.sql`.
 - **Rolurile în plus** aduc responsabilitățile lor: procedurile, task-urile și fișele rolului, cursurile,
   secțiunile din ghid și locațiile rolului. Pe pagina Tura apar fișele tuturor rolurilor omului.
 - Rolurile de conducere (admin, „vede tot”) nu se pot da ca rol în plus.
+- **Rulează și `supabase/migrations/0040_repara_admin_dupa_roluri.sql`**: varianta inițială a lui 0039 lega
+  `profile_roles` de `roles` printr-o cheie străină, iar funcția `admin-users` (creare, ștergere, resetare de
+  parolă) nu mai știa pe ce cale să citească rolul contului și refuza pe toată lumea.
 
 ## Variabilele, pe scurt
 

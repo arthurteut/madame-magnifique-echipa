@@ -2194,7 +2194,7 @@ async function incarcaUtilizatori() {
       return incarcaUtilizatori();
     }
     toast(act === 'rol' ? `Rol schimbat în ${patch.role_code}. Se aplică la următoarea logare a angajatului.` : (patch.active ? 'Cont reactivat.' : 'Cont dezactivat: angajatul nu mai poate intra.'));
-    if (act === 'activ') incarcaUtilizatori();
+    incarcaUtilizatori();   // și la schimbarea rolului: lista de „roluri în plus” depinde de rolul principal
   });
 
   document.getElementById('tabConturi').addEventListener('click', async e => {

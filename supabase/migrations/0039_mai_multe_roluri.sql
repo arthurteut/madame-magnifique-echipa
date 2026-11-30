@@ -10,7 +10,7 @@
 
 create table if not exists public.profile_roles (
   user_id   uuid not null references public.profiles (user_id) on delete cascade,
-  role_code text not null references public.roles (code) on update cascade on delete cascade,
+  role_code text not null,          -- fără cheie străină spre roles: o a doua cale profiles–roles strică funcția admin-users (vezi 0040)
   primary key (user_id, role_code)
 );
 alter table public.profile_roles enable row level security;
