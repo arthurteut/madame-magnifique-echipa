@@ -683,6 +683,27 @@
   .om-l { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--line); } .om-l li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: start; }
   .om-l li.azi { background: #faf6ec; margin: 0 -10px; padding: 12px 10px; } .om-l li.liber { padding: 8px 0; } .om-zi b { display: block; font-weight: 500; text-transform: capitalize; } .om-zi small { color: var(--muted); font-size: .8rem; }
   .om-t { margin-bottom: 8px; } .om-t:last-child { margin-bottom: 0; } .om-t b { font: 600 1.15rem 'Montserrat', sans-serif; margin-right: 8px; } .om-t small { display: block; font-size: .84rem; margin-top: 2px; }
+  /* Meniul din stânga (calculator) și bara de jos (telefon) */
+  .cu-meniu { display: grid; grid-template-columns: 232px minmax(0, 1fr); align-items: start; }
+  .meniu-lat { position: sticky; top: 76px; height: calc(100vh - 76px); overflow-y: auto; border-right: 1px solid var(--line); padding: 18px 0 30px; background: #fff; scrollbar-width: thin; }
+  .meniu-sus { padding: 0 18px 14px; border-bottom: 1px solid var(--line); margin-bottom: 6px; } .meniu-sus b { display: block; font: 500 1.15rem 'Montserrat', sans-serif; margin-top: 4px; } .meniu-sus select { margin-top: 6px; font-weight: 500; }
+  .meniu-inchide { display: none; } .meniu-g { padding: 12px 0 2px; } .meniu-g > .eyebrow { display: block; padding: 0 18px 6px; font-size: .62rem; }
+  .meniu-g a { display: flex; align-items: center; gap: 8px; padding: 9px 18px; text-decoration: none; color: var(--ink); font-size: .95rem; border-left: 3px solid transparent; } .meniu-g a:hover { background: var(--bg-soft); }
+  .meniu-g a.on { border-left-color: var(--ink); background: var(--bg-soft); font-weight: 500; } .meniu-g .tab-nr, .bara-jos .tab-nr { position: static; margin-left: auto; }
+  .bara-jos { display: none; }
+  @media (max-width: 900px) {
+    .cu-meniu { display: block; } .meniu-lat { display: none; }
+    .meniu-lat.deschis { display: block; position: fixed; inset: 0; z-index: 85; height: auto; top: 0; padding: 16px 0 90px; border: 0; }
+    .meniu-lat.deschis .meniu-inchide { display: inline-flex; margin-top: 10px; } .meniu-g a { padding: 13px 18px; font-size: 1.02rem; }
+    .bara-jos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; background: var(--ink); padding-bottom: env(safe-area-inset-bottom); }
+    .bara-jos a, .bara-jos button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 2px; color: #cfccc6; background: none; border: 0; text-decoration: none; font: 600 .62rem 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+    .bara-jos a.on { color: #fff; box-shadow: inset 0 3px 0 var(--gold); } .bara-jos .tab-nr { margin: 0; }
+    body.are-bara-jos { padding-bottom: 64px; } body.are-bara-jos .toast { bottom: 76px; }
+  }
+  @media print { .meniu-lat, .bara-jos { display: none !important; } .cu-meniu { display: block; } }
+  /* cu meniul în stânga, conținutul e mai îngust: tabloul echipei trece mai devreme pe două coloane */
+  @media (max-width: 1640px) { .cu-meniu .jt-grid { grid-template-columns: 1fr 1fr; } .cu-meniu .jt-obj { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); } .cu-meniu .jt-grid2 { grid-template-columns: 1fr 1fr; } .cu-meniu .jt-grid2 > :last-child { grid-column: 1 / -1; } }
+  @media (max-width: 1100px) { .cu-meniu .jt-obj { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .act-sus { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin: 14px 0; } .act-loc { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
   .act-l { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line); } .act-l li { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--line); }
   .act-l time { font: 500 .9rem 'Montserrat', sans-serif; color: var(--muted); } .act-l small { display: block; color: var(--muted); font-size: .82rem; } .act-l .go { text-decoration: none; }
@@ -1270,13 +1291,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
       <nav id="nav">
-        <a href="#/" data-nav="home">Spații</a>
+        <a href="#/" data-nav="home">Magazine</a>
         <a href="#/roluri" data-nav="roluri">Roluri</a>
-        <a href="#/proceduri" data-nav="proceduri">Proceduri</a>
         <a href="#/cursuri" data-nav="cursuri">Academia</a>
-        <a href="#/ghid" data-nav="ghid">Cum funcționează</a>
-        <a href="#/tura" data-nav="tura" hidden>Tura</a>
-        <a href="#/echipa" data-nav="echipa" hidden>Echipa</a>
         <a href="#/pl" data-nav="pl" hidden>P&amp;L</a>
         <a href="#/admin" data-nav="admin" hidden>Admin</a>
         <span class="user-chip" id="userChip"></span>
@@ -1534,6 +1551,8 @@ function route() {
   const [a, b] = parts;
   let html, nav = 'home';
   opresteCanale();
+  // Locația aleasă într-o pagină (?s=…) devine locația în care lucrezi, ca meniul și pagina să spună același lucru.
+  if (D && params.s && SP[params.s] && ['magazin', 'productie'].includes(SP[params.s].tip)) puneLoc(params.s);
   if (a === 's' && SP[b]) html = viewSpace(SP[b], params);
   else if (a === 'p' && P[b]) html = viewProcess(P[b], params);
   else if (a === 'pr' && PROC[b] && poate('proceduri')) { html = viewProcedure(PROC[b]); nav = 'proceduri'; }
@@ -1569,8 +1588,15 @@ function route() {
   else if (a === 'admin' && ME && ME.admin) { html = viewAdmin(params); nav = 'admin'; }
   else if (doarBrutar()) { html = viewCursuri(); nav = 'cursuri'; }
   else html = viewHome();
-  $('#view').innerHTML = html;
-  document.querySelectorAll('[data-nav]').forEach(x => x.classList.toggle('on', x.dataset.nav === nav));
+  // Paginile de lucru și pagina unui magazin sau laborator au meniul din stânga (pe telefon: bara de jos).
+  const operativ = a === 's' && SP[b] && ['magazin', 'productie'].includes(SP[b].tip);
+  if (operativ) puneLoc(b);
+  const cuMeniu = ME && !doarBrutar() && (operativ || MENIU_PAGINI.has(a));
+  $('#view').innerHTML = cuMeniu ? `<div class="cu-meniu">${meniuLat(a, b, params)}<div class="meniu-cont">${html}</div>${baraJos(a, params)}</div>` : html;
+  document.body.classList.toggle('are-bara-jos', !!cuMeniu);
+  if (cuMeniu) puneDeConfirmat(DE_CONFIRMAT);
+  const sus = ['tura', 'echipa', 'proceduri', 'ghid'].includes(nav) ? 'home' : nav;
+  document.querySelectorAll('[data-nav]').forEach(x => x.classList.toggle('on', x.dataset.nav === sus));
   $('#nav').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded', 'false');
   closeResults();
   wireView();
@@ -1582,6 +1608,66 @@ function route() {
 $('#menuBtn').addEventListener('click', () => {
   const n = $('#nav'); n.classList.toggle('open');
   $('#menuBtn').setAttribute('aria-expanded', n.classList.contains('open'));
+});
+
+// ---------- Meniul din stânga și locația în care lucrezi ----------
+// Sus rămân Magazine, Roluri, Academia, P&L. Alegi un magazin (sau laborator) și lucrezi în el: Tura, Echipa,
+// comenzile și celelalte se deschid din meniul din stânga. Pe telefon, cele mai folosite stau într-o bară jos.
+const MENIU_PAGINI = new Set(['tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
+function locCurenta() {
+  const L = locatiiOperative(); let ales = ''; try { ales = localStorage.getItem('mm-loc') || ''; } catch (e) {}
+  return (L.find(x => x.id === ales) || L.find(x => x.tip === 'magazin') || L[0] || {}).id || '';
+}
+function puneLoc(id) { try { for (const k of ['mm-loc', 'mm-loc-zi', 'mm-loc-ag', 'mm-loc-ac', 'mm-loc-cmd', 'mm-loc-std', 'mm-loc-semn']) localStorage.setItem(k, id); } catch (e) {} }
+function meniuLegaturi(a, params) {
+  const loc = locCurenta(), q = loc ? '?s=' + enc(loc) : '', tab = params.tab || '', multe = locatiiOperative().length > 1;
+  const G = [];
+  const azi = []; if (areTura()) azi.push(['Tura', '#/tura', a === 'tura' || a === 'pontaj' || a === 'fisa'], ['Orarul meu', '#/orarul-meu', a === 'orarul-meu']);
+  if (AGENDA_AM || ME.vedeTot) azi.push(['Agenda', '#/agenda' + q, a === 'agenda']);
+  if (loc) azi.push([(SP[loc] || {}).tip === 'productie' ? 'Stocul de azi' : 'Încasări și nota zilei', '#/zi' + q, a === 'zi']);
+  if (azi.length) G.push(['Azi', azi]);
+  G.push(['Lucru', [['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ['Standarde', '#/standarde', a === 'standarde'],
+    ['Semnalări', '#/semnalari' + q, a === 'semnalari'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]]);
+  if (vedeEchipa()) { const e = [];
+    if (multe) e.push(['Toate locațiile, acum', '#/echipa?tab=toate', a === 'echipa' && (tab === 'toate' || !tab)]);
+    e.push(['Echipa azi', '#/echipa?tab=azi' + (loc ? '&s=' + enc(loc) : ''), a === 'echipa' && (tab === 'azi' || (!multe && !tab))]);
+    e.push(ORAR_SEF ? ['Orar general', '#/orar', a === 'orar'] : ['Program pe ture', '#/echipa?tab=program' + (loc ? '&s=' + enc(loc) : ''), a === 'echipa' && tab === 'program']);
+    e.push(['Acoperire pe ore', '#/acoperire' + q, a === 'acoperire'], ['Oameni și puncte', '#/echipa?tab=oameni', a === 'echipa' && tab === 'oameni'], ['Activitate', '#/activitate', a === 'activitate']);
+    if (ME.vedeTot) e.push(['Bilanțul zilei', '#/bilant', a === 'bilant']);
+    G.push(['Echipa', e]); }
+  const m = []; if (loc) m.push(['Reguli și proceduri', '#/s/' + enc(loc), a === 's']); m.push(['Contacte', '#/contacte', a === 'contacte']);
+  G.push([loc ? ((SP[loc] || {}).tip === 'productie' ? 'Laboratorul' : 'Magazinul') : 'Altele', m]);
+  const eu = [['Punctele mele', '#/progres', a === 'progres']]; if (BONUS_LOC.length) eu.push(['Bonus', '#/bonus', a === 'bonus']);
+  G.push(['Eu', eu]);
+  return { loc, G };
+}
+function meniuLat(a, b, params) {
+  const { loc, G } = meniuLegaturi(a, params), L = locatiiOperative();
+  return `<aside class="meniu-lat" id="meniuLat"><div class="meniu-sus"><span class="eyebrow">${loc ? 'Lucrezi în' : 'Meniu'}</span>
+      ${L.length > 1 ? `<select class="field" id="meniuLoc" aria-label="Locația în care lucrezi">${L.map(x => `<option value="${esc(x.id)}" ${x.id === loc ? 'selected' : ''}>${esc(numeLoc(x.id))}</option>`).join('')}</select>` : loc ? `<b>${esc(numeLoc(loc))}</b>` : ''}
+      <button class="btn ghost sm meniu-inchide" type="button" data-meniu-inchide>Închide</button></div>
+    ${G.map(([t, l]) => `<div class="meniu-g"><span class="eyebrow">${esc(t)}</span>${l.map(([et, h, on, fel]) => `<a href="${h}" class="${on ? 'on' : ''}">${esc(et)}${fel === 'mesaje' ? '<i class="tab-nr" data-de-confirmat hidden></i>' : ''}</a>`).join('')}</div>`).join('')}</aside>`;
+}
+function baraJos(a, params) {
+  const b = areTura() ? [['Tura', '#/tura', a === 'tura'], ['Orar', '#/orarul-meu', a === 'orarul-meu']]
+    : vedeEchipa() ? [['Echipa', '#/echipa', a === 'echipa'], ME.vedeTot ? ['Bilanț', '#/bilant', a === 'bilant'] : ['Orar', ORAR_SEF ? '#/orar' : '#/echipa?tab=program', a === 'orar']]
+    : [['Contacte', '#/contacte', a === 'contacte'], ['Puncte', '#/progres', a === 'progres']];
+  b.push(['Comenzi', '#/comenzi', a === 'comenzi'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']);
+  return `<nav class="bara-jos" aria-label="Meniu rapid">${b.map(([et, h, on, fel]) => `<a href="${h}" class="${on ? 'on' : ''}">${esc(et)}${fel === 'mesaje' ? '<i class="tab-nr" data-de-confirmat hidden></i>' : ''}</a>`).join('')}
+    <button type="button" data-meniu-deschide>Mai mult</button></nav>`;
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-meniu-deschide]')) { const m = document.getElementById('meniuLat'); if (m) { m.classList.add('deschis'); document.body.style.overflow = 'hidden'; } }
+  else if (e.target.closest('[data-meniu-inchide]') || e.target.closest('#meniuLat a')) { const m = document.getElementById('meniuLat'); if (m && m.classList.contains('deschis')) { m.classList.remove('deschis'); document.body.style.overflow = ''; } }
+});
+document.addEventListener('change', e => {
+  if (e.target.id !== 'meniuLoc') return;
+  puneLoc(e.target.value); document.body.style.overflow = '';
+  const { parts, params } = parseHash();
+  if (parts[0] === 's') { location.hash = '#/s/' + enc(e.target.value); return; }
+  const q = Object.assign({}, params); if ('s' in q || ['agenda', 'zi', 'acoperire', 'semnalari'].includes(parts[0]) || (parts[0] === 'echipa' && ['azi', 'program'].includes(q.tab))) q.s = e.target.value;
+  const nou = '#/' + parts.join('/') + (Object.keys(q).length ? '?' + new URLSearchParams(q).toString() : '');
+  if (nou === location.hash) route(); else location.hash = nou;
 });
 
 // ---------- Acasă ----------
@@ -4482,7 +4568,6 @@ function viewEchipa(params) {
       <p class="sub">Cine e în tură, cum merg fișele și ce probleme au apărut, la fiecare locație. Programul pe ture îl faci tot aici.</p>
     </div></section>
     <section class="block"><div class="wrap lat">
-      <nav class="tabs">${locatiiOperative().length > 1 ? `<a href="#/echipa?tab=toate" class="${tab === 'toate' ? 'on' : ''}">Toate locațiile</a>` : ''}<a href="#/echipa?tab=azi" class="${tab === 'azi' ? 'on' : ''}">${locatiiOperative().length > 1 ? 'Pe locație' : 'Azi'}</a>${ORAR_SEF ? '<a href="#/orar">Orar general</a>' : `<a href="#/echipa?tab=program" class="${tab === 'program' ? 'on' : ''}">Program pe ture</a>`}<a href="#/echipa?tab=oameni" class="${tab === 'oameni' ? 'on' : ''}">Oameni și puncte</a><a href="#/acoperire">Acoperire</a><a href="#/activitate">Activitate</a>${ME && ME.vedeTot ? '<a href="#/bilant">Bilanț</a>' : ''}<a href="#/comenzi">Comenzi</a><a href="#/livrari">Livrări</a><a href="#/standarde">Standarde</a><a href="#/mesaje">Mesaje</a><a href="#/semnalari">Semnalări</a>${BONUS_LOC.length ? '<a href="#/bonus">Bonus</a>' : ''}</nav>
       <div id="echipaBody"><p class="muted">Se încarcă…</p></div></div></section>`;
 }
 const locatiiOperative = () => D.spatii.filter(s => s.tip === 'magazin' || s.tip === 'productie');
@@ -4491,7 +4576,7 @@ async function incarcaAzi(params) {
   const zi = /^\d{4}-\d{2}-\d{2}$/.test(params.zi || '') ? params.zi : ziLocala();
   let oameni, ture, pontaje, runs, marks, rezolvate = [], tablou = null;
   const alegeri = locatiiOperative();
-  const sel = (alegeri.find(x => x.id === params.s) || alegeri.find(x => x.tip === 'magazin') || alegeri[0] || {}).id;
+  const sel = (alegeri.find(x => x.id === params.s) || alegeri.find(x => x.id === locCurenta()) || alegeri.find(x => x.tip === 'magazin') || alegeri[0] || {}).id;
   const pTablou = zi === ziLocala() && sel ? jocTablou(sel).catch(() => null) : Promise.resolve(null);
   try {
     await oreLocatii();
@@ -4572,7 +4657,7 @@ async function incarcaAzi(params) {
 async function incarcaProgram(params) {
   const box = document.getElementById('echipaBody'); if (!box) return;
   const locuri = locatiiOperative();
-  const s = locuri.find(x => x.id === params.s) ? params.s : (locuri[0] || {}).id;
+  const s = locuri.find(x => x.id === params.s) ? params.s : (locuri.find(x => x.id === locCurenta()) || locuri[0] || {}).id;
   const luni = luniDin(/^\d{4}-\d{2}-\d{2}$/.test(params.sapt || '') ? params.sapt : ziLocala());
   const zile = [...Array(7).keys()].map(i => plusZile(luni, i));
   let oameni, ture, listaNoua = false;
@@ -6185,16 +6270,11 @@ async function incarcaStandarde(params) {
   }
 }
 
-function tabsOm(activ) {
-  const t = [];
-  if (areTura()) t.push(['tura', 'Tura', '#/tura'], ['orarulmeu', 'Orarul meu', '#/orarul-meu']);
-  if (AGENDA_AM || (ME && ME.vedeTot)) t.push(['agenda', 'Agenda', '#/agenda']);
-  t.push(['comenzi', 'Comenzi', '#/comenzi'], ['livrari', 'Livrări', '#/livrari'], ['standarde', 'Standarde', '#/standarde'], ['mesaje', 'Mesaje', '#/mesaje'], ['semnalari', 'Semnalări', '#/semnalari'], ['progres', 'Puncte', '#/progres'], ['contacte', 'Contacte', '#/contacte']);
-  if (BONUS_LOC.length) t.push(['bonus', 'Bonus', '#/bonus']);
-  if (vedeEchipa()) t.push(['echipa', 'Echipa', '#/echipa']);
-  return `<nav class="tabs tabs-om">${t.map(([k, et, h]) => `<a href="${h}" class="${k === activ ? 'on' : ''}">${et}${k === 'mesaje' ? '<i class="tab-nr" data-de-confirmat hidden></i>' : ''}</a>`).join('')}</nav>`;
-}
+// Taburile de sus au fost înlocuite de meniul din stânga (meniuLat) și de bara de jos de pe telefon.
+function tabsOm() { return ''; }
+let DE_CONFIRMAT = 0;
 function puneDeConfirmat(n) {
+  DE_CONFIRMAT = n || 0;
   document.querySelectorAll('[data-de-confirmat]').forEach(i => { i.textContent = n > 9 ? '9+' : n || ''; i.hidden = !n; });
 }
 // O întrebare cu răspuns scris (în locul ferestrei „prompt” a browserului). Întoarce textul, sau null la „Renunț”.
