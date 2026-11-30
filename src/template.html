@@ -6112,7 +6112,7 @@ function agRand(t, sef) {
     <div class="ag-t"><b>${esc(t.titlu)}</b>${t.proprie ? ' <span class="pill">a magazinului</span>' : ''}<small>${esc(agCand(t))}${t.plan ? ' · programat de ' + esc(t.plan.de || 'responsabil') : ''}${t.detaliu ? ' · ' + esc(t.detaliu) : ''}</small>
       ${u ? `<small class="muted">Ultima dată: ${u.zi === ziLocala() ? 'azi' : ziScurta(u.zi)}, ${oraLocala(u.la)} · ${esc(u.de || '')}${u.nota ? ` · „${esc(u.nota)}”` : ''}</small>` : ''}</div>
     <div class="ag-d">${multe ? `<span class="ag-nr">${Math.min(t.facute, t.tinta)} din ${t.tinta}</span>` : ''}<em>${t.activ ? AG_STARE[t.stare] : 'Scoasă'}</em>${link}
-      ${t.auto ? '<small class="muted">se bifează singură</small>' : ''}${t.pot_programa ? `<button class="rez-anul" type="button" data-ag-plan>${t.plan ? 'schimbă programarea' : 'programează'}</button>` : ''}${t.pot_sterge ? '<button class="rez-anul" type="button" data-ag-sterge>șterge</button>' : ''}${t.bifat_azi && t.pot_bifa && !t.auto ? '<button class="rez-anul" type="button" data-ag-nota>notă</button>' : ''}${sef === 'edit' ? `<button class="rez-anul" type="button" data-ag-comuta="${t.activ ? 0 : 1}">${t.activ ? 'scoate' : 'pune la loc'}</button>` : ''}</div></li>`;
+      ${t.auto ? '<small class="muted">se bifează singură</small>' : ''}${t.pot_programa ? `<button class="rez-anul" type="button" data-ag-plan>${t.plan ? 'schimbă programarea' : 'programează'}</button>` : ''}${t.pot_sterge && sef === 'edit' ? '<button class="rez-anul" type="button" data-ag-sterge>șterge</button>' : ''}${t.bifat_azi && t.pot_bifa && !t.auto ? '<button class="rez-anul" type="button" data-ag-nota>notă</button>' : ''}${sef === 'edit' ? `<button class="rez-anul" type="button" data-ag-comuta="${t.activ ? 0 : 1}">${t.activ ? 'scoate' : 'pune la loc'}</button>` : ''}</div></li>`;
 }
 async function incarcaAgenda(params) {
   const box = document.getElementById('agBody'); if (!box) return;
@@ -6140,7 +6140,7 @@ async function incarcaAgenda(params) {
     ${grup('Luna asta', luna.filter(t => !acum.includes(t)))}
     ${grup('Când e cazul', act.filter(t => t.ritm === 'la_nevoie'))}
     ${d.pot_adauga ? `<form class="calc-card frm" id="agProprie" autocomplete="off"><span class="eyebrow">Adaugă o sarcină a magazinului · ${esc(numeLoc(loc))}</span>
-        <p class="muted mic">Apare doar la magazinul ăsta. Conducerea o vede. După ce o adaugi, o poți programa pe zile și ore.</p>
+        <p class="muted mic">Apare doar la magazinul ăsta. Conducerea o vede. După ce o adaugi, o poți programa pe zile și ore, dar nu o mai poți șterge: o scoate doar conducerea.</p>
         <label>Ce e de făcut<input class="field" name="titlu" required minlength="3" maxlength="160"></label>
         <div class="frm-2"><label>Cât de des<select class="field" name="ritm"><option value="zilnic">În fiecare zi</option><option value="saptamanal">În fiecare săptămână</option><option value="lunar">În fiecare lună</option><option value="la_nevoie">Când e cazul</option></select></label>
           <label>De câte ori (pe săptămână sau lună)<input class="field" name="tinta" type="number" min="1" max="7" value="1"></label></div>

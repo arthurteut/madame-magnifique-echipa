@@ -659,8 +659,8 @@ Rulează `supabase/migrations/0043_agenda_programare.sql` (cere 0033 și 0038).
 - **Programează**: la fiecare sarcină, responsabilul alege pentru magazinul lui zilele (la cele săptămânale,
   cel puțin câte cere sarcina), ziua din lună (la cele lunare) și ora mementoului. În ziua aleasă sarcina
   apare la „De făcut acum”; dacă ziua trece fără bifă, apare „în urmă”.
-- **Sarcini proprii**: responsabilul adaugă sarcini care apar doar la magazinul lui și le poate șterge. Pe cele
-  puse de conducere nu le poate șterge.
+- **Sarcini proprii**: responsabilul adaugă sarcini care apar doar la magazinul lui. Nu poate șterge nicio
+  sarcină, nici pe ale lui; le șterge doar conducerea (rulează și `supabase/migrations/0044_sarcinile_nu_se_sterg.sql`).
 - Conducerea vede programarea și sarcinile proprii în agenda magazinului; schimbările intră în Activitate.
 
 ## Variabilele, pe scurt
