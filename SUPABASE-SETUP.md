@@ -702,6 +702,6 @@ Fila „Import contabilitate” din P&L citește, doar în browser, balanța de 
 
 - Fiecare cont de cheltuială sau venit primește o linie din P&L: prima dată e o propunere, apoi alegerea se ține minte în `pl_books.settings.conta_conturi`. Conturile noi sunt semnalate.
 - Variația stocurilor (711) se deduce din contul 121 și intră pe linia nouă „Variația stocurilor (+/−)” din COGS. Importul verifică dacă cheltuielile și veniturile se leagă cu 121.
-- Veniturile din balanță sunt fără TVA și se trec cu TVA, la cotele din Setări. Dacă luna e deja importată din Gesto, vânzările și marfa rămân cele din Gesto.
+- Importul completează doar căsuțele goale: ce e deja scris în lună (de mână sau din Gesto) rămâne neatins. Dacă luna are vânzări sau marfă scrise, balanța nu mai adaugă nimic în acea secțiune. Veniturile din balanță sunt fără TVA și se trec cu TVA, la cotele din Setări.
 - Din statul de plată se salvează doar brutul și numărul de oameni pe loc de muncă (`_conta.stat`). Nume, CNP, IBAN nu ajung în bază.
 - Conturile bifate „de lămurit” apar în pagina lunii, ca să fie cerută fișa contului.

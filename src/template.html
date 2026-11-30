@@ -4046,14 +4046,19 @@ function plContaWire() {
 }
 // Ce ajunge pe fiecare linie, cu conturile alese acum.
 function plContaLinii() {
-  const c = plCarte(), s = plSetari(c), B = PLC.bal, d = plRandLuna(false).data || {}, tine = !!d._gesto && PLC.tineGesto !== false, L = {}, sarite = [];
+  const c = plCarte(), s = plSetari(c), B = PLC.bal, d = plRandLuna(false).data || {}, L = {}, sarite = [];
+  // Regula: importul completează căsuțele goale. Ce e deja scris în lună (de mână sau din Gesto) rămâne neatins,
+  // iar dacă există vânzări sau marfă scrise, balanța nu mai adaugă nimic în acea secțiune (s-ar aduna de două ori).
+  const ale = new Set((d._conta || {}).chei || []), scris = k => !!Number(d[k]) && !ale.has(k), eVenit = k => contaSect(k) === 'venituri' || B2B_INCASARI.includes(k);
+  const are = PL_INTRARI.some(scris), tine = are && PLC.tineGesto !== false;
+  const venitScris = PL_INTRARI.filter(eVenit).some(scris), cogsScris = plChei('cogs').some(scris);
   let camBal = 0, salBal = 0;
   for (const x of B.conturi) {
     const k = PLC.harta[x.cod];
     if (k === CONTA_NU) continue;
     if (k === CONTA_CAM) { camBal += x.suma; continue; }
     const sec = contaSect(k);
-    if (tine && (sec === 'venituri' || sec === 'cogs' || B2B_INCASARI.includes(k))) { sarite.push(x); continue; }
+    if (tine && (scris(k) || (eVenit(k) && venitScris) || (sec === 'cogs' && cogsScris))) { sarite.push(x); continue; }
     let v = x.suma;
     if (x.venit && sec !== 'venituri' && !B2B_INCASARI.includes(k)) v = -v;                       // un venit pus pe o linie de cheltuială o micșorează
     else if (x.venit) v = v * (1 + (B2B_INCASARI.includes(k) ? s.tva_alte : s[CONTA_TVA[k]] || 0) / 100);   // veniturile se țin cu TVA; balanța le are fără
@@ -4063,7 +4068,7 @@ function plContaLinii() {
   }
   if (PLC.stat && L.salarii !== undefined) L.salarii = PLC.stat.brut;
   for (const k in L) L[k] = r2(L[k]);
-  return { L, sarite, tine, camBal: r2(camBal), salBal: r2(salBal) };
+  return { L, sarite, tine, are, camBal: r2(camBal), salBal: r2(salBal) };
 }
 function plContaPreview() {
   const box = document.getElementById('plContaRez'), B = PLC.bal; if (!box || !B) return;
@@ -4082,10 +4087,11 @@ function plContaPreview() {
     <div class="calc-card" style="margin-top:16px"><span class="eyebrow">Balanța · ${esc(luna)}</span>
       <div class="pl-conta-sus"><div><small>Venituri, fără TVA</small><b>${lei(B.venituri)} lei</b></div><div><small>Cheltuieli</small><b>${lei(B.cheltuieli)} lei</b></div>
         ${B.rezultat === null ? '' : `<div><small>Rezultatul lunii în contabilitate</small><b class="${B.rezultat < 0 ? 'rau' : ''}">${lei(B.rezultat)} lei</b></div>`}</div>
-      ${d._gesto ? `<label class="pl-conta-gesto"><input type="checkbox" data-plc-gesto ${R.tine ? 'checked' : ''}> Luna are deja vânzările și marfa din Gesto: le păstrez pe acelea și iau din balanță doar munca și cheltuielile. Dacă debifezi, cifrele din Gesto se șterg din lună și rămân cele din balanță.</label>` : '<p class="calc-nota">Vânzările din balanță sunt fără TVA și neîmpărțite pe cafenea, patiserie și brutărie. Dacă imporți luna și din Gesto, împărțirea vine de acolo.</p>'}
+      ${R.are ? `<label class="pl-conta-gesto"><input type="checkbox" data-plc-gesto ${R.tine ? 'checked' : ''}> Păstrez ce e deja scris în lună și completez doar căsuțele goale. Dacă debifezi, liniile din balanță înlocuiesc ce e scris, iar cifrele din Gesto se șterg.</label>` : ''}
+      <p class="calc-nota">Vânzările din balanță sunt fără TVA și neîmpărțite pe cafenea, patiserie și brutărie; intră doar dacă luna nu are încă nicio vânzare scrisă.</p>
       ${noi ? `<p class="calc-nota"><b>${noi} ${noi === 1 ? 'cont nou' : 'conturi noi'}</b> față de ce e ținut minte: linia lor e o propunere, verific-o.</p>` : ''}
       <div class="pl-conta-t"><table class="pl-tabel"><thead><tr><th>Cont</th><th>Suma lunii</th><th>Linia din P&amp;L</th><th title="Sumă care ascunde mai multe lucruri: ceri contabilei fișa contului">De lămurit</th></tr></thead><tbody>
-        ${B.conturi.map(x => `<tr class="${nou(x) ? 'nou' : ''} ${R.sarite.includes(x) ? 'sarit' : ''}"><td><b>${esc(x.cod)}</b> ${esc(x.den)}${x.stoc ? `<small>rulaj ${lei(x.rulaj)} lei; ${x.suma < 0 ? 'a rămas producție în stoc' : x.suma > 0 ? 's-a vândut din stocul vechi' : 'fără variație'}</small>` : x.venit ? '<small>venit</small>' : ''}</td>
+        ${B.conturi.map(x => `<tr class="${nou(x) ? 'nou' : ''} ${R.sarite.includes(x) ? 'sarit' : ''}"><td><b>${esc(x.cod)}</b> ${esc(x.den)}${R.sarite.includes(x) ? '<small>nu intră: linia sau secțiunea e deja completată în lună</small>' : ''}${x.stoc ? `<small>rulaj ${lei(x.rulaj)} lei; ${x.suma < 0 ? 'a rămas producție în stoc' : x.suma > 0 ? 's-a vândut din stocul vechi' : 'fără variație'}</small>` : x.venit ? '<small>venit</small>' : ''}</td>
           <td class="nr">${lei(x.suma)}</td><td><select class="field" data-plc-cont="${esc(x.cod)}">${opt(x, PLC.harta[x.cod])}</select></td>
           <td class="c"><input type="checkbox" data-plc-neclar="${esc(x.cod)}" ${PLC.neclare[x.cod] ? 'checked' : ''} aria-label="De lămurit: ${esc(x.cod)}"></td></tr>`).join('')}</tbody></table></div>
       ${St ? `<h3 class="pl-sub">Statul de plată: ${St.oameni} angajați, brut ${lei(St.brut)} lei</h3>
@@ -4093,14 +4099,14 @@ function plContaPreview() {
         <p class="calc-nota">La „Salarii brute” intră brutul din stat${difSal ? `; contul de salarii din balanță are ${lei(R.salBal)} lei (diferență ${lei(difSal)} lei)` : ''}.</p>` : ''}
       <h3 class="pl-sub">Ce ajunge în ${esc(luna)}</h3>
       <table class="pl-tabel"><tbody>${PL_SECT.flatMap(sec => plChei(sec.id).filter(k => R.L[k]).map(k => `<tr><td>${esc(PL_LINIE[k][1])}<small>${esc(sec.titlu)}</small></td><td class="nr">${lei(R.L[k])}${k === 'chirie_eur' ? ' EUR' : ''}</td></tr>`)).join('') || '<tr><td>Nimic: toate conturile sunt pe „nu intră”.</td><td></td></tr>'}</tbody></table>
-      <p class="calc-nota">${R.camBal ? `CAM în balanță: ${lei(R.camBal)} lei; P&L-ul îl calculează singur din salarii: ${lei(camCalc)} lei. ` : ''}${R.L.chirie_eur ? `Chiria e trecută în EUR la cursul ${plIn(s.curs)} din Setări. ` : ''}${R.sarite.length ? `${R.sarite.length} conturi de vânzări și marfă rămân neatinse (vin din Gesto).` : ''}</p>
+      <p class="calc-nota">${R.camBal ? `CAM în balanță: ${lei(R.camBal)} lei; P&L-ul îl calculează singur din salarii: ${lei(camCalc)} lei. ` : ''}${R.L.chirie_eur ? `Chiria e trecută în EUR la cursul ${plIn(s.curs)} din Setări. ` : ''}${R.sarite.length ? `${R.sarite.length} conturi nu intră, pentru că linia sau secțiunea lor e deja completată în lună (rândurile estompate).` : ''}</p>
       <button class="btn" type="button" data-plc-pune>Pune în ${esc(luna)}</button>
     </div>`;
 }
 async function plContaPune() {
   const B = PLC.bal, c = plCarte(); if (!B || !PLC.harta) return;
   const rand = plRandLuna(true), d = rand.data, R = plContaLinii(), vechi = (d._conta || {}).chei || [], chei = Object.keys(R.L);
-  if (plAreDate(rand) && !d._conta && chei.some(k => d[k] && !((d._gesto || {}).chei || []).includes(k)) && !confirm(`${LUNI_LUNG[PLS.m - 1]} are deja sume scrise de mână pe liniile din balanță. Le înlocuiesc?`)) return;
+  if (R.are && !R.tine && !confirm(`Înlocuiesc ce e deja scris în ${LUNI_LUNG[PLS.m - 1]} pe liniile din balanță?`)) return;
   for (const k of vechi) delete d[k];
   if (d._gesto && !R.tine) { for (const k of d._gesto.chei || []) delete d[k]; delete d._gesto; }   // altfel aceleași vânzări ar intra de două ori
   for (const k of chei) { if (R.L[k]) d[k] = R.L[k]; else delete d[k]; }
@@ -4120,7 +4126,7 @@ async function plContaPune() {
 function plNotaConta(d) {
   const g = d && d._conta; if (!g) return '';
   const cand = new Date(g.la).toLocaleString('ro-RO', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-  return `<div class="pl-gesto"><b>Importat din contabilitate</b> (${cand}). Balanța lunii: venituri ${lei(g.venituri)} lei fără TVA, cheltuieli ${lei(g.cheltuieli)} lei${g.rezultat === null || g.rezultat === undefined ? '' : `, rezultat <b>${lei(g.rezultat)} lei</b>`}.${g.tine_gesto ? ' Vânzările și marfa au rămas cele din Gesto.' : ''}
+  return `<div class="pl-gesto"><b>Importat din contabilitate</b> (${cand}). Balanța lunii: venituri ${lei(g.venituri)} lei fără TVA, cheltuieli ${lei(g.cheltuieli)} lei${g.rezultat === null || g.rezultat === undefined ? '' : `, rezultat <b>${lei(g.rezultat)} lei</b>`}.${g.tine_gesto ? ' Ce era deja scris în lună a rămas neatins.' : ''}
     ${g.neclare && g.neclare.length ? `<br><b>De lămurit cu contabila</b> (cere fișa contului): ${g.neclare.map(x => `${esc(x.cod)} ${esc(x.den)}, ${lei(x.suma)} lei`).join('; ')}.` : ''}
     ${g.stat ? `<br>Salarii brute pe locuri de muncă: ${g.stat.locuri.map(l => `${esc(l.nume)} ${lei(l.brut)}`).join(' · ')}.` : ''}</div>`;
 }
