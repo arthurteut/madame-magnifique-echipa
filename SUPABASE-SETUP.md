@@ -696,12 +696,19 @@ Rulează `supabase/migrations/0046_cupa_magazinelor.sql`. Progresul devine primu
 
 Legătura cu bonusul nu e schimbată de această migrare. Numele interne (tabele, funcții) au rămas `cupa_*`.
 
-## 41. P&L: import din contabilitate (fără migrare)
+## 41. P&L: luna se completează doar din fișiere (fără migrare)
 
-Fila „Import contabilitate” din P&L citește, doar în browser, balanța de verificare a lunii (coloanele `cod_contb`, `den_cont`, `col_db_3`, `col_cr_3`) și, opțional, statul de plată (`cod_locm`, `brut1`).
+Fila „Import contabilitate” din P&L citește, doar în browser, trei fișiere:
 
-- Fiecare cont de cheltuială sau venit primește o linie din P&L: prima dată e o propunere, apoi alegerea se ține minte în `pl_books.settings.conta_conturi`. Conturile noi sunt semnalate.
-- Variația stocurilor (711) se deduce din contul 121 și intră pe linia nouă „Variația stocurilor (+/−)” din COGS. Importul verifică dacă cheltuielile și veniturile se leagă cu 121.
-- Importul completează doar căsuțele goale: ce e deja scris în lună (de mână sau din Gesto) rămâne neatins. Dacă luna are vânzări sau marfă scrise, balanța nu mai adaugă nimic în acea secțiune. Veniturile din balanță sunt fără TVA și se trec cu TVA, la cotele din Setări.
-- Din statul de plată se salvează doar brutul și numărul de oameni pe loc de muncă (`_conta.stat`). Nume, CNP, IBAN nu ajung în bază.
-- Conturile bifate „de lămurit” apar în pagina lunii, ca să fie cerută fișa contului.
+1. **Balanța de verificare** a lunii (coloanele `cod_contb`, `den_cont`, `col_db_3`, `col_cr_3`): toate veniturile și cheltuielile.
+2. **Statul de plată** (`cod_locm`, `brut1`), opțional: salariile brute pe locuri de muncă.
+3. **Cost Margin — Departament din Gesto**, recomandat: împărțirea vânzărilor pe cafenea, patiserie, brutărie.
+
+Reguli:
+
+- Suma vânzărilor și costul mărfii sunt cele din balanță; din Gesto vin doar procentele pe departamente. Veniturile din balanță sunt fără TVA și se trec cu TVA, la cotele din Setări.
+- Fiecare cont primește o linie din P&L: prima dată e o propunere, apoi alegerea se ține minte în `pl_books.settings.conta_conturi`. Conturile noi sunt semnalate.
+- Variația stocurilor (711) se deduce din contul 121 și intră pe linia „Variația stocurilor (+/−)” din COGS. Importul verifică dacă totul se leagă cu 121.
+- La salvare, luna e înlocuită cu totul (după confirmare, dacă avea sume scrise de mână sau din Gesto) și devine blocată: căsuțele nu se mai scriu de mână. O corecție se face schimbând linia contului și salvând din nou. „Import Gesto” refuză o lună blocată.
+- Din statul de plată se salvează doar brutul și numărul de oameni pe loc de muncă. Nume, CNP, IBAN nu ajung în bază.
+- Conturile bifate „de lămurit” (din start: 628, 6588, 7015, 704, 707) apar în pagina lunii, ca să fie cerută fișa contului.
