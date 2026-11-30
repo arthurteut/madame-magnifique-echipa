@@ -2903,11 +2903,14 @@ async function incarcaProgresAdmin() {
       tabel('course_roles', ['course_id']), tabel('lessons', ['course_id']), tabel('quiz_questions', ['course_id']),
       tabel('lesson_progress', ['user_id']), tabel('quiz_attempts', ['created_at'])]);
   } catch (e) { console.error(e); box.innerHTML = '<p class="err">Progresul nu s-a putut încărca. Ai rulat 0005_cursuri.sql?</p>'; return; }
+  // Rolurile în plus (0039): omul are de făcut și cursurile lor și apare la filtru sub fiecare rol al lui.
+  const plus = await tabel('profile_roles', ['user_id']).catch(() => []);
+  const roluriOm = p => [p.role_code, ...plus.filter(x => x.user_id === p.user_id && x.role_code !== p.role_code).map(x => x.role_code)];
   const publicate = curs.filter(c => c.published);
   const rolCurs = grupeaza(cr, 'course_id'), lectiiCurs = grupeaza(lectii, 'course_id'), testCurs = new Set(intreb.map(q => q.course_id));
   const facute = grupeaza(prog, 'user_id'), incercari = grupeaza(inc, 'user_id');
   // Cursurile pe care trebuie să le facă un om: cele comune și ale rolului lui.
-  const seAplica = (p, c) => c.is_common || (rolCurs[c.id] || []).some(x => x.role_code === p.role_code);
+  const seAplica = (p, c) => { const ale = roluriOm(p); return c.is_common || (rolCurs[c.id] || []).some(x => ale.includes(x.role_code)); };
   const stare = (p, c) => {
     const ls = (lectiiCurs[c.id] || []).map(l => l.id), f = new Set((facute[p.user_id] || []).map(x => x.lesson_id));
     const n = ls.filter(id => f.has(id)).length;
@@ -2924,18 +2927,18 @@ async function incarcaProgresAdmin() {
     return `<td class="prog-cell">${s.n}/${s.total} lecții${s.test ? (s.best ? ` · test ${pct(s.best)}%` : ' · test nedat') : ''}</td>`;
   };
   const activi = prof.filter(p => p.active);
-  const roluriPrezente = [...new Set(activi.map(p => p.role_code))];
+  const cati = cod => activi.filter(p => roluriOm(p).includes(cod)).length;
   const desen = rolFiltru => {
-    const rows = activi.filter(p => !rolFiltru || p.role_code === rolFiltru);
+    const rows = activi.filter(p => !rolFiltru || roluriOm(p).includes(rolFiltru));
     return `<table class="tbl"><thead><tr><th>Nume</th><th>Rol</th><th>Onboarding</th>${publicate.map(c => `<th>${esc(c.title)}</th>`).join('')}</tr></thead><tbody>
       ${rows.map(p => {
         const ale = publicate.filter(c => seAplica(p, c)), gata = ale.filter(c => stare(p, c).gata).length;
-        return `<tr><td>${esc(p.full_name)}<br><span class="muted" style="font-size:.82rem">${esc(p.username)}</span></td><td>${esc(p.role_code)}</td>
+        return `<tr><td>${esc(p.full_name)}<br><span class="muted" style="font-size:.82rem">${esc(p.username)}</span></td><td>${esc(roluriOm(p).join(' · '))}</td>
           <td class="prog-cell ${ale.length && gata === ale.length ? 'gata' : ''}">${ale.length ? `${gata} din ${ale.length}` : '—'}</td>${publicate.map(c => celula(p, c)).join('')}</tr>`;
-      }).join('') || `<tr><td colspan="${3 + publicate.length}" class="muted">Niciun cont.</td></tr>`}</tbody></table>`;
+      }).join('') || `<tr><td colspan="${3 + publicate.length}" class="muted">Niciun cont activ cu rolul ăsta.</td></tr>`}</tbody></table>`;
   };
-  box.innerHTML = `<p class="muted">Cursurile publicate și cât a parcurs fiecare om activ. Fiecare are de făcut cursurile comune și pe cele ale rolului lui.</p>
-    <div class="selects"><select id="progRol" aria-label="Filtrează după rol"><option value="">Toate rolurile</option>${roluriPrezente.map(r => `<option>${esc(r)}</option>`).join('')}</select></div>
+  box.innerHTML = `<p class="muted">Cursurile publicate și cât a parcurs fiecare om activ. Fiecare are de făcut cursurile comune și pe cele ale rolurilor lui.</p>
+    <div class="selects"><select id="progRol" aria-label="Filtrează după rol"><option value="">Toate rolurile · ${activi.length} oameni</option>${D.roluri.map(r => `<option value="${esc(r.cod)}">${esc(r.cod)} · ${esc(r.nume)} (${cati(r.cod)})</option>`).join('')}</select></div>
     ${publicate.length ? `<div class="tbl-wrap" id="progTabel">${desen('')}</div>` : '<p class="lvl4">Niciun curs publicat încă.</p>'}`;
   const sel = document.getElementById('progRol');
   if (sel && publicate.length) sel.addEventListener('change', () => { document.getElementById('progTabel').innerHTML = desen(sel.value); });
