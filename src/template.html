@@ -6003,7 +6003,7 @@ async function incarcaAcoperire(params) {
 }
 // ---------- Activitatea echipei (migrarea 0032) ----------
 // Jurnalul cu tot ce a făcut echipa în aplicație; din el pleacă rezumatul de la 11:00, 15:00 și 21:00.
-const ACT_FEL = { orar: 'Orar', agenda: 'Agenda', incasari: 'Încasări', nota: 'Nota zilei', stoc: 'Stoc', comanda: 'Comenzi', raspuns: 'Răspunsuri la comenzi', livrare: 'Livrări', standard: 'Standarde', test: 'Teste' };
+const ACT_FEL = { orar: 'Orar', plan: 'Schimbări în agendă', agenda: 'Agenda', incasari: 'Încasări', nota: 'Nota zilei', stoc: 'Stoc', comanda: 'Comenzi', raspuns: 'Răspunsuri la comenzi', livrare: 'Livrări', standard: 'Standarde', test: 'Teste' };
 const actZi = (zi, n) => { const d = new Date(zi + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 function viewActivitate(params) {
   setTimeout(() => incarcaActivitate(params), 0);
@@ -6083,18 +6083,36 @@ function viewAgenda(params) {
     </div></section>
     <section class="block"><div class="wrap tura lat">${tabsOm('agenda')}<div id="agBody"><p class="muted">Se încarcă…</p></div></div></section>`;
 }
-const agCand = t => t.ritm === 'zilnic' ? (t.ora ? `până la ${t.ora}` : 'în fiecare zi')
-  : t.ritm === 'saptamanal' ? (t.zi_sapt ? `${AG_ZILE[t.zi_sapt]}${t.ora ? ', ' + t.ora : ''}` : t.tinta > 1 ? `de ${t.tinta} ori pe săptămână` : 'o dată pe săptămână')
-  : t.ritm === 'lunar' ? (t.zi_luna ? (t.zi_luna >= 30 ? 'în ultima zi a lunii' : `pe ${t.zi_luna} ale lunii`) : 'o dată pe lună') : 'când e cazul';
+const agCand = t => { const pl = t.plan || {}, ora = pl.ora || t.ora, zl = pl.zi_luna || t.zi_luna;
+  return t.ritm === 'zilnic' ? (ora ? `până la ${ora}` : 'în fiecare zi')
+    : t.ritm === 'saptamanal' ? ((pl.zile || []).length ? pl.zile.map(z => AG_ZILE[z]).join(', ') + (ora ? ' · ' + ora : '') : t.zi_sapt ? `${AG_ZILE[t.zi_sapt]}${ora ? ', ' + ora : ''}` : (t.tinta > 1 ? `de ${t.tinta} ori pe săptămână` : 'o dată pe săptămână') + (ora ? ' · ' + ora : ''))
+    : t.ritm === 'lunar' ? (zl ? (zl >= 30 ? 'în ultima zi a lunii' : `pe ${zl} ale lunii`) : 'o dată pe lună') + (ora ? ' · ' + ora : '') : 'când e cazul'; };
+// Programarea unei sarcini la un magazin: zilele (săptămânale), ziua din lună (lunare) și ora mementoului.
+function agProgrameaza(t, loc, gata) {
+  const pl = t.plan || {}, zile = pl.zile || [], el = document.createElement('div'); el.className = 'qr-modal or-modal';
+  el.innerHTML = `<form class="qr-card or-form frm" autocomplete="off"><span class="eyebrow">Programează · ${esc(numeLoc(loc))}</span><h3>${esc(t.titlu)}</h3>
+    ${t.ritm === 'saptamanal' ? `<p class="muted mic">Alege zilele în care o faci${t.tinta > 1 ? ` (cel puțin ${t.tinta})` : ''}. În ziua aleasă apare la „De făcut acum”.</p>
+      <div class="or-zile">${AG_ZILE.slice(1).map((z, i) => `<label><input type="checkbox" name="zi" value="${i + 1}" ${zile.includes(i + 1) ? 'checked' : ''}><span>${ZI_SCURT[i]}</span></label>`).join('')}</div>` : ''}
+    ${t.ritm === 'lunar' ? `<label>Ziua din lună<input class="field" name="zi_luna" type="number" min="1" max="31" value="${pl.zi_luna || t.zi_luna || ''}" placeholder="31 = ultima zi"></label>` : ''}
+    <label>Ora la care vrei mementoul${t.ritm === 'zilnic' ? '' : ' (opțional)'}<input class="field" name="ora" type="time" value="${pl.ora || t.ora || ''}"></label>
+    <div class="calc-act"><button class="btn" type="submit">Salvează</button>${t.plan ? '<button class="btn ghost" type="button" data-scoate>Scoate programarea</button>' : ''}<button class="btn ghost" type="button" data-renunt>Renunț</button></div>
+    <p class="muted mic">Conducerea vede programarea în agenda magazinului.</p></form>`;
+  document.body.appendChild(el);
+  const inchide = () => el.remove(), trimite = async (z, zl, o, mesaj) => { const { error } = await SB.rpc('agenda_programeaza', { p_sarcina: t.id, p_space: loc, p_zile: z, p_zi_luna: zl, p_ora: o });
+    if (error) return toast(error.message || 'Nu s-a salvat.', true); inchide(); toast(mesaj); gata(); };
+  el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-renunt]')) return inchide(); if (e.target.closest('[data-scoate]')) trimite([], null, null, 'Programarea e scoasă.'); });
+  el.querySelector('form').onsubmit = e => { e.preventDefault(); const f = e.target.elements;
+    trimite([...el.querySelectorAll('[name=zi]:checked')].map(x => +x.value), f.zi_luna && f.zi_luna.value ? +f.zi_luna.value : null, f.ora.value || null, 'Programarea e salvată.'); };
+}
 function agRand(t, sef) {
   const multe = t.ritm !== 'zilnic' && t.ritm !== 'la_nevoie' && t.tinta > 1, u = t.ultima;
   const link = t.unde.startsWith('#/') ? `<a class="btn ghost sm" href="${esc(t.unde)}">Deschide</a>` : t.unde ? `<span class="pill">${esc(t.unde)}</span>` : '';
   return `<li class="ag-r ${t.stare} ${t.activ ? '' : 'oprit'}" data-ag="${t.id}">
     <label class="ag-b"><input type="checkbox" data-ag-bifa ${t.bifat_azi ? 'checked' : ''} ${t.pot_bifa && !t.auto ? '' : 'disabled'} aria-label="${esc(t.titlu)}"></label>
-    <div class="ag-t"><b>${esc(t.titlu)}</b><small>${esc(agCand(t))}${t.detaliu ? ' · ' + esc(t.detaliu) : ''}</small>
+    <div class="ag-t"><b>${esc(t.titlu)}</b>${t.proprie ? ' <span class="pill">a magazinului</span>' : ''}<small>${esc(agCand(t))}${t.plan ? ' · programat de ' + esc(t.plan.de || 'responsabil') : ''}${t.detaliu ? ' · ' + esc(t.detaliu) : ''}</small>
       ${u ? `<small class="muted">Ultima dată: ${u.zi === ziLocala() ? 'azi' : ziScurta(u.zi)}, ${oraLocala(u.la)} · ${esc(u.de || '')}${u.nota ? ` · „${esc(u.nota)}”` : ''}</small>` : ''}</div>
     <div class="ag-d">${multe ? `<span class="ag-nr">${Math.min(t.facute, t.tinta)} din ${t.tinta}</span>` : ''}<em>${t.activ ? AG_STARE[t.stare] : 'Scoasă'}</em>${link}
-      ${t.auto ? '<small class="muted">se bifează singură</small>' : ''}${t.bifat_azi && t.pot_bifa && !t.auto ? '<button class="rez-anul" type="button" data-ag-nota>notă</button>' : ''}${sef === 'edit' ? `<button class="rez-anul" type="button" data-ag-comuta="${t.activ ? 0 : 1}">${t.activ ? 'scoate' : 'pune la loc'}</button>` : ''}</div></li>`;
+      ${t.auto ? '<small class="muted">se bifează singură</small>' : ''}${t.pot_programa ? `<button class="rez-anul" type="button" data-ag-plan>${t.plan ? 'schimbă programarea' : 'programează'}</button>` : ''}${t.pot_sterge ? '<button class="rez-anul" type="button" data-ag-sterge>șterge</button>' : ''}${t.bifat_azi && t.pot_bifa && !t.auto ? '<button class="rez-anul" type="button" data-ag-nota>notă</button>' : ''}${sef === 'edit' ? `<button class="rez-anul" type="button" data-ag-comuta="${t.activ ? 0 : 1}">${t.activ ? 'scoate' : 'pune la loc'}</button>` : ''}</div></li>`;
 }
 async function incarcaAgenda(params) {
   const box = document.getElementById('agBody'); if (!box) return;
@@ -6121,8 +6139,15 @@ async function incarcaAgenda(params) {
     ${grup('Săptămâna asta', sapt.filter(t => !acum.includes(t)))}
     ${grup('Luna asta', luna.filter(t => !acum.includes(t)))}
     ${grup('Când e cazul', act.filter(t => t.ritm === 'la_nevoie'))}
+    ${d.pot_adauga ? `<form class="calc-card frm" id="agProprie" autocomplete="off"><span class="eyebrow">Adaugă o sarcină a magazinului · ${esc(numeLoc(loc))}</span>
+        <p class="muted mic">Apare doar la magazinul ăsta. Conducerea o vede. După ce o adaugi, o poți programa pe zile și ore.</p>
+        <label>Ce e de făcut<input class="field" name="titlu" required minlength="3" maxlength="160"></label>
+        <div class="frm-2"><label>Cât de des<select class="field" name="ritm"><option value="zilnic">În fiecare zi</option><option value="saptamanal">În fiecare săptămână</option><option value="lunar">În fiecare lună</option><option value="la_nevoie">Când e cazul</option></select></label>
+          <label>De câte ori (pe săptămână sau lună)<input class="field" name="tinta" type="number" min="1" max="7" value="1"></label></div>
+        <label>Ora mementoului (opțional)<input class="field" name="ora" type="time"></label>
+        <div class="calc-act"><button class="btn" type="submit">Adaugă la magazin</button></div></form>` : ''}
     ${edit ? `${grup('Scoase din agendă', S.filter(t => !t.activ))}
-      <form class="calc-card frm" id="agNou" autocomplete="off"><span class="eyebrow">Adaugă o sarcină</span>
+      <form class="calc-card frm" id="agNou" autocomplete="off"><span class="eyebrow">Adaugă o sarcină pentru toate magazinele</span>
         <label>Ce e de făcut<input class="field" name="titlu" required minlength="3" maxlength="160"></label>
         <label>Detalii (opțional)<input class="field" name="detaliu" maxlength="300"></label>
         <div class="frm-2"><label>Cât de des<select class="field" name="ritm"><option value="zilnic">În fiecare zi</option><option value="saptamanal">În fiecare săptămână</option><option value="lunar">În fiecare lună</option><option value="la_nevoie">Când e cazul</option></select></label>
@@ -6137,13 +6162,18 @@ async function incarcaAgenda(params) {
     const { error } = await SB.rpc('agenda_bifeaza', { p_sarcina: +c.closest('[data-ag]').dataset.ag, p_space: loc, p_facut: c.checked, p_nota: '' });
     if (error) { c.checked = !c.checked; return toast(error.message || 'Nu s-a salvat.', true); } toast(c.checked ? 'Bifat.' : 'Bifa de azi e scoasă.'); reia(); };
   box.onclick = async e => {
-    const n = e.target.closest('[data-ag-nota]'), k = e.target.closest('[data-ag-comuta]'); if (!n && !k) return;
+    const n = e.target.closest('[data-ag-nota]'), k = e.target.closest('[data-ag-comuta]'), pg = e.target.closest('[data-ag-plan]'), st = e.target.closest('[data-ag-sterge]'); if (!n && !k && !pg && !st) return;
     const id = +e.target.closest('[data-ag]').dataset.ag;
+    if (pg) return agProgrameaza(S.find(t => t.id === id), loc, reia);
+    if (st) { if (!confirm('Ștergi sarcina magazinului? Bifele ei se pierd.')) return; const { error } = await SB.rpc('agenda_sterge_proprie', { p_id: id }); if (error) return toast(error.message || 'Nu s-a șters.', true); toast('Sarcina e ștearsă.'); return reia(); }
     if (n) { const nota = prompt('Notă pentru conducere (ce ai găsit, ce lipsește):'); if (nota === null) return;
       const { error } = await SB.rpc('agenda_bifeaza', { p_sarcina: id, p_space: loc, p_facut: true, p_nota: nota }); if (error) return toast(error.message || 'Nu s-a salvat.', true); toast('Nota e salvată.'); return reia(); }
     const { error } = await SB.rpc('agenda_pune', { p: { id, activ: k.dataset.agComuta === '1' } }); if (error) return toast(error.message || 'Nu s-a salvat.', true);
     toast(k.dataset.agComuta === '1' ? 'E din nou în agendă.' : 'Scoasă din agendă. Bifele vechi rămân.'); reia(); };
-  box.onsubmit = async e => { const f = e.target.closest('#agNou'); if (!f) return; e.preventDefault(); const el = f.elements;
+  box.onsubmit = async e => { const pr = e.target.closest('#agProprie');
+    if (pr) { e.preventDefault(); const q = pr.elements; const { error } = await SB.rpc('agenda_adauga_proprie', { p_space: loc, p: { titlu: q.titlu.value.trim(), ritm: q.ritm.value, tinta: q.tinta.value, ora: q.ora.value } });
+      if (error) return toast(error.message || 'Nu s-a salvat.', true); toast('Sarcina e în agenda magazinului.'); return reia(); }
+    const f = e.target.closest('#agNou'); if (!f) return; e.preventDefault(); const el = f.elements;
     const { error } = await SB.rpc('agenda_pune', { p: { titlu: el.titlu.value.trim(), detaliu: el.detaliu.value.trim(), ritm: el.ritm.value, tinta: el.tinta.value, zi_sapt: el.zi_sapt.value, zi_luna: el.zi_luna.value, ora: el.ora.value, unde: el.unde.value.trim() } });
     if (error) return toast(error.message || 'Nu s-a salvat.', true); toast('Sarcina e în agendă.'); reia(); };
 }
