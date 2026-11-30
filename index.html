@@ -1327,7 +1327,7 @@ function showApp() {
   document.querySelector('.bar .logo').setAttribute('href', doarBrutar() ? '#/cursuri' : '#/');
   document.getElementById('lock').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
-  document.getElementById('userChip').innerHTML = `<b>${esc(ME.full_name)}</b> · ${esc(ME.role_code)}`;
+  document.getElementById('userChip').innerHTML = `<b>${esc(ME.full_name)}</b> · ${esc((ME.roluri || [ME.role_code]).join(' · '))}`;
   // Cine lucrează pe ture deschide aplicația direct pe „Tura”.
   // Responsabilul de locație deschide pe panoul echipei (ca GM); restul celor pe ture, pe „Tura”.
   if (!location.hash.replace(/^#\/?/, '')) {
@@ -1375,17 +1375,20 @@ async function incarcaDate() {
   const docs = await tabel('procedure_docs', ['position', 'id']).catch(e => { console.warn('procedure_docs:', e.message); return []; });
   // Organigrama (0016); fără migrare, pagina merge și fără tură.
   const organigrama = await tabel('role_parents', ['role_code']).catch(e => { console.warn('role_parents:', e.message); return []; });
+  // Rolurile în plus (0039): aduc procedurile, fișele și cursurile lor. Autoritatea rămâne la rolul principal.
+  const inPlus = await SB.from('profile_roles').select('role_code').eq('user_id', SB_USER_ID).then(r => (r.error ? [] : (r.data || []).map(x => x.role_code)), () => []);
+  ME.roluri = [ME.role_code, ...inPlus.filter(r => r !== ME.role_code)];
   ME.admin = roluri.some(r => r.code === ME.role_code && r.is_admin);
   ME.vedeTot = ME.admin || roluri.some(r => r.code === ME.role_code && r.sees_all);
   ME.sectiuni = new Set(ME.admin ? ['roluri', 'proceduri', 'ghid', 'cursuri', 'brutar', 'pl']
-    : sectiuni.filter(x => x.role_code === ME.role_code).map(x => x.section));
+    : sectiuni.filter(x => ME.roluri.includes(x.role_code)).map(x => x.section));
   const grup = (rows, cheie) => rows.reduce((m, r) => ((m[r[cheie]] = m[r[cheie]] || []).push(r), m), {});
   const subP = grup(subprocese, 'process_code'), procD = grup(procese, 'domain_code');
   const sp = { proc: grup(spProc, 'space_id'), rol: grup(spRol, 'space_id'), note: grup(spNote, 'space_id'),
                fapte: grup(spFapte, 'space_id'), ajust: grup(spAjust, 'space_id') };
   const str = v => (v === null || v === undefined) ? '' : String(v);
   return {
-    roluri: roluri.map(r => ({ cod: r.code, nume: r.name, raspunde: r.responsibilities, procese: r.main_processes || [] })),
+    roluri: roluri.map(r => ({ cod: r.code, nume: r.name, raspunde: r.responsibilities, procese: r.main_processes || [], admin: !!r.is_admin, vedeTot: !!r.sees_all })),
     domenii: Object.fromEntries(domenii.map(x => [x.code, { cod: x.code, nume: x.name, miza: x.stake,
       procese: (procD[x.code] || []).map(p => p.code) }])),
     procese: Object.fromEntries(procese.map(p => [p.code, { cod: p.code, nume: p.name, domeniu: p.domain_code,
@@ -2096,6 +2099,14 @@ async function incarcaUtilizatori() {
   catch (e) { console.error(e); box.innerHTML = '<p class="err">Lista de conturi nu s-a putut încărca.</p>'; return; }
   // Locațiile fiecărui cont (0019); fără migrare, coloana nu apare.
   const cuLocatii = await tabel('profile_spaces', ['user_id']).then(r => { legaturi = r; return true; }).catch(() => false);
+  // Rolurile în plus ale fiecărui cont (0039); fără migrare, coloana nu apare.
+  let inPlus = []; const cuRoluri = await tabel('profile_roles', ['user_id']).then(r => { inPlus = r; return true; }).catch(() => false);
+  const deDat = D.roluri.filter(r => !r.admin && !r.vedeTot);
+  const rolSumar = (p, ale) => ale.length ? ale.map(c => `<span class="pill">${esc(c)}</span>`).join(' ') : '<span class="muted">niciunul</span>';
+  const roluriPlus = p => { const ale = inPlus.filter(l => l.user_id === p.user_id).map(l => l.role_code);
+    return `<td><details class="loc-alege rol-alege"><summary>${rolSumar(p, ale)}</summary>
+      <div>${deDat.filter(r => r.cod !== p.role_code).map(r => `<label><input type="checkbox" data-rol-plus="${esc(r.cod)}" ${ale.includes(r.cod) ? 'checked' : ''}> ${esc(r.cod)} · ${esc(r.nume)}</label>`).join('')}
+      <small class="muted">Omul primește și procedurile, fișele, cursurile și locațiile acestor roluri. Șeful lui și notificările rămân după rolul principal.</small></div></details></td>`; };
   const locatii = p => {
     const ale = legaturi.filter(l => l.user_id === p.user_id).map(l => l.space_id);
     return `<td><details class="loc-alege"><summary>${ale.length ? ale.map(id => `<span class="pill">${esc(numeLoc(id))}</span>`).join(' ') : '<span class="muted">toate ale rolului</span>'}</summary>
@@ -2108,6 +2119,7 @@ async function incarcaUtilizatori() {
       <td>${esc(p.full_name)}${eu ? ' <span class="me">(tu)</span>' : ''}</td>
       <td>${esc(p.username)}</td>
       <td><select data-act="rol" ${eu ? 'disabled' : ''} aria-label="Rolul lui ${esc(p.full_name)}">${roluriOptiuni(p.role_code)}</select></td>
+      ${cuRoluri ? roluriPlus(p) : ''}
       ${cuLocatii ? locatii(p) : ''}
       <td><label><input type="checkbox" data-act="activ" ${p.active ? 'checked' : ''} ${eu ? 'disabled' : ''}> ${p.active ? 'activ' : 'dezactivat'}</label></td>
       <td class="actions">${eu ? '' : `<button class="btn ghost sm" type="button" data-act="parola">Resetează parola</button><button class="btn danger sm" type="button" data-act="sterge">Șterge</button>`}</td>
@@ -2133,7 +2145,7 @@ async function incarcaUtilizatori() {
     </details>
     <h2 class="section-title" style="margin-top:48px">Conturile echipei <span class="muted" style="font-size:.9rem">(${profiluri.length})</span></h2>
     <div class="tbl-wrap"><table class="tbl" id="tabConturi">
-      <thead><tr><th>Nume</th><th>Utilizator</th><th>Rol</th>${cuLocatii ? '<th>Locații</th>' : ''}<th>Stare</th><th></th></tr></thead>
+      <thead><tr><th>Nume</th><th>Utilizator</th><th>Rol principal</th>${cuRoluri ? '<th>Roluri în plus</th>' : ''}${cuLocatii ? '<th>Locații</th>' : ''}<th>Stare</th><th></th></tr></thead>
       <tbody>${profiluri.map(rand).join('')}</tbody></table></div>
     <div id="rezParola"></div>`;
 
@@ -2155,6 +2167,15 @@ async function incarcaUtilizatori() {
 
   document.getElementById('tabConturi').addEventListener('change', async e => {
     const tr = e.target.closest('tr'), id = tr.dataset.id, act = e.target.dataset.act;
+    if (e.target.dataset.rolPlus) {
+      const rand = { user_id: id, role_code: e.target.dataset.rolPlus };
+      const { error } = e.target.checked ? await SB.from('profile_roles').insert(rand)
+        : await SB.from('profile_roles').delete().eq('user_id', id).eq('role_code', rand.role_code);
+      if (error) { console.error('Roluri:', error); toast(error.message || 'Rolul nu s-a salvat.', true); return incarcaUtilizatori(); }
+      inPlus = e.target.checked ? inPlus.concat(rand) : inPlus.filter(l => !(l.user_id === id && l.role_code === rand.role_code));
+      tr.querySelector('.rol-alege summary').innerHTML = rolSumar(null, inPlus.filter(l => l.user_id === id).map(l => l.role_code));
+      return toast('Roluri salvate. Se aplică la următoarea deschidere a ghidului.');
+    }
     if (e.target.dataset.loc) {
       const rand = { user_id: id, space_id: e.target.dataset.loc };
       const { error } = e.target.checked ? await SB.from('profile_spaces').insert(rand)
@@ -2162,7 +2183,7 @@ async function incarcaUtilizatori() {
       if (error) { console.error('Locații:', error); toast('Locația nu s-a salvat.', true); return incarcaUtilizatori(); }
       legaturi = e.target.checked ? legaturi.concat(rand) : legaturi.filter(l => !(l.user_id === id && l.space_id === rand.space_id));
       const ale = legaturi.filter(l => l.user_id === id).map(l => l.space_id);
-      tr.querySelector('.loc-alege summary').innerHTML = ale.length ? ale.map(s => `<span class="pill">${esc(numeLoc(s))}</span>`).join(' ') : '<span class="muted">toate ale rolului</span>';
+      tr.querySelector('.loc-alege:not(.rol-alege) summary').innerHTML = ale.length ? ale.map(s => `<span class="pill">${esc(numeLoc(s))}</span>`).join(' ') : '<span class="muted">toate ale rolului</span>';
       return toast('Locații salvate. Se aplică la următoarea deschidere a ghidului.');
     }
     const patch = act === 'rol' ? { role_code: e.target.value } : { active: e.target.checked };
@@ -2335,7 +2356,7 @@ function viewCursuri() {
         <div class="cat-body">${continut || '<p class="gol">Cursurile din această categorie vin în curând.</p>'}</div>
       </section>`;
     });
-    const deFacut = lista.filter(c => c.published && (c.is_common || c.roluri.includes(ME.role_code)));
+    const deFacut = lista.filter(c => c.published && (c.is_common || c.roluri.some(r => (ME.roluri || [ME.role_code]).includes(r))));
     const gata = deFacut.filter(c => stareCurs(c).gata).length;
     const parcurse = lista.reduce((n, c) => n + c.lectii.filter(l => CURS.facute.has(l.id)).length, 0);
     box.innerHTML = (lista.length ? `<div class="stats" style="margin:0 0 28px">
@@ -4093,7 +4114,7 @@ const subordonati = rol => {
   while (coada.length) { const r = coada.shift(); for (const x of D.organigrama || []) if (x.parent_code === r && !out.has(x.role_code)) { out.add(x.role_code); coada.push(x.role_code); } }
   return out;
 };
-const areTura = () => !!ME && (D.organigrama || []).some(x => x.role_code === ME.role_code);
+const areTura = () => !!ME && (D.organigrama || []).some(x => (ME.roluri || [ME.role_code]).includes(x.role_code));
 const vedeEchipa = () => !!ME && (ME.vedeTot || subordonati(ME.role_code).size > 0);
 
 // ----- Pașii unei fișe, din textul ei -----
@@ -4146,6 +4167,13 @@ function taskuriZilei(rol, spaceId) {
     .map(t => ({ t: t.t, tip: 'pas', sec: (t.cand.match(/\d{1,2}:\d{2}/) || [''])[0] ? 'Ora ' + t.cand.match(/\d{1,2}:\d{2}/)[0] : 'Pe parcursul zilei', ...(t.verif ? { d: ['Verificare: ' + t.verif] } : {}) }));
 }
 // Fișele de bifat la o locație, pentru rolul meu: deschiderea / închiderea locației, fișele rolului, task-urile zilei.
+// Fișele unei locații pentru toate rolurile contului, fără dubluri.
+function fiseleTuturorRolurilor(spaceId) {
+  const vazute = new Set(), out = [];
+  for (const r of (ME.roluri || [ME.role_code])) for (const f of fiseleLocatiei(spaceId, r)) if (!vazute.has(f.cheie)) { vazute.add(f.cheie); out.push(f); }
+  const ord = { deschidere: 0, zilnic: 1, alta: 2, inchidere: 3 };
+  return out.sort((a, b) => ord[a.tip] - ord[b.tip] || a.rol.localeCompare(b.rol));
+}
 function fiseleLocatiei(spaceId, rol) {
   const docs = D.docs.filter(d => d.space_id === spaceId && !d.procedure_code && (!d.role_code || d.role_code === rol));
   const tip = d => /închidere|inchidere/i.test(d.title + d.source_file) ? 'inchidere' : /deschidere/i.test(d.title + d.source_file) ? 'deschidere' : 'alta';
@@ -4186,7 +4214,7 @@ async function dateTura() {
 function viewTura() {
   setTimeout(incarcaTura, 0);
   return `<section class="band tura-band"><div class="wrap lat">
-      <span class="eyebrow">${esc(ME.full_name)} · ${esc(ME.role_code)}</span>
+      <span class="eyebrow">${esc(ME.full_name)} · ${esc((ME.roluri || [ME.role_code]).join(' · '))}</span>
       <h1>Tura mea</h1>
       <p class="sub">La sosire scanezi codul QR de la intrare, apoi bifezi fișele pas cu pas. La plecare scanezi din nou.</p>
     </div></section>
@@ -4203,7 +4231,7 @@ async function incarcaTura() {
   const loc = t.deschis ? t.deschis.space_id : (ture[0] || {}).space_id;
   let fise = [], runs = [], marks = [];
   if (loc) {
-    fise = fiseleLocatiei(loc, ME.role_code);
+    fise = fiseleTuturorRolurilor(loc);
     const r = await SB.from('checklist_runs').select('id,cheie,title,finished_at,steps,due_at').eq('space_id', loc).eq('day', azi);
     runs = r.data || [];
     if (runs.length) marks = (await SB.from('checklist_marks').select('run_id,idx,status').in('run_id', runs.map(x => x.id))).data || [];
