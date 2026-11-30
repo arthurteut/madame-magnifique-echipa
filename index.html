@@ -5722,12 +5722,30 @@ function viewTablou(params) {
     </div></section>
     <section class="block"><div class="wrap tura lat"><div id="tbBody"><p class="muted">Se încarcă…</p></div></div></section>`;
 }
+// Mediile lunii curente față de luna precedentă (migrarea 0042): media zilnică a încasărilor și valoarea medie pe bon.
+const LUNI_RO = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
+function tbLuni(d) {
+  if (!d) return '';
+  const nume = z => LUNI_RO[+z.slice(5, 7) - 1], zi = x => x && Number(x.zile) ? Number(x.incasari) / Number(x.zile) : null, bon = x => x && Number(x.bonuri) ? Number(x.incasari) / Number(x.bonuri) : null;
+  const lei = v => v == null ? '—' : panLei(Math.round(v)), lei2 = v => v == null ? '—' : plIn(Math.round(v * 100) / 100) + ' lei';
+  const t = d.total || {}, a = t.acum, b = t.inainte, zile = x => x && Number(x.zile) ? `${x.zile} ${Number(x.zile) === 1 ? 'zi cu încasări' : 'zile cu încasări'}` : 'nicio zi scrisă';
+  const L = d.locatii || [];
+  return `<h2 class="tb-h">Luna asta față de luna trecută</h2><div class="tb-grid">
+      ${tbTile(`Media pe zi · ${nume(d.luna)}`, lei(zi(a)), `${zile(a)} · față de ${nume(d.luna_trecuta)} ${panFata(zi(a), zi(b)) || '—'}`)}
+      ${tbTile(`Media pe zi · ${nume(d.luna_trecuta)}`, lei(zi(b)), zile(b))}
+      ${tbTile(`Valoarea medie pe bon · ${nume(d.luna)}`, lei2(bon(a)), `${a && Number(a.bonuri) ? Number(a.bonuri).toLocaleString('ro-RO') + ' bonuri' : 'niciun bon'} · față de ${nume(d.luna_trecuta)} ${panFata(bon(a), bon(b)) || '—'}`)}
+      ${tbTile(`Valoarea medie pe bon · ${nume(d.luna_trecuta)}`, lei2(bon(b)), b && Number(b.bonuri) ? Number(b.bonuri).toLocaleString('ro-RO') + ' bonuri' : 'niciun bon')}</div>
+    ${L.length > 1 ? `<div class="tbl-wrap" style="margin-top:12px"><table class="tbl tb-tab"><thead><tr><th>Magazin</th><th>Media pe zi · ${nume(d.luna)}</th><th>${nume(d.luna_trecuta)}</th><th>Diferență</th><th>Bon mediu · ${nume(d.luna)}</th><th>${nume(d.luna_trecuta)}</th><th>Diferență</th></tr></thead><tbody>
+      ${L.map(l => `<tr><td>${esc(l.nume)}</td><td>${lei(zi(l.acum))}</td><td>${lei(zi(l.inainte))}</td><td>${panFata(zi(l.acum), zi(l.inainte)) || '—'}</td><td>${lei2(bon(l.acum))}</td><td>${lei2(bon(l.inainte))}</td><td>${panFata(bon(l.acum), bon(l.inainte)) || '—'}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    <p class="muted mic" style="margin-top:8px">Media pe zi: încasările lunii împărțite la zilele în care s-au scris încasări. Luna asta e până azi; luna trecută e întreagă.</p>`;
+}
 const tbTile = (titlu, mare, mic, o = {}) => `<${o.h ? `a href="${o.h}"` : 'div'} class="tb-t ${o.cls || ''}"><span class="eyebrow">${titlu}</span><b>${mare}</b><small>${mic || '&nbsp;'}</small></${o.h ? 'a' : 'div'}>`;
 async function incarcaTablou(params) {
   const box = document.getElementById('tbBody'); if (!box) return;
   const sef = vedeEchipa(), loc = locCurenta();
-  const [om, tb] = await Promise.all([areTura() ? SB.rpc('orarul_meu').then(r => (r.error ? null : r.data), () => null) : null,
-    sef ? SB.rpc('tablou_bord', { p_space: ME.vedeTot ? null : loc || null }).then(r => r, () => ({ error: { message: '' } })) : null]);
+  const [om, tb, luni] = await Promise.all([areTura() ? SB.rpc('orarul_meu').then(r => (r.error ? null : r.data), () => null) : null,
+    sef ? SB.rpc('tablou_bord', { p_space: ME.vedeTot ? null : loc || null }).then(r => r, () => ({ error: { message: '' } })) : null,
+    sef ? SB.rpc('tablou_luni', { p_space: ME.vedeTot ? null : loc || null }).then(r => (r.error ? null : r.data), () => null) : null]);   // 0042
   if (!document.getElementById('tbBody')) return;
   let h = '';
   // partea fiecărui om: tura de azi și ce urmează
@@ -5753,6 +5771,7 @@ async function incarcaTablou(params) {
         <div class="tb-bare" role="img" aria-label="Încasările pe ultimele 7 zile">${Z.map(z => { const v = Number(z.incasari) || 0; return `<div class="tb-bara ${z.zi === d.azi ? 'azi' : ''}" tabindex="0"><span class="tb-val">${v ? panLei(v) : '—'}</span>
           <i style="height:${Math.round(v / max * 100)}%"></i><small>${z.zi === d.azi ? 'azi' : ziScurta(z.zi)}</small>
           <span class="tb-tip">${ziScurta(z.zi)} · ${v ? `${panLei(v)}, ${Number(z.bonuri).toLocaleString('ro-RO')} bonuri${mag.length > 1 ? ` · ${z.magazine} din ${mag.length} magazine` : ''}` : 'nescris'}</span></div>`; }).join('')}</div></div>
+      ${tbLuni(luni)}
       <h2 class="tb-h">Oameni</h2><div class="tb-grid">
         ${tbTile('În tură acum', inTura, L.filter(l => l.in_tura.length).map(l => `${esc(l.nume)} ${l.in_tura.length}`).join(' · ') || 'nimeni', { h: ORAR_SEF ? '#/orar?acum=1' : '#/echipa?tab=azi' })}
         ${tbTile('Lipsesc', lipsa, L.flatMap(l => l.lipsesc.map(x => `${esc(x)}`)).slice(0, 4).join(', ') || 'toți cei programați au venit', { cls: lipsa ? 'rosu' : '', h: ORAR_SEF ? '#/orar?acum=1' : '#/echipa?tab=azi' })}
