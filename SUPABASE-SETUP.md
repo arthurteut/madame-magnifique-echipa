@@ -638,6 +638,18 @@ Rulează `supabase/migrations/0039_mai_multe_roluri.sql`.
   `profile_roles` de `roles` printr-o cheie străină, iar funcția `admin-users` (creare, ștergere, resetare de
   parolă) nu mai știa pe ce cale să citească rolul contului și refuza pe toată lumea.
 
+## 38. Tabloul de bord, prima pagină (migrarea 0041)
+
+Rulează `supabase/migrations/0041_tablou_de_bord.sql` (cere 0037).
+
+- **Prima pagină** după logare e *Tabloul de bord*. Conducerea vede toate locațiile; responsabilul, locația
+  în care lucrează; ceilalți, tura de azi și turele următoare.
+- **Vânzări**: încasări azi și ieri față de aceeași zi de săptămâna trecută (doar între magazinele care au
+  cifre în ambele zile), bonuri, media bonului și ultimele 7 zile.
+- **Oameni**: în tură acum, lipsă, urmează azi. **Probleme și comenzi**: semnalări deschise, rânduri de
+  comandă neconfirmate sau refuzate azi, livrările zilei.
+- Fără 0041, tabloul arată partea fiecăruia și scurtăturile, cu un mesaj în locul cifrelor.
+
 ## Variabilele, pe scurt
 
 | Ce | Unde | Public? |
