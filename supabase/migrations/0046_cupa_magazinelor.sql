@@ -1,11 +1,11 @@
--- 0046 · Cupa magazinelor și „Ziua ta”
+-- 0046 · Standardul Madame și „Ziua ta”
 --
 -- De ce: punctele (XP) erau un panou separat, ușor de ignorat. Aici progresul devine primul lucru de pe ecran
 -- și are o miză de echipă, vizibilă tuturor.
 --
 --   Ziua ta           ce are omul de închis azi (clock-in la timp, fișele lui, standardele, agenda,
 --                     încasările, clock-out). „4 din 6”, cu ce a rămas. Seria = zile lucrate închise 100% la rând.
---   Cupa magazinelor  magazinele între ele, săptămână de săptămână. Scorul (0–100) are patru părți:
+--   Standardul Madame  fiecare magazin față de standard (100), săptămână de săptămână. Scorul (0–100) are patru părți:
 --                       Ziua completă 35% · punctualitate, fișe la termen, pași, probleme rezolvate, agendă, încasări scrise
 --                       Vânzări 25%       · încasările și bonul mediu față de media ultimelor 4 săptămâni, pe aceleași zile
 --                       Calitate 25%      · produse în standard, nota vitrinei, semnalări urgente deschise
@@ -183,7 +183,7 @@ revoke all on function public.ziua_mea() from public, anon;
 grant execute on function public.ziua_mea() to authenticated;
 
 -- ---------------------------------------------------------------------------
--- Cupa: clasamentul săptămânii, pentru toată echipa
+-- Standardul Madame: scorurile săptămânii, pentru toată echipa
 -- ---------------------------------------------------------------------------
 create or replace function public.cupa(p_luni date default null)
 returns jsonb language plpgsql stable security definer set search_path = public as $$
@@ -236,15 +236,16 @@ begin
   on conflict (luni, space_id) do update set scor = excluded.scor, piloni = excluded.piloni;
   update public.cupa_saptamani c set loc = r.loc from (select space_id, rank() over (order by scor desc nulls last) as loc from public.cupa_saptamani x where x.luni = v_luni) r
    where c.luni = v_luni and c.space_id = r.space_id;
-  select s.name, c.scor into castig from public.cupa_saptamani c join public.spaces s on s.id = c.space_id where c.luni = v_luni and c.loc = 1 and c.scor > 0 order by s.name limit 1;
-  if castig.name is null then return 0; end if;
+  -- fără câștigător: fiecare își vede magazinul față de standard (100), nu față de celelalte
+  if not exists (select 1 from public.cupa_saptamani c where c.luni = v_luni and c.scor > 0) then return 0; end if;
   -- anunțul unei săptămâni pleacă o singură dată, oricâte rulări ar fi
-  if exists (select 1 from public.notifications where kind = 'cupa' and url = '#/cupa?luni=' || v_luni) then return 0; end if;
-  select string_agg(c.loc || '. ' || s.name || ' · ' || coalesce(c.scor::text, '—'), E'\n' order by c.loc, s.name) into txt
+  if exists (select 1 from public.notifications where kind = 'cupa' and url = '#/standardul?luni=' || v_luni) then return 0; end if;
+  select string_agg(s.name || ' · ' || coalesce(c.scor::text, '—') || ' din 100', E'\n' order by s.name) into txt
     from public.cupa_saptamani c join public.spaces s on s.id = c.space_id where c.luni = v_luni;
   insert into public.notifications (user_id, kind, title, body, url)
-  select p.user_id, 'cupa', 'Magazinul săptămânii: ' || castig.name || ' · ' || castig.scor || ' din 100', txt, '#/cupa?luni=' || v_luni
-  from public.profiles p where p.active;
+  select p.user_id, 'cupa', case when m.scor is not null then 'Standardul Madame · ' || ms.name || ': ' || m.scor || ' din 100' else 'Standardul Madame · scorurile săptămânii' end, txt, '#/standardul?luni=' || v_luni
+  from public.profiles p left join public.cupa_saptamani m on m.luni = v_luni and m.space_id = public.locatia_omului(p.user_id) left join public.spaces ms on ms.id = m.space_id
+  where p.active;
   get diagnostics n = row_count; return n;
 end $$;
 revoke all on function public.cupa_inchide_saptamana(date) from public, anon, authenticated;
@@ -253,11 +254,11 @@ create or replace function public.cupa_anunta_luna(p_luna date)
 returns int language plpgsql security definer set search_path = public as $$
 declare l date := date_trunc('month', p_luna)::date; n int; txt text; primul text;
 begin
-  select string_agg(x.nume || ' · ' || x.scor, E'\n' order by x.scor desc), (array_agg(x.nume || ' · ' || x.scor || ' din 100' order by x.scor desc))[1] into txt, primul
+  select string_agg(x.nume || ' · ' || x.scor || ' din 100', E'\n' order by x.nume) into txt
     from (select s.name as nume, public.cupa_luna(s.id, l) as scor from public.spaces s where s.type = 'magazin') x where x.scor is not null;
-  if primul is null then return 0; end if;
+  if txt is null then return 0; end if;
   insert into public.notifications (user_id, kind, title, body, url)
-  select p.user_id, 'cupa', 'Magazinul lunii: ' || primul, txt, '#/cupa' from public.profiles p where p.active;
+  select p.user_id, 'cupa', 'Standardul Madame · scorurile lunii', txt, '#/standardul' from public.profiles p where p.active;
   get diagnostics n = row_count; return n;
 end $$;
 revoke all on function public.cupa_anunta_luna(date) from public, anon, authenticated;
