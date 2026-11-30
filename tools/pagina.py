@@ -24,6 +24,9 @@ try:
         _js = max(_re.findall(r'<script(?![^>]*src)[^>]*>(.*?)</script>', open('index.html', encoding='utf-8').read(), _re.S), key=len)
         with _tf.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as _f: _f.write(_js)
         _r = _sp.run(['node', '--check', _f.name], capture_output=True, text=True)
+        import collections as _co
+        _dub = [k for k, v in _co.Counter(_re.findall(r'^(?:async )?function (\w+)\(', _js, _re.M)).items() if v > 1]
+        if _dub: print('EROARE: funcții cu același nume (a doua o înlocuiește pe prima):', ', '.join(_dub)); raise SystemExit(1)
         print('Sintaxa scriptului: OK.' if _r.returncode == 0 else 'EROARE DE SINTAXĂ în scriptul paginii:\n' + _r.stderr[:800])
         if _r.returncode: raise SystemExit(1)
 except SystemExit: raise

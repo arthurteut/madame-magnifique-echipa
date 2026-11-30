@@ -2079,7 +2079,7 @@ const parolaHtml = (u, p) => `<div class="secret"><span>Comunică-i angajatului:
 
 function viewAdmin(params) {
   const tab = ['acces', 'cursuri', 'progres', 'proceduri', 'qr'].includes(params.tab) ? params.tab : 'utilizatori';
-  setTimeout(() => ({ acces: incarcaAcces, cursuri: () => incarcaCursuriAdmin(params), progres: incarcaProgres, proceduri: incarcaProceduriAdmin, qr: incarcaQR, utilizatori: incarcaUtilizatori })[tab](), 0);
+  setTimeout(() => ({ acces: incarcaAcces, cursuri: () => incarcaCursuriAdmin(params), progres: incarcaProgresAdmin, proceduri: incarcaProceduriAdmin, qr: incarcaQR, utilizatori: incarcaUtilizatori })[tab](), 0);
   return `
   <section class="band"><div class="wrap">
     <span class="eyebrow">Doar pentru administratori</span>
@@ -2895,7 +2895,7 @@ async function incarcaProceduriAdmin() {
 }
 
 // ---------- Admin → Progres ----------
-async function incarcaProgres() {
+async function incarcaProgresAdmin() {
   const box = document.getElementById('adminBody'); if (!box) return;
   let prof, curs, cr, lectii, intreb, prog, inc;
   try {
