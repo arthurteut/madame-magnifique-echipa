@@ -710,5 +710,6 @@ Reguli:
 - Fiecare cont primește o linie din P&L: prima dată e o propunere, apoi alegerea se ține minte în `pl_books.settings.conta_conturi`. Conturile noi sunt semnalate.
 - Variația stocurilor (711) se deduce din contul 121 și intră pe linia „Variația stocurilor (+/−)” din COGS. Importul verifică dacă totul se leagă cu 121.
 - La salvare, luna e înlocuită cu totul (după confirmare, dacă avea sume scrise de mână sau din Gesto) și devine blocată: căsuțele nu se mai scriu de mână. O corecție se face schimbând linia contului și salvând din nou. „Import Gesto” refuză o lună blocată.
+- Cursul EUR al lunii e media cursurilor de referință BCE pe zilele lucrătoare (citită din api.frankfurter.dev; bnr.ro nu poate fi citit dintr-o pagină web). Se salvează în `_curs` și e folosit la chiria acelei luni; dacă nu se poate citi, rămâne cursul din Setări.
 - Din statul de plată se salvează doar brutul și numărul de oameni pe loc de muncă. Nume, CNP, IBAN nu ajung în bază.
 - Conturile bifate „de lămurit” (din start: 628, 6588, 7015, 704, 707) apar în pagina lunii, ca să fie cerută fișa contului.

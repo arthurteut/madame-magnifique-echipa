@@ -3458,7 +3458,7 @@ function plCalc(d, s) {
   r.b2b_net = r.alte_net;
   r.b2b_costuri = v('b2b_transport') + v('b2b_ambalaje') + v('b2b_personal') * (1 + s.cam / 100) + v('b2b_comisioane');
   r.b2b_contrib = r.b2b_net - r.b2b_costuri;
-  r.chirie = v('chirie_eur') * s.curs;
+  r.chirie = v('chirie_eur') * (d._curs > 0 ? d._curs : s.curs);   // luna importată își ține cursul ei (media lunii)
   r.necontrolabile = suma('necontrolabile') - v('chirie_eur') + r.chirie;
   r.profit_op = r.profit_brut - r.munca - r.controlabile - r.necontrolabile;
   r.sub_linie = suma('sublinie');
@@ -3621,7 +3621,7 @@ function plTabLuna() {
     const [k, et, expl, unit = 'lei'] = l;
     if (k === '#') return `<h3 class="pl-sub">${esc(et)}</h3>`;
     if (k[0] === '=') {
-      const nota = k === '=cam' ? `salariile brute (cu B2B) × ${plIn(s.cam)}%` : k === '=chirie' ? `chiria în EUR × ${plIn(s.curs)} lei` : expl || '';
+      const nota = k === '=cam' ? `salariile brute (cu B2B) × ${plIn(s.cam)}%` : k === '=chirie' ? (d._curs > 0 ? `chiria în EUR × ${plIn(d._curs)} lei, cursul mediu al lunii` : `chiria în EUR × ${plIn(s.curs)} lei`) : expl || '';
       return `<div class="pl-linie auto"><span><b>${esc(et)}</b><small>${esc(nota)}</small></span><output data-pl-out="${k.slice(1)}"></output></div>`;
     }
     return `<div class="pl-linie"><label for="pl-${k}"><b>${esc(et)}</b>${expl ? `<small>${esc(expl)}</small>` : ''}</label>
@@ -4060,6 +4060,7 @@ function plContaWire() {
 }
 // Ce ajunge pe fiecare linie, cu conturile alese acum.
 function plContaLinii() {
+  const cl = (PLC.cursuri || {})[plYm()], curs = (cl && cl.curs) || plSetari(plCarte()).curs || 1;
   const c = plCarte(), s = plSetari(c), B = PLC.bal, d = plRandLuna(false).data || {}, L = {}, net = {};
   // Luna se face doar din fișiere: tot ce e în ea (de mână sau din Gesto) e înlocuit la salvare.
   const ale = new Set((d._conta || {}).chei || []), are = PL_INTRARI.some(k => !!Number(d[k]) && !ale.has(k));
@@ -4071,7 +4072,7 @@ function plContaLinii() {
     const venit = contaSect(k) === 'venituri' || B2B_INCASARI.includes(k);
     if (x.venit && venit) { net[k] = (net[k] || 0) + x.suma; continue; }
     let v = x.venit ? -x.suma : x.suma;                    // un venit pus pe o linie de cheltuială o micșorează
-    if (k === 'chirie_eur') v = v / (s.curs || 1);
+    if (k === 'chirie_eur') v = v / curs;
     if (k === 'salarii') salBal += x.suma;
     L[k] = (L[k] || 0) + v;
   }
@@ -4091,10 +4092,25 @@ function plContaLinii() {
     return { nume: l.nume, vanz: l.vanz, bonuri: l.bonuri, medie: l.bonuri ? r2(l.vanz / l.bonuri) : null, net: n ? r2(n) : null }; }) : null;
   if (PLC.stat && L.salarii !== undefined) L.salarii = PLC.stat.brut;
   for (const k in L) L[k] = r2(L[k]);
-  return { L, sarite: [], are, camBal: r2(camBal), salBal: r2(salBal), netMag: r2(netMag), parti: dep && netMag ? parti : null, tva, locRau, locatii };
+  return { L, sarite: [], are, camBal: r2(camBal), salBal: r2(salBal), netMag: r2(netMag), parti: dep && netMag ? parti : null, tva, locRau, locatii, curs, cursLuna: cl && cl.curs ? cl : null };
+}
+// Cursul lunii: media cursurilor de referință EUR/RON ale Băncii Centrale Europene pe zilele lucrătoare ale lunii.
+// bnr.ro nu poate fi citit dintr-o pagină web; referința BCE diferă de cea BNR la a treia–a patra zecimală.
+async function plCursLuna(ym) {
+  PLC.cursuri = PLC.cursuri || {};
+  if (PLC.cursuri[ym] !== undefined) return PLC.cursuri[ym];
+  try {
+    const [y, m] = ym.split('-').map(Number), ultima = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const r = await fetch(`https://api.frankfurter.dev/v1/${ym}-01..${ym}-${ultima}?base=EUR&symbols=RON`), j = r.ok ? await r.json() : null;
+    const v = j && j.rates ? Object.entries(j.rates).filter(([zi]) => zi.startsWith(ym)).map(([, x]) => Number(x.RON)).filter(x => x > 0) : [];
+    PLC.cursuri[ym] = v.length ? { curs: Math.round(v.reduce((t, x) => t + x, 0) / v.length * 1e6) / 1e6, zile: v.length } : null;
+  } catch (er) { console.warn('Cursul lunii:', er.message); PLC.cursuri[ym] = null; }
+  return PLC.cursuri[ym];
 }
 function plContaPreview() {
   const box = document.getElementById('plContaRez'), B = PLC.bal; if (!box || !B) return;
+  const ymC = plYm(), cl = (PLC.cursuri || {})[ymC];
+  if (cl === undefined) plCursLuna(ymC).then(() => { if (PLS.tab === 'conta' && plYm() === ymC) plContaPreview(); });
   const c = plCarte(), setari = c.settings || {}, s = plSetari(c), d = plRandLuna(false).data || {}, luna = `${LUNI_LUNG[PLS.m - 1]} ${c.year}`;
   if (!PLC.harta) { PLC.harta = {}; PLC.neclare = {};
     for (const x of B.conturi) { PLC.harta[x.cod] = (!setari.conta_v3 && x.cod === '707' ? null : (setari.conta_conturi || {})[x.cod]) || contaPropus(x.cod);
@@ -4128,20 +4144,22 @@ function plContaPreview() {
         <p class="calc-nota">La „Salarii brute” intră brutul din stat${difSal ? `; contul de salarii din balanță are ${lei(R.salBal)} lei (diferență ${lei(difSal)} lei)` : ''}.</p>` : ''}
       <h3 class="pl-sub">Ce ajunge în ${esc(luna)}</h3>
       <table class="pl-tabel"><tbody>${PL_SECT.flatMap(sec => plChei(sec.id).filter(k => R.L[k]).map(k => `<tr><td>${esc(PL_LINIE[k][1])}<small>${esc(sec.titlu)}</small></td><td class="nr">${lei(R.L[k])}${k === 'chirie_eur' ? ' EUR' : ''}</td></tr>`)).join('') || '<tr><td>Nimic: toate conturile sunt pe „nu intră”.</td><td></td></tr>'}</tbody></table>
-      <p class="calc-nota">${R.camBal ? `CAM în balanță: ${lei(R.camBal)} lei; P&L-ul îl calculează singur din salarii: ${lei(camCalc)} lei. ` : ''}${R.L.chirie_eur ? `Chiria e trecută în EUR la cursul ${plIn(s.curs)} din Setări. ` : ''}${R.sarite.length ? `${R.sarite.length} conturi nu intră, pentru că linia sau secțiunea lor e deja completată în lună (rândurile estompate).` : ''}</p>
+      <p class="calc-nota">${R.camBal ? `CAM în balanță: ${lei(R.camBal)} lei; P&L-ul îl calculează singur din salarii: ${lei(camCalc)} lei. ` : ''}${R.L.chirie_eur ? (R.cursLuna ? `Chiria e trecută în EUR la cursul mediu al lunii, ${plIn(Math.round(R.curs * 10000) / 10000)} lei (referința BCE, ${R.cursLuna.zile} zile). ` : `Cursul lunii nu s-a putut citi${cl === undefined ? ' încă' : ''}: chiria e trecută în EUR la cursul ${plIn(s.curs)} din Setări. `) : ''}${R.sarite.length ? `${R.sarite.length} conturi nu intră, pentru că linia sau secțiunea lor e deja completată în lună (rândurile estompate).` : ''}</p>
       <button class="btn" type="button" data-plc-pune>Pune în ${esc(luna)}</button>
     </div>`;
 }
 async function plContaPune() {
   const B = PLC.bal, c = plCarte(); if (!B || !PLC.harta) return;
+  await plCursLuna(plYm());   // dacă n-a apucat să vină, îl aștept: luna se salvează cu cursul ei
   const rand = plRandLuna(true), d = rand.data, R = plContaLinii(), vechi = (d._conta || {}).chei || [], chei = Object.keys(R.L);
   if (R.are && !confirm(`${LUNI_LUNG[PLS.m - 1][0].toUpperCase() + LUNI_LUNG[PLS.m - 1].slice(1)} are sume scrise de mână sau din Gesto. Le înlocuiesc cu cele din fișiere?`)) return;
   for (const k of PL_INTRARI) delete d[k];
-  delete d._gesto; delete d._tva; delete d._tva_b2b;
+  delete d._gesto; delete d._tva; delete d._tva_b2b; delete d._curs;
   for (const k of chei) if (R.L[k]) d[k] = R.L[k];
   if (R.tva !== null) d._tva = R.tva;
+  if (R.cursLuna) d._curs = R.curs; else delete d._curs;
   d._conta = { la: new Date().toISOString(), venituri: B.venituri, cheltuieli: B.cheltuieli, rezultat: B.rezultat, cam: R.camBal, blocat: true, chei: chei.filter(k => R.L[k]),
-    tva: R.tva, locatii: R.locRau ? null : R.locatii,
+    curs: R.cursLuna ? { curs: R.curs, zile: R.cursLuna.zile } : null, tva: R.tva, locatii: R.locRau ? null : R.locatii,
     dep: R.parti ? { parti: Object.fromEntries(Object.entries(R.parti).map(([k, v]) => [k, Math.round(v * 10000) / 10000])), reteta: r2(PLC.dep.cogs), vanz: r2(PLC.dep.vanz) } : null,
     neclare: B.conturi.filter(x => PLC.neclare[x.cod] && PLC.harta[x.cod] !== CONTA_NU).map(x => ({ cod: x.cod, den: x.den, suma: x.suma, linie: PLC.harta[x.cod] })),
     stat: PLC.stat ? { brut: PLC.stat.brut, oameni: PLC.stat.oameni, locuri: PLC.stat.locuri.map(l => ({ nume: l.nume, oameni: l.oameni, brut: l.brut })) } : null };
@@ -4160,6 +4178,7 @@ function plNotaConta(d) {
   return `<div class="pl-gesto"><b>Importat din contabilitate</b> (${cand}). Balanța lunii: venituri ${lei(g.venituri)} lei fără TVA, cheltuieli ${lei(g.cheltuieli)} lei${g.rezultat === null || g.rezultat === undefined ? '' : `, rezultat <b>${lei(g.rezultat)} lei</b>`}.${g.blocat ? ' <b>Luna e completată din fișiere și nu se scrie de mână</b>: o corecție se face în „Import contabilitate”, schimbând linia contului și salvând din nou.' : ''}
     ${g.dep ? `<br>Vânzările magazinelor sunt împărțite după Gesto: ${Object.entries(g.dep.parti).filter(([, v]) => v).map(([k, v]) => `${esc(PL_LINIE[k][1])} ${pc(v)}`).join(' · ')}. Cost de rețetă în Gesto: ${lei(g.dep.reteta)} lei.` : g.blocat ? '<br>Fără raportul pe departamente din Gesto: vânzările magazinelor sunt pe o singură linie.' : ''}
     ${g.locatii ? `<br>Încasări cu TVA din Gesto: ${g.locatii.map(l => `${esc(l.nume)} ${lei(l.vanz)} lei (${l.bonuri.toLocaleString('ro-RO')} bonuri${l.medie ? `, bon mediu ${plIn(l.medie)}` : ''})`).join(' · ')}. TVA real: ${plIn(g.tva)}%.` : ''}
+    ${g.curs ? `<br>Cursul lunii: ${plIn(Math.round(g.curs.curs * 10000) / 10000)} lei/EUR (media referinței BCE pe ${g.curs.zile} zile).` : ''}
     ${g.neclare && g.neclare.length ? `<br><b>De lămurit cu contabila</b> (cere fișa contului): ${g.neclare.map(x => `${esc(x.cod)} ${esc(x.den)}, ${lei(x.suma)} lei`).join('; ')}.` : ''}
     ${g.stat ? `<br>Salarii brute pe locuri de muncă: ${g.stat.locuri.map(l => `${esc(l.nume)} ${lei(l.brut)}`).join(' · ')}.` : ''}</div>`;
 }
