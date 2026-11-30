@@ -3919,6 +3919,9 @@ async function plImportPune() {
   const dep = PLI.dep, rand = plRandLuna(true), d = rand.data, vechi = (d._gesto || {}).chei || [];
   if (plAreDate(rand) && !d._gesto && ['bauturi', 'food', 'retail', 'laborator'].some(k => d[k]) && !confirm(`${LUNI_LUNG[PLS.m - 1]} are deja venituri scrise de mână. Le înlocuiesc cu cele din Gesto?`)) return;
   for (const k of vechi) delete d[k];
+  if (d._conta && !d._conta.tine_gesto) {   // vânzările și marfa vin de acum din Gesto: cele din balanță ies, ca să nu se adune de două ori
+    const ies = (d._conta.chei || []).filter(k => ['venituri', 'cogs'].includes(contaSect(k)) || B2B_INCASARI.includes(k));
+    for (const k of ies) delete d[k]; d._conta.chei = d._conta.chei.filter(k => !ies.includes(k)); d._conta.tine_gesto = true; }
   const chei = [], pune = (k, v) => { v = r2(v); if (!v) return; d[k] = r2((d[k] || 0) + v); if (!chei.includes(k)) chei.push(k); };
   const parti = { bauturi: 0, food: 0, retail: 0, altev: 0 };
   if (dep && dep.vanz > 0) for (const x of dep.dep) parti[x.linie] += x.vanz / dep.vanz; else parti.food = 1;
@@ -4079,7 +4082,7 @@ function plContaPreview() {
     <div class="calc-card" style="margin-top:16px"><span class="eyebrow">Balanța · ${esc(luna)}</span>
       <div class="pl-conta-sus"><div><small>Venituri, fără TVA</small><b>${lei(B.venituri)} lei</b></div><div><small>Cheltuieli</small><b>${lei(B.cheltuieli)} lei</b></div>
         ${B.rezultat === null ? '' : `<div><small>Rezultatul lunii în contabilitate</small><b class="${B.rezultat < 0 ? 'rau' : ''}">${lei(B.rezultat)} lei</b></div>`}</div>
-      ${d._gesto ? `<label class="pl-conta-gesto"><input type="checkbox" data-plc-gesto ${R.tine ? 'checked' : ''}> Luna are deja vânzările și marfa din Gesto: le păstrez pe acelea și iau din balanță doar munca și cheltuielile.</label>` : '<p class="calc-nota">Vânzările din balanță sunt fără TVA și neîmpărțite pe cafenea, patiserie și brutărie. Dacă imporți luna și din Gesto, împărțirea vine de acolo.</p>'}
+      ${d._gesto ? `<label class="pl-conta-gesto"><input type="checkbox" data-plc-gesto ${R.tine ? 'checked' : ''}> Luna are deja vânzările și marfa din Gesto: le păstrez pe acelea și iau din balanță doar munca și cheltuielile. Dacă debifezi, cifrele din Gesto se șterg din lună și rămân cele din balanță.</label>` : '<p class="calc-nota">Vânzările din balanță sunt fără TVA și neîmpărțite pe cafenea, patiserie și brutărie. Dacă imporți luna și din Gesto, împărțirea vine de acolo.</p>'}
       ${noi ? `<p class="calc-nota"><b>${noi} ${noi === 1 ? 'cont nou' : 'conturi noi'}</b> față de ce e ținut minte: linia lor e o propunere, verific-o.</p>` : ''}
       <div class="pl-conta-t"><table class="pl-tabel"><thead><tr><th>Cont</th><th>Suma lunii</th><th>Linia din P&amp;L</th><th title="Sumă care ascunde mai multe lucruri: ceri contabilei fișa contului">De lămurit</th></tr></thead><tbody>
         ${B.conturi.map(x => `<tr class="${nou(x) ? 'nou' : ''} ${R.sarite.includes(x) ? 'sarit' : ''}"><td><b>${esc(x.cod)}</b> ${esc(x.den)}${x.stoc ? `<small>rulaj ${lei(x.rulaj)} lei; ${x.suma < 0 ? 'a rămas producție în stoc' : x.suma > 0 ? 's-a vândut din stocul vechi' : 'fără variație'}</small>` : x.venit ? '<small>venit</small>' : ''}</td>
@@ -4099,6 +4102,7 @@ async function plContaPune() {
   const rand = plRandLuna(true), d = rand.data, R = plContaLinii(), vechi = (d._conta || {}).chei || [], chei = Object.keys(R.L);
   if (plAreDate(rand) && !d._conta && chei.some(k => d[k] && !((d._gesto || {}).chei || []).includes(k)) && !confirm(`${LUNI_LUNG[PLS.m - 1]} are deja sume scrise de mână pe liniile din balanță. Le înlocuiesc?`)) return;
   for (const k of vechi) delete d[k];
+  if (d._gesto && !R.tine) { for (const k of d._gesto.chei || []) delete d[k]; delete d._gesto; }   // altfel aceleași vânzări ar intra de două ori
   for (const k of chei) { if (R.L[k]) d[k] = R.L[k]; else delete d[k]; }
   if (!R.tine && chei.some(k => contaSect(k) === 'venituri' || B2B_INCASARI.includes(k))) { delete d._tva; delete d._tva_b2b; }
   d._conta = { la: new Date().toISOString(), venituri: B.venituri, cheltuieli: B.cheltuieli, rezultat: B.rezultat, cam: R.camBal, tine_gesto: R.tine, chei: chei.filter(k => R.L[k]),
