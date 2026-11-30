@@ -624,6 +624,17 @@ Rulează `supabase/migrations/0038_bilant_conducere.sql` (cere 0037).
 - **Pagina Bilanț** (*Echipa → Bilanț*, doar pentru conducere): pe fiecare locație, prezența, sarcinile
   zilei, cifrele față de aceeași zi de săptămâna trecută și problemele; se poate merge înapoi pe zile.
 
+## 37. Mai multe roluri pe același om (migrarea 0039)
+
+Rulează `supabase/migrations/0039_mai_multe_roluri.sql`.
+
+- Fiecare cont are un **rol principal** (cel de până acum) și oricâte **roluri în plus**, bifate din
+  *Admin → Utilizatori*, coloana „Roluri în plus”.
+- **Rolul principal** dă locul în organigramă: cine îi e șef, pe cine conduce, ce notificări de șef primește.
+- **Rolurile în plus** aduc responsabilitățile lor: procedurile, task-urile și fișele rolului, cursurile,
+  secțiunile din ghid și locațiile rolului. Pe pagina Tura apar fișele tuturor rolurilor omului.
+- Rolurile de conducere (admin, „vede tot”) nu se pot da ca rol în plus.
+
 ## Variabilele, pe scurt
 
 | Ce | Unde | Public? |
