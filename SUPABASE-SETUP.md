@@ -649,6 +649,8 @@ Rulează `supabase/migrations/0041_tablou_de_bord.sql` (cere 0037).
 - **Oameni**: în tură acum, lipsă, urmează azi. **Probleme și comenzi**: semnalări deschise, rânduri de
   comandă neconfirmate sau refuzate azi, livrările zilei.
 - Fără 0041, tabloul arată partea fiecăruia și scurtăturile, cu un mesaj în locul cifrelor.
+- **Mediile lunii** (rulează și `supabase/migrations/0042_tablou_medii_lunare.sql`): media zilnică a încasărilor și
+  valoarea medie pe bon, luna asta (până azi) față de toată luna trecută, pe total și pe fiecare magazin.
 
 ## Variabilele, pe scurt
 
