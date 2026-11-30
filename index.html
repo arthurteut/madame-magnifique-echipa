@@ -702,8 +702,24 @@
   }
   @media print { .meniu-lat, .bara-jos { display: none !important; } .cu-meniu { display: block; } }
   /* cu meniul în stânga, conținutul e mai îngust: tabloul echipei trece mai devreme pe două coloane */
-  @media (max-width: 1640px) { .cu-meniu .jt-grid { grid-template-columns: 1fr 1fr; } .cu-meniu .jt-obj { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); } .cu-meniu .jt-grid2 { grid-template-columns: 1fr 1fr; } .cu-meniu .jt-grid2 > :last-child { grid-column: 1 / -1; } }
-  @media (max-width: 1100px) { .cu-meniu .jt-obj { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 901px) and (max-width: 1640px) { .cu-meniu .jt-grid { grid-template-columns: 1fr 1fr; } .cu-meniu .jt-obj { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); } .cu-meniu .jt-grid2 { grid-template-columns: 1fr 1fr; } .cu-meniu .jt-grid2 > :last-child { grid-column: 1 / -1; } }
+  @media (min-width: 901px) and (max-width: 1100px) { .cu-meniu .jt-obj { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* Tabloul de bord */
+  .tb-h { font: 600 .72rem 'Montserrat', sans-serif; letter-spacing: .16em; text-transform: uppercase; margin: 26px 0 10px; color: var(--ink); } #tbBody > .tb-h:first-child { margin-top: 4px; }
+  .tb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .tb-t { display: block; background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--ink); padding: 16px 18px; text-decoration: none; color: inherit; min-width: 0; } a.tb-t:hover { border-color: var(--ink); }
+  .tb-t b { display: block; font: 500 2rem/1.1 'Montserrat', sans-serif; margin: 8px 0 6px; } .tb-t small { display: block; color: var(--muted); font-size: .84rem; line-height: 1.35; }
+  .tb-t.rosu { border-top-color: #8f2f2a; } .tb-t.rosu b { color: #8f2f2a; } .tb-t.atent { border-top-color: var(--gold); }
+  .tb-eu { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 4px; }
+  .tb-tura { display: block; text-decoration: none; color: inherit; border-left: 4px solid var(--ink); } .tb-tura b { display: block; font: 500 1.7rem/1.15 'Montserrat', sans-serif; margin: 6px 0 2px; } .tb-tura b.mic { display: inline; font-size: .95rem; margin: 0; }
+  .tb-tura span { display: block; margin-top: 2px; } .tb-tura em { display: block; margin-top: 10px; font-style: normal; font: 600 .66rem 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+  .tb-graf { margin-top: 12px; } .tb-bare { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; align-items: end; height: 190px; margin-top: 12px; }
+  .tb-bara { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; padding: 0 4px; outline: none; }
+  .tb-bara i { display: block; width: min(100%, 56px); min-height: 2px; background: #b9b4aa; border-radius: 4px 4px 0 0; } .tb-bara.azi i { background: var(--ink); } .tb-bara:hover i, .tb-bara:focus i { background: #5b4a2a; }
+  .tb-bara small { margin-top: 6px; font-size: .74rem; color: var(--muted); white-space: nowrap; } .tb-val { font: 500 .72rem 'Montserrat', sans-serif; color: var(--ink); margin-bottom: 4px; white-space: nowrap; }
+  .tb-tip { display: none; position: absolute; bottom: calc(100% - 8px); left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; font-size: .78rem; padding: 6px 9px; white-space: nowrap; z-index: 3; pointer-events: none; }
+  .tb-bara:hover .tb-tip, .tb-bara:focus .tb-tip { display: block; } .tb-bara:first-child .tb-tip { left: 0; transform: none; } .tb-bara:last-child .tb-tip { left: auto; right: 0; transform: none; }
+  .tb-scurt { display: flex; gap: 8px; flex-wrap: wrap; } .tb-tab td:not(:first-child), .tb-tab th:not(:first-child) { text-align: right; white-space: nowrap; }
   .act-sus { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin: 14px 0; } .act-loc { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
   .act-l { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line); } .act-l li { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--line); }
   .act-l time { font: 500 .9rem 'Montserrat', sans-serif; color: var(--muted); } .act-l small { display: block; color: var(--muted); font-size: .82rem; } .act-l .go { text-decoration: none; }
@@ -1256,6 +1272,45 @@
   .nota-rand button { padding: 12px 0; border: 1px solid var(--stone); background: #fff; font: 500 .95rem/1 'Montserrat', sans-serif; color: var(--ink-soft); }
   .nota-rand button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
   @media (max-width: 420px) { .nota-rand { grid-template-columns: repeat(4, minmax(0, 1fr)); } .bn-rand { padding: 12px 14px; } }
+
+  /* ---------- Telefon: totul mai strâns, conținutul mai sus ---------- */
+  #cautaBtn { display: none; }
+  .bara-jos svg { width: 22px; height: 22px; }
+  @media (max-width: 700px) {
+    :root { --gutter: 14px; }
+    html { font-size: 15px; }
+    header.top .bar { flex-wrap: nowrap; height: 50px; padding-top: 0; padding-bottom: 0; gap: 2px; }
+    .bar .logo { height: 25px; margin-right: auto; }
+    #cautaBtn { display: inline-flex; } #menuBtn { margin-left: 0; }
+    .search-top { display: none; }
+    header.top.cauta .search-top { display: flex; position: absolute; left: 0; right: 0; top: 50px; z-index: 6; margin: 0; padding: 8px 14px; background: #fff; border-bottom: 1px solid var(--line); flex-basis: auto; }
+    .bar nav { top: 50px; } .bar nav a { padding: 12px 0; }
+    .band { padding: 12px 0 11px; } .band .eyebrow { font-size: .56rem; letter-spacing: .16em; } .band h1 { font-size: 1.35rem; margin: 2px 0 0; } .band .sub { display: none; }
+    .band-grid .sub { display: block; font-size: .92rem; margin-top: 6px; } .band-photo { max-height: 150px; }
+    section.block { padding-top: 14px; padding-bottom: 26px; }
+    .btn { padding: 11px 16px; font-size: .7rem; letter-spacing: .12em; } .btn.sm { padding: 8px 11px; font-size: .64rem; letter-spacing: .1em; }
+    .field { padding: 10px 12px; font-size: 16px; }
+    .section-title { font-size: 1.05rem; margin: 0 0 10px; } h2.section-title[style] { margin-top: 22px !important; }
+    .tura-card { padding: 14px 15px; border-left-width: 3px; } .tura-card h2 { font-size: 1.15rem; margin: 4px 0 10px; } .tura-card .btn { width: 100%; }
+    .calc-card, .pan-card, .ag-grup, .om-card, .std-grup, .cmd { padding: 13px 14px; } .calc-act { margin-top: 10px; gap: 6px; }
+    .eyebrow { font-size: .6rem; letter-spacing: .14em; }
+    .pan-sus { grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px; } .pan-sus > div { padding: 10px 12px; } .pan-sus b { font-size: 1.25rem; } .pan-sus small { font-size: .72rem; }
+    .pan-grid { gap: 10px; } .pan-card h3 { font-size: 1.1rem; } .pan-3 b { font-size: 1rem; } .pan-mare { font-size: 1.3rem; }
+    .om-card h3, .tura-ag h3 { font-size: 1.02rem; } .om-banda a { min-height: 58px; }
+    .ag-r { gap: 8px; padding: 9px 0; } .ag-t b { font-size: .96rem; } .ag-b input { width: 22px; height: 22px; }
+    .joc-tablou { padding: 14px; margin-bottom: 16px; } .jt-grid, .jt-grid2 { grid-template-columns: 1fr !important; gap: 10px; } .jt-grid > div, .jt-card { padding: 12px 14px; min-width: 0; } .jt-obj { grid-template-columns: 1fr 1fr !important; grid-column: auto !important; }
+    .or-sus { gap: 6px; } .or-cauta { max-width: none; flex: 1 1 140px; } .or-tab td { min-width: 86px; } .or-tab tbody th { min-width: 108px; max-width: 120px; padding: 5px 7px; } .or-leg-st { margin-left: 0; }
+    .act-sus { margin: 8px 0; } .act-l li { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px; padding: 9px 0; }
+    .prez-in { padding: 22px 16px 90px; } .prez h1 { font-size: 1.6rem; }
+    .tbl { font-size: .86rem; } .tbl th, .tbl td { padding: 8px 8px; }
+    .tb-grid { grid-template-columns: 1fr 1fr; gap: 6px; } .tb-t { padding: 10px 12px; } .tb-t b { font-size: 1.3rem; margin: 4px 0 3px; } .tb-t small { font-size: .72rem; } .tb-h { margin: 18px 0 8px; font-size: .64rem; }
+    .tb-eu { grid-template-columns: 1fr; gap: 6px; } .tb-tura b { font-size: 1.35rem; } .tb-bare { height: 130px; } .tb-val { font-size: .56rem; } .tb-bara { padding: 0 1px; } .tb-bara small { font-size: .6rem; } .tb-scurt { gap: 6px; }
+    footer .wrap { gap: 8px; font-size: .74rem; } footer .logo { display: none; }
+    .bara-jos a, .bara-jos button { min-height: 54px; gap: 3px; font-size: .56rem; letter-spacing: .06em; position: relative; }
+    .bara-jos .tab-nr { position: absolute; top: 5px; left: calc(50% + 6px); margin: 0; }
+    body.are-bara-jos { padding-bottom: 0; } body.are-bara-jos footer { padding-bottom: 72px; }
+    .block > .wrap.tura > :first-child { margin-top: 0; }
+  }
 </style>
 </head>
 <body>
@@ -1287,6 +1342,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input type="search" id="topSearch" placeholder="Caută: casă, torturi, HACCP…" aria-label="Caută în ghid">
       </div>
+      <button class="icon-btn" id="cautaBtn" aria-label="Caută" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
       <button class="icon-btn" id="menuBtn" aria-label="Meniu" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
@@ -1341,15 +1399,14 @@ function showApp() {
       : a.dataset.nav === 'cursuri' ? !poateAcademia() : !poate(a.dataset.nav);
   });
   document.getElementById('topSearchBox').hidden = doarBrutar();
-  document.querySelector('.bar .logo').setAttribute('href', doarBrutar() ? '#/cursuri' : '#/');
+  document.querySelector('.bar .logo').setAttribute('href', doarBrutar() ? '#/cursuri' : '#/tablou');
   document.getElementById('lock').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('userChip').innerHTML = `<b>${esc(ME.full_name)}</b> · ${esc((ME.roluri || [ME.role_code]).join(' · '))}`;
   // Cine lucrează pe ture deschide aplicația direct pe „Tura”.
   // Responsabilul de locație deschide pe panoul echipei (ca GM); restul celor pe ture, pe „Tura”.
   if (!location.hash.replace(/^#\/?/, '')) {
-    if (ME.role_code === 'RL' && vedeEchipa()) history.replaceState(null, '', '#/echipa');
-    else if (areTura()) history.replaceState(null, '', '#/tura');
+    if (!doarBrutar()) history.replaceState(null, '', '#/tablou');   // prima pagină: tabloul de bord
   }
   route();
   pornesteNotificari().catch(e => console.warn('notificări:', e));
@@ -1576,6 +1633,7 @@ function route() {
   else if (a === 'livrari') { html = viewLivrari(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'zi') { html = viewZi(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'standarde') { html = viewStandarde(params); nav = areTura() ? 'tura' : 'echipa'; }
+  else if (a === 'tablou' && ME && !doarBrutar()) { html = viewTablou(params); nav = 'tablou'; }
   else if (a === 'bilant' && ME && ME.vedeTot) { html = viewBilant(params); nav = 'echipa'; }
   else if (a === 'orarul-meu') { html = viewOrarulMeu(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'orar' && ORAR_SEF) { html = viewOrar(params); nav = 'echipa'; }
@@ -1595,9 +1653,10 @@ function route() {
   $('#view').innerHTML = cuMeniu ? `<div class="cu-meniu">${meniuLat(a, b, params)}<div class="meniu-cont">${html}</div>${baraJos(a, params)}</div>` : html;
   document.body.classList.toggle('are-bara-jos', !!cuMeniu);
   if (cuMeniu) puneDeConfirmat(DE_CONFIRMAT);
-  const sus = ['tura', 'echipa', 'proceduri', 'ghid'].includes(nav) ? 'home' : nav;
+  const sus = ['tura', 'echipa', 'proceduri', 'ghid', 'tablou'].includes(nav) ? (nav === 'tablou' ? '' : 'home') : nav;
   document.querySelectorAll('[data-nav]').forEach(x => x.classList.toggle('on', x.dataset.nav === sus));
   $('#nav').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded', 'false');
+  document.querySelector('header.top').classList.remove('cauta'); $('#cautaBtn').setAttribute('aria-expanded', 'false');
   closeResults();
   wireView();
   animateView();
@@ -1605,6 +1664,7 @@ function route() {
   const open = params.deschide && document.getElementById('proc-' + params.deschide);
   if (open) { open.open = true; setTimeout(() => open.scrollIntoView({ block: 'start' }), 30); }
 }
+$('#cautaBtn').addEventListener('click', () => { const h = document.querySelector('header.top'), d = h.classList.toggle('cauta'); $('#cautaBtn').setAttribute('aria-expanded', d); if (d) $('#topSearch').focus(); });
 $('#menuBtn').addEventListener('click', () => {
   const n = $('#nav'); n.classList.toggle('open');
   $('#menuBtn').setAttribute('aria-expanded', n.classList.contains('open'));
@@ -1613,7 +1673,7 @@ $('#menuBtn').addEventListener('click', () => {
 // ---------- Meniul din stânga și locația în care lucrezi ----------
 // Sus rămân Magazine, Roluri, Academia, P&L. Alegi un magazin (sau laborator) și lucrezi în el: Tura, Echipa,
 // comenzile și celelalte se deschid din meniul din stânga. Pe telefon, cele mai folosite stau într-o bară jos.
-const MENIU_PAGINI = new Set(['tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
+const MENIU_PAGINI = new Set(['tablou', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
 function locCurenta() {
   const L = locatiiOperative(); let ales = ''; try { ales = localStorage.getItem('mm-loc') || ''; } catch (e) {}
   return (L.find(x => x.id === ales) || L.find(x => x.tip === 'magazin') || L[0] || {}).id || '';
@@ -1621,7 +1681,7 @@ function locCurenta() {
 function puneLoc(id) { try { for (const k of ['mm-loc', 'mm-loc-zi', 'mm-loc-ag', 'mm-loc-ac', 'mm-loc-cmd', 'mm-loc-std', 'mm-loc-semn']) localStorage.setItem(k, id); } catch (e) {} }
 function meniuLegaturi(a, params) {
   const loc = locCurenta(), q = loc ? '?s=' + enc(loc) : '', tab = params.tab || '', multe = locatiiOperative().length > 1;
-  const G = [];
+  const G = [['', [['Tabloul de bord', '#/tablou', a === 'tablou']]]];
   const azi = []; if (areTura()) azi.push(['Tura', '#/tura', a === 'tura' || a === 'pontaj' || a === 'fisa'], ['Orarul meu', '#/orarul-meu', a === 'orarul-meu']);
   if (AGENDA_AM || ME.vedeTot) azi.push(['Agenda', '#/agenda' + q, a === 'agenda']);
   if (loc) azi.push([(SP[loc] || {}).tip === 'productie' ? 'Stocul de azi' : 'Încasări și nota zilei', '#/zi' + q, a === 'zi']);
@@ -1646,15 +1706,20 @@ function meniuLat(a, b, params) {
   return `<aside class="meniu-lat" id="meniuLat"><div class="meniu-sus"><span class="eyebrow">${loc ? 'Lucrezi în' : 'Meniu'}</span>
       ${L.length > 1 ? `<select class="field" id="meniuLoc" aria-label="Locația în care lucrezi">${L.map(x => `<option value="${esc(x.id)}" ${x.id === loc ? 'selected' : ''}>${esc(numeLoc(x.id))}</option>`).join('')}</select>` : loc ? `<b>${esc(numeLoc(loc))}</b>` : ''}
       <button class="btn ghost sm meniu-inchide" type="button" data-meniu-inchide>Închide</button></div>
-    ${G.map(([t, l]) => `<div class="meniu-g"><span class="eyebrow">${esc(t)}</span>${l.map(([et, h, on, fel]) => `<a href="${h}" class="${on ? 'on' : ''}">${esc(et)}${fel === 'mesaje' ? '<i class="tab-nr" data-de-confirmat hidden></i>' : ''}</a>`).join('')}</div>`).join('')}</aside>`;
+    ${G.map(([t, l]) => `<div class="meniu-g">${t ? `<span class="eyebrow">${esc(t)}</span>` : ''}${l.map(([et, h, on, fel]) => `<a href="${h}" class="${on ? 'on' : ''}">${esc(et)}${fel === 'mesaje' ? '<i class="tab-nr" data-de-confirmat hidden></i>' : ''}</a>`).join('')}</div>`).join('')}</aside>`;
 }
+const PICTO = {
+  acasa: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>', tura: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  echipa: '<circle cx="9" cy="9" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.700 6 6"/><circle cx="17" cy="8" r="2.4"/><path d="M16 14c2.800 0 5 2.200 5 5"/>',
+  comenzi: '<rect x="5" y="4" width="14" height="17" rx="1"/><path d="M9 4V2.500h6V4M8.500 10h7M8.500 14h7M8.500 18h4"/>',
+  mesaje: '<path d="M4 5h16v11H9l-5 4z"/>', mult: '<circle cx="5" cy="12" r="1.600"/><circle cx="12" cy="12" r="1.600"/><circle cx="19" cy="12" r="1.600"/>',
+};
+const picto = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PICTO[k]}</svg>`;
 function baraJos(a, params) {
-  const b = areTura() ? [['Tura', '#/tura', a === 'tura'], ['Orar', '#/orarul-meu', a === 'orarul-meu']]
-    : vedeEchipa() ? [['Echipa', '#/echipa', a === 'echipa'], ME.vedeTot ? ['Bilanț', '#/bilant', a === 'bilant'] : ['Orar', ORAR_SEF ? '#/orar' : '#/echipa?tab=program', a === 'orar']]
-    : [['Contacte', '#/contacte', a === 'contacte'], ['Puncte', '#/progres', a === 'progres']];
-  b.push(['Comenzi', '#/comenzi', a === 'comenzi'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']);
-  return `<nav class="bara-jos" aria-label="Meniu rapid">${b.map(([et, h, on, fel]) => `<a href="${h}" class="${on ? 'on' : ''}">${esc(et)}${fel === 'mesaje' ? '<i class="tab-nr" data-de-confirmat hidden></i>' : ''}</a>`).join('')}
-    <button type="button" data-meniu-deschide>Mai mult</button></nav>`;
+  const b = [['Acasă', '#/tablou', a === 'tablou', 'acasa'], areTura() ? ['Tura', '#/tura', a === 'tura' || a === 'orarul-meu', 'tura'] : ['Echipa', '#/echipa', a === 'echipa' || a === 'orar', 'echipa'],
+    ['Comenzi', '#/comenzi', a === 'comenzi', 'comenzi'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']];
+  return `<nav class="bara-jos" aria-label="Meniu rapid">${b.map(([et, h, on, k]) => `<a href="${h}" class="${on ? 'on' : ''}">${picto(k)}<span>${esc(et)}</span>${k === 'mesaje' ? '<i class="tab-nr" data-de-confirmat hidden></i>' : ''}</a>`).join('')}
+    <button type="button" data-meniu-deschide>${picto('mult')}<span>Mai mult</span></button></nav>`;
 }
 document.addEventListener('click', e => {
   if (e.target.closest('[data-meniu-deschide]')) { const m = document.getElementById('meniuLat'); if (m) { m.classList.add('deschis'); document.body.style.overflow = 'hidden'; } }
@@ -5646,6 +5711,67 @@ function ctLocatii(tel) {
         <div class="ct-d">${c.telefon ? `<a class="btn sm" href="tel:${esc(tel(c.telefon))}">${esc(c.telefon)}</a>` : '<small class="muted">fără telefon</small>'}</div></li>`).join('')}</ul>
       <p class="mic" style="margin:8px 0 0"><a href="#/s/${enc(s.id)}">Pagina locației</a></p></div>`; }).join('');
 }
+// ---------- Tabloul de bord, prima pagină (migrarea 0041) ----------
+// Șefii: vânzări, oameni, probleme și comenzi (conducerea pe toate locațiile, responsabilul pe a lui).
+// Ceilalți: tura de azi, următoarele ture și ce au de făcut.
+function viewTablou(params) {
+  setTimeout(() => incarcaTablou(params), 0);
+  return `<section class="band tura-band"><div class="wrap lat">
+      <span class="eyebrow">${esc(ME.full_name)} · ${esc((ME.roluri || [ME.role_code]).join(' · '))}</span><h1>Tabloul de bord</h1>
+      <p class="sub">Ce se întâmplă azi, dintr-o privire.</p>
+    </div></section>
+    <section class="block"><div class="wrap tura lat"><div id="tbBody"><p class="muted">Se încarcă…</p></div></div></section>`;
+}
+const tbTile = (titlu, mare, mic, o = {}) => `<${o.h ? `a href="${o.h}"` : 'div'} class="tb-t ${o.cls || ''}"><span class="eyebrow">${titlu}</span><b>${mare}</b><small>${mic || '&nbsp;'}</small></${o.h ? 'a' : 'div'}>`;
+async function incarcaTablou(params) {
+  const box = document.getElementById('tbBody'); if (!box) return;
+  const sef = vedeEchipa(), loc = locCurenta();
+  const [om, tb] = await Promise.all([areTura() ? SB.rpc('orarul_meu').then(r => (r.error ? null : r.data), () => null) : null,
+    sef ? SB.rpc('tablou_bord', { p_space: ME.vedeTot ? null : loc || null }).then(r => r, () => ({ error: { message: '' } })) : null]);
+  if (!document.getElementById('tbBody')) return;
+  let h = '';
+  // partea fiecărui om: tura de azi și ce urmează
+  if (om) { const azi = om.ture.filter(t => t.zi === om.azi), urm = om.ture.filter(t => t.zi > om.azi).slice(0, 3);
+    h += `<div class="tb-eu"><a class="calc-card tb-tura" href="#/tura"><span class="eyebrow">Tura mea de azi</span>${azi.length ? azi.map(t => `<b>${t.starts}–${t.ends}</b><span>${esc(t.loc)}${t.opens ? ' · deschizi' : ''}${t.closes ? ' · închizi' : ''}</span>${t.colegi.length ? `<small class="muted">Cu: ${t.colegi.map(c => esc(c.nume)).join(', ')}</small>` : ''}`).join('') : '<b>Liber</b><span class="muted">Nu ești în orar azi.</span>'}
+        <em>Clock-in și fișele zilei →</em></a>
+      <a class="calc-card tb-tura" href="#/orarul-meu"><span class="eyebrow">Urmează</span>${urm.length ? urm.map(t => `<span><b class="mic">${t.zi === plusZile(om.azi, 1) ? 'Mâine' : ziScurta(t.zi)}</b> ${t.starts}–${t.ends} · ${esc(t.loc)}</span>`).join('') : '<span class="muted">Nicio tură pusă în următoarele două săptămâni.</span>'}<em>Tot orarul →</em></a></div>`; }
+  if (sef && tb && !tb.error) { const d = tb.data, L = d.locatii, mag = L.filter(l => l.tip === 'magazin'), suma = (k, c) => mag.reduce((n, l) => n + (l[k] ? Number(l[k][c]) : 0), 0), scrise = k => mag.filter(l => l[k]).length;
+    const azi = suma('incasari', 'incasari'), ieri = suma('incasari_ieri', 'incasari'), bon = suma('incasari', 'bonuri'), bonIeri = suma('incasari_ieri', 'bonuri');
+    // comparația se face doar între magazinele care au cifre în ambele zile
+    const fata = (k, kv, c) => { const per = mag.filter(l => l[k] && l[kv]); if (!per.length) return ''; const a = per.reduce((n, l) => n + Number(l[k][c]), 0), b = per.reduce((n, l) => n + Number(l[kv][c]), 0); return panFata(a, b); };
+    const inTura = L.reduce((n, l) => n + l.in_tura.length, 0), lipsa = L.reduce((n, l) => n + l.lipsesc.length, 0), urmeaza = L.reduce((n, l) => n + l.urmeaza.length, 0);
+    const semn = L.reduce((n, l) => n + l.semnalari.deschise, 0), urg = L.reduce((n, l) => n + l.semnalari.urgente, 0);
+    const deConf = L.reduce((n, l) => n + l.comenzi.de_confirmat, 0) + (d.b2b_de_confirmat || 0), refuz = L.reduce((n, l) => n + l.comenzi.refuzate, 0);
+    const liv = L.reduce((o, l) => ({ t: o.t + l.livrari.toate, g: o.g + l.livrari.livrate, p: o.p + l.livrari.probleme }), { t: 0, g: 0, p: 0 });
+    const Z = d.zile, max = Math.max(1, ...Z.map(z => Number(z.incasari) || 0));
+    h += `<h2 class="tb-h">Vânzări${ME.vedeTot ? '' : ' · ' + esc(numeLoc(loc))}</h2><div class="tb-grid">
+        ${tbTile('Încasări azi', scrise('incasari') ? panLei(azi) : '—', scrise('incasari') ? `${scrise('incasari') < mag.length ? `${scrise('incasari')} din ${mag.length} magazine · ` : ''}față de săptămâna trecută ${fata('incasari', 'incasari_sapt', 'incasari') || '—'}` : 'încă nescrise', { h: '#/zi' })}
+        ${tbTile('Încasări ieri', scrise('incasari_ieri') ? panLei(ieri) : '—', scrise('incasari_ieri') ? `${scrise('incasari_ieri') < mag.length ? `${scrise('incasari_ieri')} din ${mag.length} magazine · ` : ''}față de săptămâna trecută ${fata('incasari_ieri', 'incasari_ieri_sapt', 'incasari') || '—'}` : 'nescrise', { cls: scrise('incasari_ieri') < mag.length ? 'atent' : '' })}
+        ${tbTile('Bonuri', scrise('incasari') ? bon.toLocaleString('ro-RO') : scrise('incasari_ieri') ? bonIeri.toLocaleString('ro-RO') : '—', scrise('incasari') ? 'azi' : scrise('incasari_ieri') ? 'ieri' : '')}
+        ${tbTile('Media bonului', scrise('incasari') && bon ? plIn(Math.round(azi / bon * 100) / 100) + ' lei' : scrise('incasari_ieri') && bonIeri ? plIn(Math.round(ieri / bonIeri * 100) / 100) + ' lei' : '—', scrise('incasari') ? 'azi' : scrise('incasari_ieri') ? 'ieri' : '')}</div>
+      <div class="calc-card tb-graf"><span class="eyebrow">Încasări, ultimele 7 zile</span>
+        <div class="tb-bare" role="img" aria-label="Încasările pe ultimele 7 zile">${Z.map(z => { const v = Number(z.incasari) || 0; return `<div class="tb-bara ${z.zi === d.azi ? 'azi' : ''}" tabindex="0"><span class="tb-val">${v ? panLei(v) : '—'}</span>
+          <i style="height:${Math.round(v / max * 100)}%"></i><small>${z.zi === d.azi ? 'azi' : ziScurta(z.zi)}</small>
+          <span class="tb-tip">${ziScurta(z.zi)} · ${v ? `${panLei(v)}, ${Number(z.bonuri).toLocaleString('ro-RO')} bonuri${mag.length > 1 ? ` · ${z.magazine} din ${mag.length} magazine` : ''}` : 'nescris'}</span></div>`; }).join('')}</div></div>
+      <h2 class="tb-h">Oameni</h2><div class="tb-grid">
+        ${tbTile('În tură acum', inTura, L.filter(l => l.in_tura.length).map(l => `${esc(l.nume)} ${l.in_tura.length}`).join(' · ') || 'nimeni', { h: ORAR_SEF ? '#/orar?acum=1' : '#/echipa?tab=azi' })}
+        ${tbTile('Lipsesc', lipsa, L.flatMap(l => l.lipsesc.map(x => `${esc(x)}`)).slice(0, 4).join(', ') || 'toți cei programați au venit', { cls: lipsa ? 'rosu' : '', h: ORAR_SEF ? '#/orar?acum=1' : '#/echipa?tab=azi' })}
+        ${tbTile('Urmează azi', urmeaza, L.flatMap(l => l.urmeaza).slice(0, 4).map(esc).join(', ') || '&nbsp;')}</div>
+      <h2 class="tb-h">Probleme și comenzi</h2><div class="tb-grid">
+        ${tbTile('Semnalări deschise', semn, urg ? `${urg} urgente` : semn ? 'niciuna urgentă' : 'nimic deschis', { cls: urg ? 'rosu' : '', h: '#/semnalari' })}
+        ${tbTile('Comenzi de confirmat', deConf, `rânduri la care secțiile nu au răspuns${d.b2b_de_confirmat ? ` · ${d.b2b_de_confirmat} B2B` : ''}`, { cls: deConf ? 'atent' : '', h: '#/comenzi' })}
+        ${tbTile('Refuzate azi', refuz, refuz ? 'rânduri de comandă refuzate de secții' : 'niciuna', { cls: refuz ? 'rosu' : '', h: '#/comenzi' })}
+        ${tbTile('Livrările de azi', liv.t ? `${liv.g} din ${liv.t}` : '—', liv.p ? `${liv.p} cu probleme` : liv.t ? 'livrate' : 'nimic de livrat', { cls: liv.p ? 'rosu' : '', h: '#/livrari' })}</div>
+      ${L.length > 1 ? `<h2 class="tb-h">Pe locații</h2><div class="tbl-wrap"><table class="tbl tb-tab"><thead><tr><th>Locația</th><th>Încasări azi</th><th>Ieri</th><th>Bonuri</th><th>În tură</th><th>Lipsesc</th><th>Semnalări</th><th>De confirmat</th></tr></thead><tbody>
+        ${L.map(l => `<tr><td><a href="#/s/${enc(l.id)}">${esc(l.nume)}</a></td><td>${l.incasari ? panLei(l.incasari.incasari) : l.tip === 'magazin' ? '<span class="muted">nescris</span>' : ''}</td><td>${l.incasari_ieri ? panLei(l.incasari_ieri.incasari) : l.tip === 'magazin' ? '<span class="pan-rosu">nescris</span>' : ''}</td>
+          <td>${l.incasari ? l.incasari.bonuri : ''}</td><td>${l.in_tura.length}</td><td class="${l.lipsesc.length ? 'pan-rosu' : ''}">${l.lipsesc.length || ''}</td><td class="${l.semnalari.urgente ? 'pan-rosu' : ''}">${l.semnalari.deschise || ''}</td><td>${l.comenzi.de_confirmat || ''}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      <p class="muted mic" style="margin-top:12px">Ora ${d.acum}. ${ME.vedeTot ? 'Toate locațiile.' : `Doar ${esc(numeLoc(loc))}; schimbi locația din meniu.`} Detalii: <a href="#/echipa">Echipa</a>${ME.vedeTot ? ' · <a href="#/bilant">Bilanțul zilei</a>' : ''}.</p>`;
+  } else if (sef && tb && tb.error) h += `<p class="err">${/PGRST20|42883|schema cache|does not exist/i.test((tb.error.code || '') + ' ' + (tb.error.message || '')) ? 'Cifrele apar după ce rulezi în Supabase migrarea 0041_tablou_de_bord.sql.' : esc(tb.error.message || 'Cifrele nu s-au putut încărca.')}</p>`;
+  // scurtături, pentru toată lumea
+  h += `<h2 class="tb-h">Mergi direct la</h2><div class="tb-scurt">${[['Comenzi', '#/comenzi'], ['Livrări', '#/livrari'], ['Standarde', '#/standarde'], ['Semnalează o problemă', '#/semnalari?nou=1' + (loc ? '&s=' + enc(loc) : '')], ['Mesaje', '#/mesaje'], ['Contacte', '#/contacte'], ['Magazine', '#/'], ['Academia', '#/cursuri']]
+    .filter(([, x]) => x !== '#/cursuri' || poateAcademia()).map(([t, x]) => `<a class="btn ghost sm" href="${x}">${t}</a>`).join('')}</div>`;
+  box.innerHTML = h;
+}
 // ---------- Bilanțul zilei, pentru conducere (migrarea 0038) ----------
 // Pe fiecare locație: prezența, sarcinile, cifrele și problemele zilei. Același conținut pleacă la 10:00 și la 21:30.
 function viewBilant(params) {
@@ -5695,7 +5821,7 @@ async function turaOrar() {
   const r = await SB.rpc('orarul_meu').then(x => x, () => ({ error: true })); const box = document.getElementById('turaOrar'); if (!box || r.error) return;
   const d = r.data, T = d.ture, zi7 = [...Array(7).keys()].map(i => plusZile(d.azi, i));
   document.querySelectorAll('[data-ture-vechi]').forEach(x => x.remove());   // lista veche, înlocuită de cardul de sus
-  box.innerHTML = `<div class="calc-card om-card"><div class="tura-ag-sus"><div><span class="eyebrow">Orarul meu</span><h3>${T.length ? `${T.filter(t => zi7.includes(t.zi)).length} ture în următoarele 7 zile` : 'Nicio tură pusă încă'}</h3></div>
+  box.innerHTML = `<div class="calc-card om-card"><div class="tura-ag-sus"><div><span class="eyebrow">Orarul meu</span><h3>${T.length ? (n => n ? `${n === 1 ? 'O tură' : n + ' ture'} în următoarele 7 zile` : 'Liber în următoarele 7 zile')(T.filter(t => zi7.includes(t.zi)).length) : 'Nicio tură pusă încă'}</h3></div>
       <a class="btn ghost sm" href="#/orarul-meu">Tot orarul</a></div>
     <div class="om-banda">${zi7.map(z => { const ts = T.filter(t => t.zi === z); return `<a href="#/orarul-meu" class="${z === d.azi ? 'azi' : ''} ${ts.length ? 'are' : ''}"><small>${z === d.azi ? 'azi' : ziScurta(z)}</small>${ts.length ? ts.map(t => `<b>${t.starts}</b><span>${esc(t.loc)}</span>`).join('') : '<i>liber</i>'}</a>`; }).join('')}</div></div>`;
 }
