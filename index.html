@@ -704,7 +704,7 @@
   /* cu meniul în stânga, conținutul e mai îngust: tabloul echipei trece mai devreme pe două coloane */
   @media (min-width: 901px) and (max-width: 1640px) { .cu-meniu .jt-grid { grid-template-columns: 1fr 1fr; } .cu-meniu .jt-obj { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); } .cu-meniu .jt-grid2 { grid-template-columns: 1fr 1fr; } .cu-meniu .jt-grid2 > :last-child { grid-column: 1 / -1; } }
   @media (min-width: 901px) and (max-width: 1100px) { .cu-meniu .jt-obj { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  /* Ziua ta și Cupa magazinelor */
+  /* Ziua ta și Standardul Madame */
   .tb-sus2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 12px; margin-bottom: 14px; align-items: start; } .tb-sus2:empty { display: none; }
   .inel { width: 84px; height: 84px; flex: none; } .inel-f { fill: none; stroke: #e7e4de; stroke-width: 7; } .inel-p { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
   .inel.gata .inel-p { stroke: #2f6a40; } .inel text { font: 600 17px 'Montserrat', sans-serif; fill: var(--ink); }
@@ -1653,7 +1653,7 @@ function route() {
   else if (a === 'livrari') { html = viewLivrari(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'zi') { html = viewZi(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'standarde') { html = viewStandarde(params); nav = areTura() ? 'tura' : 'echipa'; }
-  else if (a === 'cupa' && ME && !doarBrutar()) { html = viewCupa(params); nav = 'tablou'; }
+  else if (a === 'standardul' && ME && !doarBrutar()) { html = viewCupa(params); nav = 'tablou'; }
   else if (a === 'tablou' && ME && !doarBrutar()) { html = viewTablou(params); nav = 'tablou'; }
   else if (a === 'bilant' && ME && ME.vedeTot) { html = viewBilant(params); nav = 'echipa'; }
   else if (a === 'orarul-meu') { html = viewOrarulMeu(params); nav = areTura() ? 'tura' : 'echipa'; }
@@ -1694,7 +1694,7 @@ $('#menuBtn').addEventListener('click', () => {
 // ---------- Meniul din stânga și locația în care lucrezi ----------
 // Sus rămân Magazine, Roluri, Academia, P&L. Alegi un magazin (sau laborator) și lucrezi în el: Tura, Echipa,
 // comenzile și celelalte se deschid din meniul din stânga. Pe telefon, cele mai folosite stau într-o bară jos.
-const MENIU_PAGINI = new Set(['tablou', 'cupa', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
+const MENIU_PAGINI = new Set(['tablou', 'standardul', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
 function locCurenta() {
   const L = locatiiOperative(); let ales = ''; try { ales = localStorage.getItem('mm-loc') || ''; } catch (e) {}
   return (L.find(x => x.id === ales) || L.find(x => x.tip === 'magazin') || L[0] || {}).id || '';
@@ -1702,7 +1702,7 @@ function locCurenta() {
 function puneLoc(id) { try { for (const k of ['mm-loc', 'mm-loc-zi', 'mm-loc-ag', 'mm-loc-ac', 'mm-loc-cmd', 'mm-loc-std', 'mm-loc-semn']) localStorage.setItem(k, id); } catch (e) {} }
 function meniuLegaturi(a, params) {
   const loc = locCurenta(), q = loc ? '?s=' + enc(loc) : '', tab = params.tab || '', multe = locatiiOperative().length > 1;
-  const G = [['', [['Tabloul de bord', '#/tablou', a === 'tablou'], ['Cupa magazinelor', '#/cupa', a === 'cupa']]]];
+  const G = [['', [['Tabloul de bord', '#/tablou', a === 'tablou'], ['Standardul Madame', '#/standardul', a === 'standardul']]]];
   const azi = []; if (areTura()) azi.push(['Tura', '#/tura', a === 'tura' || a === 'pontaj' || a === 'fisa'], ['Orarul meu', '#/orarul-meu', a === 'orarul-meu']);
   if (AGENDA_AM || ME.vedeTot) azi.push(['Agenda', '#/agenda' + q, a === 'agenda']);
   if (loc) azi.push([(SP[loc] || {}).tip === 'productie' ? 'Stocul de azi' : 'Încasări și nota zilei', '#/zi' + q, a === 'zi']);
@@ -5732,7 +5732,7 @@ function ctLocatii(tel) {
         <div class="ct-d">${c.telefon ? `<a class="btn sm" href="tel:${esc(tel(c.telefon))}">${esc(c.telefon)}</a>` : '<small class="muted">fără telefon</small>'}</div></li>`).join('')}</ul>
       <p class="mic" style="margin:8px 0 0"><a href="#/s/${enc(s.id)}">Pagina locației</a></p></div>`; }).join('');
 }
-// ---------- Ziua ta și Cupa magazinelor (migrarea 0046) ----------
+// ---------- Ziua ta și Standardul Madame (migrarea 0046) ----------
 // Progresul nu mai e un panou separat: e primul lucru de pe tablou și are o miză de echipă.
 const CUPA_PARTI = [['executie', 'Ziua completă', 35], ['vanzari', 'Vânzări', 25], ['calitate', 'Calitate', 25], ['crestere', 'Creștere', 15]];
 const cpInel = (f, t, mare) => { const p = t ? f / t : 0, r = 34, c = 2 * Math.PI * r;
@@ -5745,23 +5745,27 @@ function ziuaTaCard(z) {
       <h3>${gata ? 'Zi închisă. Bravo!' : ramas.length === 1 ? 'Mai ai un singur lucru' : `Mai ai ${ramas.length} lucruri de închis`}</h3>
       <p class="zt-serie">${z.serie ? `<b>${z.serie}</b> ${z.serie === 1 ? 'zi închisă' : 'zile închise'} la rând${z.record > z.serie ? ` · recordul tău: ${z.record}` : z.serie > 1 ? ' · e recordul tău' : ''}` : 'Închide ziua de azi și pornești seria.'}</p></div></div>
     <ul class="zt-l">${P.map(x => `<li class="${x.facut ? 'da' : ''}"><a href="${esc(x.url)}"><i>${x.facut ? '✓' : ''}</i><span>${esc(x.titlu)}${x.echipa ? ' <small>cu echipa</small>' : ''}</span><small>${esc(x.nota || '')}</small></a></li>`).join('')}</ul>
-    <p class="muted mic">Fiecare lucru închis urcă scorul magazinului tău în <a href="#/cupa">Cupa magazinelor</a>.</p></div>`;
+    <p class="muted mic">Fiecare lucru închis apropie magazinul tău de <a href="#/standardul">Standardul Madame</a>.</p></div>`;
 }
+// Fără locuri și fără câștigător: fiecare magazin se măsoară cu standardul (100) și cu săptămâna lui trecută.
+const cpOrdine = c => c.clasament.slice().sort((x, y) => (y.id === c.magazinul_meu) - (x.id === c.magazinul_meu) || x.nume.localeCompare(y.nume, 'ro'));
+const cpFata = x => x.scor == null || x.trecuta == null ? '' : x.scor > x.trecuta ? `cu ${x.scor - x.trecuta} peste săptămâna trecută` : x.scor < x.trecuta ? `cu ${x.trecuta - x.scor} sub săptămâna trecută` : 'la fel ca săptămâna trecută';
 function cupaCard(c) {
   if (!c || !c.clasament.length) return '';
-  const K = c.clasament, eu = K.find(x => x.id === c.magazinul_meu), loc = eu ? K.indexOf(eu) + 1 : 0, primul = K[0];
+  const K = cpOrdine(c), eu = K.find(x => x.id === c.magazinul_meu);
   const slab = eu ? CUPA_PARTI.filter(([k]) => eu[k] != null).sort((a, b) => eu[a[0]] - eu[b[0]])[0] : null;
-  return `<a class="calc-card cp-card" href="#/cupa"><span class="eyebrow">Cupa magazinelor · săptămâna asta</span>
-    <h3>${eu ? (eu.scor == null ? `${esc(eu.nume)}: încă fără scor` : loc === 1 ? `${esc(eu.nume)} e pe primul loc` : `${esc(eu.nume)} e pe locul ${loc} din ${K.length}`) : primul.scor == null ? 'Săptămâna abia a început' : `Conduce ${esc(primul.nume)}`}</h3>
-    <div class="cp-bare">${K.map((x, i) => `<div class="cp-b ${x.id === c.magazinul_meu ? 'eu' : ''}"><span>${i + 1}. ${esc(x.nume)}</span><div class="cp-bara"><i style="width:${x.scor || 0}%"></i></div><b>${x.scor == null ? '—' : x.scor}</b></div>`).join('')}</div>
-    ${eu && eu.scor != null && loc > 1 && primul.scor != null ? `<p class="cp-tip">Vă despart ${primul.scor - eu.scor} puncte de ${esc(primul.nume)}.${slab ? ` Cel mai mult de câștigat aveți la <b>${slab[1].toLowerCase()}</b> (${eu[slab[0]]} din 100).` : ''}</p>` : eu && slab && eu[slab[0]] < 90 ? `<p class="cp-tip">Cel mai mult de câștigat aveți la <b>${slab[1].toLowerCase()}</b> (${eu[slab[0]]} din 100).</p>` : ''}
-    <em>Vezi cupa și echipa →</em></a>`;
+  return `<a class="calc-card cp-card" href="#/standardul"><span class="eyebrow">Standardul Madame · săptămâna asta</span>
+    <h3>${eu ? (eu.scor == null ? `${esc(eu.nume)}: încă fără scor` : `${esc(eu.nume)}: ${eu.scor} din 100`) : 'Magazinele, față de standard'}</h3>
+    ${eu && cpFata(eu) ? `<p class="zt-serie">${cpFata(eu)}</p>` : ''}
+    <div class="cp-bare">${K.map(x => `<div class="cp-b ${x.id === c.magazinul_meu ? 'eu' : ''}"><span>${esc(x.nume)}</span><div class="cp-bara"><i style="width:${x.scor || 0}%"></i></div><b>${x.scor == null ? '—' : x.scor}</b></div>`).join('')}</div>
+    ${eu && slab && eu[slab[0]] < 90 ? `<p class="cp-tip">Cel mai aproape de standard ajungeți lucrând la <b>${slab[1].toLowerCase()}</b> (${eu[slab[0]]} din 100).</p>` : ''}
+    <em>Vezi standardul și echipa →</em></a>`;
 }
 function viewCupa(params) {
   setTimeout(() => incarcaCupa(params), 0);
   return `<section class="band tura-band"><div class="wrap lat">
-      <span class="eyebrow">Magazinele între ele</span><h1>Cupa magazinelor</h1>
-      <p class="sub">Un scor pe săptămână pentru fiecare magazin. Îl face toată echipa, zi de zi.</p>
+      <span class="eyebrow">Cât de aproape suntem</span><h1>Standardul Madame</h1>
+      <p class="sub">Standardul e 100. Fiecare magazin își vede săptămâna față de el; scorul îl face toată echipa, zi de zi.</p>
     </div></section>
     <section class="block"><div class="wrap tura lat"><div id="cpBody"><p class="muted">Se încarcă…</p></div></div></section>`;
 }
@@ -5769,8 +5773,8 @@ async function incarcaCupa(params) {
   const box = document.getElementById('cpBody'); if (!box) return;
   const { data: c, error } = await SB.rpc('cupa', { p_luni: /^\d{4}-\d{2}-\d{2}$/.test(params.luni || '') ? params.luni : null });
   if (!document.getElementById('cpBody')) return;
-  if (error) { box.innerHTML = `<p class="err">${esc(/PGRST20|42883|schema cache|does not exist/i.test((error.code || '') + ' ' + (error.message || '')) ? 'Cupa se activează după ce rulezi în Supabase migrarea 0046_cupa_magazinelor.sql.' : error.message || 'Cupa nu s-a putut încărca.')}</p>`; return; }
-  const K = c.clasament, eu = K.find(x => x.id === c.magazinul_meu), d = eu ? eu.detalii || {} : {}, E = c.echipa || [];
+  if (error) { box.innerHTML = `<p class="err">${esc(/PGRST20|42883|schema cache|does not exist/i.test((error.code || '') + ' ' + (error.message || '')) ? 'Standardul Madame se activează după ce rulezi în Supabase migrarea 0046_cupa_magazinelor.sql.' : error.message || 'Pagina nu s-a putut încărca.')}</p>`; return; }
+  const K = cpOrdine(c), eu = K.find(x => x.id === c.magazinul_meu), d = eu ? eu.detalii || {} : {}, E = c.echipa || [];
   const ce = []; // ce trage scorul în jos, cu cifre
   if (eu) { if (d.ture > d.ture_la_timp) ce.push(`${d.ture - d.ture_la_timp} ${d.ture - d.ture_la_timp === 1 ? 'tură începută cu întârziere' : 'ture începute cu întârziere'}`);
     if (d.fise > d.fise_la_termen) ce.push(`${d.fise - d.fise_la_termen} ${d.fise - d.fise_la_termen === 1 ? 'fișă neterminată la termen' : 'fișe neterminate la termen'}`);
@@ -5781,22 +5785,21 @@ async function incarcaCupa(params) {
     if (d.standard_toate === 0) ce.push('nicio verificare de standard făcută');
     if (d.urgente) ce.push(`${d.urgente} ${d.urgente === 1 ? 'semnalare urgentă deschisă' : 'semnalări urgente deschise'}`);
     if (d.cursuri_toate > d.cursuri) ce.push(`${d.cursuri_toate - d.cursuri} cursuri neterminate în echipă`); }
-  const url = l => `#/cupa?luni=${l}`;
+  const url = l => `#/standardul?luni=${l}`;
   box.innerHTML = `<div class="act-sus"><a class="btn ghost sm" href="${url(actZi(c.luni, -7))}">← săptămâna dinainte</a><b>${c.curenta ? 'Săptămâna asta' : `${ziScurta(c.luni)} – ${ziScurta(actZi(c.luni, 6))}`}</b>${c.curenta ? '<span></span>' : `<a class="btn ghost sm" href="${url(actZi(c.luni, 7))}">săptămâna următoare →</a>`}</div>
-    <div class="cp-clas">${K.map((x, i) => `<article class="calc-card cp-m ${x.id === c.magazinul_meu ? 'eu' : ''} ${i === 0 && x.scor != null ? 'primul' : ''}"><header><span class="cp-loc">${x.scor == null ? '—' : i + 1}</span><div><h3>${esc(x.nume)}${x.id === c.magazinul_meu ? ' <span class="pill">magazinul tău</span>' : ''}</h3>
-          <small class="muted">${x.trecuta != null ? `săptămâna trecută ${x.trecuta}` : ''}${x.luna != null ? `${x.trecuta != null ? ' · ' : ''}luna asta ${x.luna}` : ''}</small></div>${cpInel(x.scor || 0, 100, x.scor == null ? '—' : String(x.scor))}</header>
+    <div class="cp-clas">${K.map(x => `<article class="calc-card cp-m ${x.id === c.magazinul_meu ? 'eu' : ''}"><header><div><h3>${esc(x.nume)}${x.id === c.magazinul_meu ? ' <span class="pill">magazinul tău</span>' : ''}</h3>
+          <small class="muted">${[cpFata(x), x.luna != null ? `luna asta ${x.luna}` : ''].filter(Boolean).join(' · ')}</small></div>${cpInel(x.scor || 0, 100, x.scor == null ? '—' : String(x.scor))}</header>
         <div class="cp-parti">${CUPA_PARTI.map(([k, et, w]) => `<div title="${et}: ${x[k] == null ? 'încă fără date' : x[k] + ' din 100'} · contează ${w}%"><span>${et}</span><div class="cp-bara"><i style="width:${x[k] || 0}%"></i></div><b>${x[k] == null ? '—' : x[k]}</b></div>`).join('')}</div></article>`).join('')}</div>
-    ${eu ? `<div class="calc-card ag-grup"><span class="eyebrow">Ce vă ține pe loc · ${esc(eu.nume)}</span>${ce.length ? `<ul class="cp-ce">${ce.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="muted">Nimic de reproșat săptămâna asta. Țineți-o tot așa.</p>'}</div>
+    ${eu ? `<div class="calc-card ag-grup"><span class="eyebrow">Ce vă desparte de standard · ${esc(eu.nume)}</span>${ce.length ? `<ul class="cp-ce">${ce.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="muted">Nimic de reproșat săptămâna asta.</p>'}</div>
       <div class="calc-card ag-grup"><span class="eyebrow">Echipa · cine a închis ziua</span>
         ${E.length ? `<ul class="ag-l">${E.map(o => `<li class="rol-ag-r ${o.eu ? 'cp-eu' : ''}"><div class="ag-t"><b>${esc(o.nume)}${o.eu ? ' (tu)' : ''}</b><small>${esc(o.rol)}${o.serie ? ` · serie de ${o.serie} ${o.serie === 1 ? 'zi' : 'zile'}` : ''}</small></div>
-          <div class="cp-om">${o.azi ? `<span class="pill ${+o.azi.facute === +o.azi.toate ? 'st-rezolvata' : ''}">azi ${o.azi.facute} din ${o.azi.toate}</span>` : ''}<b>${o.inchise} din ${o.zile}</b><small>zile închise</small></div></li>`).join('')}</ul>` : '<p class="muted mic">Nimeni în orar la magazinul tău în săptămâna asta.</p>'}</div>` : '<p class="muted">Nu ești legat de un magazin, așa că vezi doar clasamentul.</p>'}
-    ${c.castigatori.length ? `<div class="calc-card ag-grup"><span class="eyebrow">Magazinul săptămânii, până acum</span><ul class="ag-l">${c.castigatori.map(w => `<li class="rol-ag-r"><div class="ag-t"><b>${esc(w.nume)}</b><small>${ziScurta(w.luni)} – ${ziScurta(actZi(w.luni, 6))}</small></div><b>${w.scor}</b></li>`).join('')}</ul></div>` : ''}
+          <div class="cp-om">${o.azi ? `<span class="pill ${+o.azi.facute === +o.azi.toate ? 'st-rezolvata' : ''}">azi ${o.azi.facute} din ${o.azi.toate}</span>` : ''}<b>${o.inchise} din ${o.zile}</b><small>zile închise</small></div></li>`).join('')}</ul>` : '<p class="muted mic">Nimeni în orar la magazinul tău în săptămâna asta.</p>'}</div>` : '<p class="muted">Nu ești legat de un magazin, așa că vezi doar scorurile.</p>'}
     <details class="calc-card ag-grup cp-cum"><summary><span class="eyebrow">Cum se face scorul</span></summary>
       <p><b>Ziua completă, 35%.</b> Ture începute la timp, fișe terminate la termen, pași bifați, probleme rezolvate, agenda zilnică, încasările scrise în fiecare seară.</p>
       <p><b>Vânzări, 25%.</b> Încasările și bonul mediu față de media ultimelor patru săptămâni, pe aceleași zile. La fel ca media: 50. Cu 20% peste: 100.</p>
       <p><b>Calitate, 25%.</b> Produsele găsite în standard și nota vitrinei. Fiecare semnalare urgentă rămasă deschisă scade 10 puncte.</p>
       <p><b>Creștere, 15%.</b> Cursurile cerute fiecărui om din echipă, terminate.</p>
-      <p class="muted mic">Luni dimineața toată echipa află magazinul săptămânii; pe 1 ale lunii, magazinul lunii.</p></details>`;
+      <p class="muted mic">Luni dimineața fiecare primește scorul săptămânii încheiate; pe 1 ale lunii, pe cel al lunii.</p></details>`;
 }
 // ---------- Tabloul de bord, prima pagină (migrarea 0041) ----------
 // Șefii: vânzări, oameni, probleme și comenzi (conducerea pe toate locațiile, responsabilul pe a lui).
