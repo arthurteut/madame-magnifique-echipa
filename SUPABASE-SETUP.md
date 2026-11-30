@@ -695,3 +695,13 @@ Rulează `supabase/migrations/0046_cupa_magazinelor.sql`. Progresul devine primu
 - Luni la 8:00 fiecare primește scorul săptămânii încheiate (al magazinului lui în titlu); pe 1 ale lunii, scorurile lunii. Anunțul unei săptămâni pleacă o singură dată.
 
 Legătura cu bonusul nu e schimbată de această migrare. Numele interne (tabele, funcții) au rămas `cupa_*`.
+
+## 41. P&L: import din contabilitate (fără migrare)
+
+Fila „Import contabilitate” din P&L citește, doar în browser, balanța de verificare a lunii (coloanele `cod_contb`, `den_cont`, `col_db_3`, `col_cr_3`) și, opțional, statul de plată (`cod_locm`, `brut1`).
+
+- Fiecare cont de cheltuială sau venit primește o linie din P&L: prima dată e o propunere, apoi alegerea se ține minte în `pl_books.settings.conta_conturi`. Conturile noi sunt semnalate.
+- Variația stocurilor (711) se deduce din contul 121 și intră pe linia nouă „Variația stocurilor (+/−)” din COGS. Importul verifică dacă cheltuielile și veniturile se leagă cu 121.
+- Veniturile din balanță sunt fără TVA și se trec cu TVA, la cotele din Setări. Dacă luna e deja importată din Gesto, vânzările și marfa rămân cele din Gesto.
+- Din statul de plată se salvează doar brutul și numărul de oameni pe loc de muncă (`_conta.stat`). Nume, CNP, IBAN nu ajung în bază.
+- Conturile bifate „de lămurit” apar în pagina lunii, ca să fie cerută fișa contului.
