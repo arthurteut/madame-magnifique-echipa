@@ -713,3 +713,19 @@ Reguli:
 - Cursul EUR al lunii e media cursurilor de referință BCE pe zilele lucrătoare (citită din api.frankfurter.dev; bnr.ro nu poate fi citit dintr-o pagină web). Se salvează în `_curs` și e folosit la chiria acelei luni; dacă nu se poate citi, rămâne cursul din Setări.
 - Din statul de plată se salvează doar brutul și numărul de oameni pe loc de muncă. Nume, CNP, IBAN nu ajung în bază.
 - Conturile bifate „de lămurit” (din start: 628, 6588, 7015, 704, 707) apar în pagina lunii, ca să fie cerută fișa contului.
+
+## 42. Calendarul de evenimente B2B și Google Calendar (migrarea 0047)
+
+Rulează `supabase/migrations/0047_evenimente.sql`. Pagina `#/evenimente` (în meniu, la „Lucru”):
+
+- Coordonatorul B2B (rolul `CB2B`) și conducerea pun evenimentele contractate și aleg oamenii din echipă care trebuie să știe.
+- Fiecare om ales e anunțat pe loc; la fel când se schimbă ziua, ora sau locul, când e scos și când evenimentul e anulat. În seara dinainte (18:00–21:00) primește un memento.
+- Conducerea și B2B văd tot; ceilalți văd doar evenimentele la care au fost adăugați.
+
+**Google Calendar.** Evenimentele ajung în Google printr-un flux iCalendar cu adresă secretă:
+
+1. Publică funcția Edge `calendar-evenimente` (codul e în `supabase/functions/calendar-evenimente/index.ts`), cu **Verify JWT dezactivat**. Nu are nevoie de niciun secret.
+2. În pagina Evenimente, la „Google Calendar”, apasă „Arată adresa calendarului” și copiază adresa.
+3. În Google Calendar: „Alte calendare” → **+** → „Din adresă URL” → lipește adresa.
+
+Google recitește adresa de câteva ori pe zi, deci un eveniment nou poate apărea acolo cu câteva ore întârziere. Cine are adresa vede evenimentele; „Schimbă adresa” o înlocuiește pe cea veche.

@@ -721,6 +721,20 @@
   .cp-loc { font: 500 2rem 'Montserrat', sans-serif; width: 34px; text-align: center; color: var(--muted); } .cp-m.primul .cp-loc { color: var(--ink); } .cp-parti > div { grid-template-columns: 118px minmax(0, 1fr) 30px; font-size: .86rem; }
   .cp-ce { margin: 8px 0 0; padding-left: 18px; } .cp-ce li { margin: 4px 0; } .cp-om { display: flex; gap: 8px; align-items: baseline; white-space: nowrap; } .cp-om small { color: var(--muted); font-size: .78rem; } .cp-eu { background: #faf6ec; margin: 0 -10px; padding-left: 10px; padding-right: 10px; }
   .cp-cum summary { cursor: pointer; list-style: none; } .cp-cum summary::-webkit-details-marker { display: none; } .cp-cum p { margin: 8px 0 0; font-size: .92rem; }
+  /* Calendarul de evenimente */
+  .ev-sus { margin-bottom: 14px; } .ev-grila { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 14px 0 18px; }
+  .ev-cap { background: #f4f2ee; padding: 6px 8px; font: 600 .66rem 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .ev-cel { background: #fff; min-height: 84px; padding: 6px; display: flex; flex-direction: column; gap: 3px; min-width: 0; } .ev-cel.gol { background: #faf9f6; } .ev-cel i { font-style: normal; font-size: .8rem; color: var(--muted); }
+  .ev-cel.azi i { color: #fff; background: var(--ink); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; } .ev-cel a { display: block; font-size: .74rem; line-height: 1.25; padding: 3px 5px; background: var(--sand); color: var(--ink); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ev-cel a.anulat { background: #eee; color: var(--muted); text-decoration: line-through; }
+  .ev-c { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 16px; margin-top: 12px; scroll-margin-top: 90px; } .ev-c.tinta { border: 2px solid var(--ink); } .ev-c.anulat { opacity: .6; }
+  .ev-zi { text-align: center; border-right: 1px solid var(--line); padding-right: 12px; } .ev-zi b { display: block; font: 500 1.9rem/1 'Montserrat', sans-serif; } .ev-zi small { color: var(--muted); text-transform: uppercase; font-size: .7rem; letter-spacing: .1em; }
+  .ev-t h3 { margin: 0 0 4px; font-size: 1.2rem; } .ev-cand { margin: 0 0 6px; font-weight: 500; } .ev-det { margin: 0 0 8px; color: var(--ink-soft); font-size: .94rem; } .ev-oameni { display: flex; flex-wrap: wrap; gap: 6px; } .ev-oameni .pill small { font-weight: 400; color: var(--muted); }
+  .ev-act { display: flex; gap: 8px; margin-top: 12px; } .pill.st-anulat { background: #f3dcd8; border-color: #f3dcd8; color: #8a2b1c; }
+  .ev-form { margin-bottom: 18px; border-top: 4px solid var(--ink); } .ev-rand { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+  .ev-alege { border: 1px solid var(--line); padding: 12px 14px; } .ev-alege-sus { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; } .ev-lista { max-height: 260px; overflow-y: auto; margin: 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 14px; }
+  .ev-lista label.inline { padding: 6px 0; margin: 0; border-bottom: 1px solid var(--line); } .ev-lista label[hidden] { display: none; }
+  .ev-google summary { cursor: pointer; list-style: none; } .ev-google summary::-webkit-details-marker { display: none; } .ev-google p { margin: 8px 0; font-size: .94rem; } .ev-url { display: grid; gap: 6px; font-size: .82rem; color: var(--muted); } .ev-url input { font-size: .82rem; } .ev-pasi { margin: 10px 0; padding-left: 20px; font-size: .94rem; } .ev-pasi li { margin: 4px 0; }
   /* Tabloul de bord */
   .tb-h { font: 600 .72rem 'Montserrat', sans-serif; letter-spacing: .16em; text-transform: uppercase; margin: 26px 0 10px; color: var(--ink); } #tbBody > .tb-h:first-child { margin-top: 4px; }
   .tb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
@@ -1327,6 +1341,7 @@
     .act-sus { margin: 8px 0; } .act-l li { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px; padding: 9px 0; }
     .prez-in { padding: 22px 16px 90px; } .prez h1 { font-size: 1.6rem; }
     .tbl { font-size: .86rem; } .tbl th, .tbl td { padding: 8px 8px; }
+    .ev-grila { display: none; } .ev-c { grid-template-columns: 44px minmax(0, 1fr); gap: 10px; } .ev-zi b { font-size: 1.4rem; } .ev-zi { padding-right: 8px; } .ev-t h3 { font-size: 1.05rem; }
     .inel { width: 66px; height: 66px; } .zt-sus { gap: 12px; } .zt h3, .cp-card h3 { font-size: 1.08rem; } .zt-l a { padding: 8px 0; } .cp-b { grid-template-columns: 104px minmax(0, 1fr) 30px; font-size: .86rem; } .cp-loc { font-size: 1.5rem; width: 26px; } .tb-sus2 { gap: 8px; margin-bottom: 8px; }
     .tb-grid { grid-template-columns: 1fr 1fr; gap: 6px; } .tb-t { padding: 10px 12px; } .tb-t b { font-size: 1.3rem; margin: 4px 0 3px; } .tb-t small { font-size: .72rem; } .tb-h { margin: 18px 0 8px; font-size: .64rem; }
     .tb-eu { grid-template-columns: 1fr; gap: 6px; } .tb-tura b { font-size: 1.35rem; } .tb-bare { height: 130px; } .tb-val { font-size: .56rem; } .tb-bara { padding: 0 1px; } .tb-bara small { font-size: .6rem; } .tb-scurt { gap: 6px; }
@@ -1658,6 +1673,7 @@ function route() {
   else if (a === 'livrari') { html = viewLivrari(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'zi') { html = viewZi(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'standarde') { html = viewStandarde(params); nav = areTura() ? 'tura' : 'echipa'; }
+  else if (a === 'evenimente' && ME) { html = viewEvenimente(params); nav = 'tablou'; }
   else if (a === 'standardul' && ME && !doarBrutar()) { html = viewCupa(params); nav = 'tablou'; }
   else if (a === 'tablou' && ME && !doarBrutar()) { html = viewTablou(params); nav = 'tablou'; }
   else if (a === 'bilant' && ME && ME.vedeTot) { html = viewBilant(params); nav = 'echipa'; }
@@ -1699,7 +1715,7 @@ $('#menuBtn').addEventListener('click', () => {
 // ---------- Meniul din stânga și locația în care lucrezi ----------
 // Sus rămân Magazine, Roluri, Academia, P&L. Alegi un magazin (sau laborator) și lucrezi în el: Tura, Echipa,
 // comenzile și celelalte se deschid din meniul din stânga. Pe telefon, cele mai folosite stau într-o bară jos.
-const MENIU_PAGINI = new Set(['tablou', 'standardul', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
+const MENIU_PAGINI = new Set(['tablou', 'standardul', 'evenimente', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
 function locCurenta() {
   const L = locatiiOperative(); let ales = ''; try { ales = localStorage.getItem('mm-loc') || ''; } catch (e) {}
   return (L.find(x => x.id === ales) || L.find(x => x.tip === 'magazin') || L[0] || {}).id || '';
@@ -1712,7 +1728,7 @@ function meniuLegaturi(a, params) {
   if (AGENDA_AM || ME.vedeTot) azi.push(['Agenda', '#/agenda' + q, a === 'agenda']);
   if (loc) azi.push([(SP[loc] || {}).tip === 'productie' ? 'Stocul de azi' : 'Încasări și nota zilei', '#/zi' + q, a === 'zi']);
   if (azi.length) G.push(['Azi', azi]);
-  G.push(['Lucru', [['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ['Standarde', '#/standarde', a === 'standarde'],
+  G.push(['Lucru', [['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ['Standarde', '#/standarde', a === 'standarde'], ['Evenimente', '#/evenimente', a === 'evenimente'],
     ['Semnalări', '#/semnalari' + q, a === 'semnalari'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]]);
   if (vedeEchipa()) { const e = [];
     if (multe) e.push(['Toate locațiile, acum', '#/echipa?tab=toate', a === 'echipa' && (tab === 'toate' || !tab)]);
@@ -5972,6 +5988,120 @@ function ctLocatii(tel) {
         <div class="ct-d">${c.telefon ? `<a class="btn sm" href="tel:${esc(tel(c.telefon))}">${esc(c.telefon)}</a>` : '<small class="muted">fără telefon</small>'}</div></li>`).join('')}</ul>
       <p class="mic" style="margin:8px 0 0"><a href="#/s/${enc(s.id)}">Pagina locației</a></p></div>`; }).join('');
 }
+// ---------- Calendarul de evenimente B2B (migrarea 0047) ----------
+// B2B și conducerea trec evenimentele contractate și aleg oamenii care trebuie să știe; ceilalți le văd doar pe ale lor.
+let EV = { luna: null, d: null, form: null, alesi: new Set(), e: null };
+const evLunaPlus = (ym, n) => { const [y, m] = ym.split('-').map(Number), x = new Date(Date.UTC(y, m - 1 + n, 1)); return x.toISOString().slice(0, 7); };
+function viewEvenimente(params) {
+  setTimeout(() => incarcaEvenimente(params), 0);
+  return `<section class="band tura-band"><div class="wrap lat">
+      <span class="eyebrow">B2B</span><h1>Evenimente</h1>
+      <p class="sub">Evenimentele contractate, cu oamenii din echipă care trebuie să știe de fiecare.</p>
+    </div></section>
+    <section class="block"><div class="wrap tura lat"><div id="evBody"><p class="muted">Se încarcă…</p></div></div></section>`;
+}
+async function incarcaEvenimente(params) {
+  const box = document.getElementById('evBody'); if (!box) return;
+  const azi = ziLocala();
+  const { data, error } = await SB.rpc('evenimente_lista', { p_de: actZi(azi, -120), p_pana: actZi(azi, 500) });
+  if (!document.getElementById('evBody')) return;
+  if (error) { box.innerHTML = `<p class="err">${esc(/PGRST20|42883|schema cache|does not exist/i.test((error.code || '') + ' ' + (error.message || '')) ? 'Calendarul de evenimente se activează după ce rulezi în Supabase migrarea 0047_evenimente.sql.' : error.message || 'Evenimentele nu s-au putut încărca.')}</p>`; return; }
+  EV.d = data; EV.form = null; EV.e = +params.e || null;
+  const tinta = EV.e && data.evenimente.find(x => x.id === EV.e);
+  EV.luna = tinta ? tinta.zi.slice(0, 7) : /^\d{4}-\d{2}$/.test(params.luna || '') ? params.luna : EV.luna || azi.slice(0, 7);
+  if (!box.dataset.legat) { box.dataset.legat = '1'; evLeaga(box); }
+  evDeseneaza();
+  if (tinta) { const el = document.getElementById('ev-' + EV.e); if (el) el.scrollIntoView({ block: 'center' }); }
+}
+function evCard(x, sef) {
+  return `<article class="calc-card ev-c ${x.anulat ? 'anulat' : ''} ${x.id === EV.e ? 'tinta' : ''}" id="ev-${x.id}">
+    <div class="ev-zi"><b>${+x.zi.slice(8)}</b><small>${esc(ziScurta(x.zi).split(' ')[0].replace('.', ''))}</small></div>
+    <div class="ev-t"><h3>${esc(x.titlu)}${x.anulat ? ' <span class="pill st-anulat">anulat</span>' : ''}${x.eu ? ' <span class="pill st-in_lucru">ești în echipă</span>' : ''}</h3>
+      <p class="ev-cand">${esc(x.ora_start)}${x.ora_sfarsit ? '–' + esc(x.ora_sfarsit) : ''}${x.loc ? ' · ' + esc(x.loc) : ''}${x.client ? ' · ' + esc(x.client) : ''}</p>
+      ${x.detalii ? `<p class="ev-det">${esc(x.detalii).replace(/\n/g, '<br>')}</p>` : ''}
+      <div class="ev-oameni">${x.oameni.length ? x.oameni.map(o => `<span class="pill">${esc(o.nume)} <small>${esc(o.rol)}</small></span>`).join('') : '<span class="muted mic">Niciun om adăugat încă.</span>'}</div>
+      ${sef ? `<div class="ev-act"><button class="btn ghost sm" type="button" data-ev-edit="${x.id}">${x.anulat ? 'Repune evenimentul' : 'Schimbă'}</button>${x.anulat ? '' : `<button class="btn ghost sm" type="button" data-ev-anuleaza="${x.id}">Anulează</button>`}</div>` : ''}
+    </div></article>`;
+}
+function evFormular() {
+  const f = EV.form, O = EV.d.oameni;
+  return `<form class="calc-card calc-form ev-form" id="evForm" autocomplete="off">
+    <span class="eyebrow">${f.id ? 'Schimbă evenimentul' : 'Eveniment nou'}</span>
+    <label>Evenimentul<input class="field" name="titlu" required maxlength="120" value="${esc(f.titlu || '')}" placeholder="de ex. Candy bar nuntă"></label>
+    <label>Clientul <span class="muted">(opțional)</span><input class="field" name="client" maxlength="120" value="${esc(f.client || '')}"></label>
+    <div class="ev-rand"><label>Ziua<input class="field" type="date" name="zi" required value="${esc(f.zi || '')}"></label>
+      <label>De la<input class="field" type="time" name="ora_start" required value="${esc(f.ora_start || '')}"></label>
+      <label>Până la <span class="muted">(opțional)</span><input class="field" type="time" name="ora_sfarsit" value="${esc(f.ora_sfarsit || '')}"></label></div>
+    <label>Locul<input class="field" name="loc" maxlength="160" value="${esc(f.loc || '')}" placeholder="adresa sau numele locației"></label>
+    <label>Detalii: ce se livrează, ce are fiecare de făcut<textarea class="field" name="detalii" rows="4" maxlength="2000">${esc(f.detalii || '')}</textarea></label>
+    <div class="ev-alege"><div class="ev-alege-sus"><b>Cine trebuie să știe</b><span class="muted" id="evCati">${EV.alesi.size ? EV.alesi.size + ' aleși' : 'nimeni ales'}</span></div>
+      <input class="field" type="search" data-ev-cauta placeholder="Caută după nume sau rol" aria-label="Caută oameni">
+      <div class="ev-lista">${O.map(o => `<label class="inline" data-ev-om="${esc(plNorm(o.nume + ' ' + o.rol))}"><input type="checkbox" value="${o.id}" ${EV.alesi.has(o.id) ? 'checked' : ''}> ${esc(o.nume)} <small class="muted">${esc(o.rol)}</small></label>`).join('')}</div>
+      <p class="muted mic">Fiecare om ales e anunțat pe loc, la orice schimbare de zi, oră sau loc, și în seara dinaintea evenimentului.</p></div>
+    <div class="calc-act"><button class="btn" type="submit">${f.id ? 'Salvează schimbările' : 'Pune evenimentul'}</button><button class="btn ghost" type="button" data-ev-renunta>Renunță</button></div>
+  </form>`;
+}
+function evDeseneaza() {
+  const box = document.getElementById('evBody'); if (!box || !EV.d) return;
+  const sef = EV.d.sef, ym = EV.luna, [y, m] = ym.split('-').map(Number), E = EV.d.evenimente.filter(x => x.zi.startsWith(ym)), azi = ziLocala();
+  const prima = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7, zile = new Date(Date.UTC(y, m, 0)).getUTCDate(), celule = [];
+  for (let i = 0; i < prima; i++) celule.push('<div class="ev-cel gol"></div>');
+  for (let z = 1; z <= zile; z++) { const zi = `${ym}-${String(z).padStart(2, '0')}`, ale = E.filter(x => x.zi === zi);
+    celule.push(`<div class="ev-cel ${zi === azi ? 'azi' : ''} ${ale.length ? 'are' : ''}"><i>${z}</i>${ale.map(x => `<a href="#ev-${x.id}" data-ev-sari="${x.id}" class="${x.anulat ? 'anulat' : ''}" title="${esc(x.titlu)}">${esc(x.ora_start)} ${esc(x.titlu)}</a>`).join('')}</div>`); }
+  const urm = EV.d.evenimente.filter(x => x.zi >= azi && !x.anulat && !x.zi.startsWith(ym)).slice(0, 3);
+  box.innerHTML = `${EV.form ? evFormular() : ''}
+    <div class="act-sus ev-sus"><button class="btn ghost sm" type="button" data-ev-luna="-1">← ${LUNI_LUNG[(m + 10) % 12]}</button><b>${LUNI_LUNG[m - 1][0].toUpperCase() + LUNI_LUNG[m - 1].slice(1)} ${y}</b><button class="btn ghost sm" type="button" data-ev-luna="1">${LUNI_LUNG[m % 12]} →</button></div>
+    ${sef && !EV.form ? '<p><button class="btn" type="button" data-ev-nou>Eveniment nou</button></p>' : ''}
+    <div class="ev-grila" aria-hidden="true">${['L', 'Ma', 'Mi', 'J', 'V', 'S', 'D'].map(z => `<div class="ev-cap">${z}</div>`).join('')}${celule.join('')}</div>
+    ${E.length ? E.map(x => evCard(x, sef)).join('') : `<p class="muted">${sef ? 'Niciun eveniment în luna asta.' : 'Nu ești trecut la niciun eveniment în luna asta.'}</p>`}
+    ${urm.length ? `<div class="calc-card ag-grup"><span class="eyebrow">Urmează, în alte luni</span><ul class="ag-l">${urm.map(x => `<li class="rol-ag-r"><div class="ag-t"><b>${esc(x.titlu)}</b><small>${esc(x.cand)}</small></div><a class="btn ghost sm" href="#/evenimente?e=${x.id}">Vezi</a></li>`).join('')}</ul></div>` : ''}
+    ${sef ? `<details class="calc-card ag-grup ev-google" ${EV.flux ? 'open' : ''}><summary><span class="eyebrow">Google Calendar</span></summary>
+      <p>Evenimentele de aici pot apărea singure într-un calendar Google, pe care îl împarți cu cine vrei. Se scriu doar în platformă; în Google sunt de citit.</p>
+      ${EV.flux ? `<label class="ev-url">Adresa calendarului<input class="field" readonly value="${esc(EV.flux)}" onclick="this.select()"></label>
+        <div class="calc-act"><button class="btn sm" type="button" data-copy="${esc(EV.flux)}">Copiază adresa</button><button class="btn ghost sm" type="button" data-ev-flux="1">Schimbă adresa</button></div>
+        <ol class="ev-pasi"><li>Deschide Google Calendar pe calculator.</li><li>În stânga, la „Alte calendare”, apasă <b>+</b> și alege <b>Din adresă URL</b>.</li><li>Lipește adresa de mai sus și apasă <b>Adaugă calendarul</b>.</li><li>Redenumește-l „Evenimente Madame” și împarte-l cu cine vrei.</li></ol>
+        <p class="muted mic">Google recitește adresa de câteva ori pe zi, deci un eveniment nou poate apărea acolo cu câteva ore întârziere. Oamenii adăugați sunt anunțați pe loc, în platformă. Cine are adresa vede evenimentele: nu o trimite mai departe; dacă a ajuns unde nu trebuie, apasă „Schimbă adresa”.</p>`
+      : '<p><button class="btn sm" type="button" data-ev-flux="0">Arată adresa calendarului</button></p>'}</details>` : ''}`;
+}
+function evLeaga(box) {
+  box.addEventListener('click', async e => {
+    const t = e.target;
+    const lun = t.closest('[data-ev-luna]'); if (lun) { EV.luna = evLunaPlus(EV.luna, +lun.dataset.evLuna); EV.e = null; history.replaceState(null, '', '#/evenimente?luna=' + EV.luna); return evDeseneaza(); }
+    const sari = t.closest('[data-ev-sari]'); if (sari) { e.preventDefault(); const el = document.getElementById('ev-' + sari.dataset.evSari); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (t.closest('[data-ev-nou]')) { EV.form = { zi: EV.luna === ziLocala().slice(0, 7) ? ziLocala() : EV.luna + '-01' }; EV.alesi = new Set(); evDeseneaza(); document.getElementById('evForm').elements.titlu.focus(); return; }
+    if (t.closest('[data-ev-renunta]')) { EV.form = null; return evDeseneaza(); }
+    const ed = t.closest('[data-ev-edit]'); if (ed) { const x = EV.d.evenimente.find(v => v.id === +ed.dataset.evEdit); if (!x) return;
+      EV.form = Object.assign({}, x); EV.alesi = new Set(x.oameni.map(o => o.id)); evDeseneaza(); document.getElementById('evForm').scrollIntoView({ block: 'start' }); return; }
+    const an = t.closest('[data-ev-anuleaza]'); if (an) { const x = EV.d.evenimente.find(v => v.id === +an.dataset.evAnuleaza);
+      if (!x || !confirm(`Anulezi „${x.titlu}”? ${x.oameni.length ? 'Cei ' + x.oameni.length + ' oameni adăugați sunt anunțați.' : ''}`)) return;
+      an.disabled = true; const { data, error } = await SB.rpc('eveniment_anuleaza', { p_id: x.id });
+      if (error) { an.disabled = false; return toast(error.message || 'Evenimentul nu s-a putut anula.', true); }
+      Object.assign(x, data); evDeseneaza(); return toast('Eveniment anulat. Echipa a fost anunțată.'); }
+    const fl = t.closest('[data-ev-flux]'); if (fl) { const schimb = fl.dataset.evFlux === '1';
+      if (schimb && !confirm('Schimb adresa calendarului? Cea veche nu mai merge și trebuie adăugată din nou în Google Calendar.')) return;
+      const { data, error } = await SB.rpc('evenimente_flux_cheie', { p_schimba: schimb });
+      if (error) return toast(error.message || 'Adresa nu s-a putut citi.', true);
+      EV.flux = `${CFG.supabaseUrl}/functions/v1/calendar-evenimente?t=${data}`; evDeseneaza(); if (schimb) toast('Adresă nouă. Adaug-o din nou în Google Calendar.'); }
+  });
+  box.addEventListener('input', e => { if (!e.target.matches('[data-ev-cauta]')) return;
+    const q = plNorm(e.target.value); box.querySelectorAll('[data-ev-om]').forEach(l => { l.hidden = !!q && !l.dataset.evOm.includes(q); }); });
+  box.addEventListener('change', e => { const c = e.target; if (!c.matches('.ev-lista input[type=checkbox]')) return;
+    if (c.checked) EV.alesi.add(c.value); else EV.alesi.delete(c.value);
+    const n = document.getElementById('evCati'); if (n) n.textContent = EV.alesi.size ? EV.alesi.size + (EV.alesi.size === 1 ? ' ales' : ' aleși') : 'nimeni ales'; });
+  box.addEventListener('submit', async e => {
+    if (e.target.id !== 'evForm') return; e.preventDefault();
+    const f = e.target, v = k => f.elements[k].value.trim(), btn = f.querySelector('[type=submit]'), id = EV.form.id || null;
+    btn.disabled = true;
+    const { data, error } = await SB.rpc('eveniment_pune', { p_id: id, p_titlu: v('titlu'), p_client: v('client'), p_zi: v('zi'), p_ora_start: v('ora_start'), p_ora_sfarsit: v('ora_sfarsit') || null,
+      p_loc: v('loc'), p_detalii: v('detalii'), p_oameni: [...EV.alesi] });
+    if (error) { btn.disabled = false; return toast(error.message || 'Evenimentul nu s-a putut salva.', true); }
+    const i = EV.d.evenimente.findIndex(x => x.id === data.id); if (i >= 0) EV.d.evenimente[i] = data; else EV.d.evenimente.push(data);
+    EV.d.evenimente.sort((a, b) => (a.zi + a.ora_start).localeCompare(b.zi + b.ora_start));
+    EV.form = null; EV.luna = data.zi.slice(0, 7); EV.e = data.id; evDeseneaza();
+    const el = document.getElementById('ev-' + data.id); if (el) el.scrollIntoView({ block: 'center' });
+    toast(id ? 'Schimbări salvate. Cei atinși au fost anunțați.' : `Eveniment pus. ${data.oameni.length ? 'Echipa a fost anunțată.' : 'Nu ai ales încă pe nimeni.'}`);
+  });
+}
 // ---------- Ziua ta și Standardul Madame (migrarea 0046) ----------
 // Progresul nu mai e un panou separat: e primul lucru de pe tablou și are o miză de echipă.
 const CUPA_PARTI = [['executie', 'Ziua completă', 35], ['vanzari', 'Vânzări', 25], ['calitate', 'Calitate', 25], ['crestere', 'Creștere', 15]];
@@ -6334,7 +6464,7 @@ async function incarcaAcoperire(params) {
 }
 // ---------- Activitatea echipei (migrarea 0032) ----------
 // Jurnalul cu tot ce a făcut echipa în aplicație; din el pleacă rezumatul de la 11:00, 15:00 și 21:00.
-const ACT_FEL = { orar: 'Orar', plan: 'Schimbări în agendă', agenda: 'Agenda', incasari: 'Încasări', nota: 'Nota zilei', stoc: 'Stoc', comanda: 'Comenzi', raspuns: 'Răspunsuri la comenzi', livrare: 'Livrări', standard: 'Standarde', test: 'Teste' };
+const ACT_FEL = { eveniment: 'Evenimente', orar: 'Orar', plan: 'Schimbări în agendă', agenda: 'Agenda', incasari: 'Încasări', nota: 'Nota zilei', stoc: 'Stoc', comanda: 'Comenzi', raspuns: 'Răspunsuri la comenzi', livrare: 'Livrări', standard: 'Standarde', test: 'Teste' };
 const actZi = (zi, n) => { const d = new Date(zi + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 function viewActivitate(params) {
   setTimeout(() => incarcaActivitate(params), 0);
