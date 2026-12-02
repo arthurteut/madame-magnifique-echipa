@@ -1722,9 +1722,11 @@ function locCurenta() {
   return (L.find(x => x.id === ales) || L.find(x => x.tip === 'magazin') || L[0] || {}).id || '';
 }
 function puneLoc(id) { try { for (const k of ['mm-loc', 'mm-loc-zi', 'mm-loc-ag', 'mm-loc-ac', 'mm-loc-cmd', 'mm-loc-std', 'mm-loc-semn']) localStorage.setItem(k, id); } catch (e) {} }
-// Conducerea nu adună puncte și nu are o „zi de închis”: fără Ziua ta, Standardul Madame pe tablou și Punctele mele.
-// AE și B2B lucrează zi de zi cu echipa, deci le păstrează.
-const faraPuncte = () => !!ME && ME.vedeTot && !(ME.roluri || [ME.role_code]).some(r => r === 'AE' || r === 'CB2B');
+// Conducerea nu adună puncte: fără Punctele mele (nici la AE). B2B le păstrează.
+// Pe tablou, Ziua ta și Standardul Madame lipsesc la conducere, dar rămân la AE și B2B, care lucrează zi de zi cu echipa.
+const areRol = (...r) => (ME.roluri || [ME.role_code]).some(x => r.includes(x));
+const faraPuncte = () => !!ME && ME.vedeTot && !areRol('CB2B');
+const faraZiuaTa = () => !!ME && ME.vedeTot && !areRol('AE', 'CB2B');
 function meniuLegaturi(a, params) {
   const loc = locCurenta(), q = loc ? '?s=' + enc(loc) : '', tab = params.tab || '', multe = locatiiOperative().length > 1;
   const G = [['', [['Tabloul de bord', '#/tablou', a === 'tablou'], ['Standardul Madame', '#/standardul', a === 'standardul']]]];
@@ -6213,7 +6215,7 @@ async function incarcaTablou(params) {
   const box = document.getElementById('tbBody'); if (!box) return;
   const sef = vedeEchipa(), loc = locCurenta();
   // Conducerea nu are o „zi de închis” și nici un magazin al ei: fără cele două carduri, în afară de AE și B2B, care lucrează zi de zi cu echipa.
-  const faraZi = faraPuncte();
+  const faraZi = faraZiuaTa();
   const [zm, cp] = faraZi ? [null, null] : await Promise.all([SB.rpc('ziua_mea').then(r => (r.error ? null : r.data), () => null), SB.rpc('cupa', { p_luni: null }).then(r => (r.error ? null : r.data), () => null)]);   // 0046
   const [om, tb, luni] = await Promise.all([areTura() ? SB.rpc('orarul_meu').then(r => (r.error ? null : r.data), () => null) : null,
     sef ? SB.rpc('tablou_bord', { p_space: ME.vedeTot ? null : loc || null }).then(r => r, () => ({ error: { message: '' } })) : null,
