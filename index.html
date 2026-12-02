@@ -6207,7 +6207,9 @@ const tbTile = (titlu, mare, mic, o = {}) => `<${o.h ? `a href="${o.h}"` : 'div'
 async function incarcaTablou(params) {
   const box = document.getElementById('tbBody'); if (!box) return;
   const sef = vedeEchipa(), loc = locCurenta();
-  const [zm, cp] = await Promise.all([SB.rpc('ziua_mea').then(r => (r.error ? null : r.data), () => null), SB.rpc('cupa', { p_luni: null }).then(r => (r.error ? null : r.data), () => null)]);   // 0046
+  // Conducerea nu are o „zi de închis” și nici un magazin al ei: fără cele două carduri, în afară de AE și B2B, care lucrează zi de zi cu echipa.
+  const faraZi = ME.vedeTot && !(ME.roluri || [ME.role_code]).some(r => r === 'AE' || r === 'CB2B');
+  const [zm, cp] = faraZi ? [null, null] : await Promise.all([SB.rpc('ziua_mea').then(r => (r.error ? null : r.data), () => null), SB.rpc('cupa', { p_luni: null }).then(r => (r.error ? null : r.data), () => null)]);   // 0046
   const [om, tb, luni] = await Promise.all([areTura() ? SB.rpc('orarul_meu').then(r => (r.error ? null : r.data), () => null) : null,
     sef ? SB.rpc('tablou_bord', { p_space: ME.vedeTot ? null : loc || null }).then(r => r, () => ({ error: { message: '' } })) : null,
     sef ? SB.rpc('tablou_luni', { p_space: ME.vedeTot ? null : loc || null }).then(r => (r.error ? null : r.data), () => null) : null]);   // 0042
