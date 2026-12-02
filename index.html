@@ -1683,6 +1683,7 @@ function route() {
   else if (a === 'contacte') { html = viewContacte(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'activitate' && vedeEchipa()) { html = viewActivitate(params); nav = 'echipa'; }
   else if (a === 'agenda' && (AGENDA_AM || vedeEchipa())) { html = viewAgenda(params); nav = areTura() ? 'tura' : 'echipa'; }
+  else if (a === 'progres' && !params.u && faraPuncte()) { location.replace('#/tablou'); return; }
   else if (a === 'progres') { html = viewProgres(params); nav = params.u || !areTura() ? 'echipa' : 'tura'; }
   else if (a === 'bonus' && BONUS_LOC.length) { html = viewBonus(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'admin' && ME && ME.admin) { html = viewAdmin(params); nav = 'admin'; }
@@ -1721,6 +1722,9 @@ function locCurenta() {
   return (L.find(x => x.id === ales) || L.find(x => x.tip === 'magazin') || L[0] || {}).id || '';
 }
 function puneLoc(id) { try { for (const k of ['mm-loc', 'mm-loc-zi', 'mm-loc-ag', 'mm-loc-ac', 'mm-loc-cmd', 'mm-loc-std', 'mm-loc-semn']) localStorage.setItem(k, id); } catch (e) {} }
+// Conducerea nu adună puncte și nu are o „zi de închis”: fără Ziua ta, Standardul Madame pe tablou și Punctele mele.
+// AE și B2B lucrează zi de zi cu echipa, deci le păstrează.
+const faraPuncte = () => !!ME && ME.vedeTot && !(ME.roluri || [ME.role_code]).some(r => r === 'AE' || r === 'CB2B');
 function meniuLegaturi(a, params) {
   const loc = locCurenta(), q = loc ? '?s=' + enc(loc) : '', tab = params.tab || '', multe = locatiiOperative().length > 1;
   const G = [['', [['Tabloul de bord', '#/tablou', a === 'tablou'], ['Standardul Madame', '#/standardul', a === 'standardul']]]];
@@ -1739,8 +1743,8 @@ function meniuLegaturi(a, params) {
     G.push(['Echipa', e]); }
   const m = []; if (loc) m.push(['Reguli și proceduri', '#/s/' + enc(loc), a === 's']); m.push(['Contacte', '#/contacte', a === 'contacte']);
   G.push([loc ? ((SP[loc] || {}).tip === 'productie' ? 'Laboratorul' : 'Magazinul') : 'Altele', m]);
-  const eu = [['Punctele mele', '#/progres', a === 'progres']]; if (BONUS_LOC.length) eu.push(['Bonus', '#/bonus', a === 'bonus']);
-  G.push(['Eu', eu]);
+  const eu = faraPuncte() ? [] : [['Punctele mele', '#/progres', a === 'progres']]; if (BONUS_LOC.length) eu.push(['Bonus', '#/bonus', a === 'bonus']);
+  if (eu.length) G.push(['Eu', eu]);
   return { loc, G };
 }
 function meniuLat(a, b, params) {
@@ -5086,7 +5090,7 @@ document.addEventListener('click', async e => {
     const el = document.createElement('div'); el.id = 'notifLista'; el.className = 'notif-lista';
     el.innerHTML = `<div class="notif-cap"><b>Notificări</b><button type="button" data-toate>Marchează citite</button></div>
       ${NOTIF.length ? NOTIF.map(x => `<a class="notif ${x.read_at ? '' : 'noua'}" href="${esc(x.url || '#/')}" data-n="${x.id}"><b>${esc(x.title)}</b>${x.body ? `<span>${esc(x.body)}</span>` : ''}<small>${oraLocala(x.created_at)} · ${ziScurta(ziLocala(new Date(x.created_at)))}</small></a>`).join('') : '<p class="muted mic" style="padding:12px 16px">Nicio notificare.</p>'}
-      <div class="notif-jos"><a href="#/mesaje">Mesaje</a><a href="#/semnalari">Semnalări</a><a href="#/progres">Punctele mele</a></div>
+      <div class="notif-jos"><a href="#/mesaje">Mesaje</a><a href="#/semnalari">Semnalări</a>${faraPuncte() ? '' : '<a href="#/progres">Punctele mele</a>'}</div>
       ${pushCard(true)}`;
     document.body.appendChild(el);
     return;
@@ -5220,6 +5224,7 @@ async function jocEu() {
 
 // ----- Tura: banda de sus și „Progresul tău” -----
 function jocBanda(j) {
+  if (faraPuncte()) return '';
   const n = nivel(j.xp);
   return `<button class="joc-banda" type="button" data-progres>${inel(n.pct, n.n, '', 'mic')}
     <span class="jb-txt"><span class="eyebrow">Progresul tău</span><b>${esc(n.nume)}</b>
@@ -6208,7 +6213,7 @@ async function incarcaTablou(params) {
   const box = document.getElementById('tbBody'); if (!box) return;
   const sef = vedeEchipa(), loc = locCurenta();
   // Conducerea nu are o „zi de închis” și nici un magazin al ei: fără cele două carduri, în afară de AE și B2B, care lucrează zi de zi cu echipa.
-  const faraZi = ME.vedeTot && !(ME.roluri || [ME.role_code]).some(r => r === 'AE' || r === 'CB2B');
+  const faraZi = faraPuncte();
   const [zm, cp] = faraZi ? [null, null] : await Promise.all([SB.rpc('ziua_mea').then(r => (r.error ? null : r.data), () => null), SB.rpc('cupa', { p_luni: null }).then(r => (r.error ? null : r.data), () => null)]);   // 0046
   const [om, tb, luni] = await Promise.all([areTura() ? SB.rpc('orarul_meu').then(r => (r.error ? null : r.data), () => null) : null,
     sef ? SB.rpc('tablou_bord', { p_space: ME.vedeTot ? null : loc || null }).then(r => r, () => ({ error: { message: '' } })) : null,
@@ -6965,6 +6970,7 @@ function zboaraPuncte(i, text) {
   setTimeout(() => z.remove(), 1300);
 }
 function arataPuncte(ev) {
+  if (faraPuncte()) return;
   let st = document.getElementById('xpStack');
   if (!st) { st = document.createElement('div'); st.id = 'xpStack'; st.setAttribute('role', 'status'); document.body.appendChild(st); }
   const lista = stransePuncte(ev, 99), arat = lista.slice(-4), rest = lista.length - arat.length;
