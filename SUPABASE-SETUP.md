@@ -722,7 +722,7 @@ Rulează `supabase/migrations/0047_evenimente.sql`. Pagina `#/evenimente` (în m
 - Fiecare om ales e anunțat pe loc; la fel când se schimbă ziua, ora sau locul, când e scos și când evenimentul e anulat. În seara dinainte (18:00–21:00) primește un memento.
 - Conducerea și B2B văd tot; ceilalți văd doar evenimentele la care au fost adăugați.
 
-**Google Calendar.** Evenimentele ajung în Google printr-un flux iCalendar cu adresă secretă:
+**Outlook, Google Calendar, Apple.** Evenimentele ajung în calendarul fiecăruia printr-un flux iCalendar cu adresă secretă (în Outlook: Calendar → Adăugare calendar → Abonare de pe web):
 
 1. Publică funcția Edge `calendar-evenimente` (codul e în `supabase/functions/calendar-evenimente/index.ts`), cu **Verify JWT dezactivat**. Nu are nevoie de niciun secret.
 2. În pagina Evenimente, la „Google Calendar”, apasă „Arată adresa calendarului” și copiază adresa.

@@ -6055,12 +6055,16 @@ function evDeseneaza() {
     <div class="ev-grila" aria-hidden="true">${['L', 'Ma', 'Mi', 'J', 'V', 'S', 'D'].map(z => `<div class="ev-cap">${z}</div>`).join('')}${celule.join('')}</div>
     ${E.length ? E.map(x => evCard(x, sef)).join('') : `<p class="muted">${sef ? 'Niciun eveniment în luna asta.' : 'Nu ești trecut la niciun eveniment în luna asta.'}</p>`}
     ${urm.length ? `<div class="calc-card ag-grup"><span class="eyebrow">Urmează, în alte luni</span><ul class="ag-l">${urm.map(x => `<li class="rol-ag-r"><div class="ag-t"><b>${esc(x.titlu)}</b><small>${esc(x.cand)}</small></div><a class="btn ghost sm" href="#/evenimente?e=${x.id}">Vezi</a></li>`).join('')}</ul></div>` : ''}
-    ${sef ? `<details class="calc-card ag-grup ev-google" ${EV.flux ? 'open' : ''}><summary><span class="eyebrow">Google Calendar</span></summary>
-      <p>Evenimentele de aici pot apărea singure într-un calendar Google, pe care îl împarți cu cine vrei. Se scriu doar în platformă; în Google sunt de citit.</p>
+    ${sef ? `<details class="calc-card ag-grup ev-google" ${EV.flux ? 'open' : ''}><summary><span class="eyebrow">Outlook și Google Calendar</span></summary>
+      <p>Evenimentele de aici pot apărea singure în calendarul tău din Outlook, Google sau Apple. Se scriu doar în platformă; în calendar sunt de citit. Fiecare om își adaugă adresa o dată, în contul lui.</p>
       ${EV.flux ? `<label class="ev-url">Adresa calendarului<input class="field" readonly value="${esc(EV.flux)}" onclick="this.select()"></label>
         <div class="calc-act"><button class="btn sm" type="button" data-copy="${esc(EV.flux)}">Copiază adresa</button><button class="btn ghost sm" type="button" data-ev-flux="1">Schimbă adresa</button></div>
-        <ol class="ev-pasi"><li>Deschide Google Calendar pe calculator.</li><li>În stânga, la „Alte calendare”, apasă <b>+</b> și alege <b>Din adresă URL</b>.</li><li>Lipește adresa de mai sus și apasă <b>Adaugă calendarul</b>.</li><li>Redenumește-l „Evenimente Madame” și împarte-l cu cine vrei.</li></ol>
-        <p class="muted mic">Google recitește adresa de câteva ori pe zi, deci un eveniment nou poate apărea acolo cu câteva ore întârziere. Oamenii adăugați sunt anunțați pe loc, în platformă. Cine are adresa vede evenimentele: nu o trimite mai departe; dacă a ajuns unde nu trebuie, apasă „Schimbă adresa”.</p>`
+        <p><b>Outlook</b> (outlook.office.com sau outlook.com, pe calculator)</p>
+        <ol class="ev-pasi"><li>Deschide Calendarul și apasă <b>Adăugare calendar</b> (Add calendar).</li><li>Alege <b>Abonare de pe web</b> (Subscribe from web).</li><li>Lipește adresa de mai sus, scrie numele „Evenimente Madame” și apasă <b>Import</b>.</li></ol>
+        <p><b>Google Calendar</b> (calendar.google.com, pe calculator)</p>
+        <ol class="ev-pasi"><li>În stânga, la „Alte calendare”, apasă <b>+</b> și alege <b>Din adresă URL</b>.</li><li>Lipește adresa, lasă nebifat „accesibil public” și apasă <b>Adaugă calendarul</b>.</li></ol>
+        <p><b>Calendar pe Mac sau iPhone</b>: File → New Calendar Subscription (pe iPhone: Calendare → Adaugă calendar → Adaugă abonament) și lipești adresa.</p>
+        <p class="muted mic">Nu deschide adresa direct în browser: așa se face doar o copie de moment, care nu se mai actualizează. Outlook și Google recitesc adresa de câteva ori pe zi, deci un eveniment nou poate apărea acolo cu câteva ore întârziere; oamenii adăugați sunt anunțați pe loc, în platformă. Cine are adresa vede evenimentele: nu o trimite în afara echipei; dacă a ajuns unde nu trebuie, apasă „Schimbă adresa”.</p>`
       : '<p><button class="btn sm" type="button" data-ev-flux="0">Arată adresa calendarului</button></p>'}</details>` : ''}`;
 }
 function evLeaga(box) {
@@ -6078,10 +6082,10 @@ function evLeaga(box) {
       if (error) { an.disabled = false; return toast(error.message || 'Evenimentul nu s-a putut anula.', true); }
       Object.assign(x, data); evDeseneaza(); return toast('Eveniment anulat. Echipa a fost anunțată.'); }
     const fl = t.closest('[data-ev-flux]'); if (fl) { const schimb = fl.dataset.evFlux === '1';
-      if (schimb && !confirm('Schimb adresa calendarului? Cea veche nu mai merge și trebuie adăugată din nou în Google Calendar.')) return;
+      if (schimb && !confirm('Schimb adresa calendarului? Cea veche nu mai merge și trebuie adăugată din nou de fiecare om, în calendarul lui.')) return;
       const { data, error } = await SB.rpc('evenimente_flux_cheie', { p_schimba: schimb });
       if (error) return toast(error.message || 'Adresa nu s-a putut citi.', true);
-      EV.flux = `${CFG.supabaseUrl}/functions/v1/calendar-evenimente?t=${data}`; evDeseneaza(); if (schimb) toast('Adresă nouă. Adaug-o din nou în Google Calendar.'); }
+      EV.flux = `${CFG.supabaseUrl}/functions/v1/calendar-evenimente?t=${data}`; evDeseneaza(); if (schimb) toast('Adresă nouă. Trebuie adăugată din nou în fiecare calendar.'); }
   });
   box.addEventListener('input', e => { if (!e.target.matches('[data-ev-cauta]')) return;
     const q = plNorm(e.target.value); box.querySelectorAll('[data-ev-om]').forEach(l => { l.hidden = !!q && !l.dataset.evOm.includes(q); }); });
