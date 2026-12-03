@@ -1722,11 +1722,11 @@ function locCurenta() {
   return (L.find(x => x.id === ales) || L.find(x => x.tip === 'magazin') || L[0] || {}).id || '';
 }
 function puneLoc(id) { try { for (const k of ['mm-loc', 'mm-loc-zi', 'mm-loc-ag', 'mm-loc-ac', 'mm-loc-cmd', 'mm-loc-std', 'mm-loc-semn']) localStorage.setItem(k, id); } catch (e) {} }
-// Conducerea nu adună puncte: fără Punctele mele (nici la AE). B2B le păstrează.
-// Pe tablou, Ziua ta și Standardul Madame lipsesc la conducere, dar rămân la AE și B2B, care lucrează zi de zi cu echipa.
+// Conducerea (cu AE) nu adună puncte și nu are o „zi de închis”: fără Punctele mele și fără cardurile
+// Ziua ta și Standardul Madame de pe tablou. B2B le păstrează pe toate.
 const areRol = (...r) => (ME.roluri || [ME.role_code]).some(x => r.includes(x));
 const faraPuncte = () => !!ME && ME.vedeTot && !areRol('CB2B');
-const faraZiuaTa = () => !!ME && ME.vedeTot && !areRol('AE', 'CB2B');
+const faraZiuaTa = faraPuncte;
 function meniuLegaturi(a, params) {
   const loc = locCurenta(), q = loc ? '?s=' + enc(loc) : '', tab = params.tab || '', multe = locatiiOperative().length > 1;
   const G = [['', [['Tabloul de bord', '#/tablou', a === 'tablou'], ['Standardul Madame', '#/standardul', a === 'standardul']]]];
