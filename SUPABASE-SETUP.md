@@ -729,3 +729,12 @@ Rulează `supabase/migrations/0047_evenimente.sql`. Pagina `#/evenimente` (în m
 3. În Google Calendar: „Alte calendare” → **+** → „Din adresă URL” → lipește adresa.
 
 Google recitește adresa de câteva ori pe zi, deci un eveniment nou poate apărea acolo cu câteva ore întârziere. Cine are adresa vede evenimentele; „Schimbă adresa” o înlocuiește pe cea veche.
+
+## 43. P&L împărțit în patru: Porumbescu, Fructus, Dumbrăvița, B2B (fără migrare)
+
+În „Import contabilitate”, butonul „Împarte în cele 4 P&L-uri” creează patru P&L-uri pe anul deschis (`pl_books.settings.bucata`). De atunci aceleași fișiere ale firmei le umplu pe toate patru, iar „Toate, consolidat” adună doar aceste patru (P&L-ul vechi pe firmă nu se mai numără).
+
+- **Vânzări:** contul magazinului (707.91/.92/.93, după numele din balanță) merge la magazin; orice alt venit merge la B2B. TVA-ul real e pe fiecare magazin, din raportul Gesto pe locații.
+- **Marfă:** contul de descărcare cu același sufix merge la magazin, pe linia „Produse primite de la laborator”; restul costului mărfii (materii prime, variația stocurilor) merge la B2B.
+- **Salarii:** locul de muncă al magazinului din statul de plată merge la magazin; brutăria, cofetăria și logistica se împart după marfa luată de fiecare; regia și „comune” cu procente. Tichetele merg ca salariile.
+- **Restul cheltuielilor:** procente fixe pe cele patru, ținute minte în `settings.conta_cote` (o regulă generală și, opțional, procente proprii pe linie). Rândurile trebuie să dea 100.
