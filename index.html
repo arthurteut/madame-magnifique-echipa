@@ -792,6 +792,7 @@
   .pl-gesto b { font-weight: 600; }
   .pl-form input[readonly] { background: #f4f2ee; color: inherit; cursor: default; }
   .pl-conta-sus { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 10px 0 14px; } .pl-conta-sus small { display: block; color: var(--muted); font-size: .8rem; } .pl-conta-sus b { font: 500 1.35rem 'Montserrat', sans-serif; } .pl-conta-sus b.rau { color: #a1321f; }
+  .pl-4 input.cota { width: 68px; min-width: 0; padding: 5px 6px; text-align: right; font-size: .88rem; } .pl-4 tr.mosten input.cota { color: var(--muted); background: #faf9f6; } .pl-4 tr.tare td { border-top: 2px solid var(--ink); } .pl-conta td.rau { color: #a1321f; font-weight: 600; }
   .pl-conta-gesto { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; font-size: .92rem; } .pl-conta-t { overflow-x: auto; margin: 10px 0; } .pl-conta table { width: 100%; border-collapse: collapse; font-size: .9rem; }
   .pl-conta td, .pl-conta th { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; } .pl-conta td small { display: block; color: var(--muted); font-size: .78rem; } .pl-conta td.nr { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } .pl-conta td.c { text-align: center; }
   .pl-conta tr.nou td:first-child { box-shadow: inset 3px 0 0 var(--gold); } .pl-conta tr.sarit { opacity: .45; } .pl-conta select.field { min-width: 210px; padding: 6px 8px; font-size: .88rem; } .pl-conta th { font: 600 .66rem 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
@@ -3548,7 +3549,8 @@ const plCarte = () => typeof PLS.carte === 'number' ? PL.carti.find(c => c.id ==
 const plAn = () => typeof PLS.carte === 'string' ? +PLS.carte.slice(1) : (plCarte() || {}).year;
 // Lunile unui P&L sau ale tuturor P&L-urilor dintr-un an (consolidat), deja calculate.
 function plLuniCalc() {
-  const carti = typeof PLS.carte === 'string' ? PL.carti.filter(c => c.year === plAn()) : [plCarte()];
+  let carti = typeof PLS.carte === 'string' ? PL.carti.filter(c => c.year === plAn()) : [plCarte()];
+  if (typeof PLS.carte === 'string' && carti.some(c => (c.settings || {}).bucata)) carti = carti.filter(c => (c.settings || {}).bucata);
   return LUNI.map((_, i) => {
     const rows = carti.map(c => [c, (PL.luni[c.id] || {})[i + 1]]).filter(([, r]) => plAreDate(r));
     return rows.length ? plAduna(rows.map(([c, r]) => plCalc(r.data, plSetari(c)))) : null;
@@ -4077,8 +4079,9 @@ function plContaWire() {
     }
     else if (el.matches('[data-plc-cont]')) { PLC.harta[el.dataset.plcCont] = el.value; plContaPreview(); }
     else if (el.matches('[data-plc-neclar]')) { PLC.neclare[el.dataset.plcNeclar] = el.checked; }
+    else if (el.matches('[data-plc-cota]')) { const k = el.dataset.plcCota, v = plNr(el.value); PLC.cote[k] = (PLC.cote[k] || plCota(k)).slice(); PLC.cote[k][+el.dataset.i] = v === null || Number.isNaN(v) || v < 0 ? 0 : v; plContaPreview(); }
   });
-  box.addEventListener('click', e => { if (e.target.closest('[data-plc-pune]')) plContaPune(); });
+  box.addEventListener('click', e => { if (e.target.closest('[data-plc-pune]')) plContaPune(); else if (e.target.closest('[data-plc-imparte]')) plImparteCreeaza(); });
   plContaPreview();
 }
 // Ce ajunge pe fiecare linie, cu conturile alese acum.
@@ -4117,6 +4120,165 @@ function plContaLinii() {
   for (const k in L) L[k] = r2(L[k]);
   return { L, sarite: [], are, camBal: r2(camBal), salBal: r2(salBal), netMag: r2(netMag), parti: dep && netMag ? parti : null, tva, locRau, locatii, curs, cursLuna: cl && cl.curs ? cl : null };
 }
+// ----- Împărțirea pe patru P&L-uri: Porumbescu, Fructus, Dumbrăvița, B2B -----
+// Aceleași fișiere ale firmei umplu patru cărți (settings.bucata). Regulile:
+//   vânzări     contul magazinului (707.91/.92/.93, după numele din balanță) → magazinul; orice alt venit → B2B
+//   marfă       contul de descărcare al magazinului (același sufix) → magazinul; restul costului mărfii (laboratorul) → B2B
+//   laborator   salariile de la brutărie, cofetărie și logistică se împart după marfa luată de fiecare
+//   magazine    salariile din statul de plată pe locul de muncă al magazinului → magazinul
+//   restul      (chirie, utilități, regie…) cu procente fixe, ținute minte; tichetele merg ca salariile
+const BUCATI = [['porumbescu', 'Porumbescu'], ['fructus', 'Fructus'], ['dumbravita', 'Dumbrăvița'], ['b2b', 'B2B']], BUC_K = BUCATI.map(b => b[0]);
+const CONTA_LOC_LAB = ['3.1', '3.2', '3.4'];   // locurile de muncă ale laboratorului, din statul de plată
+const bucNume = t => BUC_K.slice(0, 3).find(k => plNorm(t).includes(k)) || null;
+const bucEt = k => BUCATI.find(b => b[0] === k)[1], suma = a => a.reduce((t, x) => t + (Number(x) || 0), 0);
+function plBucati() {
+  const an = plAn(), m = {}; for (const c of PL.carti) if (c.year === an && (c.settings || {}).bucata) m[c.settings.bucata] = c;
+  return BUC_K.every(k => m[k]) ? m : null;
+}
+async function plImparteCreeaza() {
+  const c0 = plCarte(), an = c0.year, baza = Object.fromEntries(Object.entries(c0.settings || {}).filter(([k]) => k !== 'bucata'));
+  for (const [k, nume] of BUCATI) {
+    if (PL.carti.some(c => c.year === an && (c.settings || {}).bucata === k)) continue;
+    const exista = PL.carti.find(c => c.year === an && plNorm(c.name) === plNorm(nume));
+    const settings = Object.assign({}, exista ? exista.settings : baza, { bucata: k });
+    const { data, error } = await (exista ? SB.from('pl_books').update({ settings }).eq('id', exista.id) : SB.from('pl_books').insert({ name: nume, year: an, settings })).select().single();
+    if (error) { console.error('Împărțire P&L:', error); return toast(`P&L-ul „${nume}” nu s-a putut crea.`, true); }
+    if (exista) Object.assign(exista, data); else PL.carti.push(data);
+  }
+  PL.carti.sort((a, b) => b.year - a.year || a.position - b.position || a.name.localeCompare(b.name, 'ro'));
+  PLS.carte = plBucati().porumbescu.id; PLC.cote = null; plDeseneaza();
+  toast('Sunt patru P&L-uri acum. Încarcă fișierele și le umplu pe toate.');
+}
+// Procentele unei linii: ale ei, dacă au fost puse; altfel cele comune. Liniile de B2B merg întregi la B2B.
+const plCota = k => (PLC.cote && PLC.cote[k]) || (k.startsWith('b2b_') ? [0, 0, 0, 100] : PLC.cote['*']);
+function plImparteCalc() {
+  const BK = plBucati(), B = PLC.bal, s = plSetari(plCarte()), cl = (PLC.cursuri || {})[plYm()], curs = (cl && cl.curs) || s.curs || 1;
+  // sufixul fiecărui magazin, luat din conturile de venit (acolo numele din balanță sunt cele bune)
+  const suf = {}; for (const x of B.conturi) if (x.venit) { const b = bucNume(x.den), p = x.cod.split('.'); if (b && p[1]) suf[p[1]] = b; }
+  const alCui = x => (x.venit && bucNume(x.den)) || suf[x.cod.split('.')[1]] || null;
+  const L = Object.fromEntries(BUC_K.map(k => [k, {}])), net = Object.fromEntries(BUC_K.map(k => [k, {}])), comune = {}, unde = {};
+  const add = (b, k, v) => { L[b][k] = (L[b][k] || 0) + v; };
+  let camBal = 0, salBal = 0, benef = 0;
+  for (const x of B.conturi) {
+    const k = PLC.harta[x.cod];
+    if (k === CONTA_NU) { unde[x.cod] = ''; continue; }
+    if (k === CONTA_CAM) { camBal += x.suma; unde[x.cod] = 'se calculează din salarii'; continue; }
+    const sec = contaSect(k), al = alCui(x);
+    if (x.venit && (sec === 'venituri' || B2B_INCASARI.includes(k))) { const b = al || 'b2b'; net[b][k] = (net[b][k] || 0) + x.suma; unde[x.cod] = al ? bucEt(al) : 'B2B'; continue; }
+    const v = x.venit ? -x.suma : x.suma;
+    if (sec === 'cogs') { add(al || 'b2b', al && k === 'cost_retail' ? 'laborator' : k, v); unde[x.cod] = al ? bucEt(al) : 'B2B (laborator)'; continue; }
+    if (k === 'salarii') { salBal += x.suma; if (PLC.stat) { unde[x.cod] = 'din statul de plată'; continue; } }
+    if (k === 'beneficii') { benef += v; unde[x.cod] = 'ca salariile'; continue; }
+    if (al) { add(al, k, v); unde[x.cod] = bucEt(al); continue; }
+    comune[k] = (comune[k] || 0) + v; unde[x.cod] = 'cu procente';
+  }
+  // procentele comune: până le pui tu, propun împărțirea după vânzările lunii
+  const netB = BUC_K.map(b => suma(Object.values(net[b]))), tn = suma(netB);
+  const propus = tn > 0 ? netB.map(x => Math.round(x / tn * 100)) : [25, 25, 25, 25]; propus[propus.indexOf(Math.max(...propus))] += 100 - suma(propus);
+  if (!PLC.cote) { const tinute = (plCarte().settings || {}).conta_cote; PLC.cote = Object.assign({ '*': propus }, JSON.parse(JSON.stringify(tinute || {}))); PLC.coteNoi = !tinute; }
+  // marfa luată de fiecare: cheia după care se împarte laboratorul
+  const cogsB = BUC_K.map(b => Math.max(0, suma(plChei('cogs').map(k => L[b][k])))), tc = suma(cogsB), marfa = tc > 0 ? cogsB.map(x => x / tc * 100) : plCota('*');
+  const sal = [0, 0, 0, 0], statCum = []; let regie = 0;
+  if (PLC.stat) {
+    for (const l of PLC.stat.locuri) {
+      const b = bucNume(l.nume) || bucNume(l.cod), lab = CONTA_LOC_LAB.includes(l.cod), pr = b ? BUC_K.map(k => (k === b ? 100 : 0)) : lab ? marfa : plCota('salarii');
+      pr.forEach((x, i) => { sal[i] += l.brut * x / 100; }); if (!b && !lab) regie += l.brut;
+      statCum.push({ nume: l.nume, oameni: l.oameni, brut: l.brut, cum: b ? bucEt(b) : lab ? 'laborator: după marfa luată' : 'regie: cu procente' });
+    }
+    BUC_K.forEach((b, i) => add(b, 'salarii', sal[i]));
+  }
+  for (const k in comune) { const pr = plCota(k); BUC_K.forEach((b, i) => add(b, k, comune[k] * pr[i] / 100)); }
+  // tichetele și celelalte beneficii merg ca salariile
+  const salT = BUC_K.map(b => L[b].salarii || 0), ts = suma(salT), pb = ts > 0 ? salT.map(x => x / ts * 100) : plCota('beneficii');
+  if (benef) BUC_K.forEach((b, i) => add(b, 'beneficii', benef * pb[i] / 100));
+  // vânzările: împărțirea pe departamente din Gesto (aceeași la toate magazinele) și TVA-ul real al fiecărui magazin
+  const MAG = ['bauturi', 'food', 'retail'], dep = PLC.dep && PLC.dep.vanz > 0 ? PLC.dep : null, tva = {}, locatii = [];
+  for (const b of BUC_K) {
+    const N = net[b], nm = suma(MAG.map(k => N[k]));
+    if (b !== 'b2b' && dep && nm) { for (const k of MAG) delete N[k]; for (const x of dep.dep) N[x.linie] = (N[x.linie] || 0) + nm * x.vanz / dep.vanz; }
+    tva[b] = null;
+    const gl = b !== 'b2b' && PLC.loc ? PLC.loc.loc.find(l => bucNume(l.nume) === b) : null, nt = suma(Object.keys(N).filter(k => CONTA_TVA[k]).map(k => N[k]));
+    if (gl && nt > 0) { const t = (gl.vanz / nt - 1) * 100; if (t > 0 && t < 30) tva[b] = Math.round(t * 1e6) / 1e6; locatii.push({ buc: b, nume: gl.nume, vanz: gl.vanz, bonuri: gl.bonuri, medie: gl.bonuri ? r2(gl.vanz / gl.bonuri) : null, net: r2(nt), ok: tva[b] !== null }); }
+    for (const k in N) add(b, k, N[k] * (1 + (B2B_INCASARI.includes(k) ? s.tva_alte : tva[b] !== null ? tva[b] : s[CONTA_TVA[k]] || 0) / 100));
+  }
+  for (const b of BUC_K) { if (L[b].chirie_eur) L[b].chirie_eur /= curs; for (const k in L[b]) { L[b][k] = r2(L[b][k]); if (!L[b][k]) delete L[b][k]; } }
+  const liniiCote = [...new Set([...(regie || (!PLC.stat && comune.salarii) ? ['salarii'] : []), ...PL_INTRARI.filter(k => comune[k] && k !== 'salarii')])];
+  const gresite = ['*', ...liniiCote].filter(k => Math.abs(suma(plCota(k)) - 100) > 0.01);
+  const rez = Object.fromEntries(BUC_K.map(b => [b, plCalc(Object.assign({}, L[b], tva[b] !== null ? { _tva: tva[b] } : {}, cl && cl.curs ? { _curs: curs } : {}), plSetari(BK[b]))]));
+  const are = BUC_K.some(b => { const d = ((PL.luni[BK[b].id] || {})[PLS.m] || {}).data || {}, ale = new Set((d._conta || {}).chei || []); return PL_INTRARI.some(k => !!Number(d[k]) && !ale.has(k)); });
+  return { BK, L, unde, statCum, regie, comune, marfa, propus, liniiCote, gresite, rez, tva, locatii, curs, cursLuna: cl && cl.curs ? cl : null, camBal: r2(camBal), salBal: r2(salBal), are };
+}
+function plImpartePreview(box) {
+  const B = PLC.bal, c = plCarte(), luna = `${LUNI_LUNG[PLS.m - 1]} ${c.year}`, R = plImparteCalc(), St = PLC.stat, setari = c.settings || {}, nou = x => !(setari.conta_conturi || {})[x.cod];
+  const opt = (x, ales) => `<option value="${CONTA_NU}" ${ales === CONTA_NU ? 'selected' : ''}>— nu intră în P&L —</option>${x.venit || x.stoc ? '' : `<option value="${CONTA_CAM}" ${ales === CONTA_CAM ? 'selected' : ''}>CAM (se calculează singur)</option>`}`
+    + PL_SECT.map(sec => `<optgroup label="${esc(sec.titlu)}">${plChei(sec.id).map(k => `<option value="${k}" ${k === ales ? 'selected' : ''}>${esc(PL_LINIE[k][1])}</option>`).join('')}</optgroup>`).join('');
+  const alt = [B.ym && B.ym !== plYm() ? `Numele balanței spune ${B.ym.slice(5)}.${B.ym.slice(0, 4)}, dar ai ales ${luna}.` : '', St && St.ym && St.ym !== plYm() ? `Statul de plată e pe ${St.ym.slice(5)}.${St.ym.slice(0, 4)}, dar ai ales ${luna}.` : '',
+    B.leaga ? '' : 'Cheltuielile și veniturile nu se leagă cu contul de profit și pierdere (121): verifică fișierul.',
+    St ? '' : 'Fără statul de plată, salariile nu pot fi puse pe magazine și laborator: se împart toate cu procente.',
+    R.locatii.some(l => !l.ok) ? 'Raportul pe locații din Gesto nu se potrivește cu balanța la cel puțin un magazin (altă lună?): acolo folosesc TVA-ul din Setări.' : '',
+    R.gresite.length ? `Procentele nu dau 100 la: ${R.gresite.map(k => (k === '*' ? 'cheltuielile comune' : PL_LINIE[k][1])).join(', ')}.` : ''].filter(Boolean);
+  const cap = BUCATI.map(([, n]) => `<th class="nr">${n}</th>`).join(''), cel = f => BUC_K.map(b => `<td class="nr">${f(b)}</td>`).join('');
+  const tot = (et, k, tare) => `<tr class="${tare ? 'tare' : ''}"><td>${tare ? `<b>${et}</b>` : et}</td>${cel(b => lei(R.rez[b][k]))}<td class="nr"><b>${lei(suma(BUC_K.map(b => R.rez[b][k])))}</b></td></tr>`;
+  const randCota = (k, et, sub) => { const pr = plCota(k), a_lui = !!PLC.cote[k], s100 = Math.abs(suma(pr) - 100) < 0.01;
+    return `<tr class="${a_lui ? '' : 'mosten'}"><td>${et}${sub ? `<small>${sub}</small>` : ''}</td>${pr.map((x, i) => `<td class="nr"><input class="field cota" data-plc-cota="${k}" data-i="${i}" inputmode="decimal" value="${plIn(x)}" aria-label="${esc(et)}: ${BUCATI[i][1]}"></td>`).join('')}<td class="nr ${s100 ? '' : 'rau'}">${plIn(r2(suma(pr)))}%</td></tr>`; };
+  box.innerHTML = `${alt.map(t => `<p class="err" style="margin-top:14px">${esc(t)}</p>`).join('')}
+    <div class="calc-card" style="margin-top:16px"><span class="eyebrow">Balanța · ${esc(luna)} · împărțită pe 4 P&amp;L-uri</span>
+      <div class="pl-conta-sus"><div><small>Venituri, fără TVA</small><b>${lei(B.venituri)} lei</b></div><div><small>Cheltuieli</small><b>${lei(B.cheltuieli)} lei</b></div>
+        ${B.rezultat === null ? '' : `<div><small>Rezultatul lunii în contabilitate</small><b class="${B.rezultat < 0 ? 'rau' : ''}">${lei(B.rezultat)} lei</b></div>`}</div>
+      <p class="calc-nota">Aceleași fișiere umplu Porumbescu, Fructus, Dumbrăvița și B2B. Suma lor e firma întreagă („Toate, consolidat”).${R.are ? ` <b>${esc(luna[0].toUpperCase() + luna.slice(1))} are deja sume scrise de mână sau din Gesto: la salvare sunt înlocuite.</b>` : ''}</p>
+      <h3 class="pl-sub">Ce iese pe fiecare</h3>
+      <div class="pl-conta-t"><table class="pl-tabel pl-4"><thead><tr><th></th>${cap}<th class="nr">Firma</th></tr></thead><tbody>
+        ${tot('Venit net', 'venit_net', true)}${tot('Costul mărfii', 'cogs')}${tot('Munca', 'munca')}${tot('Cheltuieli controlabile', 'controlabile')}${tot('Cheltuieli necontrolabile', 'necontrolabile')}${tot('Sub linie', 'sub_linie')}${tot('Profit net', 'profit_net', true)}
+        <tr><td>Profit din venit</td>${cel(b => pc(R.rez[b].venit_net ? R.rez[b].profit_net / R.rez[b].venit_net : null))}<td></td></tr></tbody></table></div>
+      ${B.rezultat === null ? '' : `<p class="calc-nota">Profitul celor patru, adunat: <b>${lei(suma(BUC_K.map(b => R.rez[b].profit_net)))} lei</b>; rezultatul contabilei: ${lei(B.rezultat)} lei. Diferența vine din CAM, pe care P&L-ul îl calculează singur (${lei(suma(BUC_K.map(b => R.rez[b].cam)))} față de ${lei(R.camBal)} în balanță)${St && R.salBal ? ` și din salariile luate din stat (${lei(St.brut)} față de ${lei(R.salBal)})` : ''}.</p>`}
+      <h3 class="pl-sub">Procentele pentru cheltuielile comune</h3>
+      <p class="calc-nota">Chiria, utilitățile, regia și tot ce nu ține de un singur magazin se împart cu aceste procente, aceleași în fiecare lună până le schimbi. Rândul de sus e regula generală; o linie o urmează până îi scrii procentele ei.${PLC.coteNoi ? ' <b>Acum sunt o propunere după vânzările lunii: pune-le pe cele adevărate, mai ales la chirie.</b>' : ''}</p>
+      <div class="pl-conta-t"><table class="pl-tabel pl-4"><thead><tr><th>Cheltuiala</th>${cap}<th class="nr">Total</th></tr></thead><tbody>
+        ${randCota('*', '<b>Toate cheltuielile comune</b>', 'regula generală')}
+        ${R.liniiCote.map(k => randCota(k, k === 'salarii' ? 'Salariile de regie' : esc(PL_LINIE[k][1]), `${lei(k === 'salarii' && St ? R.regie : R.comune[k])} lei${k === 'chirie_eur' ? ' în balanță' : ''}`)).join('')}</tbody></table></div>
+      <p class="calc-nota">Laboratorul (brutărie, cofetărie, logistică) se împarte după marfa luată de fiecare: ${BUCATI.map(([, n], i) => `${n} ${plIn(r2(R.marfa[i]))}%`).join(' · ')}.</p>
+      ${St ? `<h3 class="pl-sub">Statul de plată: ${St.oameni} angajați, brut ${lei(St.brut)} lei</h3>
+        <table class="pl-tabel"><tbody>${R.statCum.map(l => `<tr><td>${esc(l.nume)}<small>${l.oameni} ${l.oameni === 1 ? 'om' : 'oameni'}</small></td><td class="nr">${lei(l.brut)}</td><td>${esc(l.cum)}</td></tr>`).join('')}</tbody></table>` : ''}
+      ${R.locatii.length ? `<h3 class="pl-sub">Magazinele, din Gesto și din balanță</h3>
+        <table class="pl-tabel"><thead><tr><th>Magazin</th><th class="nr">Încasat cu TVA (Gesto)</th><th class="nr">Fără TVA (balanță)</th><th class="nr">TVA real</th><th class="nr">Bonuri</th><th class="nr">Bon mediu</th></tr></thead><tbody>
+        ${R.locatii.map(l => `<tr><td>${esc(l.nume)}</td><td class="nr">${lei(l.vanz)}</td><td class="nr">${lei(l.net)}</td><td class="nr">${l.ok ? plIn(R.tva[l.buc]) + '%' : '—'}</td><td class="nr">${l.bonuri.toLocaleString('ro-RO')}</td><td class="nr">${l.medie === null ? '—' : plIn(l.medie)}</td></tr>`).join('')}</tbody></table>` : '<p class="calc-nota">Fără raportul pe locații din Gesto, vânzările se trec cu TVA la cotele din Setări.</p>'}
+      ${PLC.dep ? '' : '<p class="calc-nota">Fără raportul „Cost Margin — Departament” din Gesto, vânzările fiecărui magazin intră pe o singură linie.</p>'}
+      <h3 class="pl-sub">Conturile și unde merg</h3>
+      <div class="pl-conta-t"><table class="pl-tabel"><thead><tr><th>Cont</th><th>Suma lunii</th><th>Linia din P&amp;L</th><th>La cine</th><th title="Sumă care ascunde mai multe lucruri: ceri contabilei fișa contului">De lămurit</th></tr></thead><tbody>
+        ${B.conturi.map(x => `<tr class="${nou(x) ? 'nou' : ''}"><td><b>${esc(x.cod)}</b> ${esc(x.den)}${x.stoc ? `<small>rulaj ${lei(x.rulaj)} lei; ${x.suma < 0 ? 'a rămas producție în stoc' : x.suma > 0 ? 's-a vândut din stocul vechi' : 'fără variație'}</small>` : x.venit ? '<small>venit</small>' : ''}</td>
+          <td class="nr">${lei(x.suma)}</td><td><select class="field" data-plc-cont="${esc(x.cod)}">${opt(x, PLC.harta[x.cod])}</select></td><td>${esc(R.unde[x.cod] || '—')}</td>
+          <td class="c"><input type="checkbox" data-plc-neclar="${esc(x.cod)}" ${PLC.neclare[x.cod] ? 'checked' : ''} aria-label="De lămurit: ${esc(x.cod)}"></td></tr>`).join('')}</tbody></table></div>
+      <p class="calc-nota">${R.cursLuna ? `Chiria e trecută în EUR la cursul mediu al lunii, ${plIn(Math.round(R.curs * 10000) / 10000)} lei (referința BCE, ${R.cursLuna.zile} zile).` : 'Cursul lunii nu s-a putut citi: chiria e trecută în EUR la cursul din Setări.'}</p>
+      <button class="btn" type="button" data-plc-pune ${R.gresite.length ? 'disabled' : ''}>Pune în cele 4 P&amp;L-uri · ${esc(luna)}</button>
+    </div>`;
+}
+async function plImpartePune() {
+  const B = PLC.bal, R = plImparteCalc(), BK = R.BK, m = PLS.m; if (R.gresite.length) return toast('Procentele trebuie să dea 100 pe fiecare rând.', true);
+  if (R.are && !confirm(`${LUNI_LUNG[m - 1][0].toUpperCase() + LUNI_LUNG[m - 1].slice(1)} are sume scrise de mână sau din Gesto în cel puțin un P&L. Le înlocuiesc cu cele din fișiere?`)) return;
+  const la = new Date().toISOString(), neclare = B.conturi.filter(x => PLC.neclare[x.cod] && PLC.harta[x.cod] !== CONTA_NU).map(x => ({ cod: x.cod, den: x.den, suma: x.suma, linie: PLC.harta[x.cod] }));
+  const cote = JSON.parse(JSON.stringify(PLC.cote));
+  for (const b of BUC_K) {
+    const c = BK[b], rows = PL.luni[c.id] = PL.luni[c.id] || {}, rand = rows[m] = rows[m] || { book_id: c.id, month: m, data: {}, note: '' }, d = rand.data, L = R.L[b];
+    for (const k of PL_INTRARI) delete d[k];
+    delete d._gesto; delete d._tva; delete d._tva_b2b; delete d._curs;
+    Object.assign(d, L);
+    if (R.tva[b] !== null) d._tva = R.tva[b];
+    if (R.cursLuna) d._curs = R.curs;
+    const loc = R.locatii.find(l => l.buc === b);
+    d._conta = { la, bucata: b, blocat: true, chei: Object.keys(L), venituri: B.venituri, cheltuieli: B.cheltuieli, rezultat: B.rezultat, cam: R.camBal,
+      curs: R.cursLuna ? { curs: R.curs, zile: R.cursLuna.zile } : null, tva: R.tva[b], locatii: loc ? [{ nume: loc.nume, vanz: loc.vanz, bonuri: loc.bonuri, medie: loc.medie, net: loc.net }] : null,
+      dep: null, neclare, stat: PLC.stat ? { brut: r2(L.salarii || 0), oameni: PLC.stat.oameni, locuri: R.statCum.map(l => ({ nume: `${l.nume} (${l.cum})`, oameni: l.oameni, brut: l.brut })) } : null };
+    plProgrameaza(rand);
+  }
+  for (const b of BUC_K) {
+    const c = BK[b], settings = Object.assign({}, c.settings, { conta_v2: true, conta_v3: true, conta_cote: cote, conta_conturi: Object.assign({}, (c.settings || {}).conta_conturi, PLC.harta),
+      conta_neclare: [...new Set([...((c.settings || {}).conta_neclare || []).filter(k => !(k in PLC.neclare)), ...Object.keys(PLC.neclare).filter(k => PLC.neclare[k])])] });
+    const { data, error } = await SB.from('pl_books').update({ settings }).eq('id', c.id).select().single();
+    if (error) console.error('Împărțire P&L, setări:', error); else Object.assign(c, data);
+  }
+  PLC.coteNoi = false; PLS.carte = 't' + plAn(); PLS.tab = 'raport'; plDeseneaza();
+  toast(`Am umplut cele patru P&L-uri pe ${LUNI_LUNG[m - 1]}. Aici e firma întreagă; fiecare P&L se deschide din listă.`);
+}
 // Cursul lunii: media cursurilor de referință EUR/RON ale Băncii Centrale Europene pe zilele lucrătoare ale lunii.
 // bnr.ro nu poate fi citit dintr-o pagină web; referința BCE diferă de cea BNR la a treia–a patra zecimală.
 async function plCursLuna(ym) {
@@ -4138,6 +4300,7 @@ function plContaPreview() {
   if (!PLC.harta) { PLC.harta = {}; PLC.neclare = {};
     for (const x of B.conturi) { PLC.harta[x.cod] = (!setari.conta_v3 && x.cod === '707' ? null : (setari.conta_conturi || {})[x.cod]) || contaPropus(x.cod);
       PLC.neclare[x.cod] = setari.conta_neclare ? setari.conta_neclare.includes(x.cod) || (!setari.conta_v2 && CONTA_NECLAR_FIX.includes(x.cod)) : CONTA_NECLAR.some(pf => x.cod.startsWith(pf)) || CONTA_NECLAR_FIX.includes(x.cod); } }
+  if (plBucati()) return plImpartePreview(box);
   const R = plContaLinii(), nou = x => !(setari.conta_conturi || {})[x.cod];
   const opt = (x, ales) => `<option value="${CONTA_NU}" ${ales === CONTA_NU ? 'selected' : ''}>— nu intră în P&L —</option>${x.venit || x.stoc ? '' : `<option value="${CONTA_CAM}" ${ales === CONTA_CAM ? 'selected' : ''}>CAM (se calculează singur)</option>`}`
     + PL_SECT.map(sec => `<optgroup label="${esc(sec.titlu)}">${plChei(sec.id).map(k => `<option value="${k}" ${k === ales ? 'selected' : ''}>${esc(PL_LINIE[k][1])}</option>`).join('')}</optgroup>`).join('');
@@ -4169,11 +4332,15 @@ function plContaPreview() {
       <table class="pl-tabel"><tbody>${PL_SECT.flatMap(sec => plChei(sec.id).filter(k => R.L[k]).map(k => `<tr><td>${esc(PL_LINIE[k][1])}<small>${esc(sec.titlu)}</small></td><td class="nr">${lei(R.L[k])}${k === 'chirie_eur' ? ' EUR' : ''}</td></tr>`)).join('') || '<tr><td>Nimic: toate conturile sunt pe „nu intră”.</td><td></td></tr>'}</tbody></table>
       <p class="calc-nota">${R.camBal ? `CAM în balanță: ${lei(R.camBal)} lei; P&L-ul îl calculează singur din salarii: ${lei(camCalc)} lei. ` : ''}${R.L.chirie_eur ? (R.cursLuna ? `Chiria e trecută în EUR la cursul mediu al lunii, ${plIn(Math.round(R.curs * 10000) / 10000)} lei (referința BCE, ${R.cursLuna.zile} zile). ` : `Cursul lunii nu s-a putut citi${cl === undefined ? ' încă' : ''}: chiria e trecută în EUR la cursul ${plIn(s.curs)} din Setări. `) : ''}${R.sarite.length ? `${R.sarite.length} conturi nu intră, pentru că linia sau secțiunea lor e deja completată în lună (rândurile estompate).` : ''}</p>
       <button class="btn" type="button" data-plc-pune>Pune în ${esc(luna)}</button>
-    </div>`;
+    </div>
+    <div class="calc-card" style="margin-top:16px"><span class="eyebrow">Patru P&amp;L-uri</span>
+      <p class="calc-nota">Poți împărți P&amp;L-ul firmei în <b>Porumbescu, Fructus, Dumbrăvița și B2B</b>. Aceleași fișiere le umplu atunci pe toate patru, iar „Toate, consolidat” arată firma întreagă.</p>
+      <button class="btn ghost" type="button" data-plc-imparte>Împarte în cele 4 P&amp;L-uri</button></div>`;
 }
 async function plContaPune() {
   const B = PLC.bal, c = plCarte(); if (!B || !PLC.harta) return;
   await plCursLuna(plYm());   // dacă n-a apucat să vină, îl aștept: luna se salvează cu cursul ei
+  if (plBucati()) return plImpartePune();
   const rand = plRandLuna(true), d = rand.data, R = plContaLinii(), vechi = (d._conta || {}).chei || [], chei = Object.keys(R.L);
   if (R.are && !confirm(`${LUNI_LUNG[PLS.m - 1][0].toUpperCase() + LUNI_LUNG[PLS.m - 1].slice(1)} are sume scrise de mână sau din Gesto. Le înlocuiesc cu cele din fișiere?`)) return;
   for (const k of PL_INTRARI) delete d[k];
@@ -4198,7 +4365,7 @@ async function plContaPune() {
 function plNotaConta(d) {
   const g = d && d._conta; if (!g) return '';
   const cand = new Date(g.la).toLocaleString('ro-RO', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-  return `<div class="pl-gesto"><b>Importat din contabilitate</b> (${cand}). Balanța lunii: venituri ${lei(g.venituri)} lei fără TVA, cheltuieli ${lei(g.cheltuieli)} lei${g.rezultat === null || g.rezultat === undefined ? '' : `, rezultat <b>${lei(g.rezultat)} lei</b>`}.${g.blocat ? ' <b>Luna e completată din fișiere și nu se scrie de mână</b>: o corecție se face în „Import contabilitate”, schimbând linia contului și salvând din nou.' : ''}
+  return `<div class="pl-gesto"><b>Importat din contabilitate</b> (${cand}). Balanța lunii: venituri ${lei(g.venituri)} lei fără TVA, cheltuieli ${lei(g.cheltuieli)} lei${g.rezultat === null || g.rezultat === undefined ? '' : `, rezultat <b>${lei(g.rezultat)} lei</b>`}.${g.bucata ? ' E partea acestui P&amp;L din fișierele firmei, împărțite pe Porumbescu, Fructus, Dumbrăvița și B2B.' : ''}${g.blocat ? ' <b>Luna e completată din fișiere și nu se scrie de mână</b>: o corecție se face în „Import contabilitate”, schimbând linia contului și salvând din nou.' : ''}
     ${g.dep ? `<br>Vânzările magazinelor sunt împărțite după Gesto: ${Object.entries(g.dep.parti).filter(([, v]) => v).map(([k, v]) => `${esc(PL_LINIE[k][1])} ${pc(v)}`).join(' · ')}. Cost de rețetă în Gesto: ${lei(g.dep.reteta)} lei.` : g.blocat ? '<br>Fără raportul pe departamente din Gesto: vânzările magazinelor sunt pe o singură linie.' : ''}
     ${g.locatii ? `<br>Încasări cu TVA din Gesto: ${g.locatii.map(l => `${esc(l.nume)} ${lei(l.vanz)} lei (${l.bonuri.toLocaleString('ro-RO')} bonuri${l.medie ? `, bon mediu ${plIn(l.medie)}` : ''})`).join(' · ')}. TVA real: ${plIn(g.tva)}%.` : ''}
     ${g.curs ? `<br>Cursul lunii: ${plIn(Math.round(g.curs.curs * 10000) / 10000)} lei/EUR (media referinței BCE pe ${g.curs.zile} zile).` : ''}
