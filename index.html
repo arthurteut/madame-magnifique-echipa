@@ -1674,6 +1674,7 @@ function route() {
   else if (a === 'zi') { html = viewZi(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'standarde') { html = viewStandarde(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'evenimente' && ME) { html = viewEvenimente(params); nav = 'tablou'; }
+  else if (a === 'standardul' && faraPuncte()) { location.replace('#/tablou'); return; }
   else if (a === 'standardul' && ME && !doarBrutar()) { html = viewCupa(params); nav = 'tablou'; }
   else if (a === 'tablou' && ME && !doarBrutar()) { html = viewTablou(params); nav = 'tablou'; }
   else if (a === 'bilant' && ME && ME.vedeTot) { html = viewBilant(params); nav = 'echipa'; }
@@ -1723,13 +1724,13 @@ function locCurenta() {
 }
 function puneLoc(id) { try { for (const k of ['mm-loc', 'mm-loc-zi', 'mm-loc-ag', 'mm-loc-ac', 'mm-loc-cmd', 'mm-loc-std', 'mm-loc-semn']) localStorage.setItem(k, id); } catch (e) {} }
 // Conducerea (cu AE) nu adună puncte și nu are o „zi de închis”: fără Punctele mele și fără cardurile
-// Ziua ta și Standardul Madame de pe tablou. B2B le păstrează pe toate.
+// Ziua ta și Standardul Madame de pe tablou, și fără pagina Standardul Madame. B2B le păstrează pe toate.
 const areRol = (...r) => (ME.roluri || [ME.role_code]).some(x => r.includes(x));
 const faraPuncte = () => !!ME && ME.vedeTot && !areRol('CB2B');
 const faraZiuaTa = faraPuncte;
 function meniuLegaturi(a, params) {
   const loc = locCurenta(), q = loc ? '?s=' + enc(loc) : '', tab = params.tab || '', multe = locatiiOperative().length > 1;
-  const G = [['', [['Tabloul de bord', '#/tablou', a === 'tablou'], ['Standardul Madame', '#/standardul', a === 'standardul']]]];
+  const G = [['', [['Tabloul de bord', '#/tablou', a === 'tablou'], ...(faraPuncte() ? [] : [['Standardul Madame', '#/standardul', a === 'standardul']])]]];
   const azi = []; if (areTura()) azi.push(['Tura', '#/tura', a === 'tura' || a === 'pontaj' || a === 'fisa'], ['Orarul meu', '#/orarul-meu', a === 'orarul-meu']);
   if (AGENDA_AM || ME.vedeTot) azi.push(['Agenda', '#/agenda' + q, a === 'agenda']);
   if (loc) azi.push([(SP[loc] || {}).tip === 'productie' ? 'Stocul de azi' : 'Încasări și nota zilei', '#/zi' + q, a === 'zi']);
