@@ -739,20 +739,13 @@ Google recitește adresa de câteva ori pe zi, deci un eveniment nou poate apăr
 - **Salarii:** locul de muncă al magazinului din statul de plată merge la magazin; brutăria, cofetăria și logistica se împart după marfa luată de fiecare; regia și „comune” cu procente. Tichetele merg ca salariile.
 - **Restul cheltuielilor:** procente fixe pe cele patru, ținute minte în `settings.conta_cote` (o regulă generală și, opțional, procente proprii pe linie). Rândurile trebuie să dea 100.
 
-## 44. P&L-ul fiecărui responsabil (migrarea 0048)
+## 44. P&L-ul responsabilului (migrările 0048, 0049, 0050)
 
-Rulează `supabase/migrations/0048_pl_personal.sql`, după ce P&L-ul e împărțit în patru (secțiunea 43).
+Rulează, în ordine, `0048_pl_personal.sql`, `0049_pl_evidenta.sql` și `0050_pl_responsabil_complet.sql`, după ce P&L-ul e împărțit în patru (secțiunea 43).
 
-- Responsabilul unui magazin (rolul `RL`, magazinul din `raspunde_de` sau, dacă nu are rând acolo, magazinul lui) vede P&L-ul magazinului; coordonatorul B2B (`CB2B`) îl vede pe al B2B. Pagina e `#/pl-meu`, în meniul din stânga.
-- O lună se vede doar după ce conducerea apasă „Publică pentru responsabili” în pagina lunii (publică toate cele patru deodată). Atunci fiecare primește o notificare cu venitul și profitul lunii lui. „Retrage” o ascunde din nou.
-- Responsabilii de magazin doar citesc. Coordonatorul B2B își poate corecta sumele: liniile atinse rămân marcate (`_manual`), conducerea e anunțată o dată pe zi pentru fiecare lună, iar un import nou le înlocuiește.
-- Tabelele `pl_books` și `pl_months` rămân închise pentru ei: citirea și scrierea trec prin `pl_meu()` și `pl_meu_scrie()`. Din setări primesc doar cotele și țintele, nu potrivirea conturilor.
-
-## 45. Evidența operațională a responsabilului (migrarea 0049)
-
-Rulează `supabase/migrations/0049_pl_evidenta.sql`, după 0048.
-
-- În `#/pl-meu`, prima filă e „Evidența mea”: responsabilul de magazin trece lunar vânzările din Gesto, marfa primită și cheltuielile din facturi; coordonatorul B2B trece încasările și cheltuielile directe. Salariile, chiria și utilitățile nu se scriu aici: vin din contabilitate.
-- Evidența stă în `pl_evidenta`, separat de P&L-ul din contabilitate (`pl_months`). Pagina le pune alături, linie cu linie, cu diferența; conducerea vede aceeași comparație în pagina lunii.
-- Se salvează singur. „Trimite luna” o închide și anunță conducerea; „Redeschide” o face din nou de scris (conducerea e anunțată).
-- Termenul e 5 ale lunii următoare: pe 1 fiecare responsabil primește sarcina, pe 4 un memento dacă n-a trimis, iar pe 6 conducerea află cine lipsește (între 9:00 și 12:00, o singură dată fiecare).
+- Responsabilul unui magazin (rolul `RL`, magazinul din `raspunde_de` sau, dacă nu are rând acolo, magazinul lui) și coordonatorul B2B (`CB2B`) au pagina `#/pl-meu`, în meniul din stânga: **P&L-ul lor, pe care îl completează singuri**, lună de lună. Toate liniile: vânzările din Gesto, cheltuielile din facturi și cheltuielile fixe comunicate de conducere.
+- E aceeași pagină ca a conducerii (Luna, Raport anual, Dashboard), dar pe datele lor, ținute în `pl_evidenta`. Nu are legătură cu P&L-ul din contabilitate (`pl_months`): nu îl văd, nu îl schimbă, iar importul din fișiere nu le atinge cifrele.
+- Fără aprobare: se salvează singur, „Trimite luna” o închide, „Redeschide” o face din nou de scris. Conducerea doar e anunțată.
+- Termenul e 5 ale lunii următoare: pe 1 primesc sarcina, pe 4 un memento dacă n-au trimis, iar pe 6 conducerea află cine lipsește (între 9:00 și 12:00, o singură dată fiecare).
+- Conducerea vede P&L-ul responsabilului în pagina lunii, la magazinul respectiv, lângă cel din contabilitate, linie cu linie.
+- Rămase nefolosite din 0048: publicarea lunii către responsabili (`pl_publica`) și corectarea P&L-ului B2B din contabilitate (`pl_meu_scrie`). Nu mai au butoane în pagină.
