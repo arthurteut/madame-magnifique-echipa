@@ -739,9 +739,9 @@ Google recitește adresa de câteva ori pe zi, deci un eveniment nou poate apăr
 - **Salarii:** locul de muncă al magazinului din statul de plată merge la magazin; brutăria, cofetăria și logistica se împart după marfa luată de fiecare; regia și „comune” cu procente. Tichetele merg ca salariile.
 - **Restul cheltuielilor:** procente fixe pe cele patru, ținute minte în `settings.conta_cote` (o regulă generală și, opțional, procente proprii pe linie). Rândurile trebuie să dea 100.
 
-## 44. P&L-ul responsabilului (migrările 0048, 0049, 0050)
+## 44. P&L-ul responsabilului (migrările 0048–0051)
 
-Rulează, în ordine, `0048_pl_personal.sql`, `0049_pl_evidenta.sql` și `0050_pl_responsabil_complet.sql`, după ce P&L-ul e împărțit în patru (secțiunea 43).
+Rulează, în ordine, `0048_pl_personal.sql`, `0049_pl_evidenta.sql`, `0050_pl_responsabil_complet.sql` și `0051_pl_responsabil_porneste_singur.sql`. Nu depinde de împărțirea P&L-ului firmei (secțiunea 43): P&L-ul fiecărui responsabil se creează singur la prima deschidere a paginii (și, pentru toți, înainte de sarcina de pe 1).
 
 - Responsabilul unui magazin (rolul `RL`, magazinul din `raspunde_de` sau, dacă nu are rând acolo, magazinul lui) și coordonatorul B2B (`CB2B`) au pagina `#/pl-meu`, în meniul din stânga: **P&L-ul lor, pe care îl completează singuri**, lună de lună. Toate liniile: vânzările din Gesto, cheltuielile din facturi și cheltuielile fixe comunicate de conducere.
 - E aceeași pagină ca a conducerii (Luna, Raport anual, Dashboard), dar pe datele lor, ținute în `pl_evidenta`. Nu are legătură cu P&L-ul din contabilitate (`pl_months`): nu îl văd, nu îl schimbă, iar importul din fișiere nu le atinge cifrele.

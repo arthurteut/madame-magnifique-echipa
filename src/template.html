@@ -3549,7 +3549,7 @@ async function incarcaPLMeu() {
   const { data, error } = await SB.rpc('pl_meu'); if (error) throw error;
   const ev = await SB.rpc('pl_evidente'); if (ev.error) throw ev.error;
   const L = {}; for (const m of ev.data) (L[m.book_id] = L[m.book_id] || {})[m.month] = m;
-  PL = { carti: data.carti, luni: L, ghid: null, t: Date.now(), meu: true, ev: null };
+  PL = { carti: data.carti, luni: L, ghid: null, t: Date.now(), meu: true, ev: null, bucati: data.bucati || null };
   return PL;
 }
 function viewPLMeu(params) {
@@ -3558,9 +3558,9 @@ function viewPLMeu(params) {
     const box = document.getElementById('plBody'); if (!box) return;
     try { await incarcaPLMeu(); }
     catch (e) { console.error('P&L-ul meu:', e);
-      box.innerHTML = `<p class="err">${esc(/PGRST20|42883|schema cache|does not exist/i.test((e.code || '') + ' ' + (e.message || '')) ? 'P&L-ul tău se activează după ce conducerea rulează în Supabase migrările 0048, 0049 și 0050.' : 'P&L-ul nu s-a putut încărca.')}</p>`; return; }
+      box.innerHTML = `<p class="err">${esc(/PGRST20|42883|schema cache|does not exist/i.test((e.code || '') + ' ' + (e.message || '')) ? 'P&L-ul tău se activează după ce conducerea rulează în Supabase migrările 0048–0051.' : 'P&L-ul nu s-a putut încărca.')}</p>`; return; }
     if (!document.getElementById('plBody')) return;
-    if (!PL.carti.length) { box.innerHTML = '<div class="calc-card pl-gol"><span class="eyebrow">Încă nimic de văzut</span><p>P&amp;L-ul tău apare aici după ce conducerea îl împarte pe magazine și B2B.</p></div>'; return; }
+    if (!PL.carti.length) { box.innerHTML = '<div class="calc-card pl-gol"><span class="eyebrow">Contul tău nu e legat de un magazin</span><p>Nu știu al cui P&amp;L să îți deschid: contul tău de responsabil nu are un magazin trecut. Spune conducerii să ți-l treacă în Admin, la conturi.</p></div>'; return; }
     plStareDin(params);
     plDeseneaza(); plWire(box);
   }, 0);
@@ -3587,7 +3587,8 @@ const plAn = () => typeof PLS.carte === 'string' ? +PLS.carte.slice(1) : (plCart
 // Lunile unui P&L sau ale tuturor P&L-urilor dintr-un an (consolidat), deja calculate.
 function plLuniCalc() {
   let carti = typeof PLS.carte === 'string' ? PL.carti.filter(c => c.year === plAn()) : [plCarte()];
-  if (typeof PLS.carte === 'string' && carti.some(c => (c.settings || {}).bucata)) carti = carti.filter(c => (c.settings || {}).bucata);
+  const cuDate = c => (c.settings || {}).bucata && Object.values(PL.luni[c.id] || {}).some(plAreDate);   // bucățile goale (create de responsabili) nu ascund P&L-ul pe firmă
+  if (typeof PLS.carte === 'string' && carti.some(cuDate)) carti = carti.filter(c => (c.settings || {}).bucata);
   return LUNI.map((_, i) => {
     const rows = carti.map(c => [c, (PL.luni[c.id] || {})[i + 1]]).filter(([, r]) => plAreDate(r));
     return rows.length ? plAduna(rows.map(([c, r]) => plCalc(r.data, plSetari(c)))) : null;
