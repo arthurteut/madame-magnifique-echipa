@@ -747,3 +747,12 @@ Rulează `supabase/migrations/0048_pl_personal.sql`, după ce P&L-ul e împărț
 - O lună se vede doar după ce conducerea apasă „Publică pentru responsabili” în pagina lunii (publică toate cele patru deodată). Atunci fiecare primește o notificare cu venitul și profitul lunii lui. „Retrage” o ascunde din nou.
 - Responsabilii de magazin doar citesc. Coordonatorul B2B își poate corecta sumele: liniile atinse rămân marcate (`_manual`), conducerea e anunțată o dată pe zi pentru fiecare lună, iar un import nou le înlocuiește.
 - Tabelele `pl_books` și `pl_months` rămân închise pentru ei: citirea și scrierea trec prin `pl_meu()` și `pl_meu_scrie()`. Din setări primesc doar cotele și țintele, nu potrivirea conturilor.
+
+## 45. Evidența operațională a responsabilului (migrarea 0049)
+
+Rulează `supabase/migrations/0049_pl_evidenta.sql`, după 0048.
+
+- În `#/pl-meu`, prima filă e „Evidența mea”: responsabilul de magazin trece lunar vânzările din Gesto, marfa primită și cheltuielile din facturi; coordonatorul B2B trece încasările și cheltuielile directe. Salariile, chiria și utilitățile nu se scriu aici: vin din contabilitate.
+- Evidența stă în `pl_evidenta`, separat de P&L-ul din contabilitate (`pl_months`). Pagina le pune alături, linie cu linie, cu diferența; conducerea vede aceeași comparație în pagina lunii.
+- Se salvează singur. „Trimite luna” o închide și anunță conducerea; „Redeschide” o face din nou de scris (conducerea e anunțată).
+- Termenul e 5 ale lunii următoare: pe 1 fiecare responsabil primește sarcina, pe 4 un memento dacă n-a trimis, iar pe 6 conducerea află cine lipsește (între 9:00 și 12:00, o singură dată fiecare).

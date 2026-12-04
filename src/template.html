@@ -790,6 +790,8 @@
   .pl-imp-fis { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 12px 0; }
   .pl-gesto { border-left: 3px solid var(--sand, #e3d0aa); background: #f7f5f0; padding: 12px 14px; margin: 0 0 16px; font-size: .9rem; line-height: 1.55; }
   .pl-gesto b { font-weight: 600; }
+  .ev-conta { color: #7a5a12 !important; } .ev-comp { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .86rem; } .ev-comp th, .ev-comp td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: right; } .ev-comp th:first-child, .ev-comp td:first-child { text-align: left; } .ev-comp td.rau { color: #a1321f; font-weight: 600; }
+  .rez-linie { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); } .rez-linie small { display: block; color: var(--muted); font-size: .78rem; } .rez-linie b { white-space: nowrap; font: 600 1rem 'Montserrat', sans-serif; }
   .pl-form input[readonly] { background: #f4f2ee; color: inherit; cursor: default; }
   .pl-conta-sus { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 10px 0 14px; } .pl-conta-sus small { display: block; color: var(--muted); font-size: .8rem; } .pl-conta-sus b { font: 500 1.35rem 'Montserrat', sans-serif; } .pl-conta-sus b.rau { color: #a1321f; }
   .pl-4 input.cota { width: 68px; min-width: 0; padding: 5px 6px; text-align: right; font-size: .88rem; } .pl-4 tr.mosten input.cota { color: var(--muted); background: #faf9f6; } .pl-4 tr.tare td { border-top: 2px solid var(--ink); } .pl-conta td.rau { color: #a1321f; font-weight: 600; }
@@ -3533,7 +3535,7 @@ function plNr(t) {
 
 let PL = null;                                  // { carti, luni: {carte: {luna: rând}}, ghid, t }
 let PLS = { carte: null, tab: 'luna', m: 1 };   // ce e deschis
-const PL_TABURI = [['luna', 'Luna'], ['import', 'Import Gesto'], ['conta', 'Import contabilitate'], ['raport', 'Raport anual'], ['dashboard', 'Dashboard'], ['setari', 'Setări'], ['ghid', 'Ghid']];
+const PL_TABURI = [['evidenta', 'Evidența mea'], ['luna', 'Luna'], ['import', 'Import Gesto'], ['conta', 'Import contabilitate'], ['raport', 'Raport anual'], ['dashboard', 'Dashboard'], ['setari', 'Setări'], ['ghid', 'Ghid']];
 const PL_DE_SALVAT = new Map();
 let PL_TIMER = null, PL_ZBOR = Promise.resolve();
 
@@ -3546,7 +3548,7 @@ async function incarcaPLMeu() {
   if (PL && PL.meu && (PL_DE_SALVAT.size || Date.now() - PL.t < 60000)) return PL;
   const { data, error } = await SB.rpc('pl_meu'); if (error) throw error;
   const L = {}; for (const m of data.luni) (L[m.book_id] = L[m.book_id] || {})[m.month] = m;
-  PL = { carti: data.carti, luni: L, ghid: null, t: Date.now(), meu: true };
+  PL = { carti: data.carti, luni: L, ghid: null, t: Date.now(), meu: true, ev: await plEvidente() };
   return PL;
 }
 function viewPLMeu(params) {
@@ -3557,16 +3559,16 @@ function viewPLMeu(params) {
     catch (e) { console.error('P&L-ul meu:', e);
       box.innerHTML = `<p class="err">${esc(/PGRST20|42883|schema cache|does not exist/i.test((e.code || '') + ' ' + (e.message || '')) ? 'P&L-ul tău se activează după ce conducerea rulează în Supabase migrarea 0048_pl_personal.sql.' : 'P&L-ul nu s-a putut încărca.')}</p>`; return; }
     if (!document.getElementById('plBody')) return;
-    if (!PL.carti.length) { box.innerHTML = '<div class="calc-card pl-gol"><span class="eyebrow">Încă nimic de văzut</span><p>P&amp;L-ul tău apare aici după ce conducerea îl împarte pe magazine și publică prima lună. Vei primi o notificare.</p></div>'; return; }
+    if (!PL.carti.length) { box.innerHTML = '<div class="calc-card pl-gol"><span class="eyebrow">Încă nimic de văzut</span><p>P&amp;L-ul tău apare aici după ce conducerea îl împarte pe magazine și B2B.</p></div>'; return; }
     plStareDin(params);
-    if (!params.m) { const r = PL.luni[plCarte().id] || {}, ult = Math.max(0, ...Object.keys(r).map(Number)); if (ult) PLS.m = ult; }
+    if (!params.m && PLS.tab === 'luna') { const r = PL.luni[plCarte().id] || {}, ult = Math.max(0, ...Object.keys(r).map(Number)); if (ult) PLS.m = ult; }
     plDeseneaza(); plWire(box);
   }, 0);
   const b2b = areRol('CB2B') && !areRol('RL');
   return `<section class="band"><div class="wrap lat">
       <span class="eyebrow">${b2b ? 'B2B' : 'Magazinul tău'} · doar tu și conducerea</span>
       <h1>${b2b ? 'P&amp;L B2B' : 'P&amp;L-ul magazinului'}</h1>
-      <p class="sub">Cât ai vândut, cât a costat și ce a rămas, lună de lună. Cifrele vin din contabilitate și apar după ce le publică conducerea.</p>
+      <p class="sub">Evidența ta, lună de lună, din Gesto și din facturi. Alături, P&amp;L-ul din contabilitate, după ce îl publică conducerea.</p>
     </div></section>
     <section class="block pl"><div class="wrap lat" id="plBody"><p class="muted">Se încarcă…</p></div></section>`;
 }
@@ -3576,7 +3578,7 @@ async function incarcaPL(fortat) {
   const L = {};
   for (const m of luni) (L[m.book_id] = L[m.book_id] || {})[m.month] = m;
   carti.sort((a, b) => b.year - a.year || a.position - b.position || a.name.localeCompare(b.name, 'ro'));
-  PL = { carti, luni: L, ghid: PL ? PL.ghid : null, t: Date.now() };
+  PL = { carti, luni: L, ghid: PL ? PL.ghid : null, t: Date.now(), ev: await plEvidente() };
   return PL;
 }
 const plAreDate = rand => !!rand && Object.keys(rand.data || {}).length > 0;
@@ -3600,7 +3602,7 @@ function plStareDin(params) {
   if (typeof id === 'number' && PL.carti.some(c => c.id === id)) PLS.carte = id;
   else if (!PLM && /^t\d{4}$/.test(id || '') && PL.carti.filter(c => c.year === +id.slice(1)).length > 1) PLS.carte = id;
   else if (!PL.carti.some(c => c.id === PLS.carte)) PLS.carte = (PL.carti.find(c => c.year === an) || PL.carti[0] || {}).id ?? null;
-  PLS.tab = PL_TABURI.some(([t]) => t === params.tab) ? params.tab : 'luna';
+  PLS.tab = PL_TABURI.some(([t]) => t === params.tab) ? params.tab : PLM ? 'evidenta' : 'luna';
   const m = +params.m;
   PLS.m = m >= 1 && m <= 12 ? m : plLunaImplicita();
   plCorecteazaTab();
@@ -3615,9 +3617,10 @@ function plLunaImplicita() {
   for (let m = 1; m <= 12; m++) if (!plAreDate(rows[m])) return m;
   return 12;
 }
-function plCorecteazaTab() { if (PLM && !['luna', 'raport', 'dashboard'].includes(PLS.tab)) PLS.tab = 'luna';
+function plCorecteazaTab() { if (PLM && !['evidenta', 'luna', 'raport', 'dashboard'].includes(PLS.tab)) PLS.tab = 'evidenta';
+  if (!PLM && PLS.tab === 'evidenta') PLS.tab = 'luna';
   if (typeof PLS.carte === 'string' && ['luna', 'import', 'conta', 'setari'].includes(PLS.tab)) PLS.tab = 'raport'; }
-const plUrl = () => `${PLM ? '#/pl-meu' : '#/pl'}?b=${PLS.carte ?? ''}&tab=${PLS.tab}${['luna', 'import', 'conta'].includes(PLS.tab) ? `&m=${PLS.m}` : ''}`;
+const plUrl = () => `${PLM ? '#/pl-meu' : '#/pl'}?b=${PLS.carte ?? ''}&tab=${PLS.tab}${['luna', 'import', 'conta', 'evidenta'].includes(PLS.tab) ? `&m=${PLS.m}` : ''}`;
 
 function viewPL(params) {
   PLM = null;
@@ -3661,9 +3664,9 @@ function plDeseneaza() {
       <label class="pl-sel"><span class="eyebrow">P&amp;L-ul</span><select class="field" data-pl-carte aria-label="Alege P&L-ul">${optiuni}</select></label>
       <p class="pl-status" id="plStatus" aria-live="polite">${PL_DE_SALVAT.size ? 'Se salvează…' : ''}</p>
     </div>
-    <nav class="tabs pl-tabs">${PL_TABURI.filter(([t]) => (!PLM || ['luna', 'raport', 'dashboard'].includes(t)) && (!cons || !['luna', 'import', 'conta', 'setari'].includes(t)))
-      .map(([t, n]) => `<a href="${plUrl().replace(/tab=\w+(&m=\d+)?/, 'tab=' + t)}" data-pl-tab="${t}" class="${PLS.tab === t ? 'on' : ''}">${n}</a>`).join('')}</nav>
-    <div id="plTab">${{ luna: plTabLuna, import: plTabImport, conta: plTabConta, raport: plTabRaport, dashboard: plTabDashboard, setari: plTabSetari, ghid: plTabGhid }[PLS.tab]()}</div>`;
+    <nav class="tabs pl-tabs">${PL_TABURI.filter(([t]) => (PLM ? ['evidenta', 'luna', 'raport', 'dashboard'].includes(t) : t !== 'evidenta') && (!cons || !['luna', 'import', 'conta', 'setari'].includes(t)))
+      .map(([t, n]) => `<a href="${plUrl().replace(/tab=\w+(&m=\d+)?/, 'tab=' + t)}" data-pl-tab="${t}" class="${PLS.tab === t ? 'on' : ''}">${PLM && t === 'luna' ? 'Din contabilitate' : n}</a>`).join('')}</nav>
+    <div id="plTab">${{ evidenta: plTabEvidenta, luna: plTabLuna, import: plTabImport, conta: plTabConta, raport: plTabRaport, dashboard: plTabDashboard, setari: plTabSetari, ghid: plTabGhid }[PLS.tab]()}</div>`;
   if (PLS.tab === 'luna') plActualizeaza();
   if (PLS.tab === 'ghid') plIncarcaGhid();
   if (PLS.tab === 'import') plImportWire();
@@ -3700,7 +3703,7 @@ function plTabLuna() {
             ${!PLM && plAreDate(rand) ? '<button class="btn ghost sm" type="button" data-pl-goleste>Golește luna</button>' : ''}
           </div></div>
         <p class="calc-nota pl-modif" id="plModif">${plModificat(rand)}</p>
-        ${PLM && !plAreDate(rand) ? '<div class="pl-gesto">Luna aceasta nu e încă publicată.</div>' : ''}${plNotaGesto(d)}${PLM ? plNotaMeu(c, d) : plNotaConta(d)}${plNotaManual(d)}
+        ${PLM && !plAreDate(rand) ? '<div class="pl-gesto">Luna aceasta nu e încă publicată.</div>' : ''}${plNotaGesto(d)}${PLM ? plNotaMeu(c, d) : plNotaConta(d)}${plNotaManual(d)}${PLM ? '' : plNotaEvidenta(c)}
         ${PL_SECT.map((sec, i) => `<fieldset><legend>${i + 1}. ${esc(sec.titlu)}</legend>
           <p class="calc-nota pl-nota">${esc(sec.nota)}</p>
           ${sec.linii.map(linie).join('')}
@@ -4409,6 +4412,102 @@ async function plContaPune() {
   PLS.tab = 'luna'; plDeseneaza();
   toast(`Am pus cifrele din contabilitate în ${LUNI_LUNG[PLS.m - 1]}. Verifică-le.`);
 }
+// ----- Evidența operațională a responsabilului (migrarea 0049) -----
+// Din Gesto și din facturi, pe liniile pe care le știe el. Nu se amestecă cu P&L-ul din contabilitate: pagina le pune alături.
+const EV_LINII = {
+  mag: [['Vânzări, cu TVA', 'din Gesto, pe luna întreagă', ['bauturi', 'food', 'retail', 'altev', 'retururi']],
+    ['Marfă și consumabile, fără TVA', 'marfa primită din Gesto; restul din facturi', ['laborator', 'cafea', 'ambalaje', 'cost_retail', 'alte_cogs']],
+    ['Cheltuielile magazinului, fără TVA', 'din facturile lunii', ['curatenie', 'mentenanta', 'birou', 'alte_controlabile']]],
+  b2b: [['Încasări, cu TVA', 'din facturile emise în lună', ['b2b_horeca', 'b2b_firme', 'b2b_evenimente', 'b2b_magazine']],
+    ['Cheltuieli directe, fără TVA', 'din facturile lunii', ['b2b_transport', 'b2b_ambalaje', 'b2b_comisioane']]] };
+const evContaText = (v, cv) => `contabilitate: ${lei(cv)}${v && Math.abs(v - cv) >= 1 ? ` · tu ai ${v > cv ? 'cu ' + lei(v - cv) + ' mai mult' : 'cu ' + lei(cv - v) + ' mai puțin'}` : ''}`;
+const evLinii = c => EV_LINII[(c.settings || {}).bucata === 'b2b' ? 'b2b' : 'mag'];
+async function plEvidente() {
+  const { data, error } = await SB.rpc('pl_evidente'); if (error) return null;   // fără migrarea 0049
+  const E = {}; for (const r of data) (E[r.book_id] = E[r.book_id] || {})[r.month] = r; return E;
+}
+const evRand = (c, m, creeaza) => { const B = PL.ev[c.id] = PL.ev[c.id] || {}; if (!B[m] && creeaza) B[m] = { book_id: c.id, month: m, data: {}, note: '', trimis_la: null }; return B[m] || { data: {}, note: '', trimis_la: null }; };
+function evRezumat(c, d) {
+  const r = plCalc(d, plSetari(c)), vanz = ['bauturi', 'food', 'retail', 'altev', ...B2B_INCASARI].reduce((t, k) => t + (Number(d[k]) || 0), 0) - (Number(d.retururi) || 0);
+  const chelt = evLinii(c).slice(1).flatMap(g => g[2]).reduce((t, k) => t + (Number(d[k]) || 0), 0);
+  return { r, vanz, chelt };
+}
+function plTabEvidenta() {
+  const c = plCarte(), m = PLS.m;
+  if (!PL.ev) return '<p class="err">Evidența se activează după ce conducerea rulează în Supabase migrarea 0049_pl_evidenta.sql.</p>';
+  const azi = ziLocala(), viitor = `${c.year}-${String(m).padStart(2, '0')}-01` > azi, rand = evRand(c, m, false), d = rand.data || {}, inchis = !!rand.trimis_la || viitor;
+  const conta = ((PL.luni[c.id] || {})[m] || {}).data || {}, areConta = Object.keys(conta).length > 0, x = evRezumat(c, d);
+  const urm = m === 12 ? `5 ianuarie ${c.year + 1}` : `5 ${LUNI_LUNG[m]}`;
+  const linie = k => { const L = PL_LINIE[k], v = Number(d[k]) || 0, cv = Number(conta[k]) || 0;
+    return `<div class="pl-linie"><label for="ev-${k}"><b>${esc(L[1])}</b>${L[2] ? `<small>${esc(L[2])}</small>` : ''}${areConta ? `<small class="ev-conta" id="evc-${k}">${evContaText(v, cv)}</small>` : ''}</label>
+      <span class="pct"><input class="field" id="ev-${k}" data-ev="${k}" inputmode="decimal" autocomplete="off" ${inchis ? 'readonly tabindex="-1"' : ''} value="${esc(plIn(d[k]))}" placeholder="0"><i>lei</i></span></div>`; };
+  return `<div class="pl-luni" role="tablist" aria-label="Luna">${LUNI.map((n, i) => { const r = (PL.ev[c.id] || {})[i + 1];
+      return `<button type="button" role="tab" aria-selected="${i + 1 === m}" class="pl-chip ${i + 1 === m ? 'on' : ''} ${r && r.trimis_la ? 'plin' : ''}" data-pl-luna="${i + 1}" title="${LUNI_LUNG[i]}${r && r.trimis_la ? ' · trimisă' : ''}">${n}</button>`; }).join('')}</div>
+    <div class="calc pl-luna">
+      <form class="calc-form pl-form ev-form" autocomplete="off" onsubmit="return false">
+        <div class="pl-luna-head"><div><span class="eyebrow">${esc(c.name)} · ${c.year} · evidența ta</span><h2>${LUNI_LUNG[m - 1][0].toUpperCase() + LUNI_LUNG[m - 1].slice(1)}</h2></div>
+          <div class="pl-luna-act">${rand.trimis_la ? `<span class="pill st-rezolvata">trimisă ${new Date(rand.trimis_la).toLocaleDateString('ro-RO', { day: 'numeric', month: 'long' })}</span><button class="btn ghost sm" type="button" data-ev-trimite="0">Redeschide</button>`
+            : viitor ? '' : `<button class="btn sm" type="button" data-ev-trimite="1" ${Object.keys(d).length ? '' : 'disabled'}>Trimite luna</button>`}</div></div>
+        <p class="calc-nota" id="evStare">${viitor ? 'Luna aceasta nu a început încă.' : rand.trimis_la ? 'Luna e trimisă conducerii. Dacă ai de corectat ceva, apasă „Redeschide”.' : `Treci cifrele din Gesto și din facturi, apoi apasă „Trimite luna”. Termen: ${urm}. Se salvează singur pe măsură ce scrii.`}</p>
+        ${evLinii(c).map(([titlu, sursa, chei], i) => `<fieldset><legend>${i + 1}. ${esc(titlu)}</legend><p class="calc-nota pl-nota">${esc(sursa[0].toUpperCase() + sursa.slice(1))}.</p>${chei.map(linie).join('')}</fieldset>`).join('')}
+        <fieldset><legend>Note ale lunii</legend><textarea class="field" data-ev-nota rows="3" ${inchis ? 'readonly' : ''} placeholder="Ce s-a întâmplat în lună: o reparație, un eveniment, marfă aruncată…">${esc(rand.note || '')}</textarea></fieldset>
+      </form>
+      <div class="calc-rez" id="evRez" aria-live="polite">${evRezHtml(c, d, conta, areConta)}</div>
+    </div>`;
+}
+function evRezHtml(c, d, conta, areConta) {
+  const x = evRezumat(c, d), b2b = (c.settings || {}).bucata === 'b2b', rc = areConta ? plCalc(conta, plSetari(c)) : null;
+  const rnd = (et, v, sub) => `<div class="rez-linie"><span>${et}${sub ? `<small>${sub}</small>` : ''}</span><b>${v}</b></div>`;
+  return `<div class="calc-card"><span class="eyebrow">Evidența ta pe lună</span>
+      ${rnd('Vânzări, cu TVA', lei(x.vanz) + ' lei')}${rnd('Venit net', lei(x.r.venit_net) + ' lei', 'fără TVA, la cota din setări')}
+      ${b2b ? '' : rnd('Marfă și consumabile', lei(x.r.cogs) + ' lei', x.r.venit_net ? pc(x.r.cogs / x.r.venit_net) + ' din venitul net' : '')}
+      ${rnd(b2b ? 'Cheltuieli directe' : 'Cheltuielile magazinului', lei(b2b ? x.chelt : x.r.controlabile) + ' lei')}
+      ${rnd('Rămâne după ce ai trecut tu', lei(x.r.venit_net - x.r.cogs - x.r.controlabile) + ' lei', 'fără salarii, chirie și utilități, care vin din contabilitate')}</div>
+    ${rc ? `<div class="calc-card" style="margin-top:12px"><span class="eyebrow">Aceeași lună, în contabilitate</span>${rnd('Venit net', lei(rc.venit_net) + ' lei', x.r.venit_net ? `diferență ${lei(x.r.venit_net - rc.venit_net)} lei` : '')}${rnd('Costul mărfii', lei(rc.cogs) + ' lei')}${rnd('Profit net', lei(rc.profit_net) + ' lei')}
+      <p class="calc-nota">Tot P&amp;L-ul din contabilitate e în fila „Din contabilitate”.</p></div>` : '<p class="calc-nota" style="margin-top:12px">P&amp;L-ul din contabilitate pe această lună nu e încă publicat. Când apare, îl vezi aici, lângă cifrele tale.</p>'}`;
+}
+let EV_TIMER = null, EV_ZBOR = Promise.resolve();
+function evProgrameaza(rand) {
+  rand._murdar = true; plStatus('Se salvează…'); clearTimeout(EV_TIMER);
+  EV_TIMER = setTimeout(() => { EV_ZBOR = EV_ZBOR.then(() => evSalveaza(rand)); }, 700);
+}
+async function evSalveaza(rand) {
+  if (!rand._murdar) return; rand._murdar = false;
+  const { error } = await SB.rpc('pl_evidenta_scrie', { p_book: rand.book_id, p_month: rand.month, p_data: rand.data, p_note: rand.note || '' });
+  if (error) { console.error('Evidență, salvare:', error); rand._murdar = true; return plStatus(error.message || 'Nu s-a salvat.', true); }
+  plStatus('Salvat ✓');
+}
+async function evTrimite(trimite) {
+  const c = plCarte(), m = PLS.m, rand = evRand(c, m, true), x = evRezumat(c, rand.data);
+  if (trimite && !confirm(`Trimiți evidența pe ${LUNI_LUNG[m - 1]}? După trimitere nu se mai schimbă decât dacă o redeschizi.`)) return;
+  clearTimeout(EV_TIMER); await EV_ZBOR; await evSalveaza(rand);
+  const { data, error } = await SB.rpc('pl_evidenta_trimite', { p_book: c.id, p_month: m, p_trimite: trimite, p_rezumat: `Vânzări ${lei(x.vanz)} lei cu TVA, venit net ${lei(x.r.venit_net)} lei.` });
+  if (error) return toast(error.message || 'Nu s-a putut trimite.', true);
+  rand.trimis_la = data.trimis_la; plDeseneaza(); toast(trimite ? 'Luna e trimisă. Conducerea a fost anunțată.' : 'Luna e redeschisă: o poți corecta și trimite din nou.');
+}
+function plEvLeaga(box) {
+  box.addEventListener('input', e => { const el = e.target;
+    if (el.matches('[data-ev]')) { const v = plNr(el.value), gresit = Number.isNaN(v) || (v !== null && v < 0); el.classList.toggle('gresit', gresit); if (gresit) return;
+      const c = plCarte(), rand = evRand(c, PLS.m, true); if (v === null) delete rand.data[el.dataset.ev]; else rand.data[el.dataset.ev] = v;
+      const rez = document.getElementById('evRez'), conta = ((PL.luni[c.id] || {})[PLS.m] || {}).data || {}; if (rez) rez.innerHTML = evRezHtml(c, rand.data, conta, Object.keys(conta).length > 0);
+      const b = box.querySelector('[data-ev-trimite="1"]'); if (b) b.disabled = !Object.keys(rand.data).length;
+      const cs = document.getElementById('evc-' + el.dataset.ev); if (cs) cs.textContent = evContaText(v || 0, Number(conta[el.dataset.ev]) || 0);
+      evProgrameaza(rand); }
+    else if (el.matches('[data-ev-nota]')) { const rand = evRand(plCarte(), PLS.m, true); rand.note = el.value; evProgrameaza(rand); } });
+  box.addEventListener('focusout', e => { const el = e.target; if (el.matches('[data-ev]') && !el.classList.contains('gresit')) el.value = plIn(plNr(el.value)); });
+  box.addEventListener('click', e => { const t = e.target.closest('[data-ev-trimite]'); if (t) evTrimite(t.dataset.evTrimite === '1'); });
+}
+// Pentru conducere, în pagina lunii: ce a declarat responsabilul, lângă contabilitate.
+function plNotaEvidenta(c) {
+  if (!PL.ev || !(c.settings || {}).bucata) return '';
+  const e = (PL.ev[c.id] || {})[PLS.m], conta = plRandLuna(false).data || {};
+  if (!e || !Object.keys(e.data || {}).length) return `<div class="pl-gesto"><b>Evidența responsabilului</b>: necompletată pe ${LUNI_LUNG[PLS.m - 1]}.</div>`;
+  const chei = evLinii(c).flatMap(g => g[2]).filter(k => Number(e.data[k]) || Number(conta[k]));
+  return `<div class="pl-gesto"><b>Evidența responsabilului</b>: ${e.trimis_la ? `trimisă pe ${new Date(e.trimis_la).toLocaleDateString('ro-RO', { day: 'numeric', month: 'long' })}${e.trimis_de ? ' de ' + esc(e.trimis_de) : ''}` : 'în lucru, netrimisă încă'}.
+    <table class="ev-comp"><thead><tr><th>Linia</th><th>Responsabil</th><th>Contabilitate</th><th>Diferență</th></tr></thead><tbody>
+    ${chei.map(k => { const a = Number(e.data[k]) || 0, b = Number(conta[k]) || 0; return `<tr><td>${esc(PL_LINIE[k][1])}</td><td>${lei(a)}</td><td>${lei(b)}</td><td class="${b && Math.abs(a - b) > Math.abs(b) * 0.1 ? 'rau' : ''}">${lei(a - b)}</td></tr>`; }).join('')}</tbody></table>
+    ${e.note ? `<p style="margin:6px 0 0">Nota lui: ${esc(e.note)}</p>` : ''}</div>`;
+}
 // Publicarea lunii pentru responsabili: toate cele patru P&L-uri deodată.
 function plPublicaHtml(c, rand) {
   if (!(c.settings || {}).bucata || !plAreDate(rand)) return '';
@@ -4661,6 +4760,7 @@ async function plIncarcaGhid() {
 function plWire(box) {
   if (box.dataset.plLegat) return; box.dataset.plLegat = '1';
   box.addEventListener('click', e => { const p = e.target.closest('[data-pl-publica]'); if (p) plPublica(p.dataset.plPublica === '1'); });
+  plEvLeaga(box);
   box.addEventListener('input', e => {
     const el = e.target;
     if (el.matches('[data-pl]')) {
