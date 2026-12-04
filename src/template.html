@@ -1674,6 +1674,7 @@ function route() {
   else if (a === 'livrari') { html = viewLivrari(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'zi') { html = viewZi(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'standarde') { html = viewStandarde(params); nav = areTura() ? 'tura' : 'echipa'; }
+  else if (a === 'pl-meu' && plMeuAm()) { html = viewPLMeu(params); nav = 'tablou'; }
   else if (a === 'evenimente' && ME) { html = viewEvenimente(params); nav = 'tablou'; }
   else if (a === 'standardul' && faraPuncte()) { location.replace('#/tablou'); return; }
   else if (a === 'standardul' && ME && !doarBrutar()) { html = viewCupa(params); nav = 'tablou'; }
@@ -1718,7 +1719,7 @@ $('#menuBtn').addEventListener('click', () => {
 // ---------- Meniul din stânga și locația în care lucrezi ----------
 // Sus rămân Magazine, Roluri, Academia, P&L. Alegi un magazin (sau laborator) și lucrezi în el: Tura, Echipa,
 // comenzile și celelalte se deschid din meniul din stânga. Pe telefon, cele mai folosite stau într-o bară jos.
-const MENIU_PAGINI = new Set(['tablou', 'standardul', 'evenimente', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
+const MENIU_PAGINI = new Set(['tablou', 'standardul', 'evenimente', 'pl-meu', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
 function locCurenta() {
   const L = locatiiOperative(); let ales = ''; try { ales = localStorage.getItem('mm-loc') || ''; } catch (e) {}
   return (L.find(x => x.id === ales) || L.find(x => x.tip === 'magazin') || L[0] || {}).id || '';
@@ -1746,6 +1747,7 @@ function meniuLegaturi(a, params) {
     if (ME.vedeTot) e.push(['Bilanțul zilei', '#/bilant', a === 'bilant']);
     G.push(['Echipa', e]); }
   const m = []; if (loc) m.push(['Reguli și proceduri', '#/s/' + enc(loc), a === 's']); m.push(['Contacte', '#/contacte', a === 'contacte']);
+  if (plMeuAm()) m.push([areRol('CB2B') && !areRol('RL') ? 'P&L B2B' : 'P&L-ul magazinului', '#/pl-meu', a === 'pl-meu']);
   G.push([loc ? ((SP[loc] || {}).tip === 'productie' ? 'Laboratorul' : 'Magazinul') : 'Altele', m]);
   const eu = faraPuncte() ? [] : [['Punctele mele', '#/progres', a === 'progres']]; if (BONUS_LOC.length) eu.push(['Bonus', '#/bonus', a === 'bonus']);
   if (eu.length) G.push(['Eu', eu]);
@@ -3535,8 +3537,41 @@ const PL_TABURI = [['luna', 'Luna'], ['import', 'Import Gesto'], ['conta', 'Impo
 const PL_DE_SALVAT = new Map();
 let PL_TIMER = null, PL_ZBOR = Promise.resolve();
 
+// P&L-ul personal (migrarea 0048): responsabilul de magazin și coordonatorul B2B își văd P&L-ul lor, după ce e publicat.
+// Aceeași pagină, în „modul meu”: fără import, setări și consolidat; RL doar citește, B2B poate corecta.
+let PLM = null;
+const plMeuAm = () => !!ME && !poatePL() && areRol('RL', 'CB2B');
+const plScrieMeu = c => !!PLM && !!c && !!c.scrie;
+async function incarcaPLMeu() {
+  if (PL && PL.meu && (PL_DE_SALVAT.size || Date.now() - PL.t < 60000)) return PL;
+  const { data, error } = await SB.rpc('pl_meu'); if (error) throw error;
+  const L = {}; for (const m of data.luni) (L[m.book_id] = L[m.book_id] || {})[m.month] = m;
+  PL = { carti: data.carti, luni: L, ghid: null, t: Date.now(), meu: true };
+  return PL;
+}
+function viewPLMeu(params) {
+  PLM = {};
+  setTimeout(async () => {
+    const box = document.getElementById('plBody'); if (!box) return;
+    try { await incarcaPLMeu(); }
+    catch (e) { console.error('P&L-ul meu:', e);
+      box.innerHTML = `<p class="err">${esc(/PGRST20|42883|schema cache|does not exist/i.test((e.code || '') + ' ' + (e.message || '')) ? 'P&L-ul tău se activează după ce conducerea rulează în Supabase migrarea 0048_pl_personal.sql.' : 'P&L-ul nu s-a putut încărca.')}</p>`; return; }
+    if (!document.getElementById('plBody')) return;
+    if (!PL.carti.length) { box.innerHTML = '<div class="calc-card pl-gol"><span class="eyebrow">Încă nimic de văzut</span><p>P&amp;L-ul tău apare aici după ce conducerea îl împarte pe magazine și publică prima lună. Vei primi o notificare.</p></div>'; return; }
+    plStareDin(params);
+    if (!params.m) { const r = PL.luni[plCarte().id] || {}, ult = Math.max(0, ...Object.keys(r).map(Number)); if (ult) PLS.m = ult; }
+    plDeseneaza(); plWire(box);
+  }, 0);
+  const b2b = areRol('CB2B') && !areRol('RL');
+  return `<section class="band"><div class="wrap lat">
+      <span class="eyebrow">${b2b ? 'B2B' : 'Magazinul tău'} · doar tu și conducerea</span>
+      <h1>${b2b ? 'P&amp;L B2B' : 'P&amp;L-ul magazinului'}</h1>
+      <p class="sub">Cât ai vândut, cât a costat și ce a rămas, lună de lună. Cifrele vin din contabilitate și apar după ce le publică conducerea.</p>
+    </div></section>
+    <section class="block pl"><div class="wrap lat" id="plBody"><p class="muted">Se încarcă…</p></div></section>`;
+}
 async function incarcaPL(fortat) {
-  if (PL && (PL_DE_SALVAT.size || (!fortat && Date.now() - PL.t < 60000))) return PL;
+  if (PL && !PL.meu && (PL_DE_SALVAT.size || (!fortat && Date.now() - PL.t < 60000))) return PL;
   const [carti, luni] = await Promise.all([tabel('pl_books', ['year', 'position', 'name']), tabel('pl_months', ['book_id', 'month'])]);
   const L = {};
   for (const m of luni) (L[m.book_id] = L[m.book_id] || {})[m.month] = m;
@@ -3563,7 +3598,7 @@ function plStareDin(params) {
   const id = /^\d+$/.test(params.b || '') ? +params.b : params.b;
   const an = new Date().getFullYear();
   if (typeof id === 'number' && PL.carti.some(c => c.id === id)) PLS.carte = id;
-  else if (/^t\d{4}$/.test(id || '') && PL.carti.filter(c => c.year === +id.slice(1)).length > 1) PLS.carte = id;
+  else if (!PLM && /^t\d{4}$/.test(id || '') && PL.carti.filter(c => c.year === +id.slice(1)).length > 1) PLS.carte = id;
   else if (!PL.carti.some(c => c.id === PLS.carte)) PLS.carte = (PL.carti.find(c => c.year === an) || PL.carti[0] || {}).id ?? null;
   PLS.tab = PL_TABURI.some(([t]) => t === params.tab) ? params.tab : 'luna';
   const m = +params.m;
@@ -3580,10 +3615,12 @@ function plLunaImplicita() {
   for (let m = 1; m <= 12; m++) if (!plAreDate(rows[m])) return m;
   return 12;
 }
-function plCorecteazaTab() { if (typeof PLS.carte === 'string' && ['luna', 'import', 'conta', 'setari'].includes(PLS.tab)) PLS.tab = 'raport'; }
-const plUrl = () => `#/pl?b=${PLS.carte ?? ''}&tab=${PLS.tab}${['luna', 'import', 'conta'].includes(PLS.tab) ? `&m=${PLS.m}` : ''}`;
+function plCorecteazaTab() { if (PLM && !['luna', 'raport', 'dashboard'].includes(PLS.tab)) PLS.tab = 'luna';
+  if (typeof PLS.carte === 'string' && ['luna', 'import', 'conta', 'setari'].includes(PLS.tab)) PLS.tab = 'raport'; }
+const plUrl = () => `${PLM ? '#/pl-meu' : '#/pl'}?b=${PLS.carte ?? ''}&tab=${PLS.tab}${['luna', 'import', 'conta'].includes(PLS.tab) ? `&m=${PLS.m}` : ''}`;
 
 function viewPL(params) {
+  PLM = null;
   setTimeout(async () => {
     const box = document.getElementById('plBody'); if (!box) return;
     try { await incarcaPL(); }
@@ -3617,14 +3654,14 @@ function plDeseneaza() {
   const optiuni = ani.map(an => {
     const ale = PL.carti.filter(c => c.year === an);
     return `<optgroup label="${an}">${ale.map(c => `<option value="${c.id}" ${c.id === PLS.carte ? 'selected' : ''}>${esc(c.name)} · ${an}</option>`).join('')}
-      ${ale.length > 1 ? `<option value="t${an}" ${PLS.carte === 't' + an ? 'selected' : ''}>Toate, consolidat · ${an}</option>` : ''}</optgroup>`;
+      ${ale.length > 1 && !PLM ? `<option value="t${an}" ${PLS.carte === 't' + an ? 'selected' : ''}>Toate, consolidat · ${an}</option>` : ''}</optgroup>`;
   }).join('');
   const cons = typeof PLS.carte === 'string';
   box.innerHTML = `<div class="pl-top">
       <label class="pl-sel"><span class="eyebrow">P&amp;L-ul</span><select class="field" data-pl-carte aria-label="Alege P&L-ul">${optiuni}</select></label>
       <p class="pl-status" id="plStatus" aria-live="polite">${PL_DE_SALVAT.size ? 'Se salvează…' : ''}</p>
     </div>
-    <nav class="tabs pl-tabs">${PL_TABURI.filter(([t]) => !cons || !['luna', 'import', 'conta', 'setari'].includes(t))
+    <nav class="tabs pl-tabs">${PL_TABURI.filter(([t]) => (!PLM || ['luna', 'raport', 'dashboard'].includes(t)) && (!cons || !['luna', 'import', 'conta', 'setari'].includes(t)))
       .map(([t, n]) => `<a href="${plUrl().replace(/tab=\w+(&m=\d+)?/, 'tab=' + t)}" data-pl-tab="${t}" class="${PLS.tab === t ? 'on' : ''}">${n}</a>`).join('')}</nav>
     <div id="plTab">${{ luna: plTabLuna, import: plTabImport, conta: plTabConta, raport: plTabRaport, dashboard: plTabDashboard, setari: plTabSetari, ghid: plTabGhid }[PLS.tab]()}</div>`;
   if (PLS.tab === 'luna') plActualizeaza();
@@ -3641,7 +3678,7 @@ function plRandLuna(creeaza) {
 }
 function plTabLuna() {
   const c = plCarte(), s = plSetari(c), rows = PL.luni[c.id] || {}, rand = plRandLuna(false), d = rand.data || {};
-  const prev = [...Array(PLS.m - 1).keys()].map(i => PLS.m - 1 - i).find(m => plAreDate(rows[m])), blocat = !!(d._conta && d._conta.blocat);
+  const prev = [...Array(PLS.m - 1).keys()].map(i => PLS.m - 1 - i).find(m => plAreDate(rows[m])), blocat = PLM ? !plScrieMeu(c) || !plAreDate(rand) : !!(d._conta && d._conta.blocat);
   const linie = (l) => {
     const [k, et, expl, unit = 'lei'] = l;
     if (k === '#') return `<h3 class="pl-sub">${esc(et)}</h3>`;
@@ -3658,18 +3695,19 @@ function plTabLuna() {
       <form class="calc-form pl-form" autocomplete="off" onsubmit="return false">
         <div class="pl-luna-head"><div><span class="eyebrow">${esc(c.name)} · ${c.year}</span><h2>${LUNI_LUNG[PLS.m - 1][0].toUpperCase() + LUNI_LUNG[PLS.m - 1].slice(1)}</h2></div>
           <div class="pl-luna-act">
-            ${!plAreDate(rand) && prev ? `<button class="btn ghost sm" type="button" data-pl-copiaza="${prev}" title="Copiază toate sumele; apoi le schimbi pe cele diferite">Pornește de la ${LUNI_LUNG[prev - 1]}</button>` : ''}
-            ${plAreDate(rand) ? '<button class="btn ghost sm" type="button" data-pl-goleste>Golește luna</button>' : ''}
+            ${PLM ? '' : plPublicaHtml(c, rand)}
+            ${PLM ? '' : !plAreDate(rand) && prev ? `<button class="btn ghost sm" type="button" data-pl-copiaza="${prev}" title="Copiază toate sumele; apoi le schimbi pe cele diferite">Pornește de la ${LUNI_LUNG[prev - 1]}</button>` : ''}
+            ${!PLM && plAreDate(rand) ? '<button class="btn ghost sm" type="button" data-pl-goleste>Golește luna</button>' : ''}
           </div></div>
         <p class="calc-nota pl-modif" id="plModif">${plModificat(rand)}</p>
-        ${plNotaGesto(d)}${plNotaConta(d)}
+        ${PLM && !plAreDate(rand) ? '<div class="pl-gesto">Luna aceasta nu e încă publicată.</div>' : ''}${plNotaGesto(d)}${PLM ? plNotaMeu(c, d) : plNotaConta(d)}${plNotaManual(d)}
         ${PL_SECT.map((sec, i) => `<fieldset><legend>${i + 1}. ${esc(sec.titlu)}</legend>
           <p class="calc-nota pl-nota">${esc(sec.nota)}</p>
           ${sec.linii.map(linie).join('')}
           <div class="pl-total"><span>${esc(sec.total[1])}</span><output data-pl-out="${sec.total[0]}"></output></div>
         </fieldset>`).join('')}
         <fieldset><legend>Note ale lunii</legend>
-          <textarea class="field" data-pl-nota rows="3" placeholder="Ce s-a întâmplat: inventar, evenimente, o reparație, o cheltuială neobișnuită…">${esc(rand.note || '')}</textarea>
+          <textarea class="field" data-pl-nota rows="3" ${PLM && !plScrieMeu(c) ? 'readonly' : ''} placeholder="Ce s-a întâmplat: inventar, evenimente, o reparație, o cheltuială neobișnuită…">${esc(rand.note || '')}</textarea>
         </fieldset>
         <button type="button" class="pl-mini" data-pl-mini aria-label="Vezi rezultatul lunii"></button>
       </form>
@@ -3748,6 +3786,16 @@ function plProgrameaza(rand) {
 async function plSalveaza() {
   const randuri = [...PL_DE_SALVAT.values()]; PL_DE_SALVAT.clear();
   if (!randuri.length) return;
+  if (PLM) {   // coordonatorul B2B: prin funcție, care schimbă doar sumele și ține minte liniile atinse
+    for (const r of randuri) {
+      const sume = Object.fromEntries(Object.entries(r.data).filter(([k, v]) => k[0] !== '_' && typeof v === 'number'));
+      const { data, error } = await SB.rpc('pl_meu_scrie', { p_book: r.book_id, p_month: r.month, p_data: sume, p_note: r.note || '' });
+      if (error) { console.error('P&L-ul meu, salvare:', error); plStatus(error.message || 'Nu s-a salvat.', true); continue; }
+      if (data && data._manual) r.data._manual = data._manual;
+    }
+    if (!PL_DE_SALVAT.size) plStatus('Salvat ✓');
+    return;
+  }
   const { data, error } = await SB.from('pl_months')
     .upsert(randuri.map(r => ({ book_id: r.book_id, month: r.month, data: r.data, note: r.note || '' })), { onConflict: 'book_id,month' }).select();
   if (error) {
@@ -4260,7 +4308,7 @@ async function plImpartePune() {
   for (const b of BUC_K) {
     const c = BK[b], rows = PL.luni[c.id] = PL.luni[c.id] || {}, rand = rows[m] = rows[m] || { book_id: c.id, month: m, data: {}, note: '' }, d = rand.data, L = R.L[b];
     for (const k of PL_INTRARI) delete d[k];
-    delete d._gesto; delete d._tva; delete d._tva_b2b; delete d._curs;
+    delete d._gesto; delete d._tva; delete d._tva_b2b; delete d._curs; delete d._manual;
     Object.assign(d, L);
     if (R.tva[b] !== null) d._tva = R.tva[b];
     if (R.cursLuna) d._curs = R.curs;
@@ -4277,7 +4325,7 @@ async function plImpartePune() {
     if (error) console.error('Împărțire P&L, setări:', error); else Object.assign(c, data);
   }
   PLC.coteNoi = false; PLS.carte = 't' + plAn(); PLS.tab = 'raport'; plDeseneaza();
-  toast(`Am umplut cele patru P&L-uri pe ${LUNI_LUNG[m - 1]}. Aici e firma întreagă; fiecare P&L se deschide din listă.`);
+  toast(`Am umplut cele patru P&L-uri pe ${LUNI_LUNG[m - 1]}. Când cifrele sunt bune, deschide un P&L și apasă „Publică pentru responsabili”.`);
 }
 // Cursul lunii: media cursurilor de referință EUR/RON ale Băncii Centrale Europene pe zilele lucrătoare ale lunii.
 // bnr.ro nu poate fi citit dintr-o pagină web; referința BCE diferă de cea BNR la a treia–a patra zecimală.
@@ -4344,7 +4392,7 @@ async function plContaPune() {
   const rand = plRandLuna(true), d = rand.data, R = plContaLinii(), vechi = (d._conta || {}).chei || [], chei = Object.keys(R.L);
   if (R.are && !confirm(`${LUNI_LUNG[PLS.m - 1][0].toUpperCase() + LUNI_LUNG[PLS.m - 1].slice(1)} are sume scrise de mână sau din Gesto. Le înlocuiesc cu cele din fișiere?`)) return;
   for (const k of PL_INTRARI) delete d[k];
-  delete d._gesto; delete d._tva; delete d._tva_b2b; delete d._curs;
+  delete d._gesto; delete d._tva; delete d._tva_b2b; delete d._curs; delete d._manual;
   for (const k of chei) if (R.L[k]) d[k] = R.L[k];
   if (R.tva !== null) d._tva = R.tva;
   if (R.cursLuna) d._curs = R.curs; else delete d._curs;
@@ -4360,6 +4408,33 @@ async function plContaPune() {
   if (error) console.error('Import contabilitate, corespondențe:', error); else Object.assign(c, data);
   PLS.tab = 'luna'; plDeseneaza();
   toast(`Am pus cifrele din contabilitate în ${LUNI_LUNG[PLS.m - 1]}. Verifică-le.`);
+}
+// Publicarea lunii pentru responsabili: toate cele patru P&L-uri deodată.
+function plPublicaHtml(c, rand) {
+  if (!(c.settings || {}).bucata || !plAreDate(rand)) return '';
+  return rand.publicat ? `<span class="pill st-rezolvata" title="Responsabilii văd această lună">publicată</span><button class="btn ghost sm" type="button" data-pl-publica="0">Retrage</button>`
+    : `<button class="btn sm" type="button" data-pl-publica="1" title="Responsabilii de magazin și B2B văd luna și sunt anunțați">Publică ${LUNI_LUNG[PLS.m - 1]} pentru responsabili</button>`;
+}
+async function plPublica(pub) {
+  const an = plAn(), m = PLS.m, B = PL.carti.filter(c => c.year === an && (c.settings || {}).bucata && plAreDate((PL.luni[c.id] || {})[m]));
+  if (pub && !confirm(`Public ${LUNI_LUNG[m - 1]} ${an} pentru responsabili? Fiecare își vede P&L-ul lui (${B.map(c => c.name).join(', ')}) și primește o notificare.`)) return;
+  const rezumate = {}; for (const c of B) { const r = plCalc(PL.luni[c.id][m].data, plSetari(c));
+    rezumate[c.id] = `Venit net ${lei(r.venit_net)} lei · profit net ${lei(r.profit_net)} lei (${pc(r.venit_net ? r.profit_net / r.venit_net : null)} din venit). Deschide ca să vezi unde s-au dus banii.`; }
+  await PL_ZBOR;   // întâi să fie salvat tot
+  const { data, error } = await SB.rpc('pl_publica', { p_an: an, p_luna: m, p_public: pub, p_rezumate: rezumate });
+  if (error) return toast(/PGRST20|42883|schema cache|does not exist/i.test((error.code || '') + ' ' + (error.message || '')) ? 'Publicarea se activează după ce rulezi în Supabase migrarea 0048_pl_personal.sql.' : error.message || 'Luna nu s-a putut publica.', true);
+  for (const c of B) PL.luni[c.id][m].publicat = pub;
+  plDeseneaza(); toast(pub ? `Publicat. ${data ? 'Responsabilii au fost anunțați.' : ''}` : 'Luna a fost retrasă: responsabilii nu o mai văd.');
+}
+function plNotaMeu(c, d) {
+  if (!d || !d._conta) return '';
+  const g = d._conta;
+  return `<div class="pl-gesto">Cifrele vin din contabilitatea firmei, împărțite pe magazine și B2B. ${plScrieMeu(c) ? 'Poți corecta o sumă direct în căsuța ei; conducerea e anunțată și linia rămâne marcată.' : 'Sunt doar de citit; dacă ceva nu ți se pare în regulă, spune conducerii.'}
+    ${g.locatii && g.locatii[0] ? `<br>Încasări cu TVA: ${lei(g.locatii[0].vanz)} lei din ${g.locatii[0].bonuri.toLocaleString('ro-RO')} bonuri${g.locatii[0].medie ? `, bon mediu ${plIn(g.locatii[0].medie)} lei` : ''}.` : ''}</div>`;
+}
+function plNotaManual(d) {
+  const m = d && d._manual; if (!m || !m.chei || !m.chei.length) return '';
+  return `<div class="pl-gesto"><b>Schimbate de mână</b> de ${esc(m.de || 'responsabil')}, ${new Date(m.la).toLocaleString('ro-RO', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}: ${m.chei.filter(k => PL_LINIE[k]).map(k => esc(PL_LINIE[k][1])).join(', ')}. Un import nou din fișiere le înlocuiește.</div>`;
 }
 // Urma importului, în pagina lunii: cifrele contabilei, sumele de lămurit și munca pe locuri.
 function plNotaConta(d) {
@@ -4584,6 +4659,8 @@ async function plIncarcaGhid() {
 
 // ----- Evenimente -----
 function plWire(box) {
+  if (box.dataset.plLegat) return; box.dataset.plLegat = '1';
+  box.addEventListener('click', e => { const p = e.target.closest('[data-pl-publica]'); if (p) plPublica(p.dataset.plPublica === '1'); });
   box.addEventListener('input', e => {
     const el = e.target;
     if (el.matches('[data-pl]')) {
@@ -6645,7 +6722,7 @@ async function incarcaAcoperire(params) {
 }
 // ---------- Activitatea echipei (migrarea 0032) ----------
 // Jurnalul cu tot ce a făcut echipa în aplicație; din el pleacă rezumatul de la 11:00, 15:00 și 21:00.
-const ACT_FEL = { eveniment: 'Evenimente', orar: 'Orar', plan: 'Schimbări în agendă', agenda: 'Agenda', incasari: 'Încasări', nota: 'Nota zilei', stoc: 'Stoc', comanda: 'Comenzi', raspuns: 'Răspunsuri la comenzi', livrare: 'Livrări', standard: 'Standarde', test: 'Teste' };
+const ACT_FEL = { pl: 'P&L', eveniment: 'Evenimente', orar: 'Orar', plan: 'Schimbări în agendă', agenda: 'Agenda', incasari: 'Încasări', nota: 'Nota zilei', stoc: 'Stoc', comanda: 'Comenzi', raspuns: 'Răspunsuri la comenzi', livrare: 'Livrări', standard: 'Standarde', test: 'Teste' };
 const actZi = (zi, n) => { const d = new Date(zi + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 function viewActivitate(params) {
   setTimeout(() => incarcaActivitate(params), 0);

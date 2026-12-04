@@ -738,3 +738,12 @@ Google recitește adresa de câteva ori pe zi, deci un eveniment nou poate apăr
 - **Marfă:** contul de descărcare cu același sufix merge la magazin, pe linia „Produse primite de la laborator”; restul costului mărfii (materii prime, variația stocurilor) merge la B2B.
 - **Salarii:** locul de muncă al magazinului din statul de plată merge la magazin; brutăria, cofetăria și logistica se împart după marfa luată de fiecare; regia și „comune” cu procente. Tichetele merg ca salariile.
 - **Restul cheltuielilor:** procente fixe pe cele patru, ținute minte în `settings.conta_cote` (o regulă generală și, opțional, procente proprii pe linie). Rândurile trebuie să dea 100.
+
+## 44. P&L-ul fiecărui responsabil (migrarea 0048)
+
+Rulează `supabase/migrations/0048_pl_personal.sql`, după ce P&L-ul e împărțit în patru (secțiunea 43).
+
+- Responsabilul unui magazin (rolul `RL`, magazinul din `raspunde_de` sau, dacă nu are rând acolo, magazinul lui) vede P&L-ul magazinului; coordonatorul B2B (`CB2B`) îl vede pe al B2B. Pagina e `#/pl-meu`, în meniul din stânga.
+- O lună se vede doar după ce conducerea apasă „Publică pentru responsabili” în pagina lunii (publică toate cele patru deodată). Atunci fiecare primește o notificare cu venitul și profitul lunii lui. „Retrage” o ascunde din nou.
+- Responsabilii de magazin doar citesc. Coordonatorul B2B își poate corecta sumele: liniile atinse rămân marcate (`_manual`), conducerea e anunțată o dată pe zi pentru fiecare lună, iar un import nou le înlocuiește.
+- Tabelele `pl_books` și `pl_months` rămân închise pentru ei: citirea și scrierea trec prin `pl_meu()` și `pl_meu_scrie()`. Din setări primesc doar cotele și țintele, nu potrivirea conturilor.
