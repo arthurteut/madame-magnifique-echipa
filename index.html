@@ -735,6 +735,18 @@
   .ev-alege { border: 1px solid var(--line); padding: 12px 14px; } .ev-alege-sus { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; } .ev-lista { max-height: 260px; overflow-y: auto; margin: 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 14px; }
   .ev-lista label.inline { padding: 6px 0; margin: 0; border-bottom: 1px solid var(--line); } .ev-lista label[hidden] { display: none; }
   .ev-google summary { cursor: pointer; list-style: none; } .ev-google summary::-webkit-details-marker { display: none; } .ev-google p { margin: 8px 0; font-size: .94rem; } .ev-url { display: grid; gap: 6px; font-size: .82rem; color: var(--muted); } .ev-url input { font-size: .82rem; } .ev-pasi { margin: 10px 0; padding-left: 20px; font-size: .94rem; } .ev-pasi li { margin: 4px 0; }
+  /* Pontaj */
+  .pt-t { overflow-x: auto; margin-top: 10px; } .pt-tabel { width: 100%; border-collapse: collapse; font-size: .93rem; } .pt-tabel th { text-align: left; font: 600 .66rem 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 8px 10px; border-bottom: 2px solid var(--ink); white-space: nowrap; }
+  .pt-tabel td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; } .pt-tabel td small { display: block; color: var(--muted); font-size: .76rem; } .pt-tabel td.ora { font: 600 1.05rem 'Montserrat', sans-serif; white-space: nowrap; } .pt-tabel td.ora small { display: inline; font-weight: 400; }
+  .pt-tabel tr.rau td { background: #fbf1ef; } .pt-tabel a { color: inherit; } .pill.pt-rau { background: #f3dcd8; border-color: #f3dcd8; color: #8a2b1c; } .pill.pt-atent { background: var(--sand); border-color: var(--sand); } .pill.pt-bine { background: #e3efe6; border-color: #e3efe6; color: #2f6a40; } .pt-tabel .pill { margin: 2px 4px 2px 0; } .pt-rosu { color: #8a2b1c; }
+  .pt-om { margin-top: 10px; padding: 0; } .pt-om.desch { border: 2px solid var(--ink); } .pt-om-sus { display: flex; gap: 14px 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 16px 20px; text-decoration: none; color: inherit; } .pt-om h3 { margin: 0; font-size: 1.1rem; } .pt-om .pt-t { margin: 0; padding: 0 12px 12px; }
+  .pt-cifre { display: flex; gap: 8px 22px; flex-wrap: wrap; } .pt-cifre span { min-width: 64px; } .pt-cifre b { display: block; font: 600 1.05rem 'Montserrat', sans-serif; } .pt-cifre small { color: var(--muted); font-size: .74rem; } .pt-cifre span.atent b { color: #7a5a12; } .pt-cifre span.rau b { color: #a1321f; }
+  /* Verificarea notificărilor */
+  .pv-fond { position: fixed; inset: 0; background: rgba(36, 36, 36, .55); z-index: 400; display: grid; place-items: center; padding: 16px; } .pv { background: #fff; width: min(100%, 460px); max-height: 90vh; overflow-y: auto; padding: 18px 20px 20px; }
+  .pv-sus { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; font-family: 'Montserrat', sans-serif; } .pv-x { border: 0; background: none; font-size: 1.6rem; line-height: 1; cursor: pointer; padding: 0 4px; }
+  .pv-l { list-style: none; margin: 14px 0 0; padding: 0; } .pv-l li { position: relative; padding: 9px 0 9px 30px; border-bottom: 1px solid var(--line); } .pv-l li::before { content: ''; position: absolute; left: 2px; top: 13px; width: 16px; height: 16px; border-radius: 50%; background: #cfcbc3; }
+  .pv-l li.pv-bine::before { background: #2f6a40; } .pv-l li.pv-rau::before { background: #a1321f; } .pv-l li.pv-astept::before { background: var(--gold); animation: pv-puls 1s ease-in-out infinite alternate; } @keyframes pv-puls { to { opacity: .3; } }
+  .pv-l b { display: block; font-weight: 600; } .pv-l span { display: block; color: var(--ink-soft); font-size: .9rem; margin-top: 2px; } .pv-concl { margin: 14px 0 10px; font-weight: 600; } .pv-concl.bine { color: #2f6a40; } .pv-concl.rau { color: #8a2b1c; }
   /* Tabloul de bord */
   .tb-h { font: 600 .72rem 'Montserrat', sans-serif; letter-spacing: .16em; text-transform: uppercase; margin: 26px 0 10px; color: var(--ink); } #tbBody > .tb-h:first-child { margin-top: 4px; }
   .tb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
@@ -1344,6 +1356,8 @@
     .act-sus { margin: 8px 0; } .act-l li { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px; padding: 9px 0; }
     .prez-in { padding: 22px 16px 90px; } .prez h1 { font-size: 1.6rem; }
     .tbl { font-size: .86rem; } .tbl th, .tbl td { padding: 8px 8px; }
+    .pt-tabel thead { display: none; } .pt-tabel tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); } .pt-tabel td { border: 0; padding: 2px 4px; } .pt-tabel td[data-et]:not([data-et=""])::before { content: attr(data-et) ' '; display: block; font: 600 .6rem 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .pt-tabel td:first-child, .pt-tabel td:last-child { grid-column: 1 / -1; } .pt-om-sus { padding: 12px 14px; } .pt-cifre { gap: 6px 14px; } .pt-cifre span { min-width: 56px; }
     .ev-grila { display: none; } .ev-c { grid-template-columns: 44px minmax(0, 1fr); gap: 10px; } .ev-zi b { font-size: 1.4rem; } .ev-zi { padding-right: 8px; } .ev-t h3 { font-size: 1.05rem; }
     .inel { width: 66px; height: 66px; } .zt-sus { gap: 12px; } .zt h3, .cp-card h3 { font-size: 1.08rem; } .zt-l a { padding: 8px 0; } .cp-b { grid-template-columns: 104px minmax(0, 1fr) 30px; font-size: .86rem; } .cp-loc { font-size: 1.5rem; width: 26px; } .tb-sus2 { gap: 8px; margin-bottom: 8px; }
     .tb-grid { grid-template-columns: 1fr 1fr; gap: 6px; } .tb-t { padding: 10px 12px; } .tb-t b { font-size: 1.3rem; margin: 4px 0 3px; } .tb-t small { font-size: .72rem; } .tb-h { margin: 18px 0 8px; font-size: .64rem; }
@@ -1495,6 +1509,7 @@ async function incarcaDate() {
   // Rolurile în plus (0039): aduc procedurile, fișele și cursurile lor. Autoritatea rămâne la rolul principal.
   const inPlus = await SB.from('profile_roles').select('role_code').eq('user_id', SB_USER_ID).then(r => (r.error ? [] : (r.data || []).map(x => x.role_code)), () => []);
   ME.roluri = [ME.role_code, ...inPlus.filter(r => r !== ME.role_code)];
+  pushLaZi();
   ME.admin = roluri.some(r => r.code === ME.role_code && r.is_admin);
   ME.vedeTot = ME.admin || roluri.some(r => r.code === ME.role_code && r.sees_all);
   ME.sectiuni = new Set(ME.admin ? ['roluri', 'proceduri', 'ghid', 'cursuri', 'brutar', 'pl']
@@ -1677,6 +1692,7 @@ function route() {
   else if (a === 'zi') { html = viewZi(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'standarde') { html = viewStandarde(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'pl-meu' && plMeuAm()) { html = viewPLMeu(params); nav = 'tablou'; }
+  else if (a === 'pontaje' && ME) { html = viewPontaje(params); nav = 'tablou'; }
   else if (a === 'evenimente' && ME) { html = viewEvenimente(params); nav = 'tablou'; }
   else if (a === 'standardul' && faraPuncte()) { location.replace('#/tablou'); return; }
   else if (a === 'standardul' && ME && !doarBrutar()) { html = viewCupa(params); nav = 'tablou'; }
@@ -1721,7 +1737,7 @@ $('#menuBtn').addEventListener('click', () => {
 // ---------- Meniul din stânga și locația în care lucrezi ----------
 // Sus rămân Magazine, Roluri, Academia, P&L. Alegi un magazin (sau laborator) și lucrezi în el: Tura, Echipa,
 // comenzile și celelalte se deschid din meniul din stânga. Pe telefon, cele mai folosite stau într-o bară jos.
-const MENIU_PAGINI = new Set(['tablou', 'standardul', 'evenimente', 'pl-meu', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
+const MENIU_PAGINI = new Set(['tablou', 'standardul', 'evenimente', 'pl-meu', 'pontaje', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
 function locCurenta() {
   const L = locatiiOperative(); let ales = ''; try { ales = localStorage.getItem('mm-loc') || ''; } catch (e) {}
   return (L.find(x => x.id === ales) || L.find(x => x.tip === 'magazin') || L[0] || {}).id || '';
@@ -1738,6 +1754,7 @@ function meniuLegaturi(a, params) {
   const azi = []; if (areTura()) azi.push(['Tura', '#/tura', a === 'tura' || a === 'pontaj' || a === 'fisa'], ['Orarul meu', '#/orarul-meu', a === 'orarul-meu']);
   if (AGENDA_AM || ME.vedeTot) azi.push(['Agenda', '#/agenda' + q, a === 'agenda']);
   if (loc) azi.push([(SP[loc] || {}).tip === 'productie' ? 'Stocul de azi' : 'Încasări și nota zilei', '#/zi' + q, a === 'zi']);
+  if (areTura() && !vedeEchipa()) azi.push(['Pontajul meu', '#/pontaje?tab=luna', a === 'pontaje']);
   if (azi.length) G.push(['Azi', azi]);
   G.push(['Lucru', [['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ['Standarde', '#/standarde', a === 'standarde'], ['Evenimente', '#/evenimente', a === 'evenimente'],
     ['Semnalări', '#/semnalari' + q, a === 'semnalari'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]]);
@@ -1745,7 +1762,7 @@ function meniuLegaturi(a, params) {
     if (multe) e.push(['Toate locațiile, acum', '#/echipa?tab=toate', a === 'echipa' && (tab === 'toate' || !tab)]);
     e.push(['Echipa azi', '#/echipa?tab=azi' + (loc ? '&s=' + enc(loc) : ''), a === 'echipa' && (tab === 'azi' || (!multe && !tab))]);
     e.push(ORAR_SEF ? ['Orar general', '#/orar', a === 'orar'] : ['Program pe ture', '#/echipa?tab=program' + (loc ? '&s=' + enc(loc) : ''), a === 'echipa' && tab === 'program']);
-    e.push(['Acoperire pe ore', '#/acoperire' + q, a === 'acoperire'], ['Oameni și puncte', '#/echipa?tab=oameni', a === 'echipa' && tab === 'oameni'], ['Activitate', '#/activitate', a === 'activitate']);
+    e.push(['Pontaj', '#/pontaje', a === 'pontaje'], ['Acoperire pe ore', '#/acoperire' + q, a === 'acoperire'], ['Oameni și puncte', '#/echipa?tab=oameni', a === 'echipa' && tab === 'oameni'], ['Activitate', '#/activitate', a === 'activitate']);
     if (ME.vedeTot) e.push(['Bilanțul zilei', '#/bilant', a === 'bilant']);
     G.push(['Echipa', e]); }
   const m = []; if (loc) m.push(['Reguli și proceduri', '#/s/' + enc(loc), a === 's']); m.push(['Contacte', '#/contacte', a === 'contacte']);
@@ -5367,7 +5384,7 @@ document.addEventListener('click', async e => {
     const el = document.createElement('div'); el.id = 'notifLista'; el.className = 'notif-lista';
     el.innerHTML = `<div class="notif-cap"><b>Notificări</b><button type="button" data-toate>Marchează citite</button></div>
       ${NOTIF.length ? NOTIF.map(x => `<a class="notif ${x.read_at ? '' : 'noua'}" href="${esc(x.url || '#/')}" data-n="${x.id}"><b>${esc(x.title)}</b>${x.body ? `<span>${esc(x.body)}</span>` : ''}<small>${oraLocala(x.created_at)} · ${ziScurta(ziLocala(new Date(x.created_at)))}</small></a>`).join('') : '<p class="muted mic" style="padding:12px 16px">Nicio notificare.</p>'}
-      <div class="notif-jos"><a href="#/mesaje">Mesaje</a><a href="#/semnalari">Semnalări</a>${faraPuncte() ? '' : '<a href="#/progres">Punctele mele</a>'}</div>
+      <div class="notif-jos"><a href="#/mesaje">Mesaje</a><a href="#/semnalari">Semnalări</a>${faraPuncte() ? '' : '<a href="#/progres">Punctele mele</a>'}<a href="#" data-push-verifica>Verifică notificările</a></div>
       ${pushCard(true)}`;
     document.body.appendChild(el);
     return;
@@ -5380,6 +5397,7 @@ document.addEventListener('click', async e => {
   }
   const a = e.target.closest('[data-n]');
   if (e.target.closest('.notif-jos a')) { lista.remove(); return; }
+  if (e.target.closest('#pushVerif')) return;
   if (a) { const x = NOTIF.find(n => n.id === +a.dataset.n); if (x && !x.read_at) { x.read_at = new Date().toISOString(); badge(); SB.from('notifications').update({ read_at: x.read_at }).eq('id', x.id).then(() => {}); } lista.remove(); return; }
   if (!e.target.closest('#notifLista') && !e.target.closest('[data-push]')) lista.remove();
 });
@@ -5400,21 +5418,17 @@ const b64uBytes = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob(
 async function activeazaPush() {
   try {
     if (await Notification.requestPermission() !== 'granted') return toast('Fără permisiune, notificările rămân doar în aplicație.', true);
-    const { data: cheie, error } = await SB.rpc('push_cheie_publica');
-    if (error || !cheie) return toast('Notificările pe telefon nu sunt încă configurate (cheia push lipsește).', true);
-    const reg = await navigator.serviceWorker.ready;
-    let sub = await reg.pushManager.getSubscription();
-    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(cheie) });
-    const j = sub.toJSON();
-    const r = await SB.from('push_subscriptions').upsert({ endpoint: j.endpoint, user_id: SB_USER_ID, p256dh: j.keys.p256dh, auth: j.keys.auth, user_agent: navigator.userAgent.slice(0, 200) }, { onConflict: 'endpoint' });
-    if (r.error) throw r.error;
-    try { localStorage.setItem('mm-push', '1'); } catch (e) {}
+    const r = await pushSincronizeaza();
+    if (!r.ok) return toast(r.text || 'Notificările nu s-au putut activa pe telefonul ăsta.', true);
     document.querySelectorAll('.push-card').forEach(x => x.remove());
     toast('Gata: primești notificările pe telefonul ăsta.');
   } catch (e) { console.error('Push:', e); toast('Notificările nu s-au putut activa pe telefonul ăsta.', true); }
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-push]')) activeazaPush(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw:', e));
+// La fiecare intrare, telefonul își pune singur înscrierea la zi (browserul o mai schimbă, iar serverul o șterge pe cea veche).
+let PUSH_LA_ZI = false;
+function pushLaZi() { if (PUSH_LA_ZI || !ME) return; PUSH_LA_ZI = true; setTimeout(() => pushSincronizeaza().catch(e => console.warn('push, la zi:', e)), 2500); }
 
 // ----- Admin → Coduri QR -----
 async function incarcaQR() {
@@ -6270,6 +6284,137 @@ function ctLocatii(tel) {
         <div class="ct-d">${c.telefon ? `<a class="btn sm" href="tel:${esc(tel(c.telefon))}">${esc(c.telefon)}</a>` : '<small class="muted">fără telefon</small>'}</div></li>`).join('')}</ul>
       <p class="mic" style="margin:8px 0 0"><a href="#/s/${enc(s.id)}">Pagina locației</a></p></div>`; }).join('');
 }
+// ---------- Pontajul pe zile și pe oameni (migrarea 0052) ----------
+// Conducerea vede pe toată lumea, un șef echipa lui, fiecare om pe el însuși. Două vederi: o zi (cine, când a intrat și a ieșit)
+// și o lună (pe om: ore, întârzieri, ture fără pontaj, ieșiri uitate).
+const PT_TOL = 5;   // minute de îngăduință la intrare și la ieșire
+const ptOre = x => x == null ? '—' : `${Math.floor(x)}h ${String(Math.round((x - Math.floor(x)) * 60)).padStart(2, '0')}`;
+const ptLunaPlus = (ym, n) => { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7); };
+function ptObs(r) {
+  const o = [];
+  if (r.stare === 'fara_pontaj') o.push(['rau', 'fără pontaj']);
+  if (r.stare === 'fara_iesire') o.push(['rau', 'fără clock-out']);
+  if (r.stare === 'in_tura') o.push(['bine', 'în tură acum']);
+  if (r.stare === 'neinceputa') o.push(['atent', 'nu a intrat încă']);
+  if (r.stare === 'urmeaza') o.push(['', 'urmează']);
+  if (r.stare === 'fara_tura') o.push(['atent', 'fără tură în orar']);
+  if (r.intarziere > PT_TOL) o.push(['atent', `întârziat ${r.intarziere} min`]);
+  if (r.devreme > PT_TOL) o.push(['atent', `plecat cu ${r.devreme} min mai devreme`]);
+  return o.map(([c, t]) => `<span class="pill pt-${c}">${t}</span>`).join('') || '<span class="pill pt-bine">în regulă</span>';
+}
+function viewPontaje(params) {
+  setTimeout(() => incarcaPontaje(params), 0);
+  return `<section class="band tura-band"><div class="wrap lat">
+      <span class="eyebrow">${vedeEchipa() ? 'Echipa' : 'Eu'}</span><h1>Pontaj</h1>
+      <p class="sub">Când a intrat și când a ieșit fiecare, față de tura din orar.</p>
+    </div></section>
+    <section class="block"><div class="wrap tura lat"><div id="ptBody"><p class="muted">Se încarcă…</p></div></div></section>`;
+}
+async function incarcaPontaje(params) {
+  const box = document.getElementById('ptBody'); if (!box) return;
+  const azi = ziLocala(), luna = params.tab === 'luna' || params.luna || params.u;
+  const zi = /^\d{4}-\d{2}-\d{2}$/.test(params.zi || '') ? params.zi : azi, ym = /^\d{4}-\d{2}$/.test(params.luna || '') ? params.luna : azi.slice(0, 7);
+  const [y, m] = ym.split('-').map(Number), de = luna ? ym + '-01' : zi, pana = luna ? `${ym}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}` : zi;
+  const { data: d, error } = await SB.rpc('pontaj_raport', { p_de: de, p_pana: pana });
+  if (!document.getElementById('ptBody')) return;
+  if (error) { box.innerHTML = `<p class="err">${esc(/PGRST20|42883|schema cache|does not exist/i.test((error.code || '') + ' ' + (error.message || '')) ? 'Pontajul se activează după ce rulezi în Supabase migrarea 0052_pontaj_si_push.sql.' : error.message || 'Pontajul nu s-a putut încărca.')}</p>`; return; }
+  const O = Object.fromEntries(d.oameni.map(o => [o.id, o])), R = d.randuri, unul = d.oameni.length <= 1 && !vedeEchipa();
+  const tabs = `<nav class="tabs" style="margin-bottom:14px"><a href="#/pontaje?zi=${zi}" class="${luna ? '' : 'on'}">Pe zi</a><a href="#/pontaje?luna=${ym}" class="${luna ? 'on' : ''}">Pe lună, pe om</a></nav>`;
+  const randZi = (r, cuOm) => `<tr class="${r.stare === 'fara_pontaj' || r.stare === 'fara_iesire' ? 'rau' : ''}">${cuOm ? `<td data-et="Om"><a href="#/pontaje?luna=${r.zi.slice(0, 7)}&u=${enc(r.u)}"><b>${esc((O[r.u] || {}).nume || '—')}</b></a><small>${esc((O[r.u] || {}).rol || '')}</small></td>` : `<td data-et="Ziua"><b>${esc(ziScurta(r.zi))}</b></td>`}
+      <td data-et="Loc">${esc(r.loc || '')}</td><td data-et="Program">${r.prog_de ? `${r.prog_de}–${r.prog_pana}` : '—'}</td>
+      <td data-et="Intrare" class="ora">${r.intrare || '—'}</td><td data-et="Ieșire" class="ora">${r.iesire ? r.iesire + (r.iesire_alta_zi ? ' <small>a doua zi</small>' : '') : '—'}</td>
+      <td data-et="Ore">${r.intrare && r.iesire ? ptOre(+r.ore) : '—'}</td><td data-et="">${ptObs(r)}</td></tr>`;
+  const cap = cuOm => `<thead><tr><th>${cuOm ? 'Om' : 'Ziua'}</th><th>Loc</th><th>Program</th><th>Intrare</th><th>Ieșire</th><th>Ore</th><th></th></tr></thead>`;
+  if (!luna) {
+    const rs = R.slice().sort((a, b) => ((O[a.u] || {}).nume || '').localeCompare((O[b.u] || {}).nume || '', 'ro'));
+    const lipsa = rs.filter(r => r.stare === 'fara_pontaj' || r.stare === 'fara_iesire').length;
+    box.innerHTML = `${tabs}<div class="act-sus"><a class="btn ghost sm" href="#/pontaje?zi=${actZi(zi, -1)}">← ${zi === azi ? 'ieri' : 'ziua dinainte'}</a><b>${zi === azi ? 'Azi' : zi === actZi(azi, -1) ? 'Ieri' : ''} ${new Intl.DateTimeFormat('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(zi + 'T12:00:00Z'))}</b>${zi < azi ? `<a class="btn ghost sm" href="#/pontaje?zi=${actZi(zi, 1)}">ziua următoare →</a>` : '<span></span>'}</div>
+      ${rs.length ? `<p class="muted mic">${rs.length} ${rs.length === 1 ? 'tură' : 'ture'}${lipsa ? ` · <b class="pt-rosu">${lipsa} cu pontaj lipsă</b>` : ''}. Apasă pe un nume ca să îi vezi toată luna.</p>
+        <div class="pt-t"><table class="pt-tabel">${cap(true)}<tbody>${rs.map(r => randZi(r, true)).join('')}</tbody></table></div>` : '<p class="muted">Nicio tură și niciun pontaj în ziua asta.</p>'}`;
+    return;
+  }
+  // luna, pe om
+  const peOm = d.oameni.map(o => { const rs = R.filter(r => r.u === o.id), fac = rs.filter(r => r.intrare && r.iesire);
+    return { o, rs, ore: fac.reduce((t, r) => t + (+r.ore || 0), 0), prog: rs.filter(r => r.stare !== 'urmeaza' && r.ore_prog != null).reduce((t, r) => t + (+r.ore_prog || 0), 0),
+      ture: rs.filter(r => r.prog_de && r.stare !== 'urmeaza').length, intarz: rs.filter(r => r.intarziere > PT_TOL), devreme: rs.filter(r => r.devreme > PT_TOL),
+      fara: rs.filter(r => r.stare === 'fara_pontaj').length, uitate: rs.filter(r => r.stare === 'fara_iesire').length }; });
+  const ales = params.u || (unul && d.oameni[0] ? d.oameni[0].id : null), numeLuna = `${LUNI_LUNG[m - 1]} ${y}`;
+  const card = x => { const desch = x.o.id === ales;
+    return `<article class="calc-card pt-om ${desch ? 'desch' : ''}" id="pt-${x.o.id}"><a class="pt-om-sus" href="#/pontaje?luna=${ym}${desch ? '' : '&u=' + enc(x.o.id)}">
+        <div><h3>${esc(x.o.nume)}</h3><small class="muted">${esc(x.o.rol)}</small></div>
+        <div class="pt-cifre"><span><b>${ptOre(x.ore)}</b><small>lucrate${x.prog ? ` din ${ptOre(x.prog)}` : ''}</small></span><span><b>${x.ture}</b><small>ture</small></span>
+          <span class="${x.intarz.length ? 'atent' : ''}"><b>${x.intarz.length}</b><small>întârzieri${x.intarz.length ? `, ${x.intarz.reduce((t, r) => t + r.intarziere, 0)} min` : ''}</small></span>
+          <span class="${x.devreme.length ? 'atent' : ''}"><b>${x.devreme.length}</b><small>plecări devreme</small></span>
+          <span class="${x.fara ? 'rau' : ''}"><b>${x.fara}</b><small>fără pontaj</small></span><span class="${x.uitate ? 'rau' : ''}"><b>${x.uitate}</b><small>fără clock-out</small></span></div></a>
+      ${desch ? `<div class="pt-t"><table class="pt-tabel">${cap(false)}<tbody>${x.rs.map(r => randZi(r, false)).join('')}</tbody></table></div>` : ''}</article>`; };
+  box.innerHTML = `${tabs}<div class="act-sus"><a class="btn ghost sm" href="#/pontaje?luna=${ptLunaPlus(ym, -1)}${params.u ? '&u=' + enc(params.u) : ''}">← ${LUNI_LUNG[(m + 10) % 12]}</a><b>${numeLuna[0].toUpperCase() + numeLuna.slice(1)}</b>${ym < azi.slice(0, 7) ? `<a class="btn ghost sm" href="#/pontaje?luna=${ptLunaPlus(ym, 1)}${params.u ? '&u=' + enc(params.u) : ''}">${LUNI_LUNG[m % 12]} →</a>` : '<span></span>'}</div>
+    ${peOm.length ? `${unul ? '' : '<p class="muted mic">Apasă pe un om ca să îi vezi fiecare zi. Întârzierile și plecările devreme se numără de la 5 minute în sus.</p>'}${peOm.map(card).join('')}` : '<p class="muted">Nicio tură și niciun pontaj în luna asta.</p>'}`;
+  if (params.u) { const el = document.getElementById('pt-' + params.u); if (el) el.scrollIntoView({ block: 'start' }); }
+}
+// ---------- Notificările pe telefon: înscriere care se repară singură și verificare pas cu pas (migrarea 0052) ----------
+const pushSuport = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const pushInApp = () => /FBAN|FBAV|Instagram|Line\/|; wv\)|WhatsApp/i.test(navigator.userAgent);
+const octetiEgali = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+// Aduce telefonul la zi: are înscriere, e făcută cu cheia de acum și e trecută pe contul logat. Se cheamă singură la fiecare intrare.
+async function pushSincronizeaza() {
+  if (!pushSuport() || Notification.permission !== 'granted') return { ok: false, de_ce: 'permisiune' };
+  const { data: cheie, error } = await SB.rpc('push_cheie_publica');
+  if (error || !cheie) return { ok: false, de_ce: 'server', text: 'Serverul nu are cheia de notificări configurată.' };
+  const reg = await navigator.serviceWorker.ready, kb = b64uBytes(cheie);
+  let sub = await reg.pushManager.getSubscription(), refacut = false;
+  if (sub && sub.options && sub.options.applicationServerKey && !octetiEgali(new Uint8Array(sub.options.applicationServerKey), kb)) { await sub.unsubscribe().catch(() => {}); sub = null; refacut = true; }   // făcută cu o cheie veche: serverul nu o mai poate folosi
+  if (!sub) { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: kb }); refacut = true; }
+  const j = sub.toJSON(), ua = navigator.userAgent.slice(0, 200);
+  let r = await SB.rpc('push_inscrie', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: ua });
+  if (r.error && /PGRST20|42883|schema cache|does not exist/i.test((r.error.code || '') + ' ' + (r.error.message || '')))   // fără migrarea 0052: ca înainte
+    r = await SB.from('push_subscriptions').upsert({ endpoint: j.endpoint, user_id: SB_USER_ID, p256dh: j.keys.p256dh, auth: j.keys.auth, user_agent: ua }, { onConflict: 'endpoint' });
+  if (r.error) return { ok: false, de_ce: 'salvare', text: r.error.message || 'Înscrierea nu s-a putut salva.' };
+  try { localStorage.setItem('mm-push', '1'); } catch (e) {}
+  return { ok: true, refacut, telefoane: typeof r.data === 'number' ? r.data : null };
+}
+let PUSH_ASTEPT = null;
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.tip === 'push-primit' && PUSH_ASTEPT) PUSH_ASTEPT(e.data); });
+async function pushVerifica() {
+  document.getElementById('pushVerif')?.remove();
+  const cutie = document.createElement('div'); cutie.id = 'pushVerif'; cutie.className = 'pv-fond';
+  cutie.innerHTML = '<div class="pv" role="dialog" aria-label="Verifică notificările"><div class="pv-sus"><b>Verifică notificările pe acest telefon</b><button type="button" class="pv-x" aria-label="Închide">×</button></div><ol class="pv-l" id="pvL"></ol><div id="pvJos"></div></div>';
+  document.body.appendChild(cutie);
+  cutie.addEventListener('click', e => { if (e.target === cutie || e.target.closest('.pv-x')) cutie.remove(); });
+  const L = cutie.querySelector('#pvL'), jos = cutie.querySelector('#pvJos');
+  const pas = (stare, titlu, text) => { const li = document.createElement('li'); li.className = 'pv-' + stare; li.innerHTML = `<b>${titlu}</b>${text ? `<span>${text}</span>` : ''}`; L.appendChild(li); return li; };
+  const gata = (text, cls) => { jos.innerHTML = `<p class="pv-concl ${cls || ''}">${text}</p><button class="btn sm" type="button" data-push-verifica>Verifică din nou</button>`; };
+  const android = /android/i.test(navigator.userAgent);
+  // 1. telefonul și browserul
+  if (pushInApp()) { pas('rau', 'Pagina e deschisă dintr-o altă aplicație', 'Din WhatsApp, Facebook sau Instagram notificările nu merg. Apasă cele trei puncte și alege „Deschide în Chrome” (sau Safari).'); return gata('Deschide pagina în browser și verifică din nou.', 'rau'); }
+  if (eIOS() && !eInstalata()) { pas('rau', 'Pe iPhone, pagina trebuie pusă pe ecranul principal', 'În Safari apasă Share (pătratul cu săgeată) → „Add to Home Screen”. Apoi deschide aplicația de pe ecran, nu din Safari, și verifică de acolo.'); return gata('Fără acest pas, iPhone-ul nu primește nicio notificare.', 'rau'); }
+  if (!pushSuport()) { pas('rau', 'Browserul acesta nu primește notificări', eIOS() ? 'Ai nevoie de iOS 16.4 sau mai nou: Setări → General → Actualizare software.' : 'Deschide pagina în Chrome.'); return gata('Schimbă browserul sau actualizează telefonul.', 'rau'); }
+  pas('bine', 'Telefonul și browserul sunt potrivite');
+  // 2. permisiunea
+  let perm = Notification.permission;
+  if (perm === 'default') { try { perm = await Notification.requestPermission(); } catch (e) {} }
+  if (perm !== 'granted') { pas('rau', perm === 'denied' ? 'Notificările sunt blocate pentru această pagină' : 'Nu ai dat permisiunea',
+      eIOS() ? 'Setări → Notificări → Madame → pornește „Permite notificări”.' : android ? 'Apasă lacătul din stânga adresei → Permisiuni → Notificări → Permite. Apoi reîncarcă pagina.' : 'Apasă lacătul din stânga adresei și permite notificările, apoi reîncarcă pagina.'); return gata('După ce le permiți, verifică din nou.', 'rau'); }
+  pas('bine', 'Ai dat permisiunea');
+  // 3. înscrierea
+  let s; try { s = await pushSincronizeaza(); } catch (e) { s = { ok: false, text: e.message }; }
+  if (!s.ok) { pas('rau', 'Telefonul nu s-a putut înscrie', esc(s.text || 'Încearcă din nou; dacă se repetă, spune conducerii.')); return gata('Înscrierea a eșuat.', 'rau'); }
+  pas('bine', s.refacut ? 'Telefonul a fost înscris din nou' : 'Telefonul e înscris', s.refacut ? 'Înscrierea veche nu mai era bună și am refăcut-o acum. De aici pot veni notificările care lipseau.' : s.telefoane > 1 ? `Ai ${s.telefoane} telefoane sau browsere înscrise pe contul tău.` : '');
+  // 4. telefonul poate afișa
+  try { const reg = await navigator.serviceWorker.ready; await reg.showNotification('Probă de pe acest telefon', { body: 'Telefonul poate afișa notificări.', tag: 'proba-locala', icon: 'assets/img/icon-192.png' }); pas('bine', 'Telefonul poate afișa notificări', 'Ar trebui să fi apărut acum „Probă de pe acest telefon”. Dacă nu a apărut, vezi pașii de mai jos.'); }
+  catch (e) { pas('rau', 'Telefonul nu a putut afișa notificarea', esc(e.message || '')); }
+  // 5. drumul de la server
+  const li = pas('astept', 'Trimit o probă de la server…', 'Durează până la 20 de secunde.');
+  const sosit = new Promise(ok => { PUSH_ASTEPT = ok; setTimeout(() => ok(null), 20000); });
+  const t = await SB.rpc('push_test'); let primit = null;
+  if (t.error) { PUSH_ASTEPT = null; li.className = 'pv-rau'; li.innerHTML = `<b>Proba nu a putut fi trimisă</b><span>${esc(/PGRST20|42883|schema cache|does not exist/i.test((t.error.code || '') + ' ' + (t.error.message || '')) ? 'Conducerea trebuie să ruleze în Supabase migrarea 0052_pontaj_si_push.sql.' : t.error.message || '')}</span>`; return gata('Proba de la server nu a plecat.', 'rau'); }
+  if (!t.data.server) { PUSH_ASTEPT = null; li.className = 'pv-rau'; li.innerHTML = '<b>Serverul nu e configurat să trimită notificări</b><span>Spune conducerii: lipsesc adresa funcției sau cheile, în Supabase.</span>'; return gata('Problema nu e la telefonul tău.', 'rau'); }
+  primit = await sosit; PUSH_ASTEPT = null;
+  if (primit) { li.className = 'pv-bine'; li.innerHTML = '<b>Proba de la server a ajuns</b><span>Notificările merg pe acest telefon.</span>'; return gata('Totul e în regulă. Dacă tot nu le vezi când telefonul e blocat, verifică modul „Nu deranja” și economisirea bateriei.', 'bine'); }
+  li.className = 'pv-rau'; li.innerHTML = `<b>Proba de la server nu a ajuns în 20 de secunde</b><span>${eIOS() ? 'Verifică: Setări → Notificări → Madame → „Permite notificări”; modul Concentrare („Nu deranja”) oprit; aplicația deschisă de pe ecranul principal.'
+    : android ? 'Verifică: Setări → Aplicații → Chrome → Notificări pornite; Setări → Baterie → Chrome fără restricții; economisirea de date oprită.' : 'Verifică notificările browserului în setările calculatorului.'} Apoi verifică din nou. Dacă nici așa nu ajunge, fă o captură cu ecranul acesta și trimite-o conducerii.</span>`;
+  gata('Telefonul e înscris, dar proba nu a ajuns.', 'rau');
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-push-verifica]')) { e.preventDefault(); pushVerifica(); } });
 // ---------- Calendarul de evenimente B2B (migrarea 0047) ----------
 // B2B și conducerea trec evenimentele contractate și aleg oamenii care trebuie să știe; ceilalți le văd doar pe ale lor.
 let EV = { luna: null, d: null, form: null, alesi: new Set(), e: null };

@@ -749,3 +749,21 @@ Rulează, în ordine, `0048_pl_personal.sql`, `0049_pl_evidenta.sql`, `0050_pl_r
 - Termenul e 5 ale lunii următoare: pe 1 primesc sarcina, pe 4 un memento dacă n-au trimis, iar pe 6 conducerea află cine lipsește (între 9:00 și 12:00, o singură dată fiecare).
 - Conducerea vede P&L-ul responsabilului în pagina lunii, la magazinul respectiv, lângă cel din contabilitate, linie cu linie.
 - Rămase nefolosite din 0048: publicarea lunii către responsabili (`pl_publica`) și corectarea P&L-ului B2B din contabilitate (`pl_meu_scrie`). Nu mai au butoane în pagină.
+
+## 46. Pontajul pe zile și pe oameni; notificările care „sunt pornite și nu vin” (migrarea 0052)
+
+Rulează `supabase/migrations/0052_pontaj_si_push.sql`. La publicare se urcă și `sw.js` (s-a schimbat).
+
+**Pontaj** (`#/pontaje`, în meniu la „Echipa”; „Pontajul meu” pentru ceilalți):
+
+- „Pe zi”: toți oamenii cu tură sau pontaj în ziua aleasă, cu programul, ora de intrare și de ieșire, orele lucrate și ce lipsește. Un click pe „ieri” răspunde la „când a ieșit X ieri”.
+- „Pe lună, pe om”: ore lucrate din programate, ture, întârzieri, plecări devreme, ture fără pontaj, ieșiri uitate; un om deschis arată fiecare zi. Îngăduința e de 5 minute.
+- Conducerea vede pe toată lumea, un șef echipa lui din locațiile lui, fiecare om pe el însuși.
+
+**Notificări.** Trei cauze reparate:
+
+- telefonul își pune singur înscrierea la zi la fiecare intrare în aplicație (browserul o mai schimbă, serverul o șterge pe cea veche, iar pagina credea că e încă activă);
+- o înscriere făcută cu o cheie VAPID veche e refăcută cu cheia de acum;
+- un telefon înscris întâi pe alt cont trece pe contul logat (`push_inscrie`), în loc să fie refuzat.
+
+„Verifică notificările” (în fereastra clopoțelului) spune fiecărui om, pe telefonul lui, unde se oprește: browser, permisiune, înscriere, afișare, și o probă trimisă de la server (`push_test`) pe care pagina o așteaptă 20 de secunde.
