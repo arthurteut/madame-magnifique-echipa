@@ -17,3 +17,6 @@ select 'RL', v.t, v.r, v.n, null, v.zl, v.o::time, v.u, v.p from (values
 where to_regclass('public.agenda_sarcini') is not null and not exists (select 1 from public.agenda_sarcini s where s.titlu = v.t);
 insert into public.cmd_produse (nume, sectie, unitate) select v.n, v.s, 'buc' from (values ('Croissant cu unt', 'patiserie'), ('Pâine tradițională', 'brutarie'), ('Ecler', 'cofetarie')) v(n, s)
 where not exists (select 1 from public.cmd_produse p where p.nume = v.n);
+
+-- Conturile de test au văzut deja ecranul de la prima intrare (0055), ca testele să ajungă direct în pagini.
+insert into public.valori_vazute (user_id) select user_id from public.profiles on conflict do nothing;

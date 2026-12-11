@@ -780,3 +780,9 @@ Rulează `supabase/migrations/0054_pasii_nefacuti_la_conducere.sql`.
 - Un pas nefăcut ajunge imediat la conducere, cu motivul (până acum doar în bilanț).
 
 Conținutul fișelor (ce pași au) stă în `procedure_docs` și se schimbă cu fișiere de date, nu din repo.
+
+## 49. De ce existăm și la ce nu facem rabat (migrarea 0055)
+
+Viziunea, felul de lucru și valorile stau pe pagina de pornire (în locul titlului vechi) și apar o dată fiecărui om, la prima intrare, ca ecran întreg care se închide cu „Am citit · intru în aplicație”. La responsabilii de magazin apare înaintea prezentării rolului.
+
+Rulează `supabase/migrations/0055_valori_la_prima_intrare.sql` ca „văzut” să se țină minte pe cont. Fără migrare se ține minte doar pe dispozitiv, deci ecranul ar apărea din nou pe alt telefon.
