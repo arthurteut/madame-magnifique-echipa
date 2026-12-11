@@ -767,3 +767,7 @@ Rulează `supabase/migrations/0052_pontaj_si_push.sql`. La publicare se urcă ș
 - un telefon înscris întâi pe alt cont trece pe contul logat (`push_inscrie`), în loc să fie refuzat.
 
 „Verifică notificările” (în fereastra clopoțelului) spune fiecărui om, pe telefonul lui, unde se oprește: browser, permisiune, înscriere, afișare, și o probă trimisă de la server (`push_test`) pe care pagina o așteaptă 20 de secunde.
+
+## 47. Conducerea primește pe loc clock-in-urile și clock-out-urile (migrarea 0053)
+
+Rulează `supabase/migrations/0053_conducerea_primeste_pontajele.sql`. Cei care văd tot (GM, AE, ADM…) primesc de acum fiecare clock-in și clock-out, de la toate locațiile, pe loc. Restul rutinei (fișe gata, pași nefăcuți, agendă, comenzi obișnuite) rămâne doar în bilanțul de la 10:00 și 21:30.
