@@ -1757,7 +1757,7 @@ function meniuLegaturi(a, params) {
   const loc = locCurenta(), q = loc ? '?s=' + enc(loc) : '', tab = params.tab || '', multe = locatiiOperative().length > 1;
   const G = [['', [['Tabloul de bord', '#/tablou', a === 'tablou'], ...(faraPuncte() ? [] : [['Standardul Madame', '#/standardul', a === 'standardul']])]]];
   const azi = []; if (areTura()) azi.push(['Tura', '#/tura', a === 'tura' || a === 'pontaj' || a === 'fisa'], ['Orarul meu', '#/orarul-meu', a === 'orarul-meu']);
-  if (AGENDA_AM || ME.vedeTot) azi.push(['Agenda', '#/agenda' + q, a === 'agenda']);
+  if (AGENDA_AM) azi.push(['Agenda', '#/agenda' + q, a === 'agenda']);   // agenda e a responsabilului; conducerea ajunge la ea din „Echipa azi”, nu din meniu
   if (loc) azi.push([(SP[loc] || {}).tip === 'productie' ? 'Stocul de azi' : 'Încasări și nota zilei', '#/zi' + q, a === 'zi']);
   if (areTura() && !vedeEchipa()) azi.push(['Pontajul meu', '#/pontaje?tab=luna', a === 'pontaje']);
   if (azi.length) G.push(['Azi', azi]);
