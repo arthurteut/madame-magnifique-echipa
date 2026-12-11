@@ -149,6 +149,13 @@
   .hero .eyebrow { color: var(--sand); }
   .hero h1 { color: #fff; font-size: clamp(2rem, 5vw, 3.6rem); font-weight: 500; margin: 14px 0 12px; max-width: 16ch; }
   .hero p { color: #cfcdc8; max-width: 56ch; margin: 0 0 32px; font-size: 1.05rem; }
+  .hero h1.lung { max-width: 20ch; font-size: clamp(1.7rem, 3.5vw, 2.7rem); line-height: 1.18; }
+  /* De ce existăm, cum lucrăm, la ce nu facem rabat (pagina de pornire) */
+  .noi .block-head h2 { max-width: 30ch; line-height: 1.25; } .noi-cum { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; }
+  .noi-cum > div { border-top: 3px solid var(--ink); padding-top: 14px; } .noi-cum b, .noi-val b { font: 500 1.08rem/1.3 'Montserrat', sans-serif; color: var(--ink); display: block; } .noi-cum p, .noi-val p { margin: 6px 0 0; }
+  .noi-val { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 12px; }
+  .noi-val li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; background: #fff; border: 1px solid var(--line); padding: 20px 22px; } .noi-val li > span { font: 500 1.7rem/1 'Montserrat', sans-serif; color: var(--gold); }
+  .noi-final { margin: 28px 0 0; font: 400 clamp(1.05rem, 2vw, 1.3rem)/1.5 'Montserrat', sans-serif; color: var(--ink); max-width: 46ch; }
   .hero-search { position: relative; max-width: 720px; }
   .hero-search input { width: 100%; padding: 20px 20px 20px 56px; font-size: 1.1rem; border: 0; border-radius: 0; background: #fff; color: var(--ink); }
   .hero-search input:focus { outline: 2px solid var(--sand); }
@@ -1830,9 +1837,9 @@ function viewHome() {
   const roleChips = D.roluri.map(r => `<a class="chip" href="#/r/${enc(r.cod)}"><b>${esc(r.cod)}</b> ${esc(r.nume)}</a>`).join('');
   return `
   <section class="hero"><div class="wrap hero-grid"><div>
-    <span class="eyebrow">Ghidul echipei Madame Magnifique</span>
-    <h1 data-split>Ai o întrebare? Începe de aici.</h1>
-    <p>Tot ce facem, pe magazine, laboratoare și B2B: cine face, ce face, când și cum se verifică. Scrie ce cauți sau alege-ți locul de muncă.</p>
+    <span class="eyebrow">De ce existăm</span>
+    <h1 class="lung" data-split>Vrem ca omul care ne trece pragul să plece cu o bucurie și cu poftă să se întoarcă.</h1>
+    <p>Madame a pornit de la brutăriile, patiseriile și cofetăriile din Europa în care intri și te simți bine din prima clipă. Asta vrem să fie și la noi, acasă. Și vrem ca meseria de brutar, de patiser și de cofetar să fie din nou una de care ești mândru.</p>
     <div class="hero-search" id="heroSearchBox">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input type="search" id="heroSearch" placeholder="Ex.: închiderea casei, recepție marfă, torturi la comandă" aria-label="Caută în ghid" autocomplete="off">
@@ -1845,6 +1852,26 @@ function viewHome() {
     <figure class="f3" data-depth="3.4"><img src="${IMG('franzela')}" alt=""></figure>
   </div></div></section>
   <div class="marquee" aria-hidden="true"><div class="mq-track">${[0, 1].map(() => `<span>Pâine</span><i>·</i><span>Patiserie</span><i>·</i><span>Cofetărie</span><i>·</i><span>Cafea de specialitate</span><i>·</i><span>Torturi</span><i>·</i><span>Candybar</span><i>·</i>`).join('')}</div></div>
+  <section class="block noi"><div class="wrap">
+    <div class="block-head"><div><span class="eyebrow">Cum facem asta, în fiecare zi</span><h2>Facem lucruri bune, le punem frumos în vitrină și le dăm omului cu un zâmbet. Iar mâine le facem puțin mai bine.</h2></div></div>
+    <div class="noi-cum">
+      <div><b>În laborator</b><p>Lucrăm după rețetă, cu timpii și temperaturile ei. Gustul, textura și aspectul contează toate trei.</p></div>
+      <div><b>În magazin</b><p>Vitrina arată așa cum am vrea s-o găsim noi ca clienți. Omul e întâmpinat, nu doar servit.</p></div>
+      <div><b>Între noi</b><p>Învățăm unii de la alții și spunem deschis ce nu a ieșit bine.</p></div>
+    </div>
+  </div></section>
+  <section class="block soft noi"><div class="wrap">
+    <div class="block-head"><div><span class="eyebrow">Valorile noastre</span><h2>La ce nu facem rabat</h2></div></div>
+    <ol class="noi-val">${[
+      ['Nu dăm din mână ce n-am mânca noi.', 'Dacă un produs nu a ieșit cum trebuie, nu ajunge în vitrină. Fiecare detaliu contează.'],
+      ['Oamenii sunt cel mai important lucru pe care îl avem.', 'Nu echipamentele, nu locația. Tu. De aceea investim în ce știi să faci și te învățăm ce nu știi încă.'],
+      ['Meseria noastră merită respect.', 'A face pâine și prăjituri bune e o meserie frumoasă, nu un loc de muncă oarecare. O facem cu mândrie.'],
+      ['Clientul pleacă mai bine decât a venit.', 'Poate a avut o zi grea. Câteva minute la noi trebuie să fie partea bună a zilei lui.'],
+      ['Nu suntem perfecți și nu ne prefacem că suntem.', 'Greșelile se spun, nu se ascund. Azi mai bine decât ieri: atât ne cerem.'],
+      ['Facem cu grijă, nu pe fugă.', 'Madame a crescut cu răbdare, ca un copil. Tot așa lucrăm: atenți, chiar și când e aglomerat.'],
+    ].map(([t, d], i) => `<li><span>${i + 1}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
+    <p class="noi-final">A fost greu? Da. A fost frumos? Da. E perfect acum? Nu. Dar e real, viu și făcut cu pasiune. Și tu faci parte din asta.</p>
+  </div></section>
   <section class="block"><div class="wrap">
     <div class="block-head"><div><span class="eyebrow">Unde lucrezi?</span><h2>Alege-ți spațiul</h2></div></div>
     ${[['Magazinele Madame', g('magazin')], ['Producție', g('productie')], ['B2B și birou', g('b2b') + g('birou')]]
