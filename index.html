@@ -956,7 +956,8 @@
   .pas-da button { min-width: 72px; padding: 10px 14px; border: 1px solid var(--ink); background: #fff; font: 500 .8rem/1 'Montserrat', sans-serif; letter-spacing: .1em; }
   .pas-da button.on { background: var(--ink); color: #fff; }
   .pas-cine { display: block; margin-top: 6px; color: var(--muted); font-size: .8rem; }
-  .pas-nu { background: none; border: 0; padding: 6px 0 0; color: var(--muted); font-size: .8rem; text-decoration: underline; }
+  .pas-nu { display: inline-flex; margin-top: 10px; background: #fff; border: 1px solid #a1321f; padding: 9px 14px; color: #8a2b1c; font: 600 .7rem/1 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; } .pas-nu:hover { background: #fbf1ef; }
+  .pas-ajutor { display: block; margin-top: 6px; color: var(--muted); font-size: .8rem; } .pas-da button[data-nu] { border-color: #a1321f; color: #8a2b1c; } .pas-da button[data-nu].on { background: #a1321f; color: #fff; }
   .fisa-obs { border: 1px solid var(--line); background: #fff; padding: 16px 18px; margin: 28px 0 0; }
   .fisa-obs legend { font: 600 .72rem/1 'Montserrat', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding: 0 6px; }
   .fisa-obs textarea { margin-bottom: 10px; font: inherit; }
@@ -5138,7 +5139,8 @@ async function incarcaFisa(params) {
           ${p.tip === 'valoare' ? `<span class="pas-val"><input class="field" inputmode="decimal" data-val="${i}" value="${esc(m ? m.value : '')}" placeholder="${esc(p.u || 'valoare')}" ${poateBifa() ? '' : 'disabled'}><button class="btn sm" type="button" data-salv="${i}" ${poateBifa() ? '' : 'disabled'}>Notez</button></span>` : ''}
           ${p.tip === 'dans' ? `<span class="pas-da"><button type="button" class="${m && m.value === 'DA' ? 'on' : ''}" data-da="${i}" ${poateBifa() ? '' : 'disabled'}>DA</button><button type="button" class="${m && m.value === 'NU' ? 'on' : ''}" data-nu="${i}" ${poateBifa() ? '' : 'disabled'}>NU</button></span>` : ''}
           ${m ? `<small class="pas-cine">${st === 'nefacut' ? 'Nefăcut' : 'Făcut'} · ${esc(cine(m.marked_by))} · ${oraLocala(m.at)}${m.note ? ` · „${esc(m.note)}”` : ''}</small>` : ''}
-          ${poateBifa() && !m ? `<button class="pas-nu" type="button" data-nefacut="${i}">Nu s-a putut face</button>` : ''}
+          ${poateBifa() && !m && p.tip !== 'dans' ? `<button class="pas-nu" type="button" data-nefacut="${i}">Nu s-a putut face · spune de ce</button>` : ''}
+          ${poateBifa() && !m && p.tip === 'dans' ? '<small class="pas-ajutor">Dacă apeși NU, scrii pe loc de ce. Ajunge la șefi.</small>' : ''}
         </div></div>`;
     });
     box.innerHTML = `<div class="crumbs"><a href="#/tura">Tura mea</a>${vedeEchipa() ? ' · <a href="#/echipa">Echipa</a>' : ''}</div>
@@ -5186,10 +5188,17 @@ async function incarcaFisa(params) {
       if (!v) return toast('Scrie valoarea.', true);
       marcheaza(i, 'facut', v);
     } else if (b.dataset.da || b.dataset.nu) {
-      marcheaza(+(b.dataset.da || b.dataset.nu), 'facut', b.dataset.da ? 'DA' : 'NU');
+      if (b.dataset.da) marcheaza(+b.dataset.da, 'facut', 'DA');
+      else {   // un NU cere pe loc motivul și ajunge la șefi, ca orice pas nefăcut
+        const i = +b.dataset.nu, n = prompt(`„${pasi[i].t}”: de ce nu? (ajunge la șefi)`);
+        if (n === null) return;
+        if (!n.trim()) return toast('Scrie în câteva cuvinte de ce nu.', true);
+        marcheaza(i, 'nefacut', 'NU', n.trim());
+      }
     } else if (b.dataset.nefacut) {
       const n = prompt('De ce nu s-a putut face? (ajunge la șefi)');
       if (n === null) return;
+      if (!n.trim()) return toast('Scrie în câteva cuvinte de ce nu s-a putut face.', true);
       marcheaza(+b.dataset.nefacut, 'nefacut', '', n.trim());
     } else if (b.dataset.obsSalv !== undefined) {
       const note = box.querySelector('[data-obs]').value.trim();
