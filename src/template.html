@@ -690,17 +690,19 @@
   .meniu-inchide { display: none; } .meniu-g { padding: 12px 0 2px; } .meniu-g > .eyebrow { display: block; padding: 0 18px 6px; font-size: .62rem; }
   .meniu-g a { display: flex; align-items: center; gap: 8px; padding: 9px 18px; text-decoration: none; color: var(--ink); font-size: .95rem; border-left: 3px solid transparent; } .meniu-g a:hover { background: var(--bg-soft); }
   .meniu-g a.on { border-left-color: var(--ink); background: var(--bg-soft); font-weight: 500; } .meniu-g .tab-nr, .bara-jos .tab-nr { position: static; margin-left: auto; }
-  .bara-jos { display: none; }
+  .bara-jos { display: none; } #baraJosLoc:empty { display: none; }
   @media (max-width: 900px) {
-    .cu-meniu { display: block; } .meniu-lat { display: none; }
+    /* Bara de jos e ultimul lucru din pagină și stă lipită de marginea de jos cu „sticky”, nu „fixed”: pe iPhone, o bară fixed rămâne agățată la mijlocul ecranului după tastatură sau la revenirea în aplicație. */
+    .cu-meniu { display: block; min-height: calc(100vh - 64px); min-height: calc(100dvh - 64px); } .meniu-lat { display: none; }
+    #baraJosLoc { position: -webkit-sticky; position: sticky; bottom: 0; z-index: 80; }
     .meniu-lat.deschis { display: block; position: fixed; inset: 0; z-index: 85; height: auto; top: 0; padding: 16px 0 90px; border: 0; }
     .meniu-lat.deschis .meniu-inchide { display: inline-flex; margin-top: 10px; } .meniu-g a { padding: 13px 18px; font-size: 1.02rem; }
-    .bara-jos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; background: var(--ink); padding-bottom: env(safe-area-inset-bottom); }
+    .bara-jos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--ink); padding-bottom: env(safe-area-inset-bottom); }
     .bara-jos a, .bara-jos button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 2px; color: #cfccc6; background: none; border: 0; text-decoration: none; font: 600 .62rem 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
     .bara-jos a.on { color: #fff; box-shadow: inset 0 3px 0 var(--gold); } .bara-jos .tab-nr { margin: 0; }
-    body.are-bara-jos { padding-bottom: 64px; } body.are-bara-jos .toast { bottom: 76px; }
+    body.are-bara-jos .toast { bottom: 76px; } body.are-bara-jos footer { margin-top: 0; }
   }
-  @media print { .meniu-lat, .bara-jos { display: none !important; } .cu-meniu { display: block; } }
+  @media print { .meniu-lat, .bara-jos, #baraJosLoc { display: none !important; } .cu-meniu { display: block; } }
   /* cu meniul în stânga, conținutul e mai îngust: tabloul echipei trece mai devreme pe două coloane */
   @media (min-width: 901px) and (max-width: 1640px) { .cu-meniu .jt-grid { grid-template-columns: 1fr 1fr; } .cu-meniu .jt-obj { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); } .cu-meniu .jt-grid2 { grid-template-columns: 1fr 1fr; } .cu-meniu .jt-grid2 > :last-child { grid-column: 1 / -1; } }
   @media (min-width: 901px) and (max-width: 1100px) { .cu-meniu .jt-obj { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -1365,7 +1367,7 @@
     footer .wrap { gap: 8px; font-size: .74rem; } footer .logo { display: none; }
     .bara-jos a, .bara-jos button { min-height: 54px; gap: 3px; font-size: .56rem; letter-spacing: .06em; position: relative; }
     .bara-jos .tab-nr { position: absolute; top: 5px; left: calc(50% + 6px); margin: 0; }
-    body.are-bara-jos { padding-bottom: 0; } body.are-bara-jos footer { padding-bottom: 72px; }
+    .cu-meniu { min-height: calc(100vh - 50px); min-height: calc(100dvh - 50px); }
     .block > .wrap.tura > :first-child { margin-top: 0; }
   }
 </style>
@@ -1424,6 +1426,7 @@
       <button id="logout" type="button">Ieși din cont</button>
     </div>
   </footer>
+  <div id="baraJosLoc"></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -1681,6 +1684,7 @@ function route() {
   else if (a === 'c' && /^\d+$/.test(b || '') && poate('cursuri')) { html = viewCurs(+b, params); nav = 'cursuri'; }
   else if (a === 'pl' && poatePL()) { html = viewPL(params); nav = 'pl'; }
   else if (a === 'jurnal' && poateJurnal()) { html = viewJurnal(parts); nav = 'cursuri'; }
+  else if (a === 'tura' && ME && !areTura() && !doarBrutar()) { location.replace('#/tablou'); return; }
   else if (a === 'tura') { html = viewTura(); nav = 'tura'; }
   else if (a === 'pontaj') { html = viewPontaj(params); nav = 'tura'; }
   else if (a === 'fisa' && (params.r || (params.s && params.c))) { html = viewFisa(params); nav = params.r ? 'echipa' : 'tura'; }
@@ -1714,7 +1718,8 @@ function route() {
   const operativ = a === 's' && SP[b] && ['magazin', 'productie'].includes(SP[b].tip);
   if (operativ) puneLoc(b);
   const cuMeniu = ME && !doarBrutar() && (operativ || MENIU_PAGINI.has(a));
-  $('#view').innerHTML = cuMeniu ? `<div class="cu-meniu">${meniuLat(a, b, params)}<div class="meniu-cont">${html}</div>${baraJos(a, params)}</div>` : html;
+  $('#view').innerHTML = cuMeniu ? `<div class="cu-meniu">${meniuLat(a, b, params)}<div class="meniu-cont">${html}</div></div>` : html;
+  $('#baraJosLoc').innerHTML = cuMeniu ? baraJos(a, params) : '';   // după subsol, ca să rămână jos pe toată pagina
   document.body.classList.toggle('are-bara-jos', !!cuMeniu);
   if (cuMeniu) puneDeConfirmat(DE_CONFIRMAT);
   const sus = ['tura', 'echipa', 'proceduri', 'ghid', 'tablou'].includes(nav) ? (nav === 'tablou' ? '' : 'home') : nav;
