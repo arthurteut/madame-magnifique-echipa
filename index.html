@@ -155,6 +155,8 @@
   .noi-cum > div { border-top: 3px solid var(--ink); padding-top: 14px; } .noi-cum b, .noi-val b { font: 500 1.08rem/1.3 'Montserrat', sans-serif; color: var(--ink); display: block; } .noi-cum p, .noi-val p { margin: 6px 0 0; }
   .noi-val { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 12px; }
   .noi-val li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; background: #fff; border: 1px solid var(--line); padding: 20px 22px; } .noi-val li > span { font: 500 1.7rem/1 'Montserrat', sans-serif; color: var(--gold); }
+  .noi-prez { z-index: 95; } .noi-prez-sus { background: var(--ink); } .noi-prez-sus .prez-in { padding-bottom: 44px; } .noi-prez-sus h1 { color: #fff; font-size: clamp(1.6rem, 4.6vw, 2.4rem); line-height: 1.18; max-width: 22ch; } .noi-prez-sus .eyebrow { color: var(--sand); } .noi-prez-sus .prez-sub { color: #cfcdc8; font-size: 1.02rem; max-width: 60ch; }
+  .noi-prez-cum { font: 500 1.15rem/1.4 'Montserrat', sans-serif; color: var(--ink); margin: 0 0 16px; max-width: 44ch; }
   .noi-final { margin: 28px 0 0; font: 400 clamp(1.05rem, 2vw, 1.3rem)/1.5 'Montserrat', sans-serif; color: var(--ink); max-width: 46ch; }
   .hero-search { position: relative; max-width: 720px; }
   .hero-search input { width: 100%; padding: 20px 20px 20px 56px; font-size: 1.1rem; border: 0; border-radius: 0; background: #fff; color: var(--ink); }
@@ -1857,14 +1859,7 @@ function viewHome() {
   </div></section>
   <section class="block soft noi"><div class="wrap">
     <div class="block-head"><div><span class="eyebrow">Valorile noastre</span><h2>La ce nu facem rabat</h2></div></div>
-    <ol class="noi-val">${[
-      ['Nu dăm din mână ce n-am mânca noi.', 'Dacă un produs nu a ieșit cum trebuie, nu ajunge în vitrină. Fiecare detaliu contează.'],
-      ['Oamenii sunt cel mai important lucru pe care îl avem.', 'Nu echipamentele, nu locația. Tu. De aceea investim în ce știi să faci și te învățăm ce nu știi încă.'],
-      ['Meseria noastră merită respect.', 'A face pâine și prăjituri bune e o meserie frumoasă, nu un loc de muncă oarecare. O facem cu mândrie.'],
-      ['Clientul pleacă mai bine decât a venit.', 'Poate a avut o zi grea. Câteva minute la noi trebuie să fie partea bună a zilei lui.'],
-      ['Nu suntem perfecți și nu ne prefacem că suntem.', 'Greșelile se spun, nu se ascund. Azi mai bine decât ieri: atât ne cerem.'],
-      ['Facem cu grijă, nu pe fugă.', 'Madame a crescut cu răbdare, ca un copil. Tot așa lucrăm: atenți, chiar și când e aglomerat.'],
-    ].map(([t, d], i) => `<li><span>${i + 1}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
+    <ol class="noi-val">${noiValoriHtml()}</ol>
     <p class="noi-final">A fost greu? Da. A fost frumos? Da. E perfect acum? Nu. Dar e real, viu și făcut cu pasiune. Și tu faci parte din asta.</p>
   </div></section>
   <section class="block"><div class="wrap">
@@ -6962,7 +6957,49 @@ async function incarcaActivitate(params) {
 }
 // ---------- Prezentarea rolului (migrarea 0035) ----------
 // Responsabilul de locație o vede la primele trei deschideri; o poate redeschide din fișa rolului.
+// De ce existăm, cum lucrăm, la ce nu facem rabat: pe pagina de pornire și, o dată fiecăruia, la prima intrare (migrarea 0055).
+const NOI_VALORI = [
+      ['Nu dăm din mână ce n-am mânca noi.', 'Dacă un produs nu a ieșit cum trebuie, nu ajunge în vitrină. Fiecare detaliu contează.'],
+      ['Oamenii sunt cel mai important lucru pe care îl avem.', 'Nu echipamentele, nu locația. Tu. De aceea investim în ce știi să faci și te învățăm ce nu știi încă.'],
+      ['Meseria noastră merită respect.', 'A face pâine și prăjituri bune e o meserie frumoasă, nu un loc de muncă oarecare. O facem cu mândrie.'],
+      ['Clientul pleacă mai bine decât a venit.', 'Poate a avut o zi grea. Câteva minute la noi trebuie să fie partea bună a zilei lui.'],
+      ['Nu suntem perfecți și nu ne prefacem că suntem.', 'Greșelile se spun, nu se ascund. Azi mai bine decât ieri: atât ne cerem.'],
+      ['Facem cu grijă, nu pe fugă.', 'Madame a crescut cu răbdare, ca un copil. Tot așa lucrăm: atenți, chiar și când e aglomerat.'],
+];
+const noiValoriHtml = () => NOI_VALORI.map(([t, d], i) => `<li><span>${i + 1}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('');
+// Ecranul de la prima intrare. Se închide doar cu butonul de jos; abia atunci se notează că omul l-a văzut.
+async function valoriLaIntrare() {
+  if (!ME) return;
+  const cheie = 'mm-valori-' + SB_USER_ID;
+  try { if (localStorage.getItem(cheie) === '1') return; } catch (e) {}
+  const r = await SB.rpc('valori_vazute', { p_marcheaza: false }).then(x => x, () => ({ error: true }));
+  if (!r.error && r.data === true) { try { localStorage.setItem(cheie, '1'); } catch (e) {} return; }
+  await new Promise(gata => {
+    const d = document.createElement('div'); d.className = 'prez noi-prez'; d.id = 'valoriPrez'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'De ce existăm');
+    d.innerHTML = `<div class="noi-prez-sus"><div class="prez-in"><span class="eyebrow">Bine ai venit la Madame · de ce existăm</span>
+        <h1>Vrem ca omul care ne trece pragul să plece cu o bucurie și cu poftă să se întoarcă.</h1>
+        <p class="prez-sub">Madame a pornit de la brutăriile, patiseriile și cofetăriile din Europa în care intri și te simți bine din prima clipă. Asta vrem să fie și la noi, acasă. Și vrem ca meseria de brutar, de patiser și de cofetar să fie din nou una de care ești mândru.</p></div></div>
+      <div class="prez-in"><h2>Cum facem asta, în fiecare zi</h2>
+        <p class="noi-prez-cum">Facem lucruri bune, le punem frumos în vitrină și le dăm omului cu un zâmbet. Iar mâine le facem puțin mai bine.</p>
+        <div class="noi-cum">
+          <div><b>În laborator</b><p>Lucrăm după rețetă, cu timpii și temperaturile ei. Gustul, textura și aspectul contează toate trei.</p></div>
+          <div><b>În magazin</b><p>Vitrina arată așa cum am vrea s-o găsim noi ca clienți. Omul e întâmpinat, nu doar servit.</p></div>
+          <div><b>Între noi</b><p>Învățăm unii de la alții și spunem deschis ce nu a ieșit bine.</p></div></div>
+        <h2>La ce nu facem rabat</h2><ol class="noi-val">${noiValoriHtml()}</ol>
+        <p class="noi-final">A fost greu? Da. A fost frumos? Da. E perfect acum? Nu. Dar e real, viu și făcut cu pasiune. Și tu faci parte din asta.</p>
+        <p style="margin:28px 0 0"><button class="btn" type="button" data-valori-gata>Am citit · intru în aplicație</button></p>
+        <p class="muted mic" style="margin-top:10px">Le găsești oricând pe pagina de pornire, la sigla Madame.</p></div>`;
+    document.body.appendChild(d); document.body.style.overflow = 'hidden';
+    d.querySelector('[data-valori-gata]').addEventListener('click', () => {
+      d.remove(); document.body.style.overflow = '';
+      try { localStorage.setItem(cheie, '1'); } catch (e) {}
+      SB.rpc('valori_vazute', { p_marcheaza: true }).then(() => {}, () => {});
+      gata();
+    });
+  });
+}
 async function prezentareLaIntrare() {
+  await valoriLaIntrare().catch(e => console.warn('valori:', e));   // întâi de ce existăm, apoi prezentarea rolului
   if (!ME || ME.role_code !== 'RL') return;
   try { if (sessionStorage.getItem('mm-prez') === '1') return; sessionStorage.setItem('mm-prez', '1'); } catch (e) {}
   const nr = await SB.rpc('prezentare_rol').then(r => (r.error ? 0 : +r.data || 0), () => 0);
