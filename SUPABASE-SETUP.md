@@ -771,3 +771,12 @@ Rulează `supabase/migrations/0052_pontaj_si_push.sql`. La publicare se urcă ș
 ## 47. Conducerea primește pe loc clock-in-urile și clock-out-urile (migrarea 0053)
 
 Rulează `supabase/migrations/0053_conducerea_primeste_pontajele.sql`. Cei care văd tot (GM, AE, ADM…) primesc de acum fiecare clock-in și clock-out, de la toate locațiile, pe loc. Restul rutinei (fișe gata, pași nefăcuți, agendă, comenzi obișnuite) rămâne doar în bilanțul de la 10:00 și 21:30.
+
+## 48. Fișa zilei: „NU” cere motivul; pașii nefăcuți ajung la conducere (migrarea 0054)
+
+Rulează `supabase/migrations/0054_pasii_nefacuti_la_conducere.sql`.
+
+- La o întrebare cu DA / NU, „NU” cere pe loc motivul și se salvează ca pas nefăcut. „Nu s-a putut face” e acum un buton vizibil și cere și el motivul.
+- Un pas nefăcut ajunge imediat la conducere, cu motivul (până acum doar în bilanț).
+
+Conținutul fișelor (ce pași au) stă în `procedure_docs` și se schimbă cu fișiere de date, nu din repo.
