@@ -1824,7 +1824,7 @@ document.addEventListener('change', e => {
 // ---------- Acasă ----------
 // Fotografiile spațiilor (assets/img).
 const IMG = n => `assets/img/${n}.jpg`;
-const FOTO = { porumbescu: 'croissant', dumbravita: 'patiserie-logo', fructus: 'franzela', 'peciu-nou': 'paine-cos' };
+const FOTO = { porumbescu: 'croissant', dumbravita: 'patiserie-logo', fructus: 'franzela', 'peciu-nou': 'paine-cos', 'laborator-fructus': 'mousse-ciocolata' };
 function tile(s) {
   const kind = { magazin: 'Magazin', productie: 'Laborator', b2b: 'Canal', birou: 'Suport' }[s.tip];
   const prof = s.abateri && abateriOf(s.abateri).find(a => a.zona === 'Profil');
