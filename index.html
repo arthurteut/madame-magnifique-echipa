@@ -4942,12 +4942,14 @@ function pasiDin(body, titlu) {
   return pasi;
 }
 // Task-urile zilnice ale rolului la locație (din hartă, cu ajustările locale), în ordinea orei.
-function taskuriZilei(rol, spaceId) {
+// Task-urile zilnice ale rolului. Cele cu „seara” în program stau într-o fișă separată, pe care o vede doar cine închide.
+const eDeSeara = c => /sear[aă]/i.test(c || '');
+function taskuriZilei(rol, spaceId, seara) {
   const aj = (SP[spaceId] && SP[spaceId].ajustari) || {};
   return D.taskuri.map(t => aj[t.id] ? { ...t, cand: aj[t.id].cand || t.cand, rol: aj[t.id].rol || t.rol, t: aj[t.id].t || t.t } : t)
-    .filter(t => t.rol === rol && /^Zilnic/i.test(t.cand || ''))
+    .filter(t => t.rol === rol && /^Zilnic/i.test(t.cand || '') && eDeSeara(t.cand) === !!seara)
     .sort((a, b) => (a.cand.match(/\d{1,2}:\d{2}/) || ['99'])[0].padStart(5, '0').localeCompare((b.cand.match(/\d{1,2}:\d{2}/) || ['99'])[0].padStart(5, '0')))
-    .map(t => ({ t: t.t, tip: 'pas', sec: (t.cand.match(/\d{1,2}:\d{2}/) || [''])[0] ? 'Ora ' + t.cand.match(/\d{1,2}:\d{2}/)[0] : 'Pe parcursul zilei', ...(t.verif ? { d: ['Verificare: ' + t.verif] } : {}) }));
+    .map(t => ({ t: t.t, tip: 'pas', sec: (t.cand.match(/\d{1,2}:\d{2}/) || [''])[0] ? 'Ora ' + t.cand.match(/\d{1,2}:\d{2}/)[0] : seara ? 'Seara, la închidere' : 'Pe parcursul zilei', ...(t.verif ? { d: ['Verificare: ' + t.verif] } : {}) }));
 }
 // Fișele de bifat la o locație, pentru rolul meu: deschiderea / închiderea locației, fișele rolului, task-urile zilei.
 // Fișele unei locații pentru toate rolurile contului, fără dubluri.
@@ -4962,6 +4964,7 @@ function fiseleLocatiei(spaceId, rol) {
   const tip = d => /închidere|inchidere/i.test(d.title + d.source_file) ? 'inchidere' : /deschidere/i.test(d.title + d.source_file) ? 'deschidere' : 'alta';
   const out = docs.map(d => ({ cheie: 'doc:' + d.id, doc: d, titlu: (x => x.charAt(0).toUpperCase() + x.slice(1))(d.title.replace(/^Procedura de /, '')), tip: tip(d), rol: d.role_code || '' }));
   if (taskuriZilei(rol, spaceId).length) out.push({ cheie: 'taskuri:' + rol, titlu: `Task-urile zilei · ${rol}`, tip: 'zilnic', rol });
+  if (taskuriZilei(rol, spaceId, true).length) out.push({ cheie: 'taskuri-seara:' + rol, titlu: `Task-urile de seară · ${rol}`, tip: 'inchidere', rol, seara: true });
   const ord = { deschidere: 0, zilnic: 1, alta: 2, inchidere: 3 };
   return out.sort((a, b) => ord[a.tip] - ord[b.tip] || a.rol.localeCompare(b.rol));
 }
@@ -5025,6 +5028,7 @@ async function incarcaTura() {
     if (runs.length) marks = (await SB.from('checklist_marks').select('run_id,idx,status').in('run_id', runs.map(x => x.id))).data || [];
   }
   const tura = ture.find(s => s.space_id === loc) || ture[0];
+  fise = fise.filter(f => !f.seara || (tura && tura.closes) || runs.some(r => r.cheie === f.cheie));   // task-urile de seară: doar la cine închide
   const stare = t.deschis
     ? `<div class="tura-card in"><span class="eyebrow">În tură</span><h2>${esc(numeLoc(t.deschis.space_id))}</h2>
         <p>Clock-in la <b>${oraLocala(t.deschis.clock_in)}</b>${tura ? ` · programat(ă) ${hm(tura.starts)}–${hm(tura.ends)}` : ''}</p>
@@ -5054,7 +5058,7 @@ async function incarcaTura() {
       : `<div class="azi-card"><span class="azi-stare">Tura ta de azi</span><h2>${hm(tura.starts)}–${hm(tura.ends)}</h2><p>${esc(numeLoc(tura.space_id))}${tura.opens ? ' · deschizi' : ''}${tura.closes ? ' · închizi' : ''}</p>${tura.note ? `<p>${esc(tura.note)}</p>` : ''}
           <button class="btn" type="button" data-scan="intrare">Clock-in</button></div>`;
     const randS = f => { const run = runs.find(r => r.cheie === f.cheie), total = run ? run.steps.length : 0, gata = run ? marks.filter(m => m.run_id === run.id).length : 0, fin = run && run.finished_at;
-      return `<a class="azi-fisa ${fin ? 'gata' : ''}" href="#/fisa?s=${enc(loc)}&c=${enc(f.cheie)}"><i>${fin ? ICON.check : ''}</i><b>${esc(f.doc ? f.doc.title.replace(/\s*[—-]\s*Loca[țt]ia.*$/i, '') : f.titlu)}</b><span>${fin ? 'gata' : run ? `${gata} din ${total}` : 'de făcut'}</span></a>`; };
+      return `<a class="azi-fisa ${fin ? 'gata' : ''}" href="#/fisa?s=${enc(loc)}&c=${enc(f.cheie)}"><i>${fin ? ICON.check : ''}</i><b>${esc(f.doc ? f.doc.title.replace(/\s*[—-]\s*Loca[țt]ia.*$/i, '') : f.titlu.replace(/ · [A-Z0-9]+$/, ''))}</b><span>${fin ? 'gata' : run ? `${gata} din ${total}` : 'de făcut'}</span></a>`; };
     box.innerHTML = `${sus}
       ${loc && fise.length ? `<h2 class="azi-h">Ce ai de făcut azi</h2><div class="azi-fise">${fise.map(randS).join('')}</div>` : ''}
       ${ba && ba.pot_nota ? notaCard(ba) : ''}
@@ -5185,10 +5189,10 @@ async function incarcaFisa(params) {
     const t = await dateTura();
     eInTura = !!(t.deschis && t.deschis.space_id === spaceId) && (!run || run.day === azi);
     if (!run) {
-      const f = fiseleLocatiei(spaceId, (cheie.match(/^taskuri:(.+)$/) || [])[1] || ME.role_code).find(x => x.cheie === cheie);
+      const f = fiseleLocatiei(spaceId, (cheie.match(/^taskuri(?:-seara)?:(.+)$/) || [])[1] || ME.role_code).find(x => x.cheie === cheie);
       if (!f) { box.innerHTML = '<p class="lvl4">Fișa nu mai există.</p>'; return; }
       titlu = f.titlu;
-      pasi = f.doc ? pasiDin(f.doc.body, f.doc.title) : taskuriZilei(f.rol, spaceId);
+      pasi = f.doc ? pasiDin(f.doc.body, f.doc.title) : taskuriZilei(f.rol, spaceId, f.seara);
       if (eInTura && pasi.length) {
         const termen = f.tip === 'deschidere' ? laOra(azi, oraLocatie(spaceId, azi, 'opens')) : f.tip === 'inchidere' ? laOra(azi, oraLocatie(spaceId, azi, 'closes')) : null;
         const ins = await SB.from('checklist_runs').insert({ cheie, doc_id: f.doc ? f.doc.id : null, title: titlu, space_id: spaceId, day: azi, steps: pasi, due_at: termen }).select().single();
