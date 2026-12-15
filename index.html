@@ -758,6 +758,19 @@
   .pv-l { list-style: none; margin: 14px 0 0; padding: 0; } .pv-l li { position: relative; padding: 9px 0 9px 30px; border-bottom: 1px solid var(--line); } .pv-l li::before { content: ''; position: absolute; left: 2px; top: 13px; width: 16px; height: 16px; border-radius: 50%; background: #cfcbc3; }
   .pv-l li.pv-bine::before { background: #2f6a40; } .pv-l li.pv-rau::before { background: #a1321f; } .pv-l li.pv-astept::before { background: var(--gold); animation: pv-puls 1s ease-in-out infinite alternate; } @keyframes pv-puls { to { opacity: .3; } }
   .pv-l b { display: block; font-weight: 600; } .pv-l span { display: block; color: var(--ink-soft); font-size: .9rem; margin-top: 2px; } .pv-concl { margin: 14px 0 10px; font-weight: 600; } .pv-concl.bine { color: #2f6a40; } .pv-concl.rau { color: #8a2b1c; }
+  /* Ecranul „Azi” al vânzătorului și baristei: puțin și mare */
+  .azi-band h1 { margin-top: 4px; } .azi { display: grid; gap: 14px; }
+  .azi-card { background: var(--ink); color: #fff; padding: 22px 20px; } .azi-card.in { background: #2f6a40; } .azi-stare { font: 600 .68rem 'Montserrat', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #dcd9d2; }
+  .azi-card h2 { color: #fff; font: 500 clamp(1.7rem, 7vw, 2.3rem)/1.1 'Montserrat', sans-serif; margin: 8px 0 6px; } .azi-card p { margin: 0 0 4px; color: #ebe9e4; font-size: 1.05rem; } .azi-card p b { color: #fff; }
+  .azi-card .btn { width: 100%; margin-top: 16px; padding: 18px; font-size: .9rem; background: #fff; color: var(--ink); } .azi-card .btn.ghost { background: none; color: #fff; border: 1px solid #8f8c86; }
+  .azi-h { font: 600 .72rem 'Montserrat', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 10px 0 -4px; }
+  .azi-fise { display: grid; gap: 8px; } .azi-fisa { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 17px 16px; background: #fff; border: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+  .azi-fisa i { width: 28px; height: 28px; border: 2px solid #cfcbc3; border-radius: 50%; display: grid; place-items: center; color: #fff; } .azi-fisa i svg { width: 15px; height: 15px; } .azi-fisa.gata i { background: #2f6a40; border-color: #2f6a40; }
+  .azi-fisa b { font: 500 1.08rem 'Montserrat', sans-serif; } .azi-fisa span { color: var(--muted); font-size: .9rem; white-space: nowrap; } .azi-fisa.gata b { color: var(--muted); }
+  .azi-butoane { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .azi-butoane .btn { padding: 15px 10px; }
+  .azi-urm { background: #fff; border: 1px solid var(--line); padding: 4px 16px 12px; } .azi-urm > div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); } .azi-urm b { font-weight: 500; color: var(--ink); } .azi-urm a { display: inline-block; margin-top: 10px; font: 600 .68rem 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
+  .bara-jos.trei { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 700px) { body.simplu #cautaBtn, body.simplu #menuBtn { display: none; } }
   /* Tabloul de bord */
   .tb-h { font: 600 .72rem 'Montserrat', sans-serif; letter-spacing: .16em; text-transform: uppercase; margin: 26px 0 10px; color: var(--ink); } #tbBody > .tb-h:first-child { margin-top: 4px; }
   .tb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
@@ -1695,6 +1708,7 @@ function route() {
   else if (a === 'pl' && poatePL()) { html = viewPL(params); nav = 'pl'; }
   else if (a === 'jurnal' && poateJurnal()) { html = viewJurnal(parts); nav = 'cursuri'; }
   else if (a === 'tura' && ME && !areTura() && !doarBrutar()) { location.replace('#/tablou'); return; }
+  else if (a === 'tablou' && eSimplu()) { location.replace('#/tura'); return; }
   else if (a === 'tura') { html = viewTura(); nav = 'tura'; }
   else if (a === 'pontaj') { html = viewPontaj(params); nav = 'tura'; }
   else if (a === 'fisa' && (params.r || (params.s && params.c))) { html = viewFisa(params); nav = params.r ? 'echipa' : 'tura'; }
@@ -1731,6 +1745,7 @@ function route() {
   $('#view').innerHTML = cuMeniu ? `<div class="cu-meniu">${meniuLat(a, b, params)}<div class="meniu-cont">${html}</div></div>` : html;
   $('#baraJosLoc').innerHTML = cuMeniu ? baraJos(a, params) : '';   // după subsol, ca să rămână jos pe toată pagina
   document.body.classList.toggle('are-bara-jos', !!cuMeniu);
+  document.body.classList.toggle('simplu', eSimplu());
   if (cuMeniu) puneDeConfirmat(DE_CONFIRMAT);
   const sus = ['tura', 'echipa', 'proceduri', 'ghid', 'tablou'].includes(nav) ? (nav === 'tablou' ? '' : 'home') : nav;
   document.querySelectorAll('[data-nav]').forEach(x => x.classList.toggle('on', x.dataset.nav === sus));
@@ -1761,10 +1776,22 @@ function puneLoc(id) { try { for (const k of ['mm-loc', 'mm-loc-zi', 'mm-loc-ag'
 // Conducerea (cu AE) nu adună puncte și nu are o „zi de închis”: fără Punctele mele și fără cardurile
 // Ziua ta și Standardul Madame de pe tablou, și fără pagina Standardul Madame. B2B le păstrează pe toate.
 const areRol = (...r) => (ME.roluri || [ME.role_code]).some(x => r.includes(x));
+// Varianta simplă a aplicației: vânzătorul și barista fără echipă în subordine. Un singur ecran, „Azi”; restul sub „Mai mult”.
+const eSimplu = () => !!ME && areRol('V', 'BAR') && areTura() && !vedeEchipa() && !AGENDA_AM && !ME.vedeTot;
 const faraPuncte = () => !!ME && ME.vedeTot && !areRol('CB2B');
 const faraZiuaTa = faraPuncte;
 function meniuLegaturi(a, params) {
   const loc = locCurenta(), q = loc ? '?s=' + enc(loc) : '', tab = params.tab || '', multe = locatiiOperative().length > 1;
+  if (eSimplu()) {
+    const eu = [['Orarul meu', '#/orarul-meu', a === 'orarul-meu'], ['Pontajul meu', '#/pontaje?tab=luna', a === 'pontaje'], ['Punctele mele', '#/progres', a === 'progres']];
+    if (BONUS_LOC.length) eu.push(['Bonus', '#/bonus', a === 'bonus']);
+    const mag = []; if (loc) mag.push(['Reguli și proceduri', '#/s/' + enc(loc), a === 's']);
+    mag.push(['Contacte', '#/contacte', a === 'contacte'], ['Evenimente', '#/evenimente', a === 'evenimente'], ['Standardul Madame', '#/standardul', a === 'standardul']);
+    if (poateAcademia()) mag.push(['Academia', '#/cursuri', a === 'cursuri']);
+    return { loc, G: [['', [['Azi', '#/tura', a === 'tura' || a === 'fisa' || a === 'pontaj'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]],
+      ['Lucru', [['Semnalează o problemă', '#/semnalari?nou=1' + (loc ? '&s=' + enc(loc) : ''), a === 'semnalari'], ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ['Standarde', '#/standarde', a === 'standarde']]],
+      ['Eu', eu], ['Magazinul', mag]] };
+  }
   const G = [['', [['Tabloul de bord', '#/tablou', a === 'tablou'], ...(faraPuncte() ? [] : [['Standardul Madame', '#/standardul', a === 'standardul']])]]];
   const azi = []; if (areTura()) azi.push(['Tura', '#/tura', a === 'tura' || a === 'pontaj' || a === 'fisa'], ['Orarul meu', '#/orarul-meu', a === 'orarul-meu']);
   if (AGENDA_AM) azi.push(['Agenda', '#/agenda' + q, a === 'agenda']);   // agenda e a responsabilului; conducerea ajunge la ea din „Echipa azi”, nu din meniu
@@ -1802,6 +1829,9 @@ const PICTO = {
 };
 const picto = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PICTO[k]}</svg>`;
 function baraJos(a, params) {
+  if (eSimplu()) { const b = [['Azi', '#/tura', a === 'tura' || a === 'fisa' || a === 'pontaj', 'acasa'], ['Orar', '#/orarul-meu', a === 'orarul-meu', 'tura'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']];
+    return `<nav class="bara-jos trei" aria-label="Meniu rapid">${b.map(([et, h, on, k]) => `<a href="${h}" class="${on ? 'on' : ''}">${picto(k)}<span>${esc(et)}</span>${k === 'mesaje' ? '<i class="tab-nr" data-de-confirmat hidden></i>' : ''}</a>`).join('')}
+      <button type="button" data-meniu-deschide>${picto('mult')}<span>Mai mult</span></button></nav>`; }
   const b = [['Acasă', '#/tablou', a === 'tablou', 'acasa'], areTura() ? ['Tura', '#/tura', a === 'tura' || a === 'orarul-meu', 'tura'] : ['Echipa', '#/echipa', a === 'echipa' || a === 'orar', 'echipa'],
     ['Comenzi', '#/comenzi', a === 'comenzi', 'comenzi'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']];
   return `<nav class="bara-jos" aria-label="Meniu rapid">${b.map(([et, h, on, k]) => `<a href="${h}" class="${on ? 'on' : ''}">${picto(k)}<span>${esc(et)}</span>${k === 'mesaje' ? '<i class="tab-nr" data-de-confirmat hidden></i>' : ''}</a>`).join('')}
@@ -4965,6 +4995,11 @@ async function dateTura() {
 }
 function viewTura() {
   setTimeout(incarcaTura, 0);
+  if (eSimplu()) return `<section class="band tura-band azi-band"><div class="wrap lat">
+      <span class="eyebrow">${esc(new Intl.DateTimeFormat('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ }).format(new Date()))}</span>
+      <h1>Bună, ${esc((ME.full_name || '').split(' ')[0])}</h1>
+    </div></section>
+    <section class="block"><div class="wrap tura lat"><div id="turaBody" class="azi"><p class="muted">Se încarcă…</p></div></div></section>`;
   return `<section class="band tura-band"><div class="wrap lat">
       <span class="eyebrow">${esc(ME.full_name)} · ${esc((ME.roluri || [ME.role_code]).join(' · '))}</span>
       <h1>Tura mea</h1>
@@ -5008,6 +5043,28 @@ async function incarcaTura() {
       <span class="fisa-titlu"><b>${esc(f.titlu)}</b><small>${run && run.finished_at ? `Gata la ${oraLocala(run.finished_at)}` : run ? `${gata} din ${total} pași` : 'Nepornită'}${termen ? ` · termen ${termen}` : ''}${eu ? ' · ești programat(ă)' : ''}</small></span>
       <span class="fisa-prog"><i style="width:${total ? Math.round(gata / total * 100) : 0}%"></i></span><span class="go">→</span></a>`;
   };
+  if (eSimplu()) {   // un singur ecran: unde sunt, ce am de făcut, ce urmează
+    const urm = urmatoare.slice(0, 2), liber = !t.deschis && !tura;
+    const sus = t.deschis
+      ? `<div class="azi-card in"><span class="azi-stare">Ești în tură</span><h2>${esc(numeLoc(t.deschis.space_id))}</h2><p>de la <b>${oraLocala(t.deschis.clock_in)}</b>${tura ? ` · până la ${hm(tura.ends)}` : ''}</p>
+          <button class="btn" type="button" data-scan="iesire">Încheie tura</button></div>`
+      : liber ? `<div class="azi-card"><span class="azi-stare">Azi ești liber${urm[0] ? '' : ', nicio tură pusă încă'}</span>${urm[0] ? `<h2>Următoarea tură: ${esc(ziUman(urm[0].day))}</h2><p>${hm(urm[0].starts)}–${hm(urm[0].ends)} · ${esc(numeLoc(urm[0].space_id))}</p>` : ''}
+          <button class="btn ghost" type="button" data-scan="intrare">Clock-in</button></div>`
+      : `<div class="azi-card"><span class="azi-stare">Tura ta de azi</span><h2>${hm(tura.starts)}–${hm(tura.ends)}</h2><p>${esc(numeLoc(tura.space_id))}${tura.opens ? ' · deschizi' : ''}${tura.closes ? ' · închizi' : ''}</p>${tura.note ? `<p>${esc(tura.note)}</p>` : ''}
+          <button class="btn" type="button" data-scan="intrare">Clock-in</button></div>`;
+    const randS = f => { const run = runs.find(r => r.cheie === f.cheie), total = run ? run.steps.length : 0, gata = run ? marks.filter(m => m.run_id === run.id).length : 0, fin = run && run.finished_at;
+      return `<a class="azi-fisa ${fin ? 'gata' : ''}" href="#/fisa?s=${enc(loc)}&c=${enc(f.cheie)}"><i>${fin ? ICON.check : ''}</i><b>${esc(f.titlu.replace(/\s*[—-]\s*Loca[țt]ia.*$/i, ''))}</b><span>${fin ? 'gata' : run ? `${gata} din ${total}` : 'de făcut'}</span></a>`; };
+    box.innerHTML = `${sus}
+      ${loc && fise.length ? `<h2 class="azi-h">De făcut azi</h2><div class="azi-fise">${fise.map(randS).join('')}</div>` : ''}
+      ${ba && ba.pot_nota ? notaCard(ba) : ''}
+      <div class="azi-butoane"><a class="btn ghost" href="#/semnalari?nou=1${loc ? '&s=' + enc(loc) : ''}">Semnalează o problemă</a>${tura && tura.closes ? `<a class="btn ghost" href="#/zi?s=${enc(loc)}">Încasările zilei</a>` : ''}</div>
+      ${urm.length && !liber ? `<h2 class="azi-h">Urmează</h2><div class="azi-urm">${urm.map(x => `<div><b>${esc(new Intl.DateTimeFormat('ro-RO', { weekday: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(x.day + 'T12:00:00Z')))}</b><span>${hm(x.starts)}–${hm(x.ends)}${x.space_id !== loc ? ' · ' + esc(numeLoc(x.space_id)) : ''}</span></div>`).join('')}<a href="#/orarul-meu">Tot orarul →</a></div>` : ''}
+      ${pushCard(true)}`;
+    leagaNota(box);
+    if (joc) { verificaJoc(joc); puneDeConfirmat(joc.de_confirmat); }
+    if (loc) canal('tura', [['checklist_runs', `space_id=eq.${loc}`], ['clockings', `user_id=eq.${SB_USER_ID}`]], amanat(incarcaTura, 800));
+    return;
+  }
   if (AGENDA_AM) setTimeout(() => turaAgenda(loc), 0);
   setTimeout(turaOrar, 0);
   box.innerHTML = `${stare}<div id="turaOrar"></div>${AGENDA_AM ? '<div id="turaAgenda"></div>' : ''}${ba && ba.pot_nota ? notaCard(ba) : ''}${joc ? jocBanda(joc) : ''}
@@ -7498,6 +7555,7 @@ const insigneHtml = j => { const ins = insigne(j); return `<h3 class="jp-h3">Ins
     <b>${esc(x.nume)}</b><small>${esc(x.cum)}</small>${x.are ? '' : `<span class="ins-prog"><i style="width:${Math.round(x.v / x.tinta * 100)}%"></i></span><small>${x.v} / ${x.tinta}</small>`}</div>`).join('')}</div>`; };
 function viewProgres(params) {
   setTimeout(() => incarcaProgres(params), 0);
+  if (eSimplu() && !(params.u && params.u !== SB_USER_ID)) jocEu().then(j => { const el = document.getElementById('progresInsigne'); if (j && el) el.innerHTML = jocProgres(j); });   // la ei nu mai stau pe ecranul „Azi”
   const alt = params.u && params.u !== SB_USER_ID;
   return `<section class="band tura-band"><div class="wrap lat">
       <span class="eyebrow" id="progresSus">${alt ? 'Progresul unui om din echipă' : esc(ME.full_name) + ' · ' + esc(ME.role_code)}</span>
@@ -7505,7 +7563,7 @@ function viewProgres(params) {
       <p class="sub">Fiecare punct câștigat sau pierdut, cu motivul lui. Punctele aduc niveluri, insigne și loc în clasament; nu sunt bani.</p>
     </div></section>
     <section class="block"><div class="wrap tura lat">${alt ? '<p class="crumbs"><a href="#/echipa?tab=oameni">← Oamenii mei</a></p>' : tabsOm('progres')}
-      <div id="progresBody"><p class="muted">Se încarcă…</p></div></div></section>`;
+      <div id="progresBody"><p class="muted">Se încarcă…</p></div><div id="progresInsigne"></div></div></section>`;
 }
 async function incarcaProgres(params) {
   const box = document.getElementById('progresBody'); if (!box) return;
