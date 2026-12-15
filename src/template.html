@@ -769,6 +769,7 @@
   .azi-fisa b { font: 500 1.08rem 'Montserrat', sans-serif; } .azi-fisa span { color: var(--muted); font-size: .9rem; white-space: nowrap; } .azi-fisa.gata b { color: var(--muted); }
   .azi-butoane { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .azi-butoane .btn { padding: 15px 10px; }
   .azi-urm { background: #fff; border: 1px solid var(--line); padding: 4px 16px 12px; } .azi-urm > div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); } .azi-urm b { font-weight: 500; color: var(--ink); } .azi-urm a { display: inline-block; margin-top: 10px; font: 600 .68rem 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
+  .azi-puncte { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 14px 16px; background: #fff; border: 1px solid var(--line); text-decoration: none; color: var(--ink); } .azi-puncte span { grid-column: 1; font: 600 .66rem 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); } .azi-puncte b { grid-column: 1; font-weight: 500; } .azi-puncte i { grid-column: 2; grid-row: 1 / 3; font-style: normal; font-size: 1.2rem; }
   .bara-jos.trei { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   @media (max-width: 700px) { body.simplu #cautaBtn, body.simplu #menuBtn { display: none; } }
   /* Tabloul de bord */
@@ -5053,13 +5054,14 @@ async function incarcaTura() {
       : `<div class="azi-card"><span class="azi-stare">Tura ta de azi</span><h2>${hm(tura.starts)}–${hm(tura.ends)}</h2><p>${esc(numeLoc(tura.space_id))}${tura.opens ? ' · deschizi' : ''}${tura.closes ? ' · închizi' : ''}</p>${tura.note ? `<p>${esc(tura.note)}</p>` : ''}
           <button class="btn" type="button" data-scan="intrare">Clock-in</button></div>`;
     const randS = f => { const run = runs.find(r => r.cheie === f.cheie), total = run ? run.steps.length : 0, gata = run ? marks.filter(m => m.run_id === run.id).length : 0, fin = run && run.finished_at;
-      return `<a class="azi-fisa ${fin ? 'gata' : ''}" href="#/fisa?s=${enc(loc)}&c=${enc(f.cheie)}"><i>${fin ? ICON.check : ''}</i><b>${esc(f.titlu.replace(/\s*[—-]\s*Loca[țt]ia.*$/i, ''))}</b><span>${fin ? 'gata' : run ? `${gata} din ${total}` : 'de făcut'}</span></a>`; };
+      return `<a class="azi-fisa ${fin ? 'gata' : ''}" href="#/fisa?s=${enc(loc)}&c=${enc(f.cheie)}"><i>${fin ? ICON.check : ''}</i><b>${esc(f.doc ? f.doc.title.replace(/\s*[—-]\s*Loca[țt]ia.*$/i, '') : f.titlu)}</b><span>${fin ? 'gata' : run ? `${gata} din ${total}` : 'de făcut'}</span></a>`; };
     box.innerHTML = `${sus}
-      ${loc && fise.length ? `<h2 class="azi-h">De făcut azi</h2><div class="azi-fise">${fise.map(randS).join('')}</div>` : ''}
+      ${loc && fise.length ? `<h2 class="azi-h">Ce ai de făcut azi</h2><div class="azi-fise">${fise.map(randS).join('')}</div>` : ''}
       ${ba && ba.pot_nota ? notaCard(ba) : ''}
-      <div class="azi-butoane"><a class="btn ghost" href="#/semnalari?nou=1${loc ? '&s=' + enc(loc) : ''}">Semnalează o problemă</a>${tura && tura.closes ? `<a class="btn ghost" href="#/zi?s=${enc(loc)}">Încasările zilei</a>` : ''}</div>
+      <div class="azi-butoane"><a class="btn ghost" href="#/semnalari?nou=1${loc ? '&s=' + enc(loc) : ''}">Semnalează o problemă</a></div>
       ${urm.length && !liber ? `<h2 class="azi-h">Urmează</h2><div class="azi-urm">${urm.map(x => `<div><b>${esc(new Intl.DateTimeFormat('ro-RO', { weekday: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(x.day + 'T12:00:00Z')))}</b><span>${hm(x.starts)}–${hm(x.ends)}${x.space_id !== loc ? ' · ' + esc(numeLoc(x.space_id)) : ''}</span></div>`).join('')}<a href="#/orarul-meu">Tot orarul →</a></div>` : ''}
-      ${pushCard(true)}`;
+      ${pushCard(true)}
+      ${joc ? (n => `<a class="azi-puncte" href="#/progres"><span>Punctele și insignele tale</span><b>${esc(n.nume)} · ${fmtXp(joc.xp)} XP</b><i>→</i></a>`)(nivel(joc.xp)) : ''}`;
     leagaNota(box);
     if (joc) { verificaJoc(joc); puneDeConfirmat(joc.de_confirmat); }
     if (loc) canal('tura', [['checklist_runs', `space_id=eq.${loc}`], ['clockings', `user_id=eq.${SB_USER_ID}`]], amanat(incarcaTura, 800));
