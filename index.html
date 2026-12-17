@@ -758,6 +758,11 @@
   .pv-l { list-style: none; margin: 14px 0 0; padding: 0; } .pv-l li { position: relative; padding: 9px 0 9px 30px; border-bottom: 1px solid var(--line); } .pv-l li::before { content: ''; position: absolute; left: 2px; top: 13px; width: 16px; height: 16px; border-radius: 50%; background: #cfcbc3; }
   .pv-l li.pv-bine::before { background: #2f6a40; } .pv-l li.pv-rau::before { background: #a1321f; } .pv-l li.pv-astept::before { background: var(--gold); animation: pv-puls 1s ease-in-out infinite alternate; } @keyframes pv-puls { to { opacity: .3; } }
   .pv-l b { display: block; font-weight: 600; } .pv-l span { display: block; color: var(--ink-soft); font-size: .9rem; margin-top: 2px; } .pv-concl { margin: 14px 0 10px; font-weight: 600; } .pv-concl.bine { color: #2f6a40; } .pv-concl.rau { color: #8a2b1c; }
+  /* Poze și filmări în proceduri */
+  .pm-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px; margin: 10px 0 16px; }
+  .pm-i { margin: 0; background: #fff; border: 1px solid var(--line); } .pm-i img, .pm-i video { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #1b1b1b; } .pm-i video { object-fit: contain; }
+  .pm-i figcaption { padding: 8px 10px; font-size: .88rem; color: var(--ink); display: flex; justify-content: space-between; gap: 10px; } .pm-x { background: none; border: 0; padding: 0; color: #a3262a; font-size: .8rem; text-decoration: underline; cursor: pointer; }
+  .pm-plus { display: grid; place-items: center; min-height: 64px; border: 1px dashed #b7b2a9; color: var(--muted); font: 600 .68rem 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; } .pm-plus:hover { border-color: var(--ink); color: var(--ink); } .pm-plus.lucreaza { opacity: .6; pointer-events: none; }
   /* Ecranul „Azi” al vânzătorului și baristei: puțin și mare */
   .azi-band h1 { margin-top: 4px; } .azi { display: grid; gap: 14px; }
   .azi-card { background: var(--ink); color: #fff; padding: 22px 20px; } .azi-card.in { background: #2f6a40; } .azi-stare { font: 600 .68rem 'Montserrat', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #dcd9d2; }
@@ -2202,8 +2207,73 @@ function semneazaPdf() {
   }, 0);
 }
 const pdfBtn = d => d.pdf_path ? `<a class="btn ghost sm" data-pdf="${esc(d.pdf_path)}" aria-disabled="true" target="_blank" rel="noopener">Descarcă PDF</a>` : '';
+// ----- Poze și filmări în proceduri (migrarea 0056) -----
+// Stau lângă secțiunea la care se referă („## titlu” din text). Le pune conducerea; le vede cine vede procedura.
+const PM_MAX = 50 * 1024 * 1024;
+async function pmIa(docIds) {
+  const r = await SB.from('procedure_media').select('id,doc_id,sectiune,path,mime,descriere,position').in('doc_id', docIds).order('position').then(x => x, () => ({ error: true }));
+  if (r.error || !(r.data || []).length) return [];
+  const s = await SB.storage.from('proceduri-media').createSignedUrls(r.data.map(m => m.path), 3600).then(x => x, () => ({ data: [] }));
+  const url = Object.fromEntries(((s && s.data) || []).filter(x => x.signedUrl).map(x => [x.path, x.signedUrl]));
+  return r.data.map(m => ({ ...m, url: url[m.path] })).filter(m => m.url);
+}
+const pmItem = (m, sef) => `<figure class="pm-i" data-pm="${m.id}">${/^video\//.test(m.mime) ? `<video src="${esc(m.url)}" controls playsinline preload="metadata"></video>` : `<a href="${esc(m.url)}" target="_blank" rel="noopener"><img src="${esc(m.url)}" alt="${esc(m.descriere || 'Poză din procedură')}" loading="lazy"></a>`}
+  ${m.descriere || sef ? `<figcaption>${esc(m.descriere)}${sef ? ` <button type="button" class="pm-x" data-pm-sterge="${m.id}">Scoate</button>` : ''}</figcaption>` : ''}</figure>`;
+const pmAdauga = sec => `<label class="pm-plus">+ Poză sau filmare<input type="file" accept="image/*,video/*" data-pm-sec="${esc(sec)}" hidden></label>`;
+const pmNorm = x => String(x || '').replace(/\s+/g, ' ').trim();
+function procMedia() {
+  setTimeout(async () => {
+    const docs = [...document.querySelectorAll('#view .doc[data-doc]:not([data-pm-gata])')]; if (!docs.length) return;
+    docs.forEach(d => d.dataset.pmGata = '1');
+    const M = await pmIa(docs.map(d => +d.dataset.doc)), sef = !!ME.vedeTot;
+    for (const d of docs) { const id = +d.dataset.doc, text = d.querySelector('.doc-text'); if (!text) continue;
+      text.querySelectorAll('.pm-strip').forEach(x => x.remove());
+      const ale = M.filter(m => m.doc_id === id), puse = new Set();
+      const strip = sec => { const it = ale.filter(m => pmNorm(m.sectiune) === sec); it.forEach(m => puse.add(m.id));
+        return it.length || sef ? `<div class="pm-strip" data-pm-doc="${id}">${it.map(m => pmItem(m, sef)).join('')}${sef ? pmAdauga(sec) : ''}</div>` : ''; };
+      text.insertAdjacentHTML('afterbegin', strip(''));
+      text.querySelectorAll('h3').forEach(h => h.insertAdjacentHTML('afterend', strip(pmNorm(h.textContent))));
+      const rest = ale.filter(m => !puse.has(m.id));   // secțiunea a fost redenumită între timp: pozele rămân, la sfârșit
+      if (rest.length) text.insertAdjacentHTML('beforeend', `<div class="pm-strip" data-pm-doc="${id}">${rest.map(m => pmItem(m, sef)).join('')}</div>`); }
+  }, 0);
+}
+function pmReia(doc) { const d = document.querySelector(`#view .doc[data-doc="${doc}"]`); if (d) { d.removeAttribute('data-pm-gata'); procMedia(); } }
+document.addEventListener('change', async e => {
+  const inp = e.target.closest('input[data-pm-sec]'); if (!inp || !inp.files[0]) return;
+  const f = inp.files[0], doc = +inp.closest('[data-pm-doc]').dataset.pmDoc, video = /^video\//.test(f.type), lab = inp.closest('label');
+  if (!video && !/^image\//.test(f.type)) return toast('Alege o poză sau o filmare.', true);
+  if (video && f.size > PM_MAX) return toast(`Filmarea are ${marime(f.size)}; maximum 50 MB. Filmează sub 30 de secunde.`, true);
+  const descriere = await intreaba('Ce arată?', { loc: 'De exemplu: așezarea mesei pentru le club', buton: 'Încarcă' }); if (descriere === null) { inp.value = ''; return; }
+  lab.classList.add('lucreaza'); lab.firstChild.textContent = 'Se încarcă…';
+  try {
+    const corp = video ? f : await livMicsoreaza(f), tip = video ? f.type : 'image/jpeg', ext = video ? (f.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') : 'jpg';
+    const cale = `${doc}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const up = await SB.storage.from('proceduri-media').upload(cale, corp, { contentType: tip, upsert: false }); if (up.error) throw up.error;
+    const r = await SB.rpc('procedura_media_pune', { p_doc: doc, p_sectiune: inp.dataset.pmSec, p_path: cale, p_mime: tip, p_descriere: descriere });
+    if (r.error) { await SB.storage.from('proceduri-media').remove([cale]); throw r.error; }
+    toast(video ? 'Filmarea e în procedură. Oamenii au fost anunțați.' : 'Poza e în procedură. Oamenii au fost anunțați.');
+  } catch (err) { console.error('Media procedură:', err); toast(/PGRST20|42883|schema cache|does not exist|Bucket not found/i.test((err.code || '') + ' ' + (err.message || '')) ? 'Pozele în proceduri se activează după ce rulezi în Supabase migrarea 0056.' : err.message || 'Nu s-a încărcat.', true); }
+  pmReia(doc);
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-pm-sterge]'); if (!b) return;
+  if (!confirm('Scoți poza sau filmarea din procedură?')) return;
+  const doc = +b.closest('[data-pm-doc]').dataset.pmDoc, r = await SB.rpc('procedura_media_sterge', { p_id: +b.dataset.pmSterge });
+  if (r.error) return toast(r.error.message || 'Nu s-a scos.', true);
+  if (r.data) await SB.storage.from('proceduri-media').remove([r.data]).then(x => x, () => null);
+  toast('Scoasă din procedură.'); pmReia(doc);
+});
+// În fișa de bifat: pozele și filmările secțiunii, sub titlul ei. Doar de văzut.
+async function pmFisa(docId) {
+  if (!docId) return; const M = await pmIa([docId]); if (!M.length) return;
+  const box = document.querySelector('#fisaBody .pasi'); if (!box || box.dataset.pmGata) return; box.dataset.pmGata = '1';
+  const strip = sec => { const it = M.filter(m => pmNorm(m.sectiune) === sec); return it.length ? `<div class="pm-strip">${it.map(m => pmItem(m, false)).join('')}</div>` : ''; };
+  box.insertAdjacentHTML('afterbegin', strip(''));
+  box.querySelectorAll('h3.fisa-sec').forEach(h => h.insertAdjacentHTML('afterend', strip(pmNorm(h.textContent))));
+}
 function docBloc(d, cuTitlu) {
-  return `<article class="doc">
+  procMedia();
+  return `<article class="doc" data-doc="${d.id}">
     <div class="doc-head"><div>${cuTitlu ? `<span class="eyebrow">${esc(d.space_id && SP[d.space_id] ? SP[d.space_id].nume : 'Toate locațiile')}</span><h3>${esc(d.title)}</h3>` : ''}
       ${d.module ? `<span class="muted" style="font-size:.85rem">${esc(d.module)}</span>` : ''}</div>${pdfBtn(d)}</div>
     <div class="doc-text">${textProcedura(d.body)}</div></article>`;
@@ -5224,7 +5294,7 @@ function viewFisa(params) {
 async function incarcaFisa(params) {
   const box = document.getElementById('fisaBody'); if (!box) return;
   const azi = ziLocala();
-  let run = null, eInTura = false, pasi = [], titlu = '', spaceId = params.s, cheie = params.c;
+  let run = null, eInTura = false, pasi = [], titlu = '', spaceId = params.s, cheie = params.c, docFisa = null;
   try {
     await oreLocatii();
     if (params.r) {
@@ -5239,7 +5309,7 @@ async function incarcaFisa(params) {
     if (!run) {
       const f = fiseleLocatiei(spaceId, (cheie.match(/^taskuri(?:-seara)?:(.+)$/) || [])[1] || ME.role_code).find(x => x.cheie === cheie);
       if (!f) { box.innerHTML = '<p class="lvl4">Fișa nu mai există.</p>'; return; }
-      titlu = f.titlu;
+      titlu = f.titlu; docFisa = f.doc ? f.doc.id : null;
       pasi = f.doc ? pasiDin(f.doc.body, f.doc.title) : taskuriZilei(f.rol, spaceId, f.seara);
       if (eInTura && pasi.length) {
         const termen = f.tip === 'deschidere' ? laOra(azi, oraLocatie(spaceId, azi, 'opens')) : f.tip === 'inchidere' ? laOra(azi, oraLocatie(spaceId, azi, 'closes')) : null;
@@ -5282,6 +5352,7 @@ async function incarcaFisa(params) {
       ${run ? `<fieldset class="fisa-obs"><legend>Observații / probleme constatate</legend>
         <textarea class="field" rows="3" data-obs ${eInTura ? '' : 'disabled'} placeholder="Ce nu a mers, ce lipsește, ce trebuie reparat…">${esc(run.note || '')}</textarea>
         ${eInTura ? '<button class="btn sm" type="button" data-obs-salv>Trimite observația</button>' : ''}</fieldset>` : ''}`;
+    pmFisa(run ? run.doc_id : docFisa);
   };
   deseneaza();
   // bara de progres rămâne sub antet (pe telefon antetul are și căutarea)
