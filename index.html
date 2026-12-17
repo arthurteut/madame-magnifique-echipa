@@ -771,6 +771,7 @@
   .azi-urm { background: #fff; border: 1px solid var(--line); padding: 4px 16px 12px; } .azi-urm > div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); } .azi-urm b { font-weight: 500; color: var(--ink); } .azi-urm a { display: inline-block; margin-top: 10px; font: 600 .68rem 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
   .azi-fisa b small { display: block; font: 400 .88rem 'Roboto', sans-serif; color: var(--muted); margin-top: 2px; }
   .azi-bine { background: #eef4ee; border: 1px solid #c9dccb; color: #2f6a40; padding: 15px 16px; font-weight: 500; }
+  .azi-bine.neutru { background: #fff; border-color: var(--line); color: var(--muted); font-weight: 400; }
   .azi-loc { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 15px 16px; background: #fff; border: 1px solid var(--line); border-left: 4px solid #2f6a40; text-decoration: none; color: var(--ink); } .azi-loc.atent { border-left-color: #a3262a; }
   .azi-loc b { font: 500 1.08rem 'Montserrat', sans-serif; } .azi-loc em { font-style: normal; color: var(--muted); font-size: .92rem; } .azi-loc > div { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; } .azi-loc > div:empty { display: none; }
   .azi-loc span { font-size: .8rem; padding: 3px 8px; background: #f1efea; color: var(--ink); } .azi-loc span.da { background: #e3efe4; color: #2f6a40; } .azi-loc span.nu { background: #f6e4e4; color: #a3262a; }
@@ -1796,6 +1797,8 @@ const eSimpluLog = () => !!ME && areRol('LOG') && !areTura() && !vedeEchipa() &&
 // Responsabilul de magazin are și el ecranul „Azi”, cu agenda, oamenii și ce e de rezolvat. Cifrele magazinului rămân o pagină din meniu.
 const eSimpluRL = () => !!ME && areRol('RL', 'SP') && areTura() && vedeEchipa() && !ME.vedeTot;
 const eAzi = () => eSimplu() || eSimpluRL();
+// B2B: evenimentele, comenzile, livrările și P&L-ul lunii pe primul ecran.
+const eSimpluB2B = () => !!ME && areRol('CB2B') && !ME.vedeTot && !eAzi();
 const faraPuncte = () => !!ME && ME.vedeTot && !areRol('CB2B');
 const faraZiuaTa = faraPuncte;
 function meniuLegaturi(a, params) {
@@ -5704,6 +5707,29 @@ async function aziConducere(box) {
     ${pushCard(true)}`;
   canal('tablou', [['clockings', ''], ['checklist_runs', `day=eq.${azi}`]], amanat(() => { if (document.querySelector('#tbBody.azi')) incarcaTablou({}); }, 1500));
 }
+// Ecranul „Azi” al coordonatorului B2B: evenimentele care urmează, comenzile, livrările de azi și P&L-ul lunii trecute.
+async function aziB2B(box) {
+  const azi = ziLocala(), un = (r) => r.then(x => (x.error ? null : x.data), () => null);
+  const [ev, cz, lz, pl] = await Promise.all([un(SB.rpc('evenimente_lista', { p_de: azi, p_pana: actZi(azi, 60) })), un(SB.rpc('cmd_zile', { p_de: cmdZiPlus(0), p_pana: cmdZiPlus(7) })),
+    un(SB.rpc('liv_zile', { p_de: cmdZiPlus(0), p_pana: cmdZiPlus(1) })), plMeuAm() ? un(SB.rpc('pl_evidente')) : null]);
+  if (!document.getElementById('tbBody')) return;
+  const E = ((ev && ev.evenimente) || []).filter(x => !x.anulat && x.zi >= azi).sort((a, b) => (a.zi + a.ora_start).localeCompare(b.zi + b.ora_start)).slice(0, 3);
+  const z = k => Object.fromEntries((k || []).map(x => [x.zi, x])), C = z(cz), Lv = z(lz), conf = (cz || []).reduce((n, x) => n + (x.de_confirmat || 0), 0);
+  const nr = (n, et, sub, h, cls = '') => `<a class="azi-fisa ${cls}" href="${h}"><i class="${cls ? '' : 'nr'}">${n}</i><b>${et}${sub ? `<small>${sub}</small>` : ''}</b><span>vezi</span></a>`;
+  const ziEv = x => x.zi === azi ? 'azi' : x.zi === plusZile(azi, 1) ? 'mâine' : new Intl.DateTimeFormat('ro-RO', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(x.zi + 'T12:00:00Z'));
+  const t = new Date(azi + 'T12:00:00Z'); t.setUTCMonth(t.getUTCMonth() - 1); const lm = t.getUTCMonth() + 1, luna = new Intl.DateTimeFormat('ro-RO', { month: 'long', timeZone: 'UTC' }).format(t);
+  const rp = (pl || []).filter(r => +r.month === lm).pop(), trimis = rp && rp.trimis_la;
+  const azL = Lv[cmdZiPlus(0)] || { toate: 0, ramase: 0 };
+  box.innerHTML = `<h2 class="azi-h">Evenimentele care urmează</h2>
+    <div class="azi-fise">${E.length ? E.map(x => `<a class="azi-loc" href="#/evenimente?e=${x.id}"><b>${esc(x.titlu)}</b><em>${esc(ziEv(x))} · ${esc(x.ora_start)}</em>
+        <div>${x.loc ? `<span>${esc(x.loc)}</span>` : ''}${x.oameni.length ? `<span>${x.oameni.length} ${x.oameni.length === 1 ? 'om' : 'oameni'}</span>` : '<span class="nu">niciun om adăugat</span>'}</div></a>`).join('') : '<div class="azi-bine neutru">Niciun eveniment în următoarele două luni.</div>'}</div>
+    <div class="azi-butoane"><a class="btn" href="#/evenimente?nou=1">Eveniment nou</a><a class="btn ghost" href="#/evenimente">Tot calendarul</a></div>
+    <h2 class="azi-h">Comenzile B2B</h2><div class="azi-fise">${nr((C[cmdZiPlus(0)] || {}).comenzi || 0, 'Comenzi pentru azi', '', cmdUrl(cmdZiPlus(0)))}${nr((C[cmdZiPlus(1)] || {}).comenzi || 0, 'Comenzi pentru mâine', '', cmdUrl(cmdZiPlus(1)))}
+      ${conf ? nr(conf, conf === 1 ? 'Rând fără răspuns de la producție' : 'Rânduri fără răspuns de la producție', '', '#/comenzi', 'atent') : ''}</div>
+    <h2 class="azi-h">Livrările de azi</h2><div class="azi-fise">${nr(azL.toate || 0, azL.toate ? (azL.ramase ? `${azL.ramase} rămase de livrat` : 'Toate livrate') : 'Nicio livrare azi', azL.fara_sofer ? `${azL.fara_sofer} fără șofer` : '', '#/livrari', azL.fara_sofer ? 'atent' : '')}</div>
+    ${plMeuAm() && pl ? `<h2 class="azi-h">P&L-ul B2B</h2><a class="azi-puncte" href="#/pl-meu"><span>Luna ${esc(luna)}</span><b>${trimis ? 'Trimis conducerii' : 'De completat și trimis'}</b><i>→</i></a>` : ''}
+    ${pushCard(true)}`;
+}
 // Ecranul „Azi” în producție: câte comenzi sunt de făcut azi și mâine și câte rânduri așteaptă răspuns.
 async function aziComenzi() {
   const r = await SB.rpc('cmd_zile', { p_de: cmdZiPlus(0), p_pana: cmdZiPlus(7) }).then(x => (x.error ? null : x.data), () => null);
@@ -6621,7 +6647,7 @@ async function incarcaEvenimente(params) {
   const { data, error } = await SB.rpc('evenimente_lista', { p_de: actZi(azi, -120), p_pana: actZi(azi, 500) });
   if (!document.getElementById('evBody')) return;
   if (error) { box.innerHTML = `<p class="err">${esc(/PGRST20|42883|schema cache|does not exist/i.test((error.code || '') + ' ' + (error.message || '')) ? 'Calendarul de evenimente se activează după ce rulezi în Supabase migrarea 0047_evenimente.sql.' : error.message || 'Evenimentele nu s-au putut încărca.')}</p>`; return; }
-  EV.d = data; EV.form = null; EV.e = +params.e || null;
+  EV.d = data; EV.form = params.nou && data.sef ? { zi: azi } : null; if (EV.form) EV.alesi = new Set(); EV.e = +params.e || null;
   const tinta = EV.e && data.evenimente.find(x => x.id === EV.e);
   EV.luna = tinta ? tinta.zi.slice(0, 7) : /^\d{4}-\d{2}$/.test(params.luna || '') ? params.luna : EV.luna || azi.slice(0, 7);
   if (!box.dataset.legat) { box.dataset.legat = '1'; evLeaga(box); }
@@ -6795,7 +6821,7 @@ async function incarcaCupa(params) {
 // Ceilalți: tura de azi, următoarele ture și ce au de făcut.
 function viewTablou(params) {
   setTimeout(() => incarcaTablou(params), 0);
-  if (ME.vedeTot && !params.cifre) return `<section class="band tura-band azi-band"><div class="wrap lat">
+  if ((ME.vedeTot || eSimpluB2B()) && !params.cifre) return `<section class="band tura-band azi-band"><div class="wrap lat">
       <span class="eyebrow">${esc(new Intl.DateTimeFormat('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ }).format(new Date()))}</span>
       <h1>Bună, ${esc((ME.full_name || '').split(' ')[0])}</h1>
     </div></section>
@@ -6827,6 +6853,7 @@ const tbTile = (titlu, mare, mic, o = {}) => `<${o.h ? `a href="${o.h}"` : 'div'
 async function incarcaTablou(params) {
   const box = document.getElementById('tbBody'); if (!box) return;
   if (ME.vedeTot && !params.cifre) return aziConducere(box);
+  if (eSimpluB2B() && !params.cifre) return aziB2B(box);
   const sef = vedeEchipa(), loc = locCurenta();
   // Conducerea nu are o „zi de închis” și nici un magazin al ei: fără cele două carduri, în afară de AE și B2B, care lucrează zi de zi cu echipa.
   const faraZi = faraZiuaTa() || !!params.cifre;
