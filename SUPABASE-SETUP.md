@@ -786,3 +786,10 @@ Conținutul fișelor (ce pași au) stă în `procedure_docs` și se schimbă cu 
 Viziunea, felul de lucru și valorile stau pe pagina de pornire (în locul titlului vechi) și apar o dată fiecărui om, la prima intrare, ca ecran întreg care se închide cu „Am citit · intru în aplicație”. La responsabilii de magazin apare înaintea prezentării rolului.
 
 Rulează `supabase/migrations/0055_valori_la_prima_intrare.sql` ca „văzut” să se țină minte pe cont. Fără migrare se ține minte doar pe dispozitiv, deci ecranul ar apărea din nou pe alt telefon.
+
+## 50. Poze și filmări în proceduri (migrarea 0056)
+
+Rulează `supabase/migrations/0056_poze_si_filmari_in_proceduri.sql`. Creează tabelul `procedure_media`, bucket-ul privat
+`proceduri-media` (până la 50 MB pe fișier: poze și filmări scurte) și funcțiile `procedura_media_pune` / `procedura_media_sterge`.
+Conducerea adaugă poze și filmări din pagina procedurii, la secțiunea la care se referă; oamenii rolului le văd acolo și în
+fișa de bifat și primesc o notificare pe zi pentru fiecare procedură. Fără migrare, pagina merge ca înainte, fără poze.
