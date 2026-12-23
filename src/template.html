@@ -717,7 +717,7 @@
   @media (min-width: 901px) and (max-width: 1100px) { .cu-meniu .jt-obj { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   /* Ziua ta și Standardul Madame */
   .tb-sus2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 12px; margin-bottom: 14px; align-items: start; } .tb-sus2:empty { display: none; }
-  .inel { width: 84px; height: 84px; flex: none; } .inel-f { fill: none; stroke: #e7e4de; stroke-width: 7; } .inel-p { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
+  svg.inel { width: 84px; height: 84px; flex: none; } .inel-f { fill: none; stroke: #e7e4de; stroke-width: 7; } .inel-p { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
   .inel.gata .inel-p { stroke: #2f6a40; } .inel text { font: 600 17px 'Montserrat', sans-serif; fill: var(--ink); }
   .zt { border-top: 4px solid var(--ink); } .zt.gata { border-top-color: #2f6a40; } .zt-sus { display: flex; gap: 16px; align-items: center; } .zt h3, .cp-card h3 { margin: 4px 0 4px; font-size: 1.3rem; }
   .zt-serie { margin: 0; color: var(--muted); font-size: .92rem; } .zt-serie b { color: var(--ink); font: 600 1.1rem 'Montserrat', sans-serif; }
@@ -1401,7 +1401,7 @@
     .pt-tabel thead { display: none; } .pt-tabel tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); } .pt-tabel td { border: 0; padding: 2px 4px; } .pt-tabel td[data-et]:not([data-et=""])::before { content: attr(data-et) ' '; display: block; font: 600 .6rem 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
     .pt-tabel td:first-child, .pt-tabel td:last-child { grid-column: 1 / -1; } .pt-om-sus { padding: 12px 14px; } .pt-cifre { gap: 6px 14px; } .pt-cifre span { min-width: 56px; }
     .ev-grila { display: none; } .ev-c { grid-template-columns: 44px minmax(0, 1fr); gap: 10px; } .ev-zi b { font-size: 1.4rem; } .ev-zi { padding-right: 8px; } .ev-t h3 { font-size: 1.05rem; }
-    .inel { width: 66px; height: 66px; } .zt-sus { gap: 12px; } .zt h3, .cp-card h3 { font-size: 1.08rem; } .zt-l a { padding: 8px 0; } .cp-b { grid-template-columns: 104px minmax(0, 1fr) 30px; font-size: .86rem; } .cp-loc { font-size: 1.5rem; width: 26px; } .tb-sus2 { gap: 8px; margin-bottom: 8px; }
+    svg.inel { width: 66px; height: 66px; } .zt-sus { gap: 12px; } .zt h3, .cp-card h3 { font-size: 1.08rem; } .zt-l a { padding: 8px 0; } .cp-b { grid-template-columns: 104px minmax(0, 1fr) 30px; font-size: .86rem; } .cp-loc { font-size: 1.5rem; width: 26px; } .tb-sus2 { gap: 8px; margin-bottom: 8px; }
     .tb-grid { grid-template-columns: 1fr 1fr; gap: 6px; } .tb-t { padding: 10px 12px; } .tb-t b { font-size: 1.3rem; margin: 4px 0 3px; } .tb-t small { font-size: .72rem; } .tb-h { margin: 18px 0 8px; font-size: .64rem; }
     .tb-eu { grid-template-columns: 1fr; gap: 6px; } .tb-tura b { font-size: 1.35rem; } .tb-bare { height: 130px; } .tb-val { font-size: .56rem; } .tb-bara { padding: 0 1px; } .tb-bara small { font-size: .6rem; } .tb-scurt { gap: 6px; }
     footer .wrap { gap: 8px; font-size: .74rem; } footer .logo { display: none; }
