@@ -3,7 +3,7 @@
   "short_name": "Madame",
   "description": "Ghidul echipei: tura, fișele zilei, procedurile și Academia.",
   "lang": "ro",
-  "start_url": "./#/tablou",
+  "start_url": "./#/acum",
   "scope": "./",
   "display": "standalone",
   "background_color": "#242424",
