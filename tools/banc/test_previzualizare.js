@@ -2,7 +2,7 @@
 // Cu POZE=folder face și cele șase capturi de prezentare (pagina deschisă direct, 390x844).
 const { chromium } = require('/opt/node22/lib/node_modules/playwright'), fs = require('fs'), path = require('path'), assert = require('assert');
 const H = fs.readFileSync(path.resolve(__dirname, '../../previzualizare/index.html'), 'utf8'), POZE = process.env.POZE;
-const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:";
+const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:";
 (async () => {
   const b = await chromium.launch(), cereri = [], err = [];
   async function deschide(iframe) {
@@ -38,13 +38,13 @@ const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-i
     await rol('LOG'); await f.click('#acCorp .ac-btn'); await f.waitForFunction(() => /Predă/.test(document.querySelector('#acCorp').textContent)); await pauza(5000); await poza('04-predare-b2b');
     v = await ziua(/Ești la zi/); console.log('  Șofer:', v.join(' / ')); assert.ok(v.length >= 3);
     await rol('RL'); const primul = await titlu(); assert.match(primul, /Începe tura/); await f.click('#acCorp .ac-btn'); await scan(); assert.match(await titlu(), /Mașina de cafea/); await f.click('#acCorp [data-ac=tarziu]'); await pauza(700); v = await ziua(/Tura s-a încheiat|Mașina de cafea/); console.log('  Responsabil:', v.join(' / '));
-    await rol('V'); assert.match(await titlu(), /Tura s-a încheiat/); await f.click('.ac-bara a[href="#/calendar"]'); await f.waitForSelector('.cal-grup'); await pauza(500); await poza('05-calendar'); await f.click('.ac-bara a[href="#/cursuri"]'); await f.waitForSelector('#cursBody .cat-box, #cursBody a'); await pauza(400); if (poze) await p.screenshot({ path: path.join(poze, 'x-academia.png') });
+    await rol('V'); assert.match(await titlu(), /Tura s-a încheiat/); await f.click('.bara-jos a[href="#/calendar"]'); await f.waitForSelector('.cal-grup'); await pauza(500); await poza('05-calendar'); await f.click('.bara-jos a[href="#/cursuri"]'); await f.waitForSelector('#cursBody .cat-box, #cursBody a'); await pauza(400); if (poze) await p.screenshot({ path: path.join(poze, 'x-academia.png') });
     await rol('GM'); await f.waitForSelector('.cd-card'); assert.match(await f.locator('.cd-card .ac-titlu').innerText(), /Creștere preț unt \+4,5% în SoftPro/); assert.equal(await f.locator('.ac-cifra').count(), 3); assert.ok(!/—|…/.test(await f.locator('.ac-cifre').innerText())); await poza('06-patron');
     await f.click('[data-cd=aproba]'); await pauza(700); await f.click('[data-cd=anuleaza]'); await pauza(600); assert.match(await f.locator('.cd-card .ac-titlu').innerText(), /unt/); await pauza(200); await f.click('[data-cd=aproba]'); await pauza(700);
     assert.match(await f.locator('.cd-card .ac-titlu').innerText(), /Cafenea/); await f.click('[data-cd=ajusteaza]'); await f.waitForSelector('.cd-linie'); await f.fill('[data-c=cantitate]', '36'); await f.click('.ac-foaie [value=da]'); await pauza(800);
     assert.match(await f.locator('.cd-card .ac-titlu').innerText(), /Tura/); await f.click('[data-cd=aproba]'); await f.click('[data-motiv]'); await f.click('.ac-foaie [value=da]'); await pauza(800); assert.match(await f.locator('#cdCoada').innerText(), /Nimic de hotărât[\s\S]*3 decizii/); await pauza(5500); assert.match(await f.locator('#cdCoada').innerText(), /Nimic de hotărât/); console.log('  Patron: trei decizii');
     await f.click('#maiMult'); await f.waitForSelector('.ac-foaie.toate'); const L = await f.$$eval('.ac-foaie.toate a[href]', a => a.map(x => x.getAttribute('href'))); await f.click('.ac-foaie .ac-inchide');
-    for (const r of ['V', 'GM', 'RL', 'PPT', 'LOG']) { await rol(r); for (const h of new Set([...L, '#/comenzi', '#/livrari', '#/pl', '#/orarul-meu', '#/semnalari', '#/calendar', '#/tablou', '#/c/1'])) { await f.evaluate(x => { location.hash = x; }, h); await pauza(170); const s = await f.evaluate(() => [document.getElementById('view').innerText.trim().length, document.documentElement.scrollWidth - innerWidth]); if (s[0] < 20 || s[1] > 0) err.push(`${r} ${h}: ${s}`); } }
+    for (const r of ['V', 'GM', 'RL', 'PPT', 'LOG']) { await rol(r); for (const h of new Set([...L, '#/comenzi', '#/livrari', '#/pl', '#/orarul-meu', '#/semnalari', '#/calendar', '#/tablou', '#/c/1', '#/', '#/s/centru'])) { await f.evaluate(x => { location.hash = x; }, h); await pauza(170); const s = await f.evaluate(() => [document.getElementById('view').innerText.trim().length, document.documentElement.scrollWidth - innerWidth]); if (s[0] < 20 || s[1] > 0) err.push(`${r} ${h}: ${s}`); } }
     await f.selectOption('#demoRol', 'V'); await pauza(700); await f.selectOption('#demoRol', 'reia'); await pauza(1200); assert.match(await titlu(), /Începe tura/); console.log('  De la capăt: merge');
   }
   let cod = 0;

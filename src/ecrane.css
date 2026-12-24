@@ -1,0 +1,98 @@
+  /* ---------- Ecranele „Acum”, „Calendar” și al conducerii ----------
+     Aceeași identitate ca restul portalului: Montserrat și Roboto, cerneală, greige, nisip, colțuri drepte.
+     Aici stau numai clasele noi (ac-, cal-, cd-). Paginile existente nu se restilizează de aici. */
+  .ac { width: 100%; max-width: 640px; margin: 0 auto; padding: 22px 16px 30px; }
+  .ac-band { padding: 0; } .ac-band .wrap { display: grid; grid-template-columns: minmax(0, 1fr) clamp(118px, 34%, 420px); align-items: stretch; }
+  .ac-band.fara .wrap { grid-template-columns: minmax(0, 1fr); } .ac-band .wrap > div { align-self: center; padding: 18px 12px 18px 0; } .ac-band figure { position: relative; margin: 0 calc(var(--gutter) * -1) 0 0; min-height: 104px; overflow: hidden; background: #cfccc6; }
+  .ac-band img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .ac-band .ac-salut { margin: 6px 0 0; font: 500 1.4rem/1.2 'Montserrat', sans-serif; color: var(--ink-soft); } .ac-band .ac-unde { margin: 4px 0 0; font-size: .95rem; color: var(--ink-soft); } .ac-band .ac-unde:empty { display: none; }
+  .ac-prog { height: 3px; margin: 0 0 12px; background: var(--line); } .ac-prog i { display: block; height: 100%; background: var(--gold); transition: width .35s ease; }
+  .ac-prog-t { margin: 0 0 12px; font: 600 .72rem/1.4 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .ac-card { margin: 0; padding: 24px 20px 18px; background: #fff; border: 1px solid var(--line); }
+  .ac-et { display: block; margin: 0; font: 600 .72rem/1.4 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .ac-titlu { margin: 8px 0 10px; font: 500 1.6rem/1.2 'Montserrat', sans-serif; overflow-wrap: anywhere; } .ac-titlu:focus { outline: none; } .ac-titlu.lung { font-size: 1.22rem; line-height: 1.35; }
+  .ac-text { margin: 0 0 12px; font-size: 1.05rem; line-height: 1.5; overflow-wrap: anywhere; }
+  .ac-proc { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); font-size: .95rem; } .ac-proc > b { display: block; margin-bottom: 8px; font: 600 .72rem 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+  .ac-proc :is(ul, ol) { margin: 0; padding-left: 20px; } .ac-proc li { margin: 4px 0; } .ac-proc p { margin: 0; } .ac-proc small { display: block; margin-top: 8px; color: var(--muted); font-size: .82rem; }
+  #acum .ac-card .ac-proc { border-color: rgba(255,255,255,.25); } #acum .ac-card .ac-proc small { color: var(--greige); } #acum .ac-card .ac-proc > b { color: var(--sand); }
+  .ac-pasi { margin: 0 0 16px; padding-left: 22px; } .ac-pasi li { margin: 10px 0; padding-left: 4px; }
+  .ac-detalii { margin: 0 0 12px; font-size: 1rem; } .ac-detalii b { font-weight: 500; } .ac-detalii summary { display: flex; align-items: center; min-height: 44px; font: 600 .72rem 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; list-style: none; } .ac-detalii summary::-webkit-details-marker { display: none; }
+  .ac-detalii summary::after { content: '+'; margin-left: 10px; font-size: 1.1rem; } .ac-detalii[open] summary::after { content: '–'; }
+  .ac-detalii ul, ul.ac-detalii { padding-left: 20px; } .ac-detalii ul { margin: 0; } .ac-detalii li { margin: 4px 0; }
+  .ac-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; margin: 14px 0 0; padding: 14px 16px; border: 0; background: var(--ink); color: #fff; font: 500 .9rem/1.3 'Montserrat', sans-serif; letter-spacing: .14em; text-transform: uppercase; text-align: center; text-decoration: none; cursor: pointer; transition: background .3s; }
+  .ac-btn:hover { background: #000; } .ac-btn:disabled { opacity: .55; cursor: default; }
+  .ac-btn2 { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; margin: 4px 0 0; padding: 10px 14px; border: 0; background: none; color: inherit; font: 500 .78rem/1.3 'Montserrat', sans-serif; letter-spacing: .08em; text-align: center; text-decoration: none; cursor: pointer; } @media (hover: hover) { .ac-btn2:hover { text-decoration: underline; text-underline-offset: 4px; } }
+  .ac-doi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; } .ac-doi > :only-child { grid-column: 1 / -1; } .ac-doi .ac-btn { margin: 0; letter-spacing: .1em; }
+  .ac-btn.ac-nu, .ac-btn.cd-alt { background: none; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
+  .ac-cu-unit { position: relative; } .ac-camp { display: block; width: 100%; min-height: 74px; margin: 6px 0 0; padding: 8px 60px; border: 1px solid var(--line); border-radius: 0; background: #fff; color: var(--ink); font: 500 2.1rem 'Montserrat', sans-serif; text-align: center; font-variant-numeric: tabular-nums; } .ac-camp::placeholder { color: var(--muted); } .ac-camp:focus { outline: 3px solid var(--gold); outline-offset: 0; }
+  .ac-semn { position: absolute; left: 1px; bottom: 1px; width: 54px; height: 72px; border: 0; border-right: 1px solid var(--line); background: none; color: var(--ink); font-size: 1.4rem; cursor: pointer; }
+  .ac-cu-unit > span { position: absolute; right: 18px; top: 28px; font-size: 1.15rem; color: var(--muted); }
+  .ac-stare { display: grid; gap: 4px; justify-items: center; padding: 20px 10px; text-align: center; color: var(--muted); } .ac-stare b { font: 500 1.25rem/1.3 'Montserrat', sans-serif; color: var(--ink); }
+  .ac-atent { color: #9b2c2c; } .ac-stare.ac-atent { padding: 12px 10px; }
+
+  /* Pasul de acum: cardul închis pe care portalul îl folosea deja pentru tura de azi, cu butonul alb. */
+  #acum .ac-card { background: var(--ink); border-color: var(--ink); color: #fff; } #acum .ac-titlu { color: #fff; } #acum .ac-card .ac-et { color: var(--sand); } #acum .ac-card .ac-et.ac-atent { color: var(--gold); } #acum .ac-card .ac-text { color: #ebe9e4; }
+  #acum .ac-btn { background: #fff; color: var(--ink); } #acum .ac-btn:hover { background: var(--sand); } #acum .ac-btn.ac-nu { background: none; color: #fff; } #acum .ac-card :focus-visible { outline-color: var(--gold); }
+
+  .ac-lista { margin: 0 0 16px; background: #fff; border: 1px solid var(--line); } .ac-card .ac-lista { background: var(--bg-soft); }
+  .ac-rand { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 12px 16px; border: 0; background: none; color: var(--ink); font-size: 1.02rem; line-height: 1.35; text-align: left; text-decoration: none; } .ac-rand + .ac-rand { border-top: 1px solid var(--line); }
+  .ac-rand b { flex: 1; min-width: 0; font-weight: 400; overflow-wrap: anywhere; } .ac-rand b small { display: block; font-size: .88rem; color: var(--muted); } .ac-rand span { color: var(--muted); }
+  a.ac-rand::after, button.ac-rand::after { content: '→'; flex: none; color: var(--muted); } a.ac-rand:hover, button.ac-rand:hover { background: var(--bg-soft); } .ac-rand.on { box-shadow: inset 3px 0 0 var(--ink); } .ac-rand.on b { font-weight: 500; }
+  .ac-rand input[type=checkbox], .ac-rand input[type=radio] { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--ink); } .ac-rand .tab-nr { flex: none; }
+
+  /* Foaia de jos: meniul „tot” și formularele scurte. */
+  .ac-voal { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; background: rgba(20, 18, 16, .5); }
+  .ac-foaie { width: min(560px, 100%); max-height: 88vh; max-height: 88dvh; overflow: auto; padding: 18px 18px calc(22px + env(safe-area-inset-bottom)); background: #fff; outline: none; overscroll-behavior: contain; } .ac-foaie .ac-et { margin: 18px 0 8px; }
+  .ac-foaie-cap { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; } .ac-foaie-cap h2 { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
+  .ac-inchide { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+  .ac-foaie label.ac-rand { justify-content: flex-start; cursor: pointer; } .ac-foaie .field { font-size: 16px; }
+  .ac-undo { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 46px; width: max-content; margin: 10px auto 0; padding: 0 4px 0 16px; background: #fff; border: 1px solid var(--ink); color: var(--ink); font-size: .95rem; } .ac-undo button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: inherit; font: 600 .74rem 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+  .ac-iese { animation: ac-iese .2s ease-in forwards; } .ac-intra { animation: ac-intra .26s cubic-bezier(.2, .8, .3, 1); }
+  @keyframes ac-iese { to { opacity: 0; transform: translateX(var(--cd-spre, -40px)) rotate(var(--cd-rot, 0deg)); } } @keyframes ac-intra { from { opacity: 0; transform: translateY(14px); } }
+  .toate-cauta { position: relative; margin: 0 0 12px; } .toate-cauta #results { position: static; margin-top: 8px; box-shadow: none; max-height: 45vh; } .toate-loc { display: grid; gap: 6px; margin: 0 0 12px; font-size: .88rem; color: var(--muted); }
+
+  /* Calendarul */
+  .cal-sus { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .cal-sus a { display: grid; place-items: center; width: 44px; height: 44px; text-decoration: none; color: var(--ink); font-size: 1.4rem; } .cal-sus h2 { margin: 0; font-size: 1.1rem; text-align: center; }
+  .cal-zile { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 8px 0 22px; border: 1px solid var(--line); background: #fff; }
+  .cal-zile a { display: grid; justify-items: center; gap: 4px; padding: 10px 0; min-height: 64px; text-decoration: none; color: var(--ink); font-size: .78rem; } .cal-zile a + a { border-left: 1px solid var(--line); } .cal-zile b { font: 500 1.05rem 'Montserrat', sans-serif; }
+  .cal-zile a.azi b { text-decoration: underline; text-underline-offset: 4px; } .cal-zile a.on { background: var(--ink); color: #fff; } .cal-zile i { width: 5px; height: 5px; border-radius: 50%; } .cal-zile a.are i { background: currentColor; } .cal-zile a.are.on i { background: var(--gold); }
+  .cal-grup { margin-bottom: 20px; } .cal-grup .ac-et { margin-bottom: 8px; } .cal-ora { flex: none; min-width: 58px; font-variant-numeric: tabular-nums; }
+
+  /* Conducerea: trei cifre și o decizie pe rând */
+  .ac-cifre { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 16px 0; background: var(--ink); color: #fff; }
+  .ac-cifra { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 2px 8px; text-align: center; text-decoration: none; color: #fff; } .ac-cifra + .ac-cifra { border-left: 1px solid #4a4a4a; }
+  .ac-cifra small { font-size: .82rem; color: var(--sand); } .ac-cifra b { font: 500 clamp(1.1rem, 5.2vw, 1.75rem)/1.2 'Montserrat', sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; } .ac-cifra span { font-size: .8rem; line-height: 1.3; color: #cfcdc8; } .ac-cifra.minus b { color: var(--gold); }
+  .cd-sursa { margin: 8px 0 20px; font-size: .88rem; color: var(--muted); text-align: center; }
+  .cd-card { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .cd-card q { user-select: text; -webkit-user-select: text; } .cd-card .ac-titlu { font-size: 1.4rem; } .cd-card .ac-rand { min-height: 44px; padding: 8px 14px; } .cd-card.cd-tras { cursor: grabbing; }
+  .cd-card .ac-rand > span:first-child { flex: none; min-width: 66px; } .cd-card .ac-rand > span + b { text-align: right; } .cd-card .ac-rand b small { display: inline; }
+  .cd-card::after { position: absolute; top: 12px; right: 14px; padding: 8px 12px; font: 600 .76rem 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; opacity: 0; transition: opacity .12s; } .cd-card.cd-da::after { content: 'Aprobă'; left: 14px; right: auto; background: var(--ink); color: #fff; opacity: 1; } .cd-card.cd-aj::after { content: 'Ajustează'; background: var(--greige); color: var(--ink); opacity: 1; }
+  .cd-prop { padding: 12px 14px; background: #fdf8ee; border: 1px solid var(--sand); } .cd-prop b { display: block; margin-bottom: 4px; font: 600 .7rem 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #7a6a45; }
+  #cdUndo .ac-undo { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top)); z-index: 40; transform: translateX(-50%); margin: 0; background: var(--ink); color: #fff; white-space: nowrap; } #cdUndo .ac-undo button { color: var(--gold); }
+  .cd-verif { margin: 0 0 14px; padding: 10px 14px 10px 32px; background: #f6e4e4; color: #8a1f1f; } .cd-verif li + li { margin-top: 4px; }
+  .cd-erori { margin: 12px 0 0; font-size: .92rem; text-align: center; color: #9b2c2c; } .cd-jos { margin-top: 24px; } .cd-nu { color: #9b2c2c; }
+  .cd-nr { flex: none; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; background: #a3262a; color: #fff; font: 600 .8rem/26px 'Montserrat', sans-serif; text-align: center; }
+  .cd-motive { display: flex; flex-wrap: wrap; gap: 8px; } .cd-motive button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--ink); background: #fff; font-size: .95rem; }
+  .cd-linie { display: grid; grid-template-columns: minmax(0, 1fr) 88px 44px; gap: 8px; align-items: end; margin-bottom: 10px; } .cd-linie label { display: grid; gap: 5px; font-size: .88rem; color: var(--muted); } .cd-mesaj q { color: var(--muted); }
+  .cd-bife { margin: 0; padding: 0; border: 1px solid var(--line); } .cd-bife legend { float: left; width: 100%; padding: 12px 16px 4px; font-weight: 500; } .cd-bife .ac-rand { clear: both; }
+
+  /* Antetul: logo, clopoțel, meniu. Bara de jos rămâne cea închisă, cu trei locuri. */
+  .bar-mult { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); } .bar-mult svg { width: 24px; height: 24px; } .bar-mult .tab-nr { position: absolute; top: 0; right: 0; margin: 0; }
+  .bara-jos { display: none; } .bara-jos svg { width: 22px; height: 22px; } #view:has(.ac) { min-height: calc(100vh - 186px); }
+  @media (max-width: 900px) { header.top .bar { flex-wrap: nowrap; gap: 6px; } .bar .logo { margin-right: auto; } .bar nav { display: none; }
+    .bara-jos { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--ink); padding-bottom: env(safe-area-inset-bottom); }
+    .bara-jos a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 56px; padding: 6px 2px; color: #cfccc6; text-decoration: none; font: 600 .62rem 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    .bara-jos a.on { color: #fff; box-shadow: inset 0 3px 0 var(--gold); } }
+  @media (min-width: 901px) { #baraJosLoc { display: none; } .ac { padding-top: 34px; } .ac-band .ac-salut { font-size: 2.2rem; } .ac-band figure { min-height: 170px; margin-right: 0; } .ac-card { padding: 32px 32px 24px; } .ac-voal { align-items: center; padding: 24px; } }
+  @media screen and (max-width: 900px) {
+    /* Pagina umple ecranul, ca bara să stea jos și când e puțin conținut. */
+    body.are-bara-jos #app:not(.hidden) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; } body.are-bara-jos #view { flex: 1 0 auto; width: 100%; } body:has(#view .ac) footer { display: none; }
+    /* Mesajul scurt vine sus, ca să nu acopere butonul; „Anulează” rămâne pe ecran și sub un card lung. */
+    body.are-bara-jos:has(#acum) #toast { top: calc(58px + env(safe-area-inset-top)); bottom: auto; pointer-events: none; } #acUndo { position: sticky; bottom: calc(63px + env(safe-area-inset-bottom)); z-index: 3; }
+    .cd-card .ac-doi { position: sticky; bottom: calc(54px + env(safe-area-inset-bottom)); z-index: 2; margin: 14px -8px 0; padding: 8px; background: #fff; }
+  }
+  /* Pe ecrane joase nimic nu se lipește peste card: butonul și titlul rămân libere. */
+  @media screen and (max-width: 900px) and (max-height: 640px) { #acUndo, .cd-card .ac-doi { position: static; } .cd-card .ac-doi { margin: 14px 0 0; padding: 0; } }
+  @media (max-width: 900px) { html:has(.bara-jos) { scroll-padding-bottom: 140px; } }
+  .bara-jos a:focus-visible { outline-color: var(--gold); outline-offset: -5px; } #toateLoc { min-height: 46px; }
+  @media (max-width: 380px) { .ac-card { padding: 20px 16px 14px; } .ac-btn { letter-spacing: .1em; } }
+  @media (prefers-reduced-motion: reduce) { .ac-iese, .ac-intra { animation: none; } .ac-btn, .ac-prog i, .cd-card::after { transition: none; } }
+  @media print { #cdUndo, .ac-voal { display: none !important; } }

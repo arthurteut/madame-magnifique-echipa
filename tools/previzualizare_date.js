@@ -21,7 +21,8 @@
     tura(U(2), 'laborator', 0, '06:00', '14:00'); tura(U(2), 'laborator', 1, '06:00', '14:00'); tura(U(2), 'laborator', 2, '06:00', '14:00');
     tura(U(4), 'centru', 0, '08:00', '17:00'); tura(U(4), 'centru', 1, '08:00', '17:00'); tura(U(4), 'centru', 4, '09:00', '18:00');
     const doc = (id, space_id, title, sf, body) => ({ id, space_id, title, source_file: sf, body, procedure_code: null, role_code: null, module: '', pdf_path: null, position: id });
-    const task = (id, role_code, ora, text) => ({ id, process_code: 'DEMO', subprocess: '', text, role_code, minutes: 5, schedule: 'Zilnic, ' + ora, verification: '', procedure_code: null, field_update: '', original: '' });
+    const proc = (id, role_code, cod, title, body) => ({ ...doc(id, null, title, 'Demo_' + cod, body), procedure_code: cod, role_code });
+    const task = (id, role_code, ora, text, procedure_code = null) => ({ id, process_code: 'DEMO', subprocess: '', text, role_code, minutes: 5, schedule: 'Zilnic, ' + ora, verification: '', procedure_code, field_update: '', original: '' });
     const spatiu = (id, type, title, position) => ({ id, type, name: title.replace('Magazin ', ''), title, subtitle: '', deviations_location: '', deviations_filter: {}, domains: [], deliveries_note: '', equipment_note: '', position });
     const rolD = (code, name, position, x = {}) => ({ code, name, responsibilities: 'Rol de probă.', main_processes: [], is_admin: false, sees_all: false, position, ...x });
     const agenda = (id, titlu, ora) => ({ id, ora, rol: 'RL', auto: null, date: [], plan: null, ritm: 'zilnic', unde: '', activ: true, stare: 'azi', tinta: 1, titlu, facute: 0, termen: null, ultima: null, detaliu: '', proprie: false, zi_luna: null, zi_sapt: null, creat_de: null, position: id, pot_bifa: true, bifat_azi: false, pot_sterge: false, pot_programa: false });
@@ -32,7 +33,7 @@
     const eu = Object.entries(ROLURI).map(([role_code, [user_id, nume]]) => ({ user_id, username: 'demo.' + role_code.toLowerCase(), full_name: nume + ' Demo', role_code, active: true }));
     T = {
       profiles: eu, shifts: ture, clockings: [], checklist_runs: [], checklist_marks: [], notifications: [],
-      roles: [rolD('GM', 'Patron', 1, { is_admin: false, sees_all: true }), rolD('RL', 'Responsabil de locație', 2), rolD('V', 'Vânzare', 3), rolD('PPT', 'Laborator', 4), rolD('LOG', 'Șofer', 5)],
+      roles: [rolD('GM', 'Patron', 1, { is_admin: false, sees_all: true }), rolD('RL', 'Responsabil de locație', 2), rolD('V', 'Vânzare', 3), rolD('PPT', 'Laborator', 4), rolD('LOG', 'Șofer', 5, { responsibilities: 'Marfa ajunge la timp, întreagă și cu semnătura celui care o primește.' })],
       role_parents: [{ role_code: 'RL', parent_code: 'GM' }, { role_code: 'V', parent_code: 'RL' }, { role_code: 'PPT', parent_code: 'GM' }],
       role_section_access: ['V', 'PPT', 'LOG', 'RL', 'GM'].map(role_code => ({ role_code, section: 'cursuri' })).concat([{ role_code: 'GM', section: 'pl' }]),
       domains: [], processes: [{ code: 'DEMO', name: 'Demo', domain_code: 'D', stake: '', lead_role: '', wave: '', position: 1 }], subprocesses: [],
@@ -43,8 +44,10 @@
       procedure_docs: [
         doc(1, 'centru', 'Procedura de deschidere', 'Demo_Deschidere', '## Deschidere\n1. Aprinde luminile\nTemperatura vitrinei: ____ °C\n2. Recepționează marfa de la laborator\n- 40 croissante\n- 12 pâini\nEtichetele de preț sunt la locul lor: ☐ DA ☐ NU\n3. Pornește muzica'),
         doc(2, 'centru', 'Procedura de închidere', 'Demo_Inchidere', '## Închidere\n1. Strânge vitrina\nTemperatura frigiderului: ____ °C\n2. Stinge luminile'),
-        doc(3, 'laborator', 'Început de zi', 'Demo_Laborator', '## Pornire\n1. Pornește cuptorul\nTemperatura camerei reci: ____ °C')],
-      tasks: [task(1, 'V', '12:00', 'Completează vitrina pentru prânz'), task(2, 'V', '16:00', 'Curăță mesele'), task(3, 'PPT', '09:00', 'Pregătește tăvile pentru mâine'), task(4, 'PPT', '13:00', 'Curăță masa de lucru')],
+        doc(3, 'laborator', 'Început de zi', 'Demo_Laborator', '## Pornire\n1. Pornește cuptorul\nTemperatura camerei reci: ____ °C'),
+        proc(11, 'V', 'DEMO-1', 'Vitrina de prânz', '## SCOPUL\nVitrina arată plină la ora de vârf.\n\n## PAS CU PAS\n1. Adu produsele din spate, câte o tavă.\n2. Pune în față ce a venit primul.\n3. Verifică eticheta fiecărui produs.'),
+        proc(12, 'PPT', 'DEMO-2', 'Tăvile de a doua zi', '## SCOPUL\nDimineața începe cu tăvile gata.\n\n## PAS CU PAS\n1. Numără tăvile din planul de mâine.\n2. Așază hârtia de copt.\n3. Acoperă-le și pune-le în raft.')],
+      tasks: [task(1, 'V', '12:00', 'Completează vitrina pentru prânz', 'DEMO-1'), task(2, 'V', '16:00', 'Curăță mesele'), task(3, 'PPT', '09:00', 'Pregătește tăvile pentru mâine', 'DEMO-2'), task(4, 'PPT', '13:00', 'Curăță masa de lucru')],
       courses: [{ id: 1, title: 'Cum primim un oaspete', description: 'Curs de probă, cu text inventat.', is_common: true, published: true, pass_percent: 80, position: 1, category: 'vanzare-servire' }, { id: 2, title: 'Croissantul, pe scurt', description: 'Curs de probă, cu text inventat.', is_common: true, published: true, pass_percent: 80, position: 2, category: 'patiserie' }],
       lessons: [{ id: 1, course_id: 1, position: 1, title: 'Primele zece secunde', body: 'Text de probă. Salută, zâmbește și lasă omul să aleagă.', video_url: '' }, { id: 2, course_id: 2, position: 1, title: 'Straturi și unt', body: 'Text de probă. Aluatul stă rece, straturile rămân separate.', video_url: '' }],
       cmd_sectii: [{ cod: 'patiserie', nume: 'Patiserie', roluri: ['PPT'], position: 1 }, { cod: 'brutarie', nume: 'Brutărie', roluri: [], position: 2 }],
@@ -135,16 +138,15 @@
   }) };
 
   // ----- Bara „Date inventate”, codul QR simulat, paginile din afara probei -----
-  const PAGINI = new Set(['acum', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'pl']), stari = {};
+  const PAGINI = new Set(['acum', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'pl']), stari = {};
   const D = window.DEMO = {
-    img: () => "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Crect width='8' height='6' fill='%23ece4d8'/%3E%3C/svg%3E",
     // Legăturile se urmează prin hash: într-un iframe fără adresă proprie, replace și replaceState ar duce în altă parte.
     mergi(h) { if (location.hash !== h) location.hash = h; },
     inlocuieste(a, b, h) { try { history.replaceState(a, b, h); } catch (e) { D.mergi(h); } },
     pagina() {
       const a = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]; if (!a || PAGINI.has(a)) return false;
-      acInchideFoaia(); document.getElementById('barTitlu').textContent = 'Doar în portal';
-      document.getElementById('view').innerHTML = '<section class="ac"><article class="ac-card"><span class="ac-et">Previzualizare</span><h1 class="ac-titlu" tabindex="-1">Pagina aceasta este doar în portal</h1><p class="ac-text">Aici se pot încerca Acum, Calendarul și Academia.</p><a class="ac-btn" href="#/acum">Înapoi la Acum</a></article></section>';
+      acInchideFoaia(); 
+      document.getElementById('view').innerHTML = '<section class="ac"><article class="ac-card"><span class="ac-et">Previzualizare</span><h1 class="ac-titlu" tabindex="-1">Pagina aceasta este doar în portal</h1><p class="ac-text">Aici se pot încerca Acum, Calendarul, Academia și prima pagină, din logo.</p><a class="ac-btn" href="#/acum">Înapoi la Acum</a></article></section>';
       document.getElementById('baraJosLoc').innerHTML = baraJos(''); document.body.classList.add('are-bara-jos'); document.querySelectorAll('#nav a').forEach(x => x.classList.remove('on')); return true;
     },
     qr(ce) {
@@ -178,9 +180,12 @@
     if (!f.noValidate && !b.formNoValidate && !f.reportValidity()) return; f.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true, submitter: b }));
   });
   document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target.matches || !e.target.matches('form input:not([type=checkbox]):not([type=file])')) return; const b = e.target.form.querySelector('[type=submit]'); if (b) { e.preventDefault(); b.click(); } });
+  // „Prima intrare”: cele două carduri de pe un telefon nou; instalarea și permisiunea nu se cer aici.
+  let proba = [];
   document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('demoRol').innerHTML = Object.entries(ROLURI).map(([k, [, n]]) => `<option value="${k}">${k === 'V' ? n + ' (deschide)' : n}</option>`).join('') + '<option value="reia">De la capăt</option>';
-    document.getElementById('demoRol').addEventListener('change', e => { const v = e.target.value; e.target.blur(); D.schimba(v === 'reia' ? rol : v, v === 'reia'); });
+    acTelefon = () => proba[0] || ''; acTelefonApasa = async () => { proba.shift(); acDeseneaza(true); };
+    document.getElementById('demoRol').innerHTML = Object.entries(ROLURI).map(([k, [, n]]) => `<option value="${k}">${k === 'V' ? n + ' (deschide)' : n}</option>`).join('') + '<option value="prima">Prima intrare</option><option value="reia">De la capăt</option>';
+    document.getElementById('demoRol').addEventListener('change', e => { const v = e.target.value; e.target.blur(); proba = v === 'prima' ? ['ios', 'push'] : []; if (v === 'prima') return D.schimba('V', true); D.schimba(v === 'reia' ? rol : v, v === 'reia'); });
     document.getElementById('demoOra').addEventListener('click', () => { const u = D.urmator(); if (!u) return; puneOra(u + 1000); AC.tine = null; AC.scris = 0; acDeseneaza(true); incarcaAcum(); D.bara(); });
     setInterval(D.bara, 300);
   });

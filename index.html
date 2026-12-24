@@ -6,13 +6,16 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>Ghidul echipei · Madame Magnifique</title>
 <meta name="description" content="Ghidul intern al echipei Madame Magnifique.">
-<meta name="theme-color" content="#f5f5f7">
+<meta name="theme-color" content="#242424">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Madame">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root {
     --ink: #242424;
@@ -690,7 +693,7 @@
     #baraJosLoc { position: -webkit-sticky; position: sticky; bottom: 0; z-index: 80; }
     .meniu-lat.deschis { display: block; position: fixed; inset: 0; z-index: 85; height: auto; top: 0; padding: 16px 0 90px; border: 0; }
     .meniu-lat.deschis .meniu-inchide { display: inline-flex; margin-top: 10px; } .meniu-g a { padding: 13px 18px; font-size: 1.02rem; }
-    body.are-bara-jos #toast { bottom: calc(76px + env(safe-area-inset-bottom)); } body.are-bara-jos footer { margin-top: 0; }
+    body.are-bara-jos #toast { bottom: calc(76px + env(safe-area-inset-bottom)); } body.are-bara-jos:has(.cu-meniu) footer { margin-top: 0; }
   }
   @media print { .meniu-lat, #baraJosLoc { display: none !important; } .cu-meniu { display: block; } }
   /* cu meniul în stânga, conținutul e mai îngust: tabloul echipei trece mai devreme pe două coloane */
@@ -1381,178 +1384,105 @@
     .cu-meniu { min-height: calc(100vh - 50px); min-height: calc(100dvh - 50px); }
     .block > .wrap.tura > :first-child { margin-top: 0; }
   }
-  /* ---------- Antetul mic, meniul „…”, ecranul Acum și Calendarul (completează apple.css) ---------- */
-  .bar-titlu { display: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  header.top .ac-mai { position: relative; flex: none; } header.top .ac-mai .tab-nr { position: absolute; top: -3px; right: -3px; margin: 0; }
-  @media (max-width: 900px) { header.top .bar { flex-wrap: nowrap; height: 50px; padding-top: 0; padding-bottom: 0; gap: 10px; } .bar .logo, .bar nav { display: none; }
-    .bar-titlu { display: block; margin-right: auto; font: 600 1.06rem 'Montserrat', sans-serif; } }
-  @media (min-width: 901px) { #baraJosLoc { display: none; } }
-  /* Pagina umple ecranul, ca bara să stea jos și când e puțin conținut. */
-  @media screen and (max-width: 900px) { body.are-bara-jos #app:not(.hidden) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; } body.are-bara-jos #view { flex: 1 0 auto; width: 100%; } }
-  .toate-cauta { position: relative; margin: 0 0 12px; } .toate-loc { display: grid; gap: 6px; margin: 0 0 12px; font-size: .88rem; color: var(--muted); }
-  .toate-cauta #results { position: static; margin-top: 8px; box-shadow: none; max-height: 45vh; } .ac-rand .tab-nr { flex: none; }
-  .ac-voal { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; background: rgba(20, 18, 16, .42); }
-  .ac-voal .ac-foaie { width: min(560px, 100%); max-height: 88vh; max-height: 88dvh; overflow: auto; }
-  .ac-foaie-cap { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .ac-foaie-cap h2 { margin: 0; font-size: 1.2rem; }
-  .ac-inchide { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: var(--bg-soft); color: var(--ink); font-size: 1.3rem; line-height: 1; cursor: pointer; }
-  .ac-undo { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 10px; font-size: .9rem; color: var(--muted); } .ac-undo button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--ink); font-weight: 600; text-decoration: underline; cursor: pointer; }
-  .ac-cu-unit { position: relative; } .ac-cu-unit #acVal { font-size: 2.2rem !important; } #toast { width: max-content; } #view .jr-filtru { flex-wrap: wrap; } .xp-pop b { color: var(--ink) !important; } .ac-cu-unit > span { position: absolute; right: 18px; top: 24px; font-size: 1.2rem; color: var(--muted); } .ac-btn.ac-nu { background: var(--greige); color: var(--ink); } .ac-btn2 + .ac-btn { margin-top: 6px; }
-  .ac-titlu:focus { outline: none; } .ac-titlu.lung { font-size: 1.25rem; line-height: 1.35; }
-  .cal-zile { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 8px 0 18px; }
-  .cal-zile a { display: grid; justify-items: center; gap: 3px; padding: 8px 0; min-height: 60px; border-radius: 14px; text-decoration: none; color: var(--ink); font-size: .74rem; } .cal-zile b { font: 600 1.05rem 'Montserrat', sans-serif; }
-  .cal-zile a.azi b { text-decoration: underline; text-underline-offset: 4px; } .cal-zile a.on { background: var(--ink); color: #fff; } .cal-zile i { width: 5px; height: 5px; border-radius: 50%; } .cal-zile a.are i { background: currentColor; }
-  .cal-sus { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .cal-sus a { display: grid; place-items: center; width: 44px; height: 44px; text-decoration: none; color: var(--ink); font-size: 1.3rem; } .cal-sus h1 { margin: 0; font-size: 1.15rem; }
-  .cal-grup { margin-bottom: 18px; } .cal-ora { flex: none; min-width: 62px; font-variant-numeric: tabular-nums; }
-  /* ---------- Interfața „Apple-simplu” (peste stilurile existente) ---------- */
-  :root {
-    --ink: #1d1d1f; --ink-soft: #1d1d1f; --muted: #636368; --line: #e3e3e8; --bg: #f5f5f7; --bg-soft: #f5f5f7;
-    --greige: #ececf0; --sand: #f3e6cd; --stone: #8e8e93; --gold: #c98a1c;
-    --alb: #ffffff; --act: #8f4a12; --act-2: #743a0c; --rosu: #b3261e; --verde: #2f6a40; --camp: #8a8a90;
-    --r: 18px; --r-mic: 12px; --umbra: 0 1px 2px rgba(0, 0, 0, .05), 0 4px 16px rgba(0, 0, 0, .04);
-    --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  }
-  body { background: var(--bg); color: var(--ink); font-weight: 400; line-height: 1.5; -webkit-font-smoothing: antialiased; }
-  /* Un singur font, fără majuscule spațiate: înlocuiește scrierile vechi „Montserrat, uppercase” de peste tot. */
-  body, body *:not(code):not(pre):not(textarea) { font-family: var(--font) !important; letter-spacing: normal !important; text-transform: none !important; }
-  body *::before, body *::after { font-family: var(--font); letter-spacing: normal !important; text-transform: none !important; }
-  body textarea { letter-spacing: normal; } body :not(.multi) > textarea { font-family: var(--font); }
-  h1, h2, h3, h4 { font-weight: 650; color: var(--ink); letter-spacing: -.01em !important; }
-  :focus-visible { outline: 3px solid var(--act); outline-offset: 2px; }
-  .eyebrow { font-size: .8rem; font-weight: 600; line-height: 1.3; }
-
-  /* ----- Clasele ecranelor „Acum”, „Calendar” și ale conducerii ----- */
-  .ac { width: 100%; max-width: 560px; margin: 0 auto; padding: 20px 16px 28px; }
-  .ac-sus { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 4px 16px; } .ac-sus .ac-titlu { margin: 2px 0 0; }
-  .ac-mai { display: grid; place-items: center; width: 44px; height: 44px; flex: none; padding: 0; border: 0; border-radius: 50%; background: var(--greige); color: var(--ink); } .ac-mai svg { width: 22px; height: 22px; }
-  .ac-prog { height: 5px; margin: 0 4px 14px; border-radius: 3px; background: #dcdce1; overflow: hidden; } .ac-prog i { display: block; height: 100%; border-radius: 3px; background: var(--act); transition: width .35s ease; }
-  .ac-prog-t { margin: 0 4px 8px; font-size: .88rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .ac-card { margin: 0; padding: 24px 20px 20px; border-radius: 24px; background: var(--alb); box-shadow: var(--umbra); }
-  .ac-et { display: block; margin: 0; font-size: .88rem; font-weight: 600; line-height: 1.35; color: var(--muted); }
-  .ac-titlu { margin: 6px 0 12px; font-size: 1.62rem; font-weight: 700; line-height: 1.2; letter-spacing: -.02em !important; overflow-wrap: anywhere; }
-  .ac-text { margin: 0 0 12px; font-size: 1.06rem; line-height: 1.45; overflow-wrap: anywhere; }
-  .ac-detalii { margin: 0 0 14px; color: var(--muted); font-size: .96rem; } .ac-detalii b { color: var(--ink); font-weight: 600; } .ac-detalii summary { display: flex; align-items: center; min-height: 44px; color: var(--act); font-weight: 600; cursor: pointer; list-style: none; } .ac-detalii summary::-webkit-details-marker { display: none; }
-  .ac-detalii summary::after { content: ''; width: 7px; height: 7px; margin-left: 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); } .ac-detalii[open] summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+  #toast { width: max-content; } #view .jr-filtru { flex-wrap: wrap; }
+  /* ---------- Ecranele „Acum”, „Calendar” și al conducerii ----------
+     Aceeași identitate ca restul portalului: Montserrat și Roboto, cerneală, greige, nisip, colțuri drepte.
+     Aici stau numai clasele noi (ac-, cal-, cd-). Paginile existente nu se restilizează de aici. */
+  .ac { width: 100%; max-width: 640px; margin: 0 auto; padding: 22px 16px 30px; }
+  .ac-band { padding: 0; } .ac-band .wrap { display: grid; grid-template-columns: minmax(0, 1fr) clamp(118px, 34%, 420px); align-items: stretch; }
+  .ac-band.fara .wrap { grid-template-columns: minmax(0, 1fr); } .ac-band .wrap > div { align-self: center; padding: 18px 12px 18px 0; } .ac-band figure { position: relative; margin: 0 calc(var(--gutter) * -1) 0 0; min-height: 104px; overflow: hidden; background: #cfccc6; }
+  .ac-band img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .ac-band .ac-salut { margin: 6px 0 0; font: 500 1.4rem/1.2 'Montserrat', sans-serif; color: var(--ink-soft); } .ac-band .ac-unde { margin: 4px 0 0; font-size: .95rem; color: var(--ink-soft); } .ac-band .ac-unde:empty { display: none; }
+  .ac-prog { height: 3px; margin: 0 0 12px; background: var(--line); } .ac-prog i { display: block; height: 100%; background: var(--gold); transition: width .35s ease; }
+  .ac-prog-t { margin: 0 0 12px; font: 600 .72rem/1.4 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .ac-card { margin: 0; padding: 24px 20px 18px; background: #fff; border: 1px solid var(--line); }
+  .ac-et { display: block; margin: 0; font: 600 .72rem/1.4 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .ac-titlu { margin: 8px 0 10px; font: 500 1.6rem/1.2 'Montserrat', sans-serif; overflow-wrap: anywhere; } .ac-titlu:focus { outline: none; } .ac-titlu.lung { font-size: 1.22rem; line-height: 1.35; }
+  .ac-text { margin: 0 0 12px; font-size: 1.05rem; line-height: 1.5; overflow-wrap: anywhere; }
+  .ac-proc { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); font-size: .95rem; } .ac-proc > b { display: block; margin-bottom: 8px; font: 600 .72rem 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+  .ac-proc :is(ul, ol) { margin: 0; padding-left: 20px; } .ac-proc li { margin: 4px 0; } .ac-proc p { margin: 0; } .ac-proc small { display: block; margin-top: 8px; color: var(--muted); font-size: .82rem; }
+  #acum .ac-card .ac-proc { border-color: rgba(255,255,255,.25); } #acum .ac-card .ac-proc small { color: var(--greige); } #acum .ac-card .ac-proc > b { color: var(--sand); }
+  .ac-pasi { margin: 0 0 16px; padding-left: 22px; } .ac-pasi li { margin: 10px 0; padding-left: 4px; }
+  .ac-detalii { margin: 0 0 12px; font-size: 1rem; } .ac-detalii b { font-weight: 500; } .ac-detalii summary { display: flex; align-items: center; min-height: 44px; font: 600 .72rem 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; list-style: none; } .ac-detalii summary::-webkit-details-marker { display: none; }
+  .ac-detalii summary::after { content: '+'; margin-left: 10px; font-size: 1.1rem; } .ac-detalii[open] summary::after { content: '–'; }
   .ac-detalii ul, ul.ac-detalii { padding-left: 20px; } .ac-detalii ul { margin: 0; } .ac-detalii li { margin: 4px 0; }
-  .ac-camp { display: block; width: 100%; min-height: 76px; margin: 0 0 14px; padding: 8px 14px; border: 1px solid var(--camp); border-radius: 18px; background: var(--alb); color: var(--ink); font-size: 2.2rem; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; } .ac-camp:focus { border-color: var(--act); outline: 3px solid rgba(143, 74, 18, .28); outline-offset: 0; }
-  .ac-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; margin: 0; padding: 14px 18px; border: 0; border-radius: 16px; background: var(--act); color: #fff; font-size: 1.08rem; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; transition: background .2s, transform .12s; }
-  .ac-btn:hover { background: var(--act-2); } .ac-btn:active { transform: scale(.98); } .ac-btn:disabled { background: #d9d9de; color: #636368; cursor: default; transform: none; }
-  .ac-btn2 { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin: 6px 0 0; padding: 10px 14px; border: 0; border-radius: 14px; background: none; color: var(--act); font-size: 1rem; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; } .ac-btn2:hover { background: var(--bg); }
-  .ac-doi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .ac-doi > :only-child { grid-column: 1 / -1; } .ac-doi .ac-btn, .ac-doi .ac-btn2 { margin: 0; min-height: 56px; }
-  .ac-stare { display: grid; gap: 4px; justify-items: center; padding: 22px 10px; text-align: center; font-size: 1.02rem; color: var(--muted); } .ac-stare b { font-size: 1.3rem; font-weight: 650; color: var(--ink); }
-  .ac-atent { color: var(--rosu); } .ac-stare.ac-atent { padding: 12px 10px; }
-  .ac-bara { display: none; }
-  .ac-cifre { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 16px 4px; border-radius: 20px; background: var(--alb); box-shadow: var(--umbra); }
-  .ac-cifra { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 2px 6px; text-align: center; text-decoration: none; color: var(--ink); } .ac-cifra + .ac-cifra { border-left: 1px solid var(--line); }
-  .ac-cifra small { font-size: .8rem; font-weight: 500; color: var(--muted); } .ac-cifra b { font-size: clamp(1.15rem, 5.4vw, 1.6rem); font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; letter-spacing: -.02em !important; white-space: nowrap; } .ac-cifra span { font-size: .78rem; line-height: 1.3; color: var(--muted); } .ac-cifra.minus b { color: var(--rosu); }
+  .ac-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; margin: 14px 0 0; padding: 14px 16px; border: 0; background: var(--ink); color: #fff; font: 500 .9rem/1.3 'Montserrat', sans-serif; letter-spacing: .14em; text-transform: uppercase; text-align: center; text-decoration: none; cursor: pointer; transition: background .3s; }
+  .ac-btn:hover { background: #000; } .ac-btn:disabled { opacity: .55; cursor: default; }
+  .ac-btn2 { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; margin: 4px 0 0; padding: 10px 14px; border: 0; background: none; color: inherit; font: 500 .78rem/1.3 'Montserrat', sans-serif; letter-spacing: .08em; text-align: center; text-decoration: none; cursor: pointer; } @media (hover: hover) { .ac-btn2:hover { text-decoration: underline; text-underline-offset: 4px; } }
+  .ac-doi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; } .ac-doi > :only-child { grid-column: 1 / -1; } .ac-doi .ac-btn { margin: 0; letter-spacing: .1em; }
+  .ac-btn.ac-nu, .ac-btn.cd-alt { background: none; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
+  .ac-cu-unit { position: relative; } .ac-camp { display: block; width: 100%; min-height: 74px; margin: 6px 0 0; padding: 8px 60px; border: 1px solid var(--line); border-radius: 0; background: #fff; color: var(--ink); font: 500 2.1rem 'Montserrat', sans-serif; text-align: center; font-variant-numeric: tabular-nums; } .ac-camp::placeholder { color: var(--muted); } .ac-camp:focus { outline: 3px solid var(--gold); outline-offset: 0; }
+  .ac-semn { position: absolute; left: 1px; bottom: 1px; width: 54px; height: 72px; border: 0; border-right: 1px solid var(--line); background: none; color: var(--ink); font-size: 1.4rem; cursor: pointer; }
+  .ac-cu-unit > span { position: absolute; right: 18px; top: 28px; font-size: 1.15rem; color: var(--muted); }
+  .ac-stare { display: grid; gap: 4px; justify-items: center; padding: 20px 10px; text-align: center; color: var(--muted); } .ac-stare b { font: 500 1.25rem/1.3 'Montserrat', sans-serif; color: var(--ink); }
+  .ac-atent { color: #9b2c2c; } .ac-stare.ac-atent { padding: 12px 10px; }
+
+  /* Pasul de acum: cardul închis pe care portalul îl folosea deja pentru tura de azi, cu butonul alb. */
+  #acum .ac-card { background: var(--ink); border-color: var(--ink); color: #fff; } #acum .ac-titlu { color: #fff; } #acum .ac-card .ac-et { color: var(--sand); } #acum .ac-card .ac-et.ac-atent { color: var(--gold); } #acum .ac-card .ac-text { color: #ebe9e4; }
+  #acum .ac-btn { background: #fff; color: var(--ink); } #acum .ac-btn:hover { background: var(--sand); } #acum .ac-btn.ac-nu { background: none; color: #fff; } #acum .ac-card :focus-visible { outline-color: var(--gold); }
+
+  .ac-lista { margin: 0 0 16px; background: #fff; border: 1px solid var(--line); } .ac-card .ac-lista { background: var(--bg-soft); }
+  .ac-rand { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 12px 16px; border: 0; background: none; color: var(--ink); font-size: 1.02rem; line-height: 1.35; text-align: left; text-decoration: none; } .ac-rand + .ac-rand { border-top: 1px solid var(--line); }
+  .ac-rand b { flex: 1; min-width: 0; font-weight: 400; overflow-wrap: anywhere; } .ac-rand b small { display: block; font-size: .88rem; color: var(--muted); } .ac-rand span { color: var(--muted); }
+  a.ac-rand::after, button.ac-rand::after { content: '→'; flex: none; color: var(--muted); } a.ac-rand:hover, button.ac-rand:hover { background: var(--bg-soft); } .ac-rand.on { box-shadow: inset 3px 0 0 var(--ink); } .ac-rand.on b { font-weight: 500; }
+  .ac-rand input[type=checkbox], .ac-rand input[type=radio] { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--ink); } .ac-rand .tab-nr { flex: none; }
+
+  /* Foaia de jos: meniul „tot” și formularele scurte. */
+  .ac-voal { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; background: rgba(20, 18, 16, .5); }
+  .ac-foaie { width: min(560px, 100%); max-height: 88vh; max-height: 88dvh; overflow: auto; padding: 18px 18px calc(22px + env(safe-area-inset-bottom)); background: #fff; outline: none; overscroll-behavior: contain; } .ac-foaie .ac-et { margin: 18px 0 8px; }
+  .ac-foaie-cap { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; } .ac-foaie-cap h2 { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
+  .ac-inchide { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+  .ac-foaie label.ac-rand { justify-content: flex-start; cursor: pointer; } .ac-foaie .field { font-size: 16px; }
+  .ac-undo { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 46px; width: max-content; margin: 10px auto 0; padding: 0 4px 0 16px; background: #fff; border: 1px solid var(--ink); color: var(--ink); font-size: .95rem; } .ac-undo button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: inherit; font: 600 .74rem 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
   .ac-iese { animation: ac-iese .2s ease-in forwards; } .ac-intra { animation: ac-intra .26s cubic-bezier(.2, .8, .3, 1); }
-  @keyframes ac-iese { to { opacity: 0; transform: translateX(var(--cd-spre, -40px)) rotate(var(--cd-rot, 0deg)); } } @keyframes ac-intra { from { opacity: 0; transform: translateY(14px) scale(.98); } }
-  .ac-foaie { padding: 16px 18px calc(20px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: var(--bg); outline: none; box-shadow: 0 -8px 40px rgba(0, 0, 0, .18); overscroll-behavior: contain; } .ac-foaie-cap { margin-bottom: 12px; } .ac-foaie-cap h2 { overflow-wrap: anywhere; } .ac-foaie .ac-et { margin: 18px 16px 6px; }
-  .ac-inchide { display: grid; place-items: center; background: var(--greige); }
-  .ac-lista { margin: 0 0 14px; border-radius: 16px; background: var(--alb); overflow: hidden; } .ac-card .ac-lista, .ac-card.ac-lista { background: var(--bg); }
-  .ac-rand { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 50px; padding: 11px 16px; border: 0; background: none; color: var(--ink); font-size: 1.02rem; line-height: 1.35; text-align: left; text-decoration: none; } .ac-rand + .ac-rand::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--line); }
-  .ac-rand b { flex: 1; min-width: 0; font-weight: 500; overflow-wrap: anywhere; } .ac-rand b small { display: block; font-size: .86rem; font-weight: 400; color: var(--muted); } .ac-rand span { color: var(--muted); }
-  a.ac-rand::after, button.ac-rand::after { content: ''; flex: none; width: 8px; height: 8px; border: solid #a1a1a6; border-width: 2px 2px 0 0; transform: rotate(45deg); } a.ac-rand:hover, button.ac-rand:hover { background: rgba(0, 0, 0, .03); } .ac-rand.on b { color: var(--act); font-weight: 650; }
-  .ac-rand input[type=checkbox], .ac-rand input[type=radio] { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--act); }
-  @media (min-width: 700px) { .ac { padding-top: 34px; } .ac-voal { align-items: center !important; padding: 24px; } .ac-foaie { border-radius: 24px; } }
+  @keyframes ac-iese { to { opacity: 0; transform: translateX(var(--cd-spre, -40px)) rotate(var(--cd-rot, 0deg)); } } @keyframes ac-intra { from { opacity: 0; transform: translateY(14px); } }
+  .toate-cauta { position: relative; margin: 0 0 12px; } .toate-cauta #results { position: static; margin-top: 8px; box-shadow: none; max-height: 45vh; } .toate-loc { display: grid; gap: 6px; margin: 0 0 12px; font-size: .88rem; color: var(--muted); }
 
-  /* Pe telefon, mesajul scurt vine sus, ca să nu acopere butonul; „Anulează” rămâne pe ecran și sub un card lung. */
-  @media screen and (max-width: 900px) { body.are-bara-jos:has(#acum) #toast { top: calc(58px + env(safe-area-inset-top)); bottom: auto; }
-    #acUndo { position: sticky; bottom: calc(63px + env(safe-area-inset-bottom)); z-index: 3; } #acUndo .ac-undo { width: max-content; margin: 8px auto 0; padding: 0 4px 0 18px; border-radius: 24px; background: #fff; box-shadow: 0 2px 14px rgba(0, 0, 0, .16); color: var(--ink); } #acUndo .ac-undo button { color: var(--act); text-decoration: none; } }
+  /* Calendarul */
+  .cal-sus { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .cal-sus a { display: grid; place-items: center; width: 44px; height: 44px; text-decoration: none; color: var(--ink); font-size: 1.4rem; } .cal-sus h2 { margin: 0; font-size: 1.1rem; text-align: center; }
+  .cal-zile { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 8px 0 22px; border: 1px solid var(--line); background: #fff; }
+  .cal-zile a { display: grid; justify-items: center; gap: 4px; padding: 10px 0; min-height: 64px; text-decoration: none; color: var(--ink); font-size: .78rem; } .cal-zile a + a { border-left: 1px solid var(--line); } .cal-zile b { font: 500 1.05rem 'Montserrat', sans-serif; }
+  .cal-zile a.azi b { text-decoration: underline; text-underline-offset: 4px; } .cal-zile a.on { background: var(--ink); color: #fff; } .cal-zile i { width: 5px; height: 5px; border-radius: 50%; } .cal-zile a.are i { background: currentColor; } .cal-zile a.are.on i { background: var(--gold); }
+  .cal-grup { margin-bottom: 20px; } .cal-grup .ac-et { margin-bottom: 8px; } .cal-ora { flex: none; min-width: 58px; font-variant-numeric: tabular-nums; }
 
-  /* ----- Coada conducerii ----- */
-  .cd { padding-top: 16px; } .cd .ac-sus { align-items: baseline; margin-bottom: 12px; } .cd .ac-sus h1 { font-size: 1.3rem; font-weight: 700; } .cd .ac-cifre { margin-bottom: 6px; } .cd-sursa { margin: 0 4px 16px; font-size: .86rem; color: var(--muted); text-align: center; }
-  .cd-card { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .cd-card q { user-select: text; -webkit-user-select: text; } .cd-card .ac-titlu { font-size: 1.45rem; margin-bottom: 10px; } .cd-card .ac-lista .ac-rand { min-height: 44px; padding: 8px 14px; } .cd-card.cd-tras { cursor: grabbing; } .cd-card .ac-lista { margin-bottom: 12px; }
-  .cd-card .ac-lista .ac-rand > span:first-child { flex: none; min-width: 66px; } .cd-card .ac-lista .ac-rand > span + b { text-align: right; } .cd-card .ac-rand b small { display: inline; }
-  .cd-card::after { position: absolute; top: 12px; right: 14px; padding: 6px 12px; border-radius: 10px; font-weight: 700; opacity: 0; transition: opacity .12s; } .cd-card.cd-da::after { content: 'Aprobă'; left: 14px; right: auto; top: 12px; background: var(--act); color: #fff; opacity: 1; } .cd-card.cd-aj::after { content: 'Ajustează'; background: var(--greige); color: var(--ink); opacity: 1; }
-  .cd-prop { padding: 12px 14px; border-radius: 14px; background: #faf3e6; } .cd-prop b { display: block; font-size: .86rem; font-weight: 600; color: #6b4a16; }
-  #cdUndo .ac-undo { position: fixed; left: 50%; top: calc(58px + env(safe-area-inset-top)); z-index: 40; transform: translateX(-50%); min-height: 52px; margin: 0; padding: 4px 8px 4px 20px; border-radius: 26px; background: #2c2c2e; color: #fff; font-size: 1rem; white-space: nowrap; box-shadow: 0 8px 30px rgba(0, 0, 0, .25); } #cdUndo .ac-undo button { color: #ffd9a8; text-decoration: none; }
-  @media screen and (max-width: 900px) { .cd-card .ac-doi { position: sticky; bottom: calc(63px + env(safe-area-inset-bottom)); z-index: 2; margin: 0 -8px; padding: 8px; border-radius: 20px; background: rgba(255, 255, 255, .94); } }
-  .cd-alt { background: var(--greige); color: var(--ink); } .cd-alt:hover { background: #dfdfe4; }
-  .cd-verif { margin: 0 0 14px; padding: 10px 14px 10px 32px; border-radius: 14px; background: #fdeceb; color: #8c1d18; } .cd-verif li + li { margin-top: 4px; }
-  .cd-erori { margin: 12px 4px 0; font-size: .9rem; text-align: center; color: var(--rosu); } .cd-jos { margin-top: 24px; } .cd-nu { color: var(--rosu); }
-  .cd-nr { flex: none; min-width: 24px; padding: 2px 8px; border-radius: 12px; background: var(--rosu); color: #fff; font-size: .84rem; font-weight: 600; font-style: normal; text-align: center; }
-  .cd-motive { display: flex; flex-wrap: wrap; gap: 8px; } .cd-motive button { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 22px; background: var(--alb); font-size: .95rem; font-weight: 500; }
+  /* Conducerea: trei cifre și o decizie pe rând */
+  .ac-cifre { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 16px 0; background: var(--ink); color: #fff; }
+  .ac-cifra { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 2px 8px; text-align: center; text-decoration: none; color: #fff; } .ac-cifra + .ac-cifra { border-left: 1px solid #4a4a4a; }
+  .ac-cifra small { font-size: .82rem; color: var(--sand); } .ac-cifra b { font: 500 clamp(1.1rem, 5.2vw, 1.75rem)/1.2 'Montserrat', sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; } .ac-cifra span { font-size: .8rem; line-height: 1.3; color: #cfcdc8; } .ac-cifra.minus b { color: var(--gold); }
+  .cd-sursa { margin: 8px 0 20px; font-size: .88rem; color: var(--muted); text-align: center; }
+  .cd-card { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .cd-card q { user-select: text; -webkit-user-select: text; } .cd-card .ac-titlu { font-size: 1.4rem; } .cd-card .ac-rand { min-height: 44px; padding: 8px 14px; } .cd-card.cd-tras { cursor: grabbing; }
+  .cd-card .ac-rand > span:first-child { flex: none; min-width: 66px; } .cd-card .ac-rand > span + b { text-align: right; } .cd-card .ac-rand b small { display: inline; }
+  .cd-card::after { position: absolute; top: 12px; right: 14px; padding: 8px 12px; font: 600 .76rem 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; opacity: 0; transition: opacity .12s; } .cd-card.cd-da::after { content: 'Aprobă'; left: 14px; right: auto; background: var(--ink); color: #fff; opacity: 1; } .cd-card.cd-aj::after { content: 'Ajustează'; background: var(--greige); color: var(--ink); opacity: 1; }
+  .cd-prop { padding: 12px 14px; background: #fdf8ee; border: 1px solid var(--sand); } .cd-prop b { display: block; margin-bottom: 4px; font: 600 .7rem 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #7a6a45; }
+  #cdUndo .ac-undo { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top)); z-index: 40; transform: translateX(-50%); margin: 0; background: var(--ink); color: #fff; white-space: nowrap; } #cdUndo .ac-undo button { color: var(--gold); }
+  .cd-verif { margin: 0 0 14px; padding: 10px 14px 10px 32px; background: #f6e4e4; color: #8a1f1f; } .cd-verif li + li { margin-top: 4px; }
+  .cd-erori { margin: 12px 0 0; font-size: .92rem; text-align: center; color: #9b2c2c; } .cd-jos { margin-top: 24px; } .cd-nu { color: #9b2c2c; }
+  .cd-nr { flex: none; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; background: #a3262a; color: #fff; font: 600 .8rem/26px 'Montserrat', sans-serif; text-align: center; }
+  .cd-motive { display: flex; flex-wrap: wrap; gap: 8px; } .cd-motive button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--ink); background: #fff; font-size: .95rem; }
   .cd-linie { display: grid; grid-template-columns: minmax(0, 1fr) 88px 44px; gap: 8px; align-items: end; margin-bottom: 10px; } .cd-linie label { display: grid; gap: 5px; font-size: .88rem; color: var(--muted); } .cd-mesaj q { color: var(--muted); }
-  .cd-bife { margin: 0; padding: 0; border: 0; border-radius: 16px; background: var(--alb); } .cd-bife legend { float: left; width: 100%; padding: 12px 16px 4px; font-size: .9rem; font-weight: 600; } .cd-bife .ac-rand { clear: both; }
-  .ac-foaie label.ac-rand { display: flex; justify-content: flex-start; color: var(--ink); font-size: 1rem; cursor: pointer; }
+  .cd-bife { margin: 0; padding: 0; border: 1px solid var(--line); } .cd-bife legend { float: left; width: 100%; padding: 12px 16px 4px; font-weight: 500; } .cd-bife .ac-rand { clear: both; }
 
-  /* ----- Antet, subsol, bara de jos ----- */
-  header.top { background: rgba(251, 251, 253, .86); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px); border-bottom: 1px solid rgba(0, 0, 0, .08); padding-top: env(safe-area-inset-top); }
-  .bar { height: 60px; } .bar .logo { height: 34px; } .bar nav a { display: flex; align-items: center; min-height: 40px; padding: 8px 16px !important; border: 0; border-radius: 20px; font-size: .95rem !important; font-weight: 500; } .bar nav a:hover { background: var(--greige); } .bar nav a.on { background: var(--ink); color: #fff; }
-  #clopotel { min-width: 44px; min-height: 44px; border-radius: 50%; }
-  footer { background: none; color: var(--muted); border-top: 1px solid var(--line); } footer .logo { color: var(--muted); } footer button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--camp); border-radius: 22px; background: none; color: var(--ink); } footer button:hover { border-color: var(--ink); color: var(--ink); }
+  /* Antetul: logo, clopoțel, meniu. Bara de jos rămâne cea închisă, cu trei locuri. */
+  .bar-mult { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); } .bar-mult svg { width: 24px; height: 24px; } .bar-mult .tab-nr { position: absolute; top: 0; right: 0; margin: 0; }
+  .bara-jos { display: none; } .bara-jos svg { width: 22px; height: 22px; } #view:has(.ac) { min-height: calc(100vh - 186px); }
+  @media (max-width: 900px) { header.top .bar { flex-wrap: nowrap; gap: 6px; } .bar .logo { margin-right: auto; } .bar nav { display: none; }
+    .bara-jos { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--ink); padding-bottom: env(safe-area-inset-bottom); }
+    .bara-jos a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 56px; padding: 6px 2px; color: #cfccc6; text-decoration: none; font: 600 .62rem 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    .bara-jos a.on { color: #fff; box-shadow: inset 0 3px 0 var(--gold); } }
+  @media (min-width: 901px) { #baraJosLoc { display: none; } .ac { padding-top: 34px; } .ac-band .ac-salut { font-size: 2.2rem; } .ac-band figure { min-height: 170px; margin-right: 0; } .ac-card { padding: 32px 32px 24px; } .ac-voal { align-items: center; padding: 24px; } }
   @media screen and (max-width: 900px) {
-    .ac-bara { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: rgba(251, 251, 253, .9); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px); border-top: 1px solid rgba(0, 0, 0, .1); }
-    .ac-bara a { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 50px; color: var(--muted); font-size: .74rem; font-weight: 500; text-decoration: none; } .ac-bara svg { width: 26px; height: 26px; } .ac-bara a.on { color: var(--act); font-weight: 600; }
-    #baraJosLoc { position: sticky; bottom: 0; z-index: 30; }
+    /* Pagina umple ecranul, ca bara să stea jos și când e puțin conținut. */
+    body.are-bara-jos #app:not(.hidden) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; } body.are-bara-jos #view { flex: 1 0 auto; width: 100%; } body:has(#view .ac) footer { display: none; }
+    /* Mesajul scurt vine sus, ca să nu acopere butonul; „Anulează” rămâne pe ecran și sub un card lung. */
+    body.are-bara-jos:has(#acum) #toast { top: calc(58px + env(safe-area-inset-top)); bottom: auto; pointer-events: none; } #acUndo { position: sticky; bottom: calc(63px + env(safe-area-inset-bottom)); z-index: 3; }
+    .cd-card .ac-doi { position: sticky; bottom: calc(54px + env(safe-area-inset-bottom)); z-index: 2; margin: 14px -8px 0; padding: 8px; background: #fff; }
   }
-
-  /* ----- Antetele de pagină: fără benzi închise ----- */
-  .band { background: none; padding: 30px 0 6px; } .band h1 { font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 700; line-height: 1.15; letter-spacing: -.02em !important; } .band .sub { color: var(--muted); } .band-photo { border-radius: var(--r); overflow: hidden; }
-  .hero { background: none; color: var(--ink); padding: 44px 0 30px; } .hero h1 { color: var(--ink); font-weight: 700; letter-spacing: -.025em !important; } .hero .eyebrow, .hero p { color: var(--muted); } .hero-collage figure { border-radius: var(--r); }
-  .marquee { display: none; } section.block { padding-top: 22px; } section.block.soft { background: none; } .block-head h2 { font-weight: 700; letter-spacing: -.015em !important; } .section-title, h2.section-title { font-weight: 650; }
-
-  /* ----- Butoane, câmpuri, alegeri ----- */
-  .btn { min-height: 48px; padding: 12px 20px; border-radius: 14px; background: var(--act); font-size: 1rem; font-weight: 600; line-height: 1.2; text-align: center; } .btn:hover { background: var(--act-2); }
-  .btn.ghost { background: var(--greige); color: var(--ink); border: 0; } .btn.ghost:hover { background: #dfdfe4; color: var(--ink); } .btn.danger { background: var(--rosu); } .btn.danger:hover { background: #8c1d18; }
-  .btn.sm { min-height: 40px; padding: 8px 14px; border-radius: 12px; font-size: .92rem; } .btn:disabled, .btn[aria-disabled=true] { background: #d9d9de; color: #636368; }
-  .icon-btn { min-width: 40px; min-height: 40px; border-radius: 12px; }
-  .field, .form-row .field, .form-row select, .tbl select, .bn-echipa select, .bn-echipa .bn-nr { border: 1px solid var(--camp); border-radius: var(--r-mic); background-color: #fff; color: var(--ink); } .field { min-height: 46px; } .field:focus { border-color: var(--act); outline: 3px solid rgba(143, 74, 18, .28); outline-offset: 0; } .field::placeholder { color: var(--muted); }
-  input[type=checkbox], input[type=radio] { accent-color: var(--act); }
-  .form-row > *, .frm-2 > *, .calc-grid > * { min-width: 0; } :is(.form-row, .frm-2, .calc-grid, .frm) :is(.field, select) { min-width: 0; width: 100%; max-width: 100%; } .frm-2 { gap: 12px; } .frm label { gap: 6px; }
-  .filterbar { background: rgba(245, 245, 247, .94); border-bottom-color: transparent; }
-  .filterbar, .meniu-lat { top: 60px; } .meniu-lat a { border-radius: 10px; }
-  .filterbar select, select[data-f] { min-height: 44px; border: 1px solid var(--camp); border-radius: var(--r-mic); background-color: #fff; }
-  ::file-selector-button { min-height: 40px; margin-right: 12px; padding: 8px 16px; border: 0; border-radius: 12px; background: var(--greige); color: var(--ink); font: 600 .92rem var(--font); cursor: pointer; } input[type=file] { max-width: 100%; }
-  .chip, .pl-chip { border-radius: 20px; background: #fff; border-color: transparent; } .chip.on, .pl-chip.on, .jr-filtru a.on { background: var(--ink); color: #fff; border-color: var(--ink); }
-  .pill, .tag, .card .tag { border-radius: 10px; } .pill.v1, .pill.ok { background: var(--ink); color: #fff; } .pill.v2 { background: #d9d9de; border-color: #d9d9de; color: var(--ink); }
-  .seg label, .std-dn label, .pas-da button, .nota-rand button, .jc-scoruri button, .or-zile span, .jr-filtru a, .rez-btn { border-radius: 12px; }
-  .tabs { gap: 6px; border-bottom: 0; margin-bottom: 20px; scrollbar-width: none; } .tabs::-webkit-scrollbar { display: none; } .tabs a, .tabs-om a { display: flex; align-items: center; min-height: 42px; margin: 0; padding: 8px 16px !important; border: 0; border-radius: 21px; font-size: .95rem !important; font-weight: 500; color: var(--ink); } .tabs a:hover { background: var(--greige); } .tabs a.on { background: var(--ink); color: #fff; }
-  #toast { border-radius: 14px; background: #2c2c2e; box-shadow: 0 8px 30px rgba(0, 0, 0, .25); z-index: 99; pointer-events: none; } #toast.err { background: var(--rosu); } .err { color: var(--rosu); }
-
-  /* Textele foarte mici cresc până se citesc fără efort. */
-  .pill, .azi-stare, .pl-sub, .sg, .tb-h, .ag-d em, .ev-zi small, .or-tot, .azi-puncte span, .azi-urm > a, .pl-tbl th, .tbl th, .inel small, .pl-mini small, .pl-chip small, .pl-net small, .meniu-g .eyebrow, .ev-cap, .pt-tabel th { font-size: .8rem !important; } .tb-val, .tb-bara small { font-size: .74rem !important; }
-  .jr-filtru { flex-wrap: wrap; gap: 4px; border: 0; } #view .ac-t tr.azi { display: table-row; } .azi-loc div span { border-radius: 8px; } .push-card, .or-loc, .or-leg a, .or-leg button, .or-leg label { border-radius: 12px; }
-  .jr-filtru a { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px; font-size: .92rem; } .pl-chip { min-height: 40px; } .rez-anul { min-height: 40px; }
-  .noi-val li > span, .noi-val span:first-child { color: #8a5a08; } .insigna:not(.are) .ins-m { color: var(--muted); } #view .pl-mini .sg, #view .sg.ok { color: var(--verde); } #view .ac-t td.gol { color: #707076; }
-
-  /* ----- Carduri ----- */
-  .card, .calc-card, .pan-card, .ag-grup, .om-card, .std-grup, .std-card, .cmd, .liv, .doc, .proc, .task, .course-card, .cat-box, .ed, .multi, .msg, .semn, .jp-card, .jc-card, .qr-card, .qr-box, .bn-randuri, .bn-crit, .file, .q, .loc-card, .notif-lista, .azi-fisa, .azi-loc, .azi-urm, .meniu-lat, .lock-card, .pv, .pt-om, .ev-c, .pm-i, .tura-card, .tb-t, .prow, .role-card, .stat, .kv, .calc-form fieldset, .nota-card, .callout, .secret, .result, .cat-photo, .calc-cta, .tile, .jr-zi, .cat-card, .bn-treapta, .cp-card, .zt, .bn-dovada, .bn-inchide, .prez-3 li, .azi-bine, .rap-inchisa, .calc-avert, .azi-oameni, .insigna, .surse-pm, .pl-gesto, .jp-surse, .push-card, .pl-nota {
-    border-radius: var(--r); }
-  .card, .calc-card, .pan-card, .ag-grup, .om-card, .std-grup, .std-card, .cmd, .liv, .doc, .proc, .course-card, .cat-box, .ed, .multi, .msg, .semn, .jp-card, .jc-card, .qr-card, .bn-randuri, .bn-crit, .file, .q, .azi-fisa, .azi-loc, .azi-urm, .lock-card, .pt-om, .ev-c, .pm-i, .tura-card, .tb-t, .prow, .role-card, .stat, .cp-card, .zt { background-color: #fff; border-color: transparent; box-shadow: var(--umbra); }
-  .band, .hero, .tile, .azi-card, .joc-tablou { transition: none; }
-
-  /* ----- Panourile închise devin albe: tot textul lor trece pe cerneală ----- */
-  #view :is(.joc-tablou, .jp-nivel, .joc-banda, .bn-mag, .bn-cal-nr, .pan-sus > div, .prez-3 li, .azi-card, .calc-cta, .tile.dark, .jt-semn, .result.trecut) { background: #fff; color: var(--ink); border-radius: var(--r); box-shadow: var(--umbra); }
-  #view :is(.joc-tablou, .jp-nivel, .joc-banda, .bn-mag, .bn-cal-nr, .pan-sus > div, .prez-3 li, .azi-card, .calc-cta, .tile.dark, .jt-semn, .result.trecut) :is(h1, h2, h3, b, p, a, span, i, em, li, div, small):not(.btn, .btn *, .pill, .tab-nr) { color: inherit; }
-  #view :is(.joc-tablou, .jp-nivel, .joc-banda, .bn-mag, .bn-cal-nr, .pan-sus > div, .prez-3 li, .azi-card, .calc-cta, .tile.dark) :is(small, .eyebrow, .mic, .azi-stare) { color: var(--muted); }
-  #view :is(.joc-tablou, .jp-nivel, .joc-banda) .inel-fond { stroke: #e3e3e8; } #view :is(.obj-bara, .xp-bara) { background: #e3e3e8; border-radius: 3px; overflow: hidden; }
-  #view :is(.jt-grid > div, .jt-card, .bn-verdict) { background: var(--bg); border-color: transparent; border-radius: 14px; } #view .clasament li.aici { background: var(--sand); border-radius: 10px; } #view .jt-alege .field { background: #fff; color: var(--ink); border-color: var(--camp); }
-  #view .azi-card .btn { background: var(--act); color: #fff; } #view .azi-card .btn.ghost { background: var(--greige); color: var(--ink); border: 0; } #view .azi-card.in { background: #eaf4ec; } #view .pan-sus > div.rosu { background: #fdeceb; color: #8c1d18; } #view .bn-cal-nr.minus b { color: var(--rosu); } #view .bn-cal-nr.plus b { color: var(--verde); }
-  #view .insigna.are .ins-m { background: var(--sand); color: #6b4a16; border-color: var(--gold); box-shadow: none; } #view .role-card .rc { background: var(--greige); color: var(--ink); border-radius: 8px; }
-  .tile { background: #fff; box-shadow: var(--umbra); } .tile:not(.photo):hover { background: #fff; color: var(--ink); } .tile:not(.photo):hover :is(h3, .eyebrow) { color: var(--ink); } .tile.photo { overflow: hidden; }
-  .noi-prez-sus { background: var(--bg); } .noi-prez-sus h1 { color: var(--ink); } .noi-prez-sus :is(.eyebrow, .prez-sub) { color: var(--muted); } .prez-3 li { background: #fff; color: var(--ink); } .prez-3 span { color: var(--muted); }
-  .fel-box { background: #fff; color: var(--ink); border: 0; border-radius: 24px; } .fel-box h2 { color: var(--ink); } .fel-box p { color: var(--muted); } .fel-box .btn { background: var(--act); color: #fff; }
-  .xp-pop { background: #fff; color: var(--ink); border-radius: 14px; } .xp-pop * { color: inherit; } .xp-zbor { background: var(--sand); color: #6b4a16; border-radius: 8px; }
-
-  /* ----- Tabele ----- */
-  .tbl th, .matrix thead th { font-size: .84rem; font-weight: 600; } .or-tab thead th { background: #e6e6eb; color: var(--ink); } .or-tab thead th.azi { background: var(--sand); }
-  .pl-tbl tr.h td { background: var(--greige) !important; font-size: .84rem; }
-
-  /* ----- Primul ecran ----- */
-  #lock { background: var(--bg); } .lock-photo { background: #e6e2da; }
-  .lock-card { box-shadow: var(--umbra); }
-
-  @media screen and (max-width: 900px) { body:has(#view > .ac) footer { display: none; } }
-  @media screen and (max-width: 700px) {
-    html { font-size: 16px; } .field, input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px !important; }
-    .btn { min-height: 48px; padding: 12px 18px; font-size: 1rem; } .btn.sm { min-height: 44px; padding: 9px 14px; font-size: .92rem; }
-    .band { padding: 16px 0 4px; } .band h1 { font-size: 1.6rem; } .eyebrow, .band .eyebrow { font-size: .82rem; } .section-title { font-size: 1.2rem; }
-  }
-  @media (prefers-reduced-motion: reduce) { .ac-iese, .ac-intra { animation: none; } .ac-btn, .ac-prog i, .cd-card::after { transition: none; } .ac-btn:active { transform: none; } }
-  .ev-form { display: grid; gap: 14px; border-top: 0; } .ev-rand > label { min-width: 0; } .ev-rand .field { min-width: 0; width: 100%; }
-  @media screen and (max-width: 860px) { #view .pl-mini { bottom: 0; border-radius: 16px; background: #fff; color: var(--ink); box-shadow: 0 2px 20px rgba(0, 0, 0, .16); } #view .pl-mini :is(small, span:last-child) { color: var(--muted); } body.are-bara-jos #view .pl-mini { bottom: calc(71px + env(safe-area-inset-bottom)); } }
-  @media print { body { background: #fff; } .card, .calc-card, .qr-card, .pan-card, .tb-t { box-shadow: none !important; } #cdUndo, .ac-bara, .ac-voal { display: none !important; } }
+  /* Pe ecrane joase nimic nu se lipește peste card: butonul și titlul rămân libere. */
+  @media screen and (max-width: 900px) and (max-height: 640px) { #acUndo, .cd-card .ac-doi { position: static; } .cd-card .ac-doi { margin: 14px 0 0; padding: 0; } }
+  @media (max-width: 900px) { html:has(.bara-jos) { scroll-padding-bottom: 140px; } }
+  .bara-jos a:focus-visible { outline-color: var(--gold); outline-offset: -5px; } #toateLoc { min-height: 46px; }
+  @media (max-width: 380px) { .ac-card { padding: 20px 16px 14px; } .ac-btn { letter-spacing: .1em; } }
+  @media (prefers-reduced-motion: reduce) { .ac-iese, .ac-intra { animation: none; } .ac-btn, .ac-prog i, .cd-card::after { transition: none; } }
+  @media print { #cdUndo, .ac-voal { display: none !important; } }
 
 </style>
 </head>
@@ -1581,14 +1511,13 @@
   <header class="top">
     <div class="wrap bar">
       <a class="logo" href="#/" aria-label="Acasă"><svg xmlns="http://www.w3.org/2000/svg" viewBox="28 30 312 94" fill="currentColor" role="img" aria-label="Madame Magnifique"><path transform="matrix(1,0,0,-1,0,154.4655)" d="M334.1738 115.8684V120.0776H306.2849 302.118V115.8684 91.9491 87.7136 72.9006 69.9123 68.6914H334.1738V72.9006H306.2849V87.7136H329.7654V91.9491H306.2849V115.8684Z" /><path transform="matrix(1,0,0,-1,0,154.4655)" d="M247.6293 113.7572C247.6514 99.3379 247.6485 83.1538 247.6474 68.6582H251.8628V106.7295C251.9144 106.7426 251.9649 106.7539 252.0164 106.7658 257.1585 94.6154 262.3005 82.4624 267.5083 70.1538 272.7142 82.8638 277.852 95.4065 282.99 107.9484 283.0467 107.9331 283.1031 107.9201 283.1579 107.9048V107.1184C283.1579 94.9113 283.1579 80.9527 283.1587 68.6582H287.3225V120.1365H283.1803C282.0977 117.4119 267.9803 82.3915 267.5103 81.2333 266.9292 82.5616 252.7228 115.2853 250.6258 120.1365H244.8351C245.289 119.3219 246.549 116.6658 247.1927 115.3885 247.5746 114.6297 247.6281 114.3043 247.6293 113.7572" /><path transform="matrix(1,0,0,-1,0,154.4655)" d="M202.9436 85.5882C206.1524 93.7074 209.3865 101.8925 212.5327 109.8544 212.5942 109.8502 212.6537 109.8451 212.7155 109.84 216.0326 101.7814 219.3494 93.7239 222.6994 85.5882ZM230.0063 68.6582H235.0766C227.7264 85.9459 219.9657 104.2058 212.6186 121.4844 205.4823 104.1231 198.006 85.9742 190.887 68.6582H195.8624C197.0456 71.5073 201.0974 81.2163 201.0974 81.2163 208.3751 81.1998 217.3238 81.201 224.6077 81.2163 224.6077 81.2163 229.119 70.7553 230.0063 68.6582" /><path transform="matrix(1,0,0,-1,0,154.4655)" d="M37.1245 113.7572C37.1469 99.3379 37.1438 83.1538 37.1438 68.6582H41.3589V106.7295C41.4096 106.7426 41.4612 106.7539 41.5128 106.7658 46.6546 94.6154 51.7958 82.4624 57.0033 70.1538 62.2091 82.8638 67.3472 95.4065 72.485 107.9484 72.5417 107.9331 72.5984 107.9201 72.654 107.9048V107.1184 68.6582H76.8189V120.1365H72.6761C71.5938 117.4119 57.4764 82.3915 57.0064 81.2333 56.4253 82.5616 42.2181 115.2853 40.1219 120.1365H34.3301C34.7848 119.3219 36.0451 116.6658 36.688 115.3885 37.0709 114.6297 37.1234 114.3043 37.1245 113.7572" /><path transform="matrix(1,0,0,-1,0,154.4655)" d="M100.9585 85.5882C104.1664 93.7074 107.4002 101.8925 110.5464 109.8544 110.6082 109.8502 110.6685 109.8451 110.73 109.84 114.0471 101.7814 117.3628 93.7239 120.7134 85.5882ZM128.0203 68.6582H133.0906C125.7401 85.9459 117.9794 104.2058 110.6323 121.4844 103.4963 104.1231 96.0197 85.9742 88.9007 68.6582H93.8761C95.0596 71.5073 99.1114 81.2163 99.1114 81.2163 106.3885 81.1998 115.3386 81.201 122.6211 81.2163 122.6211 81.2163 127.1327 70.7553 128.0203 68.6582" /><path transform="matrix(1,0,0,-1,0,154.4655)" d="M176.9627 83.8582C172.823 77.1242 166.8747 73.1849 158.7838 72.9595 156.5974 72.8977 154.4094 72.919 152.2216 72.9221V72.9201H149.3768V92.4888 115.8534H149.7042C149.7073 115.8534 149.7101 115.8554 149.7132 115.8554 153.0289 115.8403 156.35 115.9191 159.6609 115.7837 165.2142 115.5543 169.7732 113.1449 173.6813 109.2591 181.0174 101.9633 181.2577 90.8476 176.9627 83.8582ZM183.6207 100.0483C182.7102 104.7747 180.3229 108.7415 176.989 112.1868 172.0806 117.2611 166.155 120.0101 159.0616 120.0909 154.6036 120.1394 150.1458 120.1102 145.688 120.113H145.6849 145.1906V120.0657 119.0358 117.9473 71.4569 68.6906C145.4261 68.6767 145.622 68.6531 145.8193 68.6531 150.0083 68.6511 154.1996 68.5936 158.3864 68.6786 160.2794 68.7178 162.1925 68.91 164.0509 69.2668 168.3238 70.0852 172.0641 72.057 175.3021 74.9503 182.8797 81.7206 185.5256 90.1551 183.6207 100.0483" /><path transform="matrix(1,0,0,-1,0,154.4655)" d="M110.8899 34.0543H108.8711V46.3504L103.3832 38.895H102.6848L97.1711 46.3759V34.0543H95.1517V51.4239H95.8765L103.0215 41.5358 110.1657 51.4239H110.8899Z" /><path transform="matrix(1,0,0,-1,0,154.4655)" d="M121.2194 39.3355H128.0531L124.6615 47.6963ZM132.4534 34.054H130.2795L128.8043 37.5231H120.4685L119.0183 34.054H116.8696L124.2998 51.4244H125.0246Z" /><path transform="matrix(1,0,0,-1,0,154.4655)" d="M145.7342 51.4244C147.2003 51.4244 148.5252 51.1129 149.7078 50.4924 150.8893 49.8708 151.8775 49.017 152.6709 47.9296L151.17 46.7391C150.5313 47.6184 149.7583 48.3094 148.8526 48.8098 147.9464 49.3104 146.9072 49.5607 145.7342 49.5607 144.7495 49.5607 143.839 49.3829 143.0022 49.03 142.1654 48.6754 141.45 48.1884 140.8538 47.5679 140.2586 46.9454 139.7925 46.2127 139.4561 45.3665 139.1193 44.5218 138.9518 43.6071 138.9518 42.6229 138.9518 41.6222 139.1233 40.6945 139.4691 39.8404 139.8146 38.9857 140.2877 38.2436 140.8929 37.6143 141.4973 36.9833 142.221 36.4884 143.0671 36.1256 143.9127 35.7627 144.8354 35.5816 145.838 35.5816 147.1314 35.5816 148.2613 35.8656 149.2288 36.4357 150.1948 37.0046 150.9537 37.7382 151.5067 38.6371V40.9399H145.7079V42.7521H153.5261V38.1963C153.163 37.5403 152.7092 36.9411 152.1666 36.3974 151.6229 35.8537 151.0143 35.3877 150.3414 34.9997 149.6696 34.6105 148.9439 34.3083 148.1666 34.094 147.3905 33.8777 146.579 33.7697 145.7342 33.7697 144.4921 33.7697 143.3256 33.9993 142.2391 34.456 141.152 34.9129 140.2109 35.5334 139.4175 36.3195 138.6232 37.1049 137.9976 38.0364 137.541 39.1147 137.0832 40.1944 136.8544 41.3546 136.8544 42.5976 136.8544 43.8398 137.0832 45.0009 137.541 46.0791 137.9976 47.1566 138.6283 48.0932 139.4308 48.8877 140.2333 49.6809 141.173 50.3025 142.2522 50.7512 143.3296 51.1999 144.4921 51.4244 145.7342 51.4244" /><path transform="matrix(1,0,0,-1,0,154.4655)" d="M171.7495 38.2476V51.1401H173.7689V33.7697H173.018L162.1457 46.8947V34.0549H160.1263V51.4244H160.8511Z" /><path transform="matrix(1,0,0,-1,0,154.4655)" d="M183.3199 34.054H181.3011V51.1393H183.3199Z" /><path transform="matrix(1,0,0,-1,0,154.4655)" d="M201.5453 49.3279H192.8733V43.4511H200.0699V41.6129H192.8733V34.0546H190.8539V51.1401H201.5453Z" /><path transform="matrix(1,0,0,-1,0,154.4655)" d="M209.285 34.054H207.2659V51.1393H209.285Z" /><path transform="matrix(1,0,0,-1,0,154.4655)" d="M224.5567 49.5609C223.5906 49.5609 222.6932 49.3832 221.8654 49.0303 221.0366 48.6757 220.3203 48.1887 219.7168 47.5671 219.1116 46.9457 218.6413 46.2129 218.3051 45.3668 217.9684 44.5221 217.8006 43.6065 217.8006 42.6231 217.8006 41.6225 217.9726 40.6947 218.3179 39.8407 218.6637 38.986 219.1377 38.2482 219.742 37.6265 220.3466 37.0049 221.0618 36.5179 221.8907 36.1641 222.7195 35.8106 223.6158 35.6335 224.583 35.6335 225.5494 35.6335 226.4426 35.8106 227.262 36.1641 228.0815 36.5179 228.7933 37.0049 229.3974 37.6265 230.002 38.2482 230.4729 38.986 230.8096 39.8407 231.1458 40.6947 231.3136 41.6134 231.3136 42.5971 231.3136 43.5813 231.1458 44.4997 230.8096 45.3538 230.4729 46.209 230.002 46.9457 229.3974 47.5671 228.7933 48.1887 228.0815 48.6757 227.262 49.0303 226.4426 49.3832 225.5409 49.5609 224.5567 49.5609ZM224.5567 51.4247C225.7826 51.4247 226.9307 51.2005 227.9999 50.7515 229.07 50.3016 230.0071 49.6811 230.8096 48.888 231.6107 48.0934 232.2456 47.1569 232.7114 46.0794 233.1771 45.0003 233.4107 43.8401 233.4107 42.5971 233.4107 41.0272 233.0612 39.6113 232.3627 38.3511 231.6623 37.0919 230.7263 36.0652 229.5533 35.2709 230.7436 33.7014 232.0988 32.5191 233.6179 31.7254 235.1358 30.9311 236.8964 30.534 238.8977 30.534 239.2775 30.534 239.6786 30.5473 240.1021 30.5725 240.5245 30.5989 240.9602 30.6292 241.41 30.6635V29.0585C240.9775 28.9726 240.5336 28.9069 240.0758 28.8643 239.618 28.8221 239.1401 28.7997 238.6397 28.7997 236.378 28.7997 234.3506 29.2788 232.5557 30.2357 230.7609 31.1941 229.2086 32.5786 227.897 34.3905 227.3783 34.2014 226.8439 34.05 226.292 33.9381 225.7393 33.8264 225.161 33.77 224.5567 33.77 223.3148 33.77 222.1586 33.9996 221.0882 34.4563 220.0178 34.9132 219.0821 35.5337 218.2796 36.3189 217.4771 37.1052 216.8467 38.037 216.3898 39.115 215.9331 40.1933 215.7035 41.3549 215.7035 42.5971 215.7035 43.8401 215.9331 45.0003 216.3898 46.0794 216.8467 47.1569 217.4771 48.0934 218.2796 48.888 219.0821 49.6811 220.0232 50.3016 221.1015 50.7515 222.179 51.2005 223.3318 51.4247 224.5567 51.4247" /><path transform="matrix(1,0,0,-1,0,154.4655)" d="M253.2132 40.8365C253.2132 39.6975 253.0406 38.6881 252.6951 37.8088 252.3504 36.9283 251.8764 36.1896 251.2718 35.5944 250.6666 35.0002 249.9511 34.5464 249.1234 34.2363 248.2948 33.9248 247.3974 33.7703 246.4311 33.7703 245.4466 33.7703 244.5412 33.9248 243.7135 34.2363 242.8838 34.5464 242.1683 35.0002 241.5648 35.5944 240.9596 36.1896 240.4899 36.9283 240.1532 37.8088 239.8167 38.6881 239.6486 39.6975 239.6486 40.8365V51.1398H241.668V40.7072C241.668 39.8452 241.7924 39.0932 242.043 38.4554 242.2925 37.8167 242.6292 37.2903 243.0527 36.8756 243.4751 36.4626 243.9754 36.1514 244.5542 35.9442 245.1325 35.7369 245.7581 35.6338 246.4311 35.6338 247.087 35.6338 247.7035 35.7369 248.2818 35.9442 248.8598 36.1514 249.3641 36.4626 249.7966 36.8756 250.2281 37.2903 250.5685 37.8167 250.8194 38.4554 251.0688 39.0932 251.1944 39.8452 251.1944 40.7072V51.1398H253.2132Z" /><path transform="matrix(1,0,0,-1,0,154.4655)" d="M271.5151 49.3279H262.5843V44.098H269.418V42.2861H262.5843V35.8665H271.8266V34.0546H260.5652V51.1401H271.5151Z" /></svg></a>
-      <b class="bar-titlu" id="barTitlu"></b>
       <nav id="nav" aria-label="Meniu principal">
         <a href="#/acum" data-nav="acum">Acum</a>
         <a href="#/calendar" data-nav="calendar">Calendar</a>
         <a href="#/cursuri" data-nav="cursuri">Academia</a>
       </nav>
       <button type="button" id="clopotel" hidden aria-label="Notificări"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i></i></button>
-      <button type="button" class="ac-mai" id="maiMult" aria-label="Tot meniul" aria-haspopup="dialog" onclick="deschideToate()"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><i class="tab-nr" data-de-confirmat hidden></i></button>
+      <button type="button" class="bar-mult" id="maiMult" aria-label="Tot meniul" aria-haspopup="dialog" onclick="deschideToate()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><i class="tab-nr" data-de-confirmat hidden></i></button>
     </div>
   </header>
   <main id="view"></main>
@@ -1892,7 +1821,6 @@ function route() {
   const cuBara = ME && !doarBrutar();
   $('#baraJosLoc').innerHTML = cuBara ? baraJos(nav) : '';   // după subsol, ca să rămână jos pe toată pagina
   document.body.classList.toggle('are-bara-jos', !!cuBara);
-  $('#barTitlu').textContent = titluPagina(a, b, params);
   document.body.classList.toggle('simplu', eAzi() || eSimpluLog());
   puneDeConfirmat(DE_CONFIRMAT);
   const sus = ['tura', 'echipa', 'proceduri', 'ghid', 'tablou'].includes(nav) ? (nav === 'tablou' ? '' : 'home') : nav;
@@ -1997,16 +1925,7 @@ const PICTO = {
 const picto = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PICTO[k]}</svg>`;
 function baraJos(nav) {
   const b = [['Acum', '#/acum', 'acum'], ['Calendar', '#/calendar', 'calendar'], ...(poateAcademia() ? [['Academia', '#/cursuri', 'cursuri']] : [])];
-  return `<nav class="ac-bara" aria-label="Meniu principal">${b.map(([et, h, k]) => `<a href="${h}" class="${nav === k ? 'on' : ''}" ${nav === k ? 'aria-current="page"' : ''}>${picto(k)}<span>${esc(et)}</span></a>`).join('')}</nav>`;
-}
-// Titlul din antetul de pe telefon: numele paginii, ca în meniu.
-function titluPagina(a, b, params) {
-  const T = { acum: 'Acum', calendar: 'Calendar', cursuri: 'Academia', c: 'Academia', brutar: 'Academia', jurnal: 'Academia', roluri: 'Roluri', r: 'Roluri', proceduri: 'Proceduri', pr: 'Procedură', d: 'Procedură', p: 'Proces', ghid: 'Ghid', pl: 'P&L', admin: 'Admin',
-    tura: 'Tura', fisa: 'Fișa', pontaj: 'Pontaj', tablou: params.cifre ? 'Cifre' : 'Tabloul de bord' };
-  if (T[a]) return T[a];
-  if (a === 's' && SP[b]) return numeLoc(b);
-  const x = ME && !doarBrutar() && MENIU_PAGINI.has(a) && meniuLegaturi(a, params).G.flatMap(g => g[1]).find(l => l[2]);
-  return x ? x[0] : doarBrutar() ? 'Academia' : 'Magazine';
+  return `<nav class="bara-jos" aria-label="Meniu principal">${b.map(([et, h, k]) => `<a href="${h}" class="${nav === k ? 'on' : ''}" ${nav === k ? 'aria-current="page"' : ''}>${picto(k)}<span>${esc(et)}</span></a>`).join('')}</nav>`;
 }
 // Tot ce nu e în cele trei locuri: o foaie de jos cu meniul întreg.
 function deschideToate() {
@@ -9161,7 +9080,95 @@ function viewAcum(params) {
   if (!AC || AC.om !== SB_USER_ID || AC.zi !== ziLocala()) { AC = acNou(); AC.amanari = acCitesteAmanari(); }
   AC.html = ''; AC.tine = null; AC.ocupat = false;
   setTimeout(() => { if (AC && AC.s) acDeseneaza(); incarcaAcum(); }, 0);
-  return `<section class="ac" id="acum"><div id="acProg"></div><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><div id="acUndo"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section>`;
+  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p>`, FOTO[locCurenta()] || 'paine-cos')}<section class="ac"><div id="acProg"></div><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><div id="acUndo"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
+}
+// Banda de sus, ca pe celelalte pagini: data, salutul și poza locației (cele din assets/img).
+const numeScurt = () => `Bună, ${(ME.full_name || '').split(' ')[0]}`;
+const acBanda = (titlu, sub, foto, et = 'p') => `<section class="band ac-band ${foto ? '' : 'fara'}"><div class="wrap"><div><span class="eyebrow">${esc(ziUman(ziLocala()))}</span><${et} class="ac-salut">${esc(titlu)}</${et}>${sub}</div>${foto ? `<figure><img src="${IMG(foto)}" alt=""></figure>` : ''}</div></section>`;
+// Locația turei de azi: numele și poza ei.
+function acLocul() {
+  const T = acTura(acCtx(AC.s)), t = T.tura || T.reluata, loc = AC.s.loc || (t ? t.space_id : ''), img = document.querySelector('#acum .ac-band img'); $('#acLoc').textContent = loc ? numeLoc(loc) : '';
+  if (img && loc && FOTO[loc] && img.getAttribute('src') !== IMG(FOTO[loc])) img.src = IMG(FOTO[loc]);
+}
+
+// ----- Procedura pasului și sfatul zilei -----
+// Totul vine din procedurile, sarcinile și rolurile existente; aici nu se scrie niciun conținut nou.
+const AC_CUVINTE = 70;                                                      // cam 30 de secunde de citit
+function acExtras(doc) {
+  const sec = []; for (const r of String(doc.body || '').split('\n')) { const x = r.trim(); if (x.startsWith('## ')) sec.push({ t: x.slice(3), l: [] }); else if (sec.length) sec[sec.length - 1].l.push(x); }
+  const gol = x => /_{3,}|☐/.test(x), nr = /^\d{1,2}\.\s+/, liniuta = /^[-•]\s+/;
+  // Lista unei secțiuni, cu tot ce ține de fiecare pas. Se oprește la primul rând de completat sau când începe altă listă: un pas nu dispare din mijloc.
+  const lista = (s, re) => {
+    const o = []; let lipit = false, rest = false;
+    for (const x of s.l) {
+      if (!x) { lipit = false; continue; }
+      if (re.test(x)) { if (gol(x) || (re === nr && o.length && /^1\./.test(x))) { rest = true; break; } o.push({ t: x.replace(re, ''), sub: [] }); lipit = true; }
+      else if (!o.length) continue;
+      else if (x.startsWith('|') || x.startsWith('>') || !(lipit || liniuta.test(x))) { rest = true; break; }
+      else if (gol(x)) { o.pop(); rest = true; break; }
+      else if (liniuta.test(x)) o[o.length - 1].sub.push(x.replace(liniuta, ''));
+      else if (o[o.length - 1].sub.length) o[o.length - 1].sub.push(x); else o[o.length - 1].t += ' ' + x;
+    }
+    return { rest, toate: o.map(p => p.sub.length ? p.t.replace(/[.:;]$/, '') + ': ' + p.sub.join('; ') : p.t) };
+  };
+  for (const re of [/^PAS CU PAS/i, /^PE SCURT/i, /^CUM /i, /REGUL|^CE VERIFICI|^TASK-URILE TALE/i, /^SCOPUL/i]) for (const s of sec.filter(x => re.test(x.t))) {
+    const pasi = s.l.some(x => nr.test(x)), scop = /^SCOPUL/i.test(s.t); if (/^CUM /i.test(s.t) && !pasi) continue;
+    const L = scop ? { rest: false, toate: s.l.some(gol) ? [] : s.l.filter(x => x && !/^[|>]/.test(x)).join(' ').split(/(?<=[.!?])\s+/).filter(Boolean) } : lista(s, pasi ? nr : liniuta), linii = []; let n = 0;
+    for (const x of L.toate) { const k = x.split(/\s+/).length; if (linii.length && n + k > AC_CUVINTE) break; linii.push(x); n += k; }   // numai pași întregi
+    if (linii.length) return { linii, lista: scop ? '' : pasi ? 'ol' : 'ul', rest: L.rest || linii.length < L.toate.length };
+  }
+  return null;
+}
+const acText = d => { const e = acExtras(d); return e && (e.lista ? `<${e.lista}>${e.linii.map(x => `<li>${esc(x)}</li>`).join('')}</${e.lista}>` : `<p>${esc(e.linii.join(' '))}</p>`) + `<small>${e.rest ? 'Începutul procedurii' : 'Procedura'} ${esc(d.procedure_code || '')} · ${esc(d.title)}</small>`; };
+// Procedura legată de sarcina de pe card, prin codul pus deja la sarcină.
+function acProcedura(p) {
+  if (!/^taskuri/.test(p.cheie || '')) return '';
+  const rol = p.cheie.split(':')[1], aj = (SP[AC.s.loc] || {}).ajustari || {}, R = [rol, ...(ME.roluri || [])];
+  const T = D.taskuri.map(t => ({ ...t, ...Object.fromEntries(Object.entries(aj[t.id] || {}).filter(([, v]) => v)) })).filter(t => t.rol === rol && t.t === p.titlu && /^Zilnic/i.test(t.cand || ''));
+  const pr = [...new Set((p.ora && T.some(t => t.cand.includes(p.ora)) ? T.filter(t => t.cand.includes(p.ora)) : T).map(t => t.proc))];
+  if (pr.length !== 1 || !pr[0]) return '';                                  // două sarcini cu același text și proceduri diferite: mai bine nimic decât procedura greșită
+  const L = D.docs.filter(d => d.procedure_code === pr[0] && (!d.space_id || d.space_id === AC.s.loc) && (!d.role_code || R.includes(d.role_code)));
+  const d = L.find(x => x.role_code === rol && x.space_id) || L.find(x => x.role_code === rol) || L[0], h = d && acText(d);
+  return h ? `<section class="ac-proc" aria-label="Cum se face"><b>Cum se face</b>${h}</section>` : '';
+}
+// Un sfat pe zi, pe rând, din procedurile rolurilor omului. Fără proceduri pe rol: responsabilitatea rolului, din aceeași bază.
+function acSfat() {
+  const R = ME.roluri || [ME.role_code], loc = AC.s.loc || ((AC.s.t.ture || []).find(t => t.day === AC.s.azi) || {}).space_id, zi = Math.round(Date.parse(AC.s.azi + 'T00:00:00Z') / 864e5);
+  const L = D.docs.filter(d => d.procedure_code && R.includes(d.role_code) && (!d.space_id || d.space_id === loc) && acExtras(d)).sort((a, b) => a.procedure_code.localeCompare(b.procedure_code, 'ro', { numeric: true }) || a.id - b.id);
+  if (L.length) return `<section class="ac-proc" aria-label="Sfatul zilei"><b>Sfatul zilei · 30 de secunde</b>${acText(L[zi % L.length])}</section>`;
+  const r = D.roluri.find(x => x.cod === ME.role_code);
+  return r && r.raspunde ? `<section class="ac-proc" aria-label="Rolul tău"><b>Rolul tău</b><p>${esc(r.raspunde)}</p><small>${esc(r.nume)}</small></section>` : '';
+}
+
+// ----- La prima intrare: aplicația pe ecranul telefonului, apoi notificările -----
+let AC_INSTALEAZA = null;                                                   // fereastra de instalare oferită de Chrome
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); AC_INSTALEAZA = e; if (AC && AC.s) acDeseneaza(); });
+window.addEventListener('appinstalled', () => { AC_INSTALEAZA = null; acTelScrie({ gata: true }); if (AC && AC.s) acDeseneaza(); });
+const acTel = () => { try { return JSON.parse(localStorage.getItem('mm-telefon') || '{}'); } catch (e) { return {}; } };
+const acTelScrie = x => { try { localStorage.setItem('mm-telefon', JSON.stringify({ ...acTel(), ...x })); } catch (e) {} AC_TEL_AMANAT = AC_TEL_AMANAT || !!x.zi; };
+let AC_TEL_AMANAT = false;                                                  // dacă telefonul nu lasă pagina să țină minte
+// Ce mai are de pus la punct telefonul. Cel mult o dată pe zi și de trei ori în total: nu stă în calea turei.
+function acTelefon() {
+  const t = acTel(); if (AC_TEL_AMANAT || t.zi === ziLocala() || !(eIOS() || /android/i.test(navigator.userAgent))) return '';
+  const instalata = eInstalata() || t.gata;
+  if (!instalata && (t.ori || 0) < 3) return pushInApp() ? 'browser' : eIOS() ? 'ios' : AC_INSTALEAZA ? 'android' : 'android-meniu';
+  return pushSuport() && Notification.permission === 'default' && (!eIOS() || eInstalata()) && (t.push || 0) < 3 ? 'push' : '';
+}
+function acTelefonCard(ce) {
+  const pasi = l => `<ol class="ac-pasi">${l.map(x => `<li>${x}</li>`).join('')}</ol>`, [titlu, corp, buton] = {
+    browser: ['Deschide pagina în browser', pasi(['Apasă cele trei puncte din colț.', eIOS() ? 'Alege „Deschide în Safari”.' : 'Alege „Deschide în Chrome”.']), ''],
+    ios: ['Adaugă pe ecranul principal', pasi(['Deschide pagina în Safari și apasă <b>Share</b>, pătratul cu săgeată.', 'Alege <b>„Adaugă la ecranul principal”</b> (Add to Home Screen).', 'De acum intră din iconița <b>Madame</b> de pe ecran.']), ''],
+    android: ['Adaugă pe ecranul principal', '<p class="ac-text">Intri dintr-o atingere, ca în orice aplicație.</p>', 'Adaugă acum'],
+    'android-meniu': ['Adaugă pe ecranul principal', pasi(['Apasă cele trei puncte din colțul Chrome.', 'Alege <b>„Adaugă pe ecranul principal”</b> sau „Instalează aplicația”.', 'De acum intră din iconița <b>Madame</b> de pe ecran.']), ''],
+    push: ['Pornește notificările', '<p class="ac-text">Afli pe telefon când începe tura, ce pas urmează și ce s-a schimbat.</p>', 'Pornește notificările'] }[ce];
+  return `<article class="ac-card" data-telefon="${ce}"><span class="ac-et">Telefonul tău</span><h1 class="ac-titlu" tabindex="-1">${titlu}</h1>${corp}${buton ? `<button class="ac-btn" type="button" data-ac="telefon">${buton}</button>${acPeste('telefon-nu', 'Mai târziu')}` : '<button class="ac-btn" type="button" data-ac="telefon-nu">Am înțeles</button>'}</article>`;
+}
+async function acTelefonApasa(ce) {
+  const care = acTelefon(), t = acTel();
+  if (ce === 'telefon' && care === 'android') { const e = AC_INSTALEAZA; try { await e.prompt(); const r = await e.userChoice; AC_INSTALEAZA = null; if (r.outcome === 'accepted') { acTelScrie({ gata: true }); return acDeseneaza(true); } } catch (x) { AC_INSTALEAZA = null; console.warn('instalare:', x); } }
+  if (ce === 'telefon' && care === 'push') await activeazaPush();
+  if (ce === 'telefon-nu' || care !== 'push' || Notification.permission === 'default') acTelScrie(care === 'push' ? { zi: ziLocala(), push: (t.push || 0) + 1 } : { zi: ziLocala(), ori: (t.ori || 0) + 1 });
+  acDeseneaza(true);
 }
 
 // ----- Datele -----
@@ -9245,11 +9252,11 @@ function acCalculeaza() {
 }
 function acDeseneaza(mutat) {
   const box = document.getElementById('acCorp'); if (!box || !AC.s || (AC.ocupat && !mutat) || (!mutat && acScrie())) return;
-  const r = AC.r = acCalculeaza(), html = r.curent ? acCard(r) : acLiniste(r), nou = html !== AC.html, alt = (r.curent ? r.curent.id : r.stare) !== AC.pas;
+  const r = AC.r = acCalculeaza(), tel = !r.curent || (r.curent.id === 'intrare' && !r.curent.intarziat) ? acTelefon() : '', pasul = tel ? 'telefon-' + tel : r.curent ? r.curent.id : r.stare, html = tel ? acTelefonCard(tel) : r.curent ? acCard(r) : acLiniste(r), nou = html !== AC.html, alt = pasul !== AC.pas;
   AC.tine = r.curent ? r.curent.id : null;
-  $('#acProg').innerHTML = acProgres(r); acStareNet();
+  $('#acProg').innerHTML = tel ? '' : acProgres(r); acStareNet(); acLocul();
   if (!nou) return;
-  AC.html = html; AC.pas = r.curent ? r.curent.id : r.stare;
+  AC.html = html; AC.pas = pasul;
   const pune = () => {
     if (!document.getElementById('acCorp') || AC.html !== html) return;
     box.innerHTML = html; if (alt) AC.pus = Date.now();
@@ -9261,15 +9268,12 @@ function acDeseneaza(mutat) {
   else pune();
 }
 function acProgres(r) {
-  const g = r.general, p = g.total ? Math.round(g.gata / g.total * 100) : 0, loc = AC.s.loc;
+  const g = r.general, p = g.total ? Math.round(g.gata / g.total * 100) : 0;
   const text = !r.curent ? '' : r.total > 1 ? `${r.etapa} · Pasul ${r.pas} din ${r.total}` : r.curent.id === 'intrare' ? 'Primul pas' : r.curent.id === 'iesire' ? 'Ultimul pas' : r.etapa;
   return `${g.total > 1 ? `<div class="ac-prog" role="progressbar" aria-label="Pașii de azi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><i style="width:${p}%"></i></div>` : ''}
-    <p class="ac-prog-t">${esc([text, loc ? numeLoc(loc) : ''].filter(Boolean).join(' · '))}</p><p class="ac-stare ac-atent" id="acNet" hidden></p>`;
+    <p class="ac-prog-t">${esc(text)}</p><p class="ac-stare ac-atent" id="acNet" hidden></p>`;
 }
 function acStareNet() { const n = document.getElementById('acNet'); if (n) { n.hidden = navigator.onLine; n.textContent = navigator.onLine ? '' : 'Fără internet. Pasul se salvează abia după ce revine.'; } }
-const acTemperatura = p => /temperatur/i.test(p.titlu) || p.u === '°C';
-const acReceptie = p => /recep[țtţ]i/i.test(p.titlu) || /(prime|verific|sose).{0,40}marf/i.test(p.titlu);
-const acButon = p => p.tip === 'valoare' ? (acTemperatura(p) ? 'Confirmă temperatura' : 'Notează') : acReceptie(p) ? 'Confirmă recepția' : acTemperatura(p) ? 'Confirmă temperatura' : 'Confirmă';
 const acCap = (p, et, titlu, text = '') => `<span class="ac-et ${p.intarziat ? 'ac-atent' : ''}">${esc(p.intarziat ? 'În urmă' + (p.ora ? ' · era pentru ' + p.ora : '') : et)}</span><h1 class="ac-titlu ${titlu.length > 80 ? 'lung' : ''}" tabindex="-1">${esc(titlu)}</h1>${text ? `<p class="ac-text">${text}</p>` : ''}`;
 const acLista = l => l.length > 4 ? `<details class="ac-detalii"><summary>Detalii (${l.length})</summary><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></details>` : l.length ? `<ul class="ac-detalii">${l.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
 const acPeste = (id, et) => `<button class="ac-btn2" type="button" data-ac="${id}">${esc(et)}</button>`;
@@ -9281,17 +9285,17 @@ function acCard(r) {
     h = acCap({}, intra ? 'Tura ta de azi' : p.uitata ? 'Tura de dinainte a rămas deschisă' : 'Gata pentru azi', p.titlu,
       esc(intra ? `${numeLoc(p.space_id)} · ${hm(t.starts)}–${hm(t.ends)}${t.opens ? ' · deschizi' : ''}${t.closes ? ' · închizi' : ''}` : p.uitata ? `Ești în tură la ${numeLoc(p.space_id)} de ${ziUman(ziLocala(new Date(AC.s.t.deschis.clock_in)))}, ${oraLocala(AC.s.t.deschis.clock_in)}.` : `${numeLoc(p.space_id)}${t ? ' · program până la ' + hm(t.ends) : ''}`))
       + (intra && t.note ? `<p class="ac-text">${esc(t.note)}</p>` : '') + '<p class="ac-text">Scanezi codul QR de la intrare.</p>' + buton(intra ? 'Începe tura' : 'Încheie tura');
+    if (intra) jos = acSfat();
   } else if (p.fel === 'fisa') {
     h = acCap(p, p.sec || (p.ora ? 'Ora ' + p.ora : p.fisa), p.titlu, esc(p.text)) + acLista(p.detalii.map(esc));
-    if (p.tip === 'valoare') h += `<form data-ac-form novalidate><div class="ac-cu-unit"><input class="ac-camp" id="acVal" type="text" inputmode="${p.u ? 'decimal' : 'text'}" autocomplete="off" enterkeyhint="done" aria-label="${esc(p.titlu)}${p.u ? ', în ' + esc(p.u) : ''}" placeholder="${p.u ? '0' : 'Scrie aici'}">${p.u ? `<span aria-hidden="true">${esc(p.u)}</span>` : ''}</div>
-        ${p.u === '°C' ? acPeste('minus', 'Sub zero (±)') : ''}<button class="ac-btn" type="submit" data-ac="da">${acButon(p)}</button></form>`;
-    else if (p.tip === 'dans') h += `<div class="ac-doi"><button class="ac-btn" type="button" data-ac="da">DA</button><button class="ac-btn ac-nu" type="button" data-ac="nu">NU</button></div>`;
-    else h += buton(acButon(p));
-    jos = (p.tip === 'dans' ? '' : acPeste('nu', 'Nu s-a putut')) + `<a class="ac-btn2" href="#/fisa?s=${enc(p.space_id)}&c=${enc(p.cheie)}">Vezi toată fișa</a>`;
+    // La task-uri omul are o singură alegere: Done. Ce nu se poate face se anunță din meniu, la „Semnalează o problemă”.
+    if (p.tip === 'valoare') h += `<form data-ac-form novalidate><div class="ac-cu-unit">${p.u === '°C' ? '<button class="ac-semn" type="button" data-ac="minus" aria-label="Schimbă semnul: plus sau minus">±</button>' : ''}<input class="ac-camp" id="acVal" type="text" inputmode="${p.u ? 'decimal' : 'text'}" autocomplete="off" enterkeyhint="done" aria-label="${esc(p.titlu)}${p.u ? ', în ' + esc(p.u) : ''}" placeholder="${p.u ? '0' : 'Scrie aici'}">${p.u ? `<span aria-hidden="true">${esc(p.u)}</span>` : ''}</div>
+        <button class="ac-btn" type="submit" data-ac="da">Done</button></form>`;
+    else h += buton('Done');
+    jos = acProcedura(p);
   } else if (p.fel === 'agenda' || p.auto) {
     const unde = p.unde.startsWith('#/') ? p.unde : p.auto ? '#/zi?s=' + enc(AC.s.loc) : '';
-    h = acCap(p, p.ora ? 'Agenda · ' + p.ora : 'Agenda', p.titlu, esc(p.text) + (p.unde && !unde ? ` <b>${esc(p.unde)}</b>` : '')) + (p.auto ? `<a class="ac-btn" href="${esc(unde)}">Completează acum</a>` : buton('E gata'));
-    jos = tarziu + (unde && !p.auto ? `<a class="ac-btn2" href="${esc(unde)}">Deschide pagina</a>` : `<a class="ac-btn2" href="#/agenda">Toată agenda</a>`);
+    h = acCap(p, p.ora ? 'Agenda · ' + p.ora : 'Agenda', p.titlu, esc(p.text) + (p.unde && !unde ? ` <b>${esc(p.unde)}</b>` : '')) + (p.auto ? `<a class="ac-btn" href="${esc(unde)}">Completează acum</a>` : buton('Done'));
   } else if (p.fel === 'comanda') {
     const o = p.comanda;
     h = acCap({}, `Comandă pentru ${cmdZiNume(o.zi)}${o.ora ? ' · ' + o.ora : ''}`, cmdCine(o), esc([o.nota ? 'Notă: ' + o.nota : '', p.linii.some(l => l.tarzie) ? 'Comandă târzie' : ''].filter(Boolean).join(' · ')))
@@ -9310,7 +9314,7 @@ function acCard(r) {
     h = acCap({}, o ? `${cmdCine(o)} · ${cmdZiNume(o.zi)}` : e ? `Eveniment ${cmdZiNume(e.zi)} · ${e.ora_start}` : p.etapa, p.titlu, esc(p.text)) + `<a class="ac-btn" href="${esc(p.href)}">${esc(p.buton)}</a>`;
     jos = p.vazut ? acPeste('sar', 'Am văzut') : tarziu;
   }
-  if (r.poatePleca) jos += acPeste('pleaca', 'Încheie tura');
+  if (r.poatePleca && p.fel !== 'fisa' && p.fel !== 'agenda' && !p.auto) jos += acPeste('pleaca', 'Încheie tura');
   return `<article class="ac-card" data-pas="${esc(p.id)}">${h}${jos}</article>`;
 }
 // Nimic de făcut acum: stare liniștită, cu pasul următor și ora lui.
@@ -9331,7 +9335,7 @@ function acLiniste(r) {
     if (u) jos = u.id === 'iesire' ? acPeste('pleaca', 'Încheie tura acum') : acPeste('acum', 'Fac acum');
     else if (r.iesire) jos = acPeste('pleaca', 'Încheie tura');
   }
-  return `<article class="ac-card" data-stare="${r.stare}"><span class="ac-et">${esc(ziUman(AC.s.azi))}</span><h1 class="ac-titlu" tabindex="-1">${esc(titlu)}</h1><p class="ac-text">${esc(text)}</p>${jos}<a class="ac-btn2" href="#/calendar">Vezi calendarul</a></article>`;
+  return `<article class="ac-card" data-stare="${r.stare}"><span class="ac-et">${r.stare === 'liber' || r.stare === 'inainte' || r.stare === 'incheiat' ? 'Tura ta' : 'Acum'}</span><h1 class="ac-titlu" tabindex="-1">${esc(titlu)}</h1><p class="ac-text">${esc(text)}</p>${jos}<a class="ac-btn2" href="#/calendar">Vezi calendarul</a>${r.stare === 'liber' || r.stare === 'incheiat' ? '' : acSfat()}</article>`;
 }
 const livTitluPas = p => p.livrare ? livTitlu(p.livrare) : p.comanda ? cmdCine(p.comanda) : '';
 
@@ -9349,7 +9353,7 @@ async function acSalveaza(lucru, gata) {
   a.ocupat = false; if (ok) a.scris = Date.now();
   if (a !== AC || !document.getElementById('acum')) return ok;
   $('#acCorp').removeAttribute('aria-busy');
-  if (ok) { AC.tine = null; acDeseneaza(true); acReincarca(); } else butoane.forEach(b => { b.disabled = false; });
+  if (ok) { AC.tine = null; AC.html = ''; acDeseneaza(true); acReincarca(); } else butoane.forEach(b => { b.disabled = false; });
   return ok;
 }
 const acEroare = e => /fetch|network|timeout|load failed/i.test(e.message || '') ? 'Nu s-a salvat: verifică internetul și apasă din nou.' : /row-level security/i.test(e.message || '') ? 'Nu s-a salvat: trebuie să fii în tură la locația asta.' : e.message || 'Nu s-a salvat. Încearcă din nou.';
@@ -9424,6 +9428,7 @@ async function acApasa(ce) {
   if (AC.ocupat || (AC.pus && Date.now() - AC.pus < 350 && ce !== 'inapoi')) return;    // a doua atingere dintr-un dublu-clic nu cade pe cardul nou
   const p = AC.r && AC.r.curent;
   if (ce === 'reia') return incarcaAcum();
+  if (/^telefon/.test(ce)) return acTelefonApasa(ce);
   if (ce === 'inapoi') { const u = AC.undo; acInapoi(null); if (u) acSalveaza(u.fa, () => acSpune('Pasul a fost dat înapoi.')); return; }
   if (ce === 'intra') return scaneaza('intrare');
   if (ce === 'pleaca') return scaneaza('iesire');
@@ -9433,8 +9438,6 @@ async function acApasa(ce) {
   if (ce === 'minus') { const i = $('#acVal'), v = i.value.trim(); i.value = /^[-−]/.test(v) ? v.slice(1) : '-' + v; i.focus(); return; }
   if (p.fel === 'pontaj') return scaneaza(p.ce);
   if (p.fel === 'fisa') {
-    if (ce === 'nu') { const n = await intreaba(p.tip === 'dans' ? 'De ce nu?' : 'De ce nu s-a putut?', { text: p.titlu, loc: 'Pe scurt. Ajunge la șefi.', obligatoriu: true, buton: 'Trimite' });
-      return n === null || !n ? undefined : acBifeaza(p, 'nefacut', p.tip === 'dans' ? 'NU' : '', n); }
     if (p.tip === 'valoare') { const i = $('#acVal'), v = acValoare(i.value, p.u); if (v === null) { toast(p.u ? 'Scrie un număr, de exemplu 3,5.' : 'Scrie valoarea.', true); i.setAttribute('aria-invalid', 'true'); i.focus(); return; } i.blur(); return acBifeaza(p, 'facut', v); }
     return acBifeaza(p, 'facut', p.tip === 'dans' ? 'DA' : '');
   }
@@ -9444,7 +9447,10 @@ async function acApasa(ce) {
   if (p.fel === 'sofer') return acSofer(p.livrare);
   if (p.fel === 'livrare') return acLivrare(p, ce);
 }
-const acRaspunde = (linii, stare, raspuns) => acSalveaza(() => acRpc('cmd_raspunde', { p_linii: linii.map(l => l.id), p_stare: stare, p_raspuns: raspuns }), () => { linii.forEach(l => { l.stare = stare; }); acSpune('Salvat.'); toast(stare === 'confirmata' ? 'Comandă confirmată.' : 'Am anunțat pe cine a comandat.'); });
+// Datele se pot reîncărca cât o foaie e deschisă: după salvare se schimbă obiectul de acum, căutat după id, nu cel vechi.
+const acLiv = l => ((AC.s.livrari || {}).lista || []).find(x => x.id === l.id) || l;
+const acLinii = linii => { const id = new Set(linii.map(l => l.id)), L = AC.s.comenzi.flatMap(o => o.linii).filter(l => id.has(l.id)); return L.length ? L : linii; };
+const acRaspunde = (linii, stare, raspuns) => acSalveaza(() => acRpc('cmd_raspunde', { p_linii: linii.map(l => l.id), p_stare: stare, p_raspuns: raspuns }), () => { acLinii(linii).forEach(l => { l.stare = stare; }); acSpune('Salvat.'); toast(stare === 'confirmata' ? 'Comandă confirmată.' : 'Am anunțat pe cine a comandat.'); });
 async function acRefuz(p) {
   let alese = p.linii;
   if (p.linii.length > 1) {
@@ -9459,16 +9465,16 @@ async function acRefuz(p) {
 function acSofer(l) {
   const S = AC.s.livrari.soferi, f = acFoaie('Cine duce?', S.length ? `<p class="ac-text">${esc(livTitlu(l))}</p><div class="ac-lista">${S.map(x => `<button type="button" class="ac-rand" data-om="${esc(x.user_id)}"><b>${esc(x.nume)}</b></button>`).join('')}</div>` : '<p class="ac-text">Niciun șofer în listă.</p>');
   f.el.addEventListener('click', e => { const b = e.target.closest('[data-om]'); if (!b) return; f.inchide();
-    acSalveaza(() => acRpc('liv_pune_sofer', { p_id: l.id, p_sofer: b.dataset.om }), () => { l.sofer_id = b.dataset.om; toast('Șoferul a fost anunțat.'); }); });
+    acSalveaza(() => acRpc('liv_pune_sofer', { p_id: l.id, p_sofer: b.dataset.om }), () => { acLiv(l).sofer_id = b.dataset.om; toast('Șoferul a fost anunțat.'); }); });
 }
 async function acLivrare(p, ce) {
   const l = p.livrare;
   if (ce === 'nu') { const n = await intreaba('Ce nu a mers?', { text: livTitlu(l), loc: 'Ex.: clientul era închis; a refuzat marfa. Biroul e anunțat pe loc.', obligatoriu: true, buton: 'Trimite' });
-    return n ? acSalveaza(() => acRpc('liv_stare', { p_id: l.id, p_stare: 'problema', p: { problema: n } }), () => { l.stare = 'problema'; toast('Am anunțat biroul.'); }) : undefined; }
-  if (p.ce === 'preiau') return acSalveaza(() => acRpc('liv_pune_sofer', { p_id: l.id, p_sofer: SB_USER_ID }), () => { l.sofer_id = SB_USER_ID; l.al_meu = true; AC.fortat = p.id; acSpune('E a ta.'); });
-  if (p.ce === 'plec') return acSalveaza(() => acRpc('liv_stare', { p_id: l.id, p_stare: 'pe_drum', p: {} }), () => { l.stare = 'pe_drum'; AC.fortat = p.id; acSpune('Drum bun.'); });
+    return n ? acSalveaza(() => acRpc('liv_stare', { p_id: l.id, p_stare: 'problema', p: { problema: n } }), () => { acLiv(l).stare = 'problema'; toast('Am anunțat biroul.'); }) : undefined; }
+  if (p.ce === 'preiau') return acSalveaza(() => acRpc('liv_pune_sofer', { p_id: l.id, p_sofer: SB_USER_ID }), () => { Object.assign(acLiv(l), { sofer_id: SB_USER_ID, al_meu: true }); AC.fortat = p.id; acSpune('E a ta.'); });
+  if (p.ce === 'plec') return acSalveaza(() => acRpc('liv_stare', { p_id: l.id, p_stare: 'pe_drum', p: {} }), () => { acLiv(l).stare = 'pe_drum'; AC.fortat = p.id; acSpune('Drum bun.'); });
   const f = acFoaie('Predă: ' + livTitlu(l), livDovadaHtml('data-inchide'));
-  livLeagaDovada(f.el.querySelector('form'), AC.s.azi, l.id, () => { f.inchide(); acSalveaza(async () => {}, () => { l.stare = 'livrat'; toast('Livrare confirmată.'); acSpune('Livrare confirmată.'); }); });
+  livLeagaDovada(f.el.querySelector('form'), AC.s.azi, l.id, () => { f.inchide(); acSalveaza(async () => {}, () => { acLiv(l).stare = 'livrat'; toast('Livrare confirmată.'); acSpune('Livrare confirmată.'); }); });
 }
 document.addEventListener('click', e => { const b = e.target.closest('#acum [data-ac]'); if (b && !b.disabled && b.type !== 'submit') acApasa(b.dataset.ac); });
 document.addEventListener('submit', e => { if (e.target.closest('[data-ac-form]')) { e.preventDefault(); acApasa('da'); } });
@@ -9480,7 +9486,7 @@ const calUrl = zi => '#/calendar?zi=' + zi;
 function viewCalendar(params) {
   const azi = ziLocala(), zi = /^\d{4}-\d{2}-\d{2}$/.test(params.zi || '') && !isNaN(new Date(params.zi + 'T12:00:00Z')) ? params.zi : azi, luni = luniDin(zi), zile = [...Array(7).keys()].map(i => plusZile(luni, i));
   setTimeout(() => incarcaCalendar(zi, zile), 0);
-  return `<section class="ac cal" id="cal"><div class="cal-sus"><a href="${calUrl(plusZile(zi, -7))}" aria-label="Săptămâna dinainte">‹</a><h1>${esc(zi === azi ? 'Azi, ' + ziUman(zi) : ziUman(zi))}</h1><a href="${calUrl(plusZile(zi, 7))}" aria-label="Săptămâna următoare">›</a></div>
+  return `<section class="band ac-band fara"><div class="wrap"><div><span class="eyebrow">Ture, comenzi, evenimente</span><h1 class="ac-salut">Calendar</h1></div></div></section><section class="ac cal" id="cal"><div class="cal-sus"><a href="${calUrl(plusZile(zi, -7))}" aria-label="Săptămâna dinainte">‹</a><h2>${esc(zi === azi ? 'Azi, ' + ziUman(zi) : ziUman(zi))}</h2><a href="${calUrl(plusZile(zi, 7))}" aria-label="Săptămâna următoare">›</a></div>
     <nav class="cal-zile" aria-label="Zilele săptămânii">${zile.map((z, i) => `<a href="${calUrl(z)}" data-zi="${z}" class="${z === zi ? 'on' : ''} ${z === azi ? 'azi' : ''}" ${z === zi ? 'aria-current="date"' : ''} aria-label="${esc(ziUman(z))}"><span>${ZI_SCURT[i]}</span><b>${+z.slice(8)}</b><i></i></a>`).join('')}</nav>
     ${zi !== azi ? `<p><a class="ac-btn2" href="#/calendar">Înapoi la azi</a></p>` : ''}<div id="calCorp" aria-live="polite"><p class="ac-text">Se încarcă…</p></div></section>`;
 }
@@ -9529,7 +9535,7 @@ const cdZiua = t => new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'l
 function viewConducere(params) {
   if (CD.uid !== SB_USER_ID) CD = { uid: SB_USER_ID, lista: null, facute: 0, erori: [], asteapta: new Map(), eroare: '', faraMigrare: false, pus: 0, t: 0, urgente: null, cifre: null };
   setTimeout(() => { if (!document.getElementById('cdCoada')) return; cdIncarcaCifre(); cdIncarca(); cdUrgente(); cdWire(); }, 0);
-  return `<div class="ac cd"><div class="ac-sus"><h1>Bună, ${esc((ME.full_name || '').split(' ')[0])}</h1><span class="ac-et">${esc(ziUman(ziLocala()))}</span></div>
+  return `${acBanda(numeScurt(), '', 'paine-cos', 'h1')}<div class="ac cd">
     ${poatePL() ? `<div id="cdCifre">${cdCifreHtml()}</div>` : ''}
     <div id="cdCoada" aria-live="polite">${cdCoadaHtml()}</div>
     <div id="cdUndo">${cdUndoHtml()}</div>

@@ -6,13 +6,16 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>Ghidul echipei · Madame Magnifique</title>
 <meta name="description" content="Ghidul intern al echipei Madame Magnifique.">
-<meta name="theme-color" content="#f5f5f7">
+<meta name="theme-color" content="#242424">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Madame">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root {
     --ink: #242424;
@@ -690,7 +693,7 @@
     #baraJosLoc { position: -webkit-sticky; position: sticky; bottom: 0; z-index: 80; }
     .meniu-lat.deschis { display: block; position: fixed; inset: 0; z-index: 85; height: auto; top: 0; padding: 16px 0 90px; border: 0; }
     .meniu-lat.deschis .meniu-inchide { display: inline-flex; margin-top: 10px; } .meniu-g a { padding: 13px 18px; font-size: 1.02rem; }
-    body.are-bara-jos #toast { bottom: calc(76px + env(safe-area-inset-bottom)); } body.are-bara-jos footer { margin-top: 0; }
+    body.are-bara-jos #toast { bottom: calc(76px + env(safe-area-inset-bottom)); } body.are-bara-jos:has(.cu-meniu) footer { margin-top: 0; }
   }
   @media print { .meniu-lat, #baraJosLoc { display: none !important; } .cu-meniu { display: block; } }
   /* cu meniul în stânga, conținutul e mai îngust: tabloul echipei trece mai devreme pe două coloane */
@@ -1381,29 +1384,8 @@
     .cu-meniu { min-height: calc(100vh - 50px); min-height: calc(100dvh - 50px); }
     .block > .wrap.tura > :first-child { margin-top: 0; }
   }
-  /* ---------- Antetul mic, meniul „…”, ecranul Acum și Calendarul (completează apple.css) ---------- */
-  .bar-titlu { display: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  header.top .ac-mai { position: relative; flex: none; } header.top .ac-mai .tab-nr { position: absolute; top: -3px; right: -3px; margin: 0; }
-  @media (max-width: 900px) { header.top .bar { flex-wrap: nowrap; height: 50px; padding-top: 0; padding-bottom: 0; gap: 10px; } .bar .logo, .bar nav { display: none; }
-    .bar-titlu { display: block; margin-right: auto; font: 600 1.06rem 'Montserrat', sans-serif; } }
-  @media (min-width: 901px) { #baraJosLoc { display: none; } }
-  /* Pagina umple ecranul, ca bara să stea jos și când e puțin conținut. */
-  @media screen and (max-width: 900px) { body.are-bara-jos #app:not(.hidden) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; } body.are-bara-jos #view { flex: 1 0 auto; width: 100%; } }
-  .toate-cauta { position: relative; margin: 0 0 12px; } .toate-loc { display: grid; gap: 6px; margin: 0 0 12px; font-size: .88rem; color: var(--muted); }
-  .toate-cauta #results { position: static; margin-top: 8px; box-shadow: none; max-height: 45vh; } .ac-rand .tab-nr { flex: none; }
-  .ac-voal { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; background: rgba(20, 18, 16, .42); }
-  .ac-voal .ac-foaie { width: min(560px, 100%); max-height: 88vh; max-height: 88dvh; overflow: auto; }
-  .ac-foaie-cap { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .ac-foaie-cap h2 { margin: 0; font-size: 1.2rem; }
-  .ac-inchide { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: var(--bg-soft); color: var(--ink); font-size: 1.3rem; line-height: 1; cursor: pointer; }
-  .ac-undo { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 10px; font-size: .9rem; color: var(--muted); } .ac-undo button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--ink); font-weight: 600; text-decoration: underline; cursor: pointer; }
-  .ac-cu-unit { position: relative; } .ac-cu-unit #acVal { font-size: 2.2rem !important; } #toast { width: max-content; } #view .jr-filtru { flex-wrap: wrap; } .xp-pop b { color: var(--ink) !important; } .ac-cu-unit > span { position: absolute; right: 18px; top: 24px; font-size: 1.2rem; color: var(--muted); } .ac-btn.ac-nu { background: var(--greige); color: var(--ink); } .ac-btn2 + .ac-btn { margin-top: 6px; }
-  .ac-titlu:focus { outline: none; } .ac-titlu.lung { font-size: 1.25rem; line-height: 1.35; }
-  .cal-zile { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 8px 0 18px; }
-  .cal-zile a { display: grid; justify-items: center; gap: 3px; padding: 8px 0; min-height: 60px; border-radius: 14px; text-decoration: none; color: var(--ink); font-size: .74rem; } .cal-zile b { font: 600 1.05rem 'Montserrat', sans-serif; }
-  .cal-zile a.azi b { text-decoration: underline; text-underline-offset: 4px; } .cal-zile a.on { background: var(--ink); color: #fff; } .cal-zile i { width: 5px; height: 5px; border-radius: 50%; } .cal-zile a.are i { background: currentColor; }
-  .cal-sus { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .cal-sus a { display: grid; place-items: center; width: 44px; height: 44px; text-decoration: none; color: var(--ink); font-size: 1.3rem; } .cal-sus h1 { margin: 0; font-size: 1.15rem; }
-  .cal-grup { margin-bottom: 18px; } .cal-ora { flex: none; min-width: 62px; font-variant-numeric: tabular-nums; }
-/*INCLUDE apple.css*/
+  #toast { width: max-content; } #view .jr-filtru { flex-wrap: wrap; }
+/*INCLUDE ecrane.css*/
 </style>
 </head>
 <body>
@@ -1431,14 +1413,13 @@
   <header class="top">
     <div class="wrap bar">
       <a class="logo" href="#/" aria-label="Acasă"><!--LOGO--></a>
-      <b class="bar-titlu" id="barTitlu"></b>
       <nav id="nav" aria-label="Meniu principal">
         <a href="#/acum" data-nav="acum">Acum</a>
         <a href="#/calendar" data-nav="calendar">Calendar</a>
         <a href="#/cursuri" data-nav="cursuri">Academia</a>
       </nav>
       <button type="button" id="clopotel" hidden aria-label="Notificări"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i></i></button>
-      <button type="button" class="ac-mai" id="maiMult" aria-label="Tot meniul" aria-haspopup="dialog" onclick="deschideToate()"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><i class="tab-nr" data-de-confirmat hidden></i></button>
+      <button type="button" class="bar-mult" id="maiMult" aria-label="Tot meniul" aria-haspopup="dialog" onclick="deschideToate()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><i class="tab-nr" data-de-confirmat hidden></i></button>
     </div>
   </header>
   <main id="view"></main>
@@ -1742,7 +1723,6 @@ function route() {
   const cuBara = ME && !doarBrutar();
   $('#baraJosLoc').innerHTML = cuBara ? baraJos(nav) : '';   // după subsol, ca să rămână jos pe toată pagina
   document.body.classList.toggle('are-bara-jos', !!cuBara);
-  $('#barTitlu').textContent = titluPagina(a, b, params);
   document.body.classList.toggle('simplu', eAzi() || eSimpluLog());
   puneDeConfirmat(DE_CONFIRMAT);
   const sus = ['tura', 'echipa', 'proceduri', 'ghid', 'tablou'].includes(nav) ? (nav === 'tablou' ? '' : 'home') : nav;
@@ -1847,16 +1827,7 @@ const PICTO = {
 const picto = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PICTO[k]}</svg>`;
 function baraJos(nav) {
   const b = [['Acum', '#/acum', 'acum'], ['Calendar', '#/calendar', 'calendar'], ...(poateAcademia() ? [['Academia', '#/cursuri', 'cursuri']] : [])];
-  return `<nav class="ac-bara" aria-label="Meniu principal">${b.map(([et, h, k]) => `<a href="${h}" class="${nav === k ? 'on' : ''}" ${nav === k ? 'aria-current="page"' : ''}>${picto(k)}<span>${esc(et)}</span></a>`).join('')}</nav>`;
-}
-// Titlul din antetul de pe telefon: numele paginii, ca în meniu.
-function titluPagina(a, b, params) {
-  const T = { acum: 'Acum', calendar: 'Calendar', cursuri: 'Academia', c: 'Academia', brutar: 'Academia', jurnal: 'Academia', roluri: 'Roluri', r: 'Roluri', proceduri: 'Proceduri', pr: 'Procedură', d: 'Procedură', p: 'Proces', ghid: 'Ghid', pl: 'P&L', admin: 'Admin',
-    tura: 'Tura', fisa: 'Fișa', pontaj: 'Pontaj', tablou: params.cifre ? 'Cifre' : 'Tabloul de bord' };
-  if (T[a]) return T[a];
-  if (a === 's' && SP[b]) return numeLoc(b);
-  const x = ME && !doarBrutar() && MENIU_PAGINI.has(a) && meniuLegaturi(a, params).G.flatMap(g => g[1]).find(l => l[2]);
-  return x ? x[0] : doarBrutar() ? 'Academia' : 'Magazine';
+  return `<nav class="bara-jos" aria-label="Meniu principal">${b.map(([et, h, k]) => `<a href="${h}" class="${nav === k ? 'on' : ''}" ${nav === k ? 'aria-current="page"' : ''}>${picto(k)}<span>${esc(et)}</span></a>`).join('')}</nav>`;
 }
 // Tot ce nu e în cele trei locuri: o foaie de jos cu meniul întreg.
 function deschideToate() {
