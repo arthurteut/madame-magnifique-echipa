@@ -1,0 +1,174 @@
+// ---------- Motorul „Următorul pas” ----------
+// Funcții pure: primesc tot ce știe pagina (ctx) și „acum” (ctx.now, în milisecunde) și spun ce are omul de făcut.
+// Fără DOM și fără rețea, ca să poată fi probate cu node (tools/banc/test_motor.js).
+//
+// ctx: { now, azi, moment(zi, ora) → ms, eu: { id, areTura }, pontaj, ture, colegi, ore: { opens, closes }, fise, runs, marks,
+//        comenzi, sectii, livrari: { sofer, birou, lista }, agenda, semnalari, evenimente, b2b, amanari, disparute, fortat }
+const AC_MIN = 60000;
+const AC_INAINTE = 15 * AC_MIN;         // un pas cu oră devine curent cu 15 minute înainte
+const AC_TOLERANTA = 15 * AC_MIN;       // și e „în urmă” la 15 minute după ora lui
+const AC_INCHIDERE = 60 * AC_MIN;       // fișa de închidere începe cu o oră înainte de închidere
+const AC_VENIRE = 60 * AC_MIN;          // „Începe tura” apare cu o oră înainte de tură
+const AC_UITATA = 14 * 60 * AC_MIN;     // o tură deschisă de mai mult de atât, din altă zi, e un clock-out uitat
+const acZi = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const acMs = t => t ? new Date(t).getTime() : null;
+const acOraDin = s => { const m = String(s || '').match(/(\d{1,2})[:.](\d{2})/); return m && +m[1] < 24 && +m[2] < 60 ? m[1].padStart(2, '0') + ':' + m[2] : ''; };
+
+// Tura omului: cea în care e (după pontaj) sau cea care urmează azi. O tură care trece de miezul nopții se termină a doua zi.
+function acTura(c) {
+  const ture = (c.ture || []).map(t => { const a = String(t.starts).slice(0, 5), b = String(t.ends).slice(0, 5);
+    return { ...t, inceput: c.moment(t.day, a), sfarsit: c.moment(b <= a ? acZi(t.day, 1) : t.day, b) }; }).sort((x, y) => x.inceput - y.inceput);
+  const pontaj = c.pontaj || [], deschis = pontaj.find(p => !p.clock_out) || null;
+  if (deschis) {
+    const la = acMs(deschis.clock_in), aici = ture.filter(t => t.space_id === deschis.space_id && t.sfarsit > la);
+    const tura = ture.find(t => deschis.shift_id && t.id === deschis.shift_id) || aici.filter(t => t.inceput <= la + 3 * AC_VENIRE).pop() || null;
+    return { deschis, tura, uitata: c.now - la > AC_UITATA && !(tura && c.now < tura.sfarsit) };
+  }
+  const facuta = t => pontaj.some(p => p.clock_out && (p.shift_id ? p.shift_id === t.id : p.space_id === t.space_id && acMs(p.clock_in) >= t.inceput - 3 * AC_VENIRE && acMs(p.clock_in) < t.sfarsit));
+  const vii = ture.filter(t => t.sfarsit > c.now), azi = vii.filter(t => t.day <= c.azi);
+  return { deschis: null, tura: azi.find(t => !facuta(t)) || null, reluata: azi.find(facuta) || null,
+    incheiat: pontaj.some(p => p.clock_out && c.now - acMs(p.clock_out) < 12 * 60 * AC_MIN), urmatoarea: vii.find(t => t.day > c.azi) || null };
+}
+
+// Pașii zilei, în ordinea în care se fac. rang: 0 pontaj, 1 în urmă, 2 deschiderea, 3 cu termen, 4 comenzi, 5 fără oră, 6 mai puțin grabnic, 9 plecarea.
+function pasiiZilei(c) {
+  const T = acTura(c), out = [], now = c.now, amanari = c.amanari || {};
+  const pune = p => { out.push({ gata: false, rang: 5, deLa: null, termen: null, cat: 1, facut: p.gata ? 1 : 0, tip: 'pas', ...p, ord: out.length }); };
+  if (T.deschis && T.uitata) pune({ id: 'iesire', fel: 'pontaj', ce: 'iesire', uitata: true, etapa: 'Tura', rang: 0, space_id: T.deschis.space_id, titlu: 'Încheie tura' });
+  if (!T.deschis && T.tura) pune({ id: 'intrare', fel: 'pontaj', ce: 'intrare', etapa: 'Tura', rang: 0, space_id: T.tura.space_id, tura: T.tura, deLa: T.tura.inceput - AC_VENIRE, ora: String(T.tura.starts).slice(0, 5), titlu: 'Începe tura' });
+  if (T.deschis && !T.uitata) { acFise(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acSemnalari(c, pune); }
+  acLivrari(c, pune); if (T.deschis || c.b2b) acB2B(c, pune);
+  // Ce a dispărut din liste (o comandă confirmată, o livrare preluată de altul) rămâne numărat ca făcut, ca numerele să nu sară înapoi.
+  for (const d of c.disparute || []) if (!out.some(p => p.id === d.id)) pune({ ...d, fel: 'disparut', gata: true, facut: d.cat || 1 });
+  if (T.deschis && !T.uitata) {
+    // Plecarea e mereu ultima: întâi se închid pașii rămași.
+    const sf = T.tura ? T.tura.sfarsit : c.ore && c.ore.closes ? c.moment(c.azi, c.ore.closes) : null;
+    pune({ id: 'iesire', fel: 'pontaj', ce: 'iesire', etapa: out.some(p => p.etapa === 'Închidere') ? 'Închidere' : 'Tura', rang: 9, space_id: T.deschis.space_id, tura: T.tura,
+      deLa: sf ? sf - AC_INAINTE : Infinity, termen: sf, ora: T.tura ? String(T.tura.ends).slice(0, 5) : c.ore && c.ore.closes || '', titlu: 'Încheie tura' });
+  }
+  for (const p of out) {
+    p.amanat = amanari[p.id] > now ? amanari[p.id] : 0;
+    if (p.amanat > now + 48 * 60 * AC_MIN) { p.gata = true; p.facut = p.cat; }   // „Am văzut” / „Nu o iau eu”: gata pentru azi, nu doar amânat
+    p.activ = !p.gata && !p.amanat && (p.deLa === null || now >= p.deLa);
+    p.intarziat = !p.gata && p.termen !== null && now > p.termen + (p.toleranta || 0);
+    if (p.intarziat && p.rang > 1 && p.rang < 9) p.rang = 1;
+  }
+  const t = p => p.termen === null ? Infinity : p.termen;
+  return out.sort((a, b) => a.rang - b.rang || (t(a) === t(b) ? 0 : t(a) - t(b)) || a.ord - b.ord);
+}
+
+function acFise(c, T, pune) {
+  const now = c.now, tura = T.tura, intrare = acMs(T.deschis.clock_in), start = tura ? Math.min(intrare, tura.inceput) : intrare;
+  const ore = c.ore || {}, opens = ore.opens ? c.moment(c.azi, ore.opens) : null, closes = ore.closes ? c.moment(c.azi, ore.closes) : null;
+  const inchideCineva = (c.colegi || []).some(x => x.closes) || !!(tura && tura.closes);
+  // Cine vine la mult timp după deschidere nu mai primește fișa ei: verificările de dimineață făcute la prânz ar fi scrise fals.
+  const venitTarziu = opens !== null && start > opens + 60 * AC_MIN;
+  for (const f of c.fise || []) {
+    const run = (c.runs || []).find(r => r.cheie === f.cheie) || null, marks = run ? (c.marks || []).filter(m => m.run_id === run.id) : [];
+    const pasi = run ? run.steps : f.pasi, M = new Map(marks.map(m => [m.idx, m])), eu = marks.some(m => m.marked_by === c.eu.id);
+    const fel = f.tip === 'alta' ? (/[îi]nceput/i.test(f.titlu) ? 'inceput' : /sf[âa]r[șs]it|final/i.test(f.titlu) ? 'inchidere' : 'alta') : f.tip;
+    const aRolului = !!f.doc_id && !!f.rol;      // fișa unui rol o face oricine are rolul; a locației, cine deschide sau închide
+    let vad = true, baza = { rang: 5 };
+    if (fel === 'deschidere' || fel === 'inceput') {
+      const alMeu = aRolului || !!(tura && tura.opens);
+      const intarziat = opens !== null && now > opens;
+      // Ceilalți o văd doar dacă a rămas în urmă sau nu a început-o nimeni (o fișă deschisă, dar fără nicio bifă, nu e începută).
+      vad = fel === 'inceput' || eu || (!!(tura && tura.opens)) || (!venitTarziu && (aRolului || intarziat || !marks.length));
+      baza = { rang: alMeu || eu ? 2 : 4, termen: fel === 'deschidere' ? opens : null };
+    } else if (fel === 'inchidere') {
+      const alMeu = aRolului || !!(tura && tura.closes), sf = tura ? tura.sfarsit : null;
+      // Cine închide o are cu o oră înainte de închidere (sau de plecarea lui, dacă e mai devreme). Fără nimeni trecut la închidere, o fac cei care rămân până atunci.
+      const la = alMeu && sf !== null ? (closes === null ? sf : Math.min(closes, sf)) : closes === null ? sf : closes;
+      vad = alMeu || eu || (closes !== null && now > closes) || (!inchideCineva && (sf === null || closes === null || sf >= closes - AC_INCHIDERE));
+      baza = { rang: 3, termen: la, deLa: la === null ? null : la - AC_INCHIDERE };
+    }
+    if (!vad) continue;
+    const etapa = { deschidere: 'Deschidere', inceput: 'Început de tură', zilnic: 'În timpul zilei', inchidere: 'Închidere' }[fel] || f.titlu;
+    pasi.forEach((s, i) => {
+      const m = M.get(i), ora = fel === 'zilnic' && /^Ora /.test(s.sec || '') ? acOraDin(s.sec) : '', la = ora ? c.moment(c.azi, ora) : null;
+      // Sarcinile cu oră din afara turei mele sunt ale celui de dinainte sau de după.
+      if (la !== null && !m && (la < start - AC_INAINTE || (tura && la > tura.sfarsit))) return;
+      if (la !== null && m && m.marked_by !== c.eu.id && (la < start - AC_INAINTE || (tura && la > tura.sfarsit))) return;
+      pune({ ...baza, ...(la !== null ? { rang: 3, termen: la, deLa: la - AC_INAINTE, toleranta: AC_TOLERANTA, ora } : {}), id: `f:${f.cheie}:${i}`, fel: 'fisa', cheie: f.cheie, idx: i, run_id: run ? run.id : null,
+        space_id: T.deschis.space_id, etapa, tip: s.tip, titlu: s.t, u: s.u || '', sec: ora ? '' : s.sec || '', text: s.i || '', detalii: s.d || [], fisa: f.titlu, gata: !!m, inchidere: fel === 'inchidere' });
+    });
+  }
+}
+// Agenda responsabilului: ce e de azi sau în urmă. Cele care se bifează singure (încasări, nota zilei) deschid pagina lor.
+function acAgenda(c, pune) {
+  for (const t of c.agenda || []) {
+    const deFacut = t.stare === 'azi' || t.stare === 'intarziata', azi = (t.date || []).find(d => d.zi === c.azi);
+    if (!t.activ || !(deFacut || t.bifat_azi) || !(t.pot_bifa || t.auto)) continue;
+    const ora = (azi && azi.ora) || (t.plan && t.plan.ora) || t.ora || '', la = ora ? c.moment(c.azi, ora) : null;
+    pune({ id: 'ag:' + t.id, fel: t.auto ? 'link' : 'agenda', auto: t.auto || '', sarcina: t.id, etapa: 'Agenda', titlu: t.titlu, text: t.detaliu || '', unde: t.unde || '', ora, rang: la !== null ? 3 : t.stare === 'intarziata' ? 4 : 5,
+      termen: la, deLa: la === null ? null : la - AC_INAINTE, toleranta: AC_TOLERANTA, gata: !deFacut || !!t.bifat_azi });
+  }
+}
+// Producția: un card pentru fiecare comandă cu linii ale secțiilor mele care așteaptă răspuns.
+function acComenzi(c, pune) {
+  const sectii = c.sectii || []; if (!sectii.length) return;
+  for (const o of c.comenzi || []) {
+    if (o.stare !== 'trimisa') continue;
+    const linii = o.linii.filter(l => sectii.includes(l.sectie)), noi = linii.filter(l => l.stare === 'noua'); if (!linii.length) continue;
+    pune({ id: 'cmd:' + o.id, fel: 'comanda', comanda: o, linii: noi, etapa: 'Comenzi', titlu: '', rang: 4, termen: c.moment(o.zi, acOraDin(o.ora) || '00:00'), toleranta: Infinity, gata: !noi.length });
+  }
+}
+function acSemnalari(c, pune) {
+  for (const s of c.semnalari || []) if (s.pot_decide && (s.status === 'deschisa' || (s.urgent && s.status === 'in_lucru')))
+    pune({ id: 'semn:' + s.id, fel: 'link', etapa: 'De rezolvat', titlu: s.text, text: (s.urgent ? 'Semnalare urgentă' : 'Semnalare') + (s.autor ? ' · ' + s.autor : ''), href: '#/semnalari?s=' + encodeURIComponent(s.space_id), buton: 'Deschide semnalarea', rang: s.urgent ? 2 : 6 });
+}
+// Șoferul: întâi ce e pe drum, apoi livrările lui după oră, apoi cele libere. Fiecare livrare are trei pași: preiau, am plecat, predau.
+function acLivrari(c, pune) {
+  const L = c.livrari; if (!L || !L.sofer) return;
+  const lista = (L.lista || []).filter(l => l.zi === c.azi && l.stare !== 'anulata' && (l.al_meu || !l.sofer_id));
+  for (const l of lista) {
+    const ora = acOraDin(l.ora), gata = l.stare === 'livrat' || l.stare === 'problema';
+    pune({ id: 'liv:' + l.id, fel: 'livrare', livrare: l, ce: l.stare === 'pe_drum' ? 'predau' : l.al_meu ? 'plec' : 'preiau', etapa: 'Livrări', titlu: '', ora, rang: l.stare === 'pe_drum' ? 2 : l.al_meu ? 3 : 4,
+      termen: ora ? c.moment(c.azi, ora) : null, cat: 3, facut: gata ? 3 : l.stare === 'pe_drum' ? 2 : l.al_meu ? 1 : 0, gata });
+  }
+}
+// Coordonatorul B2B (și cine a comandat): ce a refuzat producția, ce nu are răspuns, livrări fără șofer, evenimente.
+function acB2B(c, pune) {
+  for (const o of c.comenzi || []) {
+    if (o.stare !== 'trimisa' || o.zi < c.azi || !(c.b2b || o.a_mea)) continue;
+    const ref = o.linii.filter(l => l.stare === 'refuzata'), noi = o.linii.filter(l => l.stare === 'noua'), href = `#/comenzi?zi=${o.zi}&c=${o.id}`;
+    if (ref.length) pune({ id: 'ref:' + o.id + ':' + ref.map(l => l.id).join('-'), fel: 'link', comanda: o, etapa: 'B2B', titlu: 'Producția nu poate: ' + ref.map(l => l.produs).join(', '), text: ref.map(l => l.raspuns).filter(Boolean).join(' · '), href, buton: 'Vezi comanda', vazut: true, rang: 2 });
+    if (c.b2b && noi.length && o.zi <= acZi(c.azi, 1)) pune({ id: 'far:' + o.id, fel: 'link', comanda: o, etapa: 'B2B', titlu: noi.length === 1 ? 'Un produs fără răspuns de la producție' : `${noi.length} produse fără răspuns de la producție`, text: noi.map(l => l.produs).join(', '), href, buton: 'Vezi comanda', rang: 4 });
+  }
+  if (!c.b2b) return;
+  for (const l of (c.livrari && c.livrari.lista) || []) {
+    const ora = acOraDin(l.ora);
+    if (l.stare === 'problema') pune({ id: 'prob:' + l.id, fel: 'link', livrare: l, etapa: 'B2B', titlu: 'Problemă la livrare: ' + l.titlu, text: l.problema || '', href: `#/livrari?zi=${l.zi}&l=${l.id}`, buton: 'Vezi livrarea', vazut: true, rang: 2 });
+    else if (l.stare === 'de_facut' && !l.sofer_id) pune({ id: 'sof:' + l.id, fel: 'sofer', livrare: l, etapa: 'B2B', titlu: 'Livrare fără șofer: ' + l.titlu, ora, rang: l.zi === c.azi ? 3 : 4, termen: l.zi === c.azi && ora ? c.moment(l.zi, ora) : null });
+  }
+  for (const e of c.evenimente || []) {
+    if (e.anulat || e.zi < c.azi) continue;
+    const la = c.moment(e.zi, e.ora_start), href = '#/evenimente?e=' + e.id;
+    if (!(e.oameni || []).length && e.zi <= acZi(c.azi, 14)) pune({ id: 'evo:' + e.id, fel: 'link', eveniment: e, etapa: 'B2B', titlu: 'Niciun om la evenimentul „' + e.titlu + '”', text: '', href, buton: 'Alege oamenii', rang: 5 });
+    if (la > c.now - 2 * AC_VENIRE) pune({ id: 'ev:' + e.id, fel: 'link', eveniment: e, zi: e.zi, ora: e.ora_start, etapa: 'B2B', titlu: e.titlu, text: e.loc || '', href, buton: 'Vezi evenimentul', vazut: true, rang: 3, deLa: la - 2 * AC_VENIRE, termen: la, toleranta: Infinity });
+  }
+}
+
+// Pasul de acum. stare: 'lucru', 'la_zi' (nimic scadent), 'inainte' (tura începe mai târziu), 'incheiat', 'liber'.
+// pas / total se numără în etapa pasului (marcajele colegilor contează); pas nu trece niciodată de total.
+function pasulCurent(c) {
+  const P = pasiiZilei(c), T = acTura(c), ramase = P.filter(p => !p.gata), aFortat = c.fortat && ramase.find(p => p.id === c.fortat);
+  const cand = p => p.amanat || p.deLa || 0, viitor = ramase.filter(p => !p.activ && cand(p) !== Infinity).sort((a, b) => cand(a) - cand(b) || a.ord - b.ord);
+  // Cine e trecut azi în tură începe cu pontajul: până atunci nu primește altceva.
+  const intrare = ramase.find(p => p.id === 'intrare');
+  let curent = aFortat || (intrare ? (intrare.activ ? intrare : null) : ramase.find(p => p.activ)) || null;
+  const general = P.reduce((g, p) => ({ gata: g.gata + p.facut, total: g.total + p.cat }), { gata: 0, total: 0 });
+  const iesire = ramase.find(p => p.id === 'iesire') || null;
+  const r = { curent, pas: 0, total: 0, etapa: '', urmatorul: null, stare: 'lucru', general, tura: T, iesire, poatePleca: !!(iesire && iesire !== curent && iesire.activ) };
+  if (curent) {
+    const E = P.filter(p => p.etapa === curent.etapa), gata = E.reduce((n, p) => n + p.facut, 0);
+    r.etapa = curent.etapa; r.total = E.reduce((n, p) => n + p.cat, 0); r.pas = Math.min(gata + 1, r.total);
+    r.urmatorul = ramase.find(p => p.activ && p !== curent) || viitor.find(p => p !== curent) || null;
+    return r;
+  }
+  if (intrare) return { ...r, stare: 'inainte', urmatorul: intrare };
+  r.urmatorul = viitor[0] || null;
+  r.stare = T.deschis || !c.eu.areTura || c.b2b || (c.livrari && c.livrari.sofer) ? 'la_zi' : T.incheiat ? 'incheiat' : 'liber';
+  return r;
+}
+if (typeof module !== 'undefined') module.exports = { pasiiZilei, pasulCurent, acTura, acOraDin };

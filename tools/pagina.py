@@ -14,6 +14,9 @@ ROOT = Path(__file__).resolve().parent.parent
 if __name__ == "__main__":
     sablon = (ROOT / "src" / "template.html").read_text(encoding="utf-8")
     logo = (ROOT / "src" / "logo.svg").read_text(encoding="utf-8")
+    # /*INCLUDE fisier*/ din șablon se înlocuiește cu src/fisier (interfața nouă stă în fișiere separate).
+    import re
+    sablon = re.sub(r"/\*INCLUDE ([\w.-]+)\*/", lambda m: (ROOT / "src" / m[1]).read_text(encoding="utf-8"), sablon)
     (ROOT / "index.html").write_text(sablon.replace("<!--LOGO-->", logo), encoding="utf-8")
     print("index.html scris.")
 

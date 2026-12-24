@@ -1,0 +1,78 @@
+// Probele motorului „Următorul pas” (src/acum-motor.js), fără bază și fără browser: node tools/banc/test_motor.js
+// Textele fișelor sunt inventate.
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const { pasiiZilei, pasulCurent, acOraDin } = require('../../src/acum-motor.js');
+// laOra se ia chiar din pagină, ca ora de vară și de iarnă să fie probate cu funcția adevărată.
+const sablon = fs.readFileSync(path.join(__dirname, '../../src/template.html'), 'utf8'), sursa = sablon.match(/function laOra\(zi, ora\) \{[\s\S]*?\n\}/)[0];
+const laOra = new Function(`const TZ = 'Europe/Bucharest'; ${sursa}; return laOra;`)();
+const moment = (z, o) => Date.parse(laOra(z, o)), ZI = '2026-12-22', EU = 'eu', ALT = 'alt';
+const ms = (o, z = ZI) => moment(z, o), iso = (o, z) => new Date(ms(o, z)).toISOString();
+const pasi = (n, x = 'Pas') => [...Array(n).keys()].map(i => ({ t: `${x} ${i + 1}`, tip: 'pas', sec: 'Vitrină' }));
+const DESCH = { cheie: 'doc:1', doc_id: 1, titlu: 'Deschidere', tip: 'deschidere', rol: '', pasi: pasi(3, 'Deschid') }, INCH = { cheie: 'doc:2', doc_id: 2, titlu: 'Închidere', tip: 'inchidere', rol: '', pasi: pasi(2, 'Închid') };
+const ZILNIC = { cheie: 'taskuri:V', doc_id: null, titlu: 'Taskuri', tip: 'zilnic', rol: 'V', pasi: [{ t: 'La 10', tip: 'pas', sec: 'Ora 10:00' }, { t: 'La 12', tip: 'pas', sec: 'Ora 12:00' }, { t: 'La 18', tip: 'pas', sec: 'Ora 18:00' }, { t: 'Oricând', tip: 'pas', sec: 'Pe parcursul zilei' }] };
+const tura = (a, b, o = {}) => ({ id: 1, user_id: EU, space_id: 'm', day: ZI, starts: a + ':00', ends: b + ':00', opens: false, closes: false, note: '', ...o });
+const intrat = (o, x = {}) => [{ id: 9, space_id: 'm', shift_id: 1, clock_in: iso(o), clock_out: null, ...x }];
+const ctx = (ora, o = {}) => ({ now: ms(ora), azi: ZI, moment, eu: { id: EU, areTura: true }, pontaj: [], ture: [], colegi: [], ore: { opens: '08:00', closes: '19:30' }, fise: [DESCH, ZILNIC, INCH], runs: [], marks: [], ...o });
+const bif = (cheie, id, n, cine = EU) => [...Array(n).keys()].map(i => ({ run_id: id, idx: i, status: 'facut', marked_by: cine }));
+const run = (f, id) => ({ id, cheie: f.cheie, steps: f.pasi });
+let nr = 0; const proba = (n, f) => { try { f(); nr++; } catch (e) { console.error('PICAT:', n, '\n', e.message); process.exitCode = 1; } };
+const deschid = { ture: [tura('07:30', '19:30', { opens: true, closes: true })], pontaj: intrat('07:25') };
+
+proba('ora din text', () => { assert.equal(acOraDin('până la 9:30'), '09:30'); assert.equal(acOraDin('dimineața'), ''); assert.equal(acOraDin('27:80'), ''); });
+proba('ora de vară și de iarnă', () => { assert.equal(laOra('2026-07-01', '08:00'), '2026-07-01T05:00:00.000Z'); assert.equal(laOra('2026-12-22', '08:00'), '2026-12-22T06:00:00.000Z'); });
+proba('nepontat, tura e aproape: Începe tura', () => { const r = pasulCurent(ctx('07:20', { ture: deschid.ture })); assert.equal(r.curent.id, 'intrare'); assert.equal(r.stare, 'lucru'); });
+proba('nepontat, tura e mai târziu', () => { const r = pasulCurent(ctx('07:20', { ture: [tura('13:00', '20:00')] })); assert.equal(r.curent, null); assert.equal(r.stare, 'inainte'); assert.equal(r.urmatorul.ora, '13:00'); });
+proba('nepontat și în întârziere: tot Începe tura', () => assert.equal(pasulCurent(ctx('11:00', { ture: deschid.ture })).curent.id, 'intrare'));
+proba('liber azi, cu tura următoare', () => { const r = pasulCurent(ctx('10:00', { ture: [tura('08:00', '14:00', { day: '2026-12-23' })] })); assert.equal(r.stare, 'liber'); assert.equal(r.tura.urmatoarea.day, '2026-12-23'); });
+proba('după clock-out: încheiat, nu din nou Începe tura', () => { const r = pasulCurent(ctx('19:00', { ture: deschid.ture, pontaj: intrat('07:25', { clock_out: iso('18:50') }) })); assert.equal(r.stare, 'incheiat'); assert.ok(r.tura.reluata); });
+proba('două ture într-o zi: a doua se începe', () => { const r = pasulCurent(ctx('15:30', { ture: [tura('07:00', '12:00'), tura('16:00', '20:00', { id: 2, space_id: 'n' })], pontaj: intrat('07:00', { clock_out: iso('12:00') }) })); assert.equal(r.curent.id, 'intrare'); assert.equal(r.curent.space_id, 'n'); });
+proba('cine deschide primește fișa de deschidere', () => { const r = pasulCurent(ctx('07:30', deschid)); assert.equal(r.curent.id, 'f:doc:1:0'); assert.deepEqual([r.etapa, r.pas, r.total], ['Deschidere', 1, 3]); });
+proba('marcajele colegilor contează la progres', () => { const r = pasulCurent(ctx('07:40', { ...deschid, runs: [run(DESCH, 5)], marks: bif('', 5, 2, ALT) })); assert.equal(r.curent.idx, 2); assert.deepEqual([r.pas, r.total], [3, 3]); });
+const venit = { ture: [tura('08:00', '16:00')], pontaj: intrat('07:50'), colegi: [{ closes: true }] };
+proba('cine nu deschide: o vede dacă n-a început-o nimeni', () => assert.equal(pasulCurent(ctx('07:52', { ...venit, fise: [DESCH] })).curent.id, 'f:doc:1:0'));
+proba('fișă deschisă fără bife nu e începută', () => assert.equal(pasulCurent(ctx('07:52', { ...venit, fise: [DESCH], runs: [run(DESCH, 5)] })).curent.id, 'f:doc:1:0'));
+proba('cine nu deschide: nu o vede dacă o face un coleg', () => assert.equal(pasulCurent(ctx('07:55', { ...venit, fise: [DESCH], runs: [run(DESCH, 5)], marks: bif('', 5, 1, ALT) })).curent, null));
+proba('cine nu deschide: o vede când e în urmă', () => { const r = pasulCurent(ctx('08:05', { ...venit, fise: [DESCH], runs: [run(DESCH, 5)], marks: bif('', 5, 1, ALT) })); assert.equal(r.curent.idx, 1); assert.ok(r.curent.intarziat); });
+proba('cine vine la prânz nu primește deschiderea', () => assert.ok(!pasiiZilei(ctx('13:05', { ture: [tura('13:00', '19:30')], pontaj: intrat('12:55') })).some(p => p.cheie === 'doc:1')));
+const gataD = { ...deschid, runs: [run(DESCH, 5)], marks: bif('', 5, 3) };
+proba('sarcina cu oră: cu 15 minute înainte, nu mai devreme', () => {
+  assert.equal(pasulCurent(ctx('09:44', gataD)).curent.idx, 3);                      // până atunci, cea fără oră
+  const r = pasulCurent(ctx('09:45', gataD)); assert.equal(r.curent.titlu, 'La 10'); assert.equal(r.curent.intarziat, false); });
+proba('în urmă are întâietate, cea mai veche prima', () => { const r = pasulCurent(ctx('12:20', gataD)); assert.equal(r.curent.titlu, 'La 10'); assert.ok(r.curent.intarziat); });
+proba('sarcinile din afara turei mele nu sunt ale mele', () => { const t = pasiiZilei(ctx('13:10', { ture: [tura('13:00', '17:00')], pontaj: intrat('12:55') })).filter(p => p.cheie === 'taskuri:V').map(p => p.titlu); assert.deepEqual(t, ['Oricând']); });
+const toateBine = { ...gataD, runs: [run(DESCH, 5), run(ZILNIC, 6)], marks: [...bif('', 5, 3), ...bif('', 6, 2), { run_id: 6, idx: 3, status: 'nefacut', marked_by: EU }] };
+proba('la zi: pasul următor cu ora lui; Fac acum îl aduce', () => { const r = pasulCurent(ctx('13:00', toateBine)); assert.equal(r.curent, null); assert.equal(r.stare, 'la_zi'); assert.equal(r.urmatorul.titlu, 'La 18');
+  const f = pasulCurent(ctx('13:00', { ...toateBine, fortat: r.urmatorul.id })); assert.equal(f.curent.titlu, 'La 18'); assert.deepEqual([f.pas, f.total], [4, 4]); });
+proba('închiderea: cu 60 de minute înainte, la cine închide', () => { assert.equal(pasulCurent(ctx('18:20', { ...toateBine, marks: toateBine.marks.concat({ run_id: 6, idx: 2, status: 'facut', marked_by: EU }) })).curent, null);
+  const r = pasulCurent(ctx('18:31', { ...toateBine, marks: toateBine.marks.concat({ run_id: 6, idx: 2, status: 'facut', marked_by: EU }) })); assert.equal(r.curent.id, 'f:doc:2:0'); assert.deepEqual([r.pas, r.total], [1, 3]); });
+proba('cine nu închide nu vede închiderea; dacă nu e trecut nimeni, o vede', () => {
+  const x = { ture: [tura('12:00', '19:30')], pontaj: intrat('12:00'), fise: [INCH] };
+  assert.ok(!pasiiZilei(ctx('18:45', { ...x, colegi: [{ closes: true }] })).some(p => p.fel === 'fisa')); assert.ok(pasiiZilei(ctx('18:45', { ...x, colegi: [{ closes: false }] })).some(p => p.fel === 'fisa'));
+  assert.ok(!pasiiZilei(ctx('13:45', { ...x, ture: [tura('08:00', '14:00')], pontaj: intrat('08:00') })).some(p => p.fel === 'fisa')); });
+proba('plecarea e ultima', () => { const m = [...bif('', 5, 3), ...bif('', 6, 4)], b = { ...deschid, runs: [run(DESCH, 5), run(ZILNIC, 6), run(INCH, 7)] };
+  const a = pasulCurent(ctx('19:20', { ...b, marks: m })); assert.equal(a.curent.id, 'f:doc:2:0'); assert.ok(a.poatePleca);
+  const r = pasulCurent(ctx('19:20', { ...b, marks: [...m, ...bif('', 7, 2)] })); assert.equal(r.curent.id, 'iesire'); assert.deepEqual([r.pas, r.total], [3, 3]); });
+proba('laborator fără program: închidere după tură', () => { const r = pasulCurent(ctx('14:30', { ore: {}, fise: [INCH], ture: [tura('07:00', '15:00', { closes: true })], pontaj: intrat('07:00') })); assert.equal(r.curent.id, 'f:doc:2:0'); });
+proba('clock-out uitat de ieri', () => { const r = pasulCurent(ctx('08:00', { ...deschid, pontaj: [{ id: 1, space_id: 'm', clock_in: iso('08:00', '2026-12-21'), clock_out: null }] })); assert.equal(r.curent.id, 'iesire'); assert.ok(r.curent.uitata); });
+proba('tura de noapte nu e uitată și nu cere altă intrare', () => { const t = [{ ...tura('22:00', '06:00'), day: '2026-12-21' }], c = ctx('04:00', { ture: t, fise: [], pontaj: [{ id: 1, shift_id: 1, space_id: 'm', clock_in: iso('21:55', '2026-12-21'), clock_out: null }] }); const r = pasulCurent(c); assert.equal(r.stare, 'la_zi'); assert.equal(r.urmatorul.id, 'iesire');
+  assert.equal(pasulCurent({ ...c, pontaj: [] }).curent.id, 'intrare'); });
+const com = (id, zi, stari, x = {}) => ({ id, zi, stare: 'trimisa', ora: '', linii: stari.map((s, i) => ({ id: id * 10 + i, sectie: 'patiserie', produs: 'Produs ' + i, stare: s, raspuns: s === 'refuzata' ? 'Motiv' : '' })), ...x });
+proba('producția: comenzile secției mele, întâi azi', () => { const r = pasulCurent(ctx('09:00', { ...venit, fise: [], sectii: ['patiserie'], comenzi: [com(2, '2026-12-23', ['noua']), com(1, ZI, ['noua', 'confirmata'])] })); assert.equal(r.curent.id, 'cmd:1'); assert.equal(r.curent.linii.length, 1); assert.deepEqual([r.pas, r.total], [1, 2]);
+  assert.equal(pasulCurent(ctx('09:00', { ...venit, fise: [], sectii: ['brutarie'], comenzi: [com(1, ZI, ['noua'])] })).curent, null); });
+proba('o comandă dispărută din listă rămâne numărată', () => { const r = pasulCurent(ctx('09:00', { ...venit, fise: [], sectii: ['patiserie'], comenzi: [com(2, '2026-12-23', ['noua'])], disparute: [{ id: 'cmd:1', etapa: 'Comenzi', cat: 1 }, { id: 'cmd:2', etapa: 'Comenzi', cat: 1 }] })); assert.deepEqual([r.pas, r.total], [2, 2]); });
+const liv = (id, stare, x = {}) => ({ id, zi: ZI, fel: 'comanda', titlu: 'Client ' + id, stare, ora: '', sofer_id: EU, al_meu: true, ...x });
+proba('șoferul: fără tură, pe drum întâi, apoi după oră, apoi cele libere', () => { const L = [liv(1, 'de_facut', { sofer_id: null, al_meu: false }), liv(2, 'de_facut', { ora: '12:00' }), liv(3, 'de_facut', { ora: '11:00' }), liv(4, 'de_facut', { sofer_id: ALT, al_meu: false })];
+  const f = l => pasulCurent(ctx('09:00', { eu: { id: EU, areTura: false }, fise: [], livrari: { sofer: true, lista: l } })); assert.equal(f(L).curent.id, 'liv:3'); assert.deepEqual([f(L).pas, f(L).total], [3, 9]);
+  assert.equal(f([{ ...L[0], stare: 'pe_drum', al_meu: true }, ...L.slice(1)]).curent.ce, 'predau'); assert.equal(f([]).stare, 'la_zi'); });
+proba('B2B: refuzate, fără șofer, fără răspuns, eveniment fără oameni', () => { const c = ctx('09:00', { eu: { id: EU, areTura: false }, fise: [], b2b: true, comenzi: [com(1, ZI, ['noua']), com(2, ZI, ['refuzata'])], livrari: { sofer: false, birou: true, lista: [liv(1, 'de_facut', { sofer_id: null })] }, evenimente: [{ id: 5, zi: '2026-12-24', ora_start: '18:00', titlu: 'Probă', oameni: [] }] });
+  assert.deepEqual(pasiiZilei(c).filter(p => p.activ).map(p => p.id), ['ref:2:20', 'sof:1', 'far:1', 'evo:5']);
+  const r = pasulCurent({ ...c, amanari: { 'ref:2:20': ms('09:00') + 9e8, 'sof:1': ms('09:30') } }); assert.equal(r.curent.id, 'far:1'); assert.equal(r.pas, 2); });
+proba('responsabilul: agenda și semnalările', () => { const c = ctx('09:00', { ...venit, fise: [], agenda: [{ id: 1, activ: true, titlu: 'A', stare: 'azi', pot_bifa: true, ora: '09:10' }, { id: 2, activ: true, titlu: 'B', stare: 'azi', pot_bifa: true }, { id: 3, activ: true, titlu: 'C', stare: 'azi', pot_bifa: false }, { id: 4, activ: true, titlu: 'D', stare: 'gata', bifat_azi: true, pot_bifa: true }], semnalari: [{ id: 7, space_id: 'm', text: 'S', status: 'deschisa', urgent: true, pot_decide: true }, { id: 8, space_id: 'm', text: 'Z', status: 'deschisa', pot_decide: true }] });
+  assert.deepEqual(pasiiZilei(c).filter(p => p.activ).map(p => p.id), ['semn:7', 'ag:1', 'ag:2', 'semn:8']); assert.deepEqual(pasulCurent({ ...c, semnalari: [] }).pas, 2); });
+proba('ziua întreagă, minut cu minut: pasul nu trece de total și nu sare înapoi după o salvare', () => {
+  const runs = [run(DESCH, 5), run(ZILNIC, 6), run(INCH, 7)], marks = [], ultim = {}; let facuti = 0;
+  for (let m = 0; m < 730; m++) { const c = { ...ctx('07:30', { ...deschid, runs, marks }), now: ms('07:30') + m * 60000 }, r = pasulCurent(c), p = r.curent; if (!p) continue;
+    assert.ok(r.pas >= 1 && r.pas <= r.total); assert.ok(r.pas >= (ultim[r.etapa] || 0), r.etapa); ultim[r.etapa] = r.pas;
+    if (p.id === 'iesire') { assert.equal(facuti, 9); return; } marks.push({ run_id: p.run_id, idx: p.idx, status: 'facut', marked_by: EU }); facuti++; }
+  assert.fail('nu s-a ajuns la Încheie tura'); });
+console.log(`${nr} probe trecute${process.exitCode ? ', unele au picat' : ''}.`);

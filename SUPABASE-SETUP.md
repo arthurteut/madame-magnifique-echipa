@@ -793,3 +793,9 @@ Rulează `supabase/migrations/0056_poze_si_filmari_in_proceduri.sql`. Creează t
 `proceduri-media` (până la 50 MB pe fișier: poze și filmări scurte) și funcțiile `procedura_media_pune` / `procedura_media_sterge`.
 Conducerea adaugă poze și filmări din pagina procedurii, la secțiunea la care se referă; oamenii rolului le văd acolo și în
 fișa de bifat și primesc o notificare pe zi pentru fiecare procedură. Fără migrare, pagina merge ca înainte, fără poze.
+
+## 51. Ecranul „Acum”, Calendarul și pontajul cu poziție (portal)
+- „Acum” și Calendarul nu cer migrare: folosesc tabelele și funcțiile existente.
+- Pontajul trimite și poziția prin `pontaj_intrare_geo` / `pontaj_iesire_geo`. Cât timp funcțiile lipsesc din bază, pagina trece singură pe pontajul doar cu codul QR.
+- Pasul cu temperatura apare doar unde fișa are un câmp „____ °C”. Aplicația nu are limite de temperatură: le stabilește și le confirmă un om.
+- Probe: `node tools/banc/test_motor.js`; pe baza locală, `fixture_acum.sql`, apoi `node tools/banc/test_acum.js`.

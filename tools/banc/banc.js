@@ -2,7 +2,7 @@
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const { execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path');
-const DIR = __dirname, TMP = '/tmp/ghiddb';
+const DIR = __dirname, TMP = '/tmp/ghiddb', RAD = path.resolve(__dirname, '../..'), BAZA = process.env.BANC_BAZA || 'ghid';
 const SETOF = new Set(['oameni_de_programat', 'echipa_mea', 'autori_jurnal']);
 const ident = c => { if (!/^[a-z_][a-z0-9_]*$/.test(c)) throw new Error('nume nepermis: ' + c); return '"' + c + '"'; };
 const lit = v => v === null || v === undefined ? 'null' : typeof v === 'number' || typeof v === 'boolean' ? String(v)
@@ -14,7 +14,7 @@ let nr = 0;
 function psql(uid, sql) {
   const f = path.join(TMP, `q_${process.pid}_${nr++ % 50}.sql`);
   fs.writeFileSync(f, `begin;\nset local role authenticated;\nselect set_config('request.jwt.claim.sub', '${uid}', true) \\g /dev/null\n${sql};\ncommit;\n`, { mode: 0o644 });
-  try { return { out: execFileSync('su', ['postgres', '-c', `psql -p 54329 -d ghid -At -q -v ON_ERROR_STOP=1 -f ${f}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64e6 }).trim() }; }
+  try { return { out: execFileSync('su', ['postgres', '-c', `psql -p 54329 -d ${BAZA} -At -q -v ON_ERROR_STOP=1 -f ${f}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64e6 }).trim() }; }
   catch (e) { const m = String(e.stderr || e.message).match(/ERROR:\s+(.*)/); return { err: m ? m[1].trim() : String(e.stderr || e.message) }; }
 }
 function db(uid, s, log) {
@@ -51,11 +51,11 @@ function db(uid, s, log) {
   return { data: s.op === 'select' || s.ret ? data : null, error: null };
 }
 const U = k => '00000000-0000-0000-0000-0000000000' + k;
-async function deschide(b, { k, user, vp = { width: 390, height: 844 }, mob = true, hash = '', local = {} }) {
-  const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: 2, isMobile: mob, hasTouch: mob });
+async function deschide(b, { k, user, vp = { width: 390, height: 844 }, mob = true, hash = '', local = {}, ceas = null }) {
+  const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: 2, isMobile: mob, hasTouch: mob, ...(process.env.BANC_FUS ? { timezoneId: process.env.BANC_FUS } : {}) });
   const log = [], err = [];
   // Pagina se servește direct din depozit, fără server web.
-  await ctx.route('http://localhost:8765/**', r => { const u = new URL(r.request().url()); const f = path.join('/home/user/madame-magnifique-echipa', u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname));
+  await ctx.route('http://localhost:8765/**', r => { const u = new URL(r.request().url()); const f = path.join(RAD, u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname));
     if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: '' });
     const t = { html: 'text/html; charset=utf-8', js: 'application/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2' }[f.split('.').pop()] || 'application/octet-stream';
     return r.fulfill({ contentType: t, body: fs.readFileSync(f) }); });
@@ -64,6 +64,7 @@ async function deschide(b, { k, user, vp = { width: 390, height: 844 }, mob = tr
   await ctx.exposeFunction('__db', spec => JSON.stringify(db(U(k), JSON.parse(spec), log)));
   await ctx.addInitScript(([uid, loc]) => { window.__UID = uid; try { for (const [a, v] of Object.entries(loc)) if (localStorage.getItem(a) === null) localStorage.setItem(a, v); } catch (e) {} }, [U(k), local]);
   const p = await ctx.newPage();
+  if (ceas) await p.clock.install({ time: ceas });   // ora din pagină; baza rămâne la ora ei
   p.on('pageerror', e => err.push('pageerror: ' + String(e.stack).split('\n').slice(0, 4).join(' | '))); p.on('console', m => { if (m.type() === 'error') err.push(m.text()); });
   p.on('dialog', d => d.accept());
   await p.goto('http://localhost:8765/' + hash); await p.fill('#user', user); await p.fill('#pw', 'p'); await p.click('#unlockBtn');
@@ -72,5 +73,5 @@ async function deschide(b, { k, user, vp = { width: 390, height: 844 }, mob = tr
   return { p, ctx, log, err, mergi: async (h, sel) => { await p.evaluate(x => { location.hash = x; }, h); await p.waitForSelector(sel); await p.waitForTimeout(700); } };
 }
 const sqlAdmin = sql => { const f = path.join(TMP, `adm_${process.pid}.sql`); fs.writeFileSync(f, sql, { mode: 0o644 });
-  return execFileSync('su', ['postgres', '-c', `psql -p 54329 -d ghid -At -q -v ON_ERROR_STOP=1 -f ${f}`], { encoding: 'utf8' }).trim(); };
+  return execFileSync('su', ['postgres', '-c', `psql -p 54329 -d ${BAZA} -At -q -v ON_ERROR_STOP=1 -f ${f}`], { encoding: 'utf8' }).trim(); };
 module.exports = { chromium, deschide, sqlAdmin, U };
