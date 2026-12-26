@@ -1,6 +1,6 @@
   /* ---------- Ecranele „Acum”, „Calendar” și al conducerii ----------
      Aceeași identitate ca restul portalului: Montserrat și Roboto, cerneală, greige, nisip, colțuri drepte.
-     Aici stau numai clasele noi (ac-, cal-, cd-). Paginile existente nu se restilizează de aici. */
+     Aici stau numai clasele noi (ac-, cal-, cd-, vt-). Paginile existente nu se restilizează de aici. */
   .ac { width: 100%; max-width: 640px; margin: 0 auto; padding: 22px 16px 30px; }
   .ac-band { padding: 0; } .ac-band .wrap { display: grid; grid-template-columns: minmax(0, 1fr) clamp(118px, 34%, 420px); align-items: stretch; }
   .ac-band.fara .wrap { grid-template-columns: minmax(0, 1fr); } .ac-band .wrap > div { align-self: center; padding: 18px 12px 18px 0; } .ac-band figure { position: relative; margin: 0 calc(var(--gutter) * -1) 0 0; min-height: 104px; overflow: hidden; background: #cfccc6; }
@@ -73,6 +73,17 @@
   .cd-motive { display: flex; flex-wrap: wrap; gap: 8px; } .cd-motive button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--ink); background: #fff; font-size: .95rem; }
   .cd-linie { display: grid; grid-template-columns: minmax(0, 1fr) 88px 44px; gap: 8px; align-items: end; margin-bottom: 10px; } .cd-linie label { display: grid; gap: 5px; font-size: .88rem; color: var(--muted); } .cd-mesaj q { color: var(--muted); }
   .cd-bife { margin: 0; padding: 0; border: 1px solid var(--line); } .cd-bife legend { float: left; width: 100%; padding: 12px 16px 4px; font-weight: 500; } .cd-bife .ac-rand { clear: both; }
+
+  /* Comanda magazinelor */
+  .vt-camp { cursor: text; } .frm label.ac-rand.vt-camp { display: flex; justify-content: space-between; font-size: 1rem; color: var(--ink); } .ac-rand .vt-nr { flex: none; width: 84px; min-height: 48px; padding: 6px 10px; text-align: center; font-size: 1.15rem; font-variant-numeric: tabular-nums; background: #fff; color: var(--ink); } .vt-nr[aria-invalid=true] { border-color: #9b2c2c; box-shadow: inset 0 0 0 1px #9b2c2c; }
+  .cd-card .ac-rand.vt-dif b small, .vt-ist b small { display: block; } .cd-card .ac-rand.vt-dif > span { flex: none; color: var(--ink); font-size: 1.1rem; font-variant-numeric: tabular-nums; } .vt-dif strong { font-weight: 600; } .vt-mag { margin: 14px 0 8px; }
+  .vt-t { margin: 28px 0 10px; } .vt-stare .ac-btn { min-height: 48px; } .vt-gol { padding: 14px 16px; margin: 0; } .vt-ist span { flex: none; font-size: .88rem; }
+  .vt-tabel { display: block; margin: 0 0 14px; background: #fff; border: 1px solid var(--line); } .vt-rand { display: grid; grid-template-columns: minmax(0, 1fr) 46px 60px 60px; gap: 4px; align-items: center; width: 100%; min-height: 48px; margin: 0; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; }
+  .vt-rand b { min-width: 0; font-weight: 400; overflow-wrap: anywhere; } .vt-rand small { display: block; font-size: .84rem; line-height: 1.35; color: var(--muted); } .vt-rand i { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; } .vt-rand .vt-f { font-weight: 600; } .vt-rand .vt-f small { font-weight: 400; }
+  button.vt-rand { cursor: pointer; } button.vt-rand:hover { background: var(--bg-soft); } button.vt-rand:disabled { opacity: .55; cursor: default; } .vt-alt { background: #fdf8ee; } .vt-alt b { font-weight: 500; } .vt-alt b small { font-weight: 400; }
+  .vt-cap { min-height: 40px; background: var(--ink); color: #fff; } .vt-cap b { font: 500 1rem 'Montserrat', sans-serif; } .vt-cap i { font-size: .8rem; color: var(--sand); } .vt-total b, .vt-sum b { font-weight: 500; }
+  .vt-oprit { margin: 0; padding: 12px; background: #f6e4e4; color: #8a1f1f; } .vt-tabel summary { cursor: pointer; list-style: none; } .vt-tabel summary::-webkit-details-marker { display: none; } details[open] > summary .vt-mai { display: none; }
+  .vt-limite .ac-rand { text-align: left; } .vt-limite .ac-rand > span { flex: none; }
 
   /* Antetul: logo, clopoțel, meniu. Bara de jos rămâne cea închisă, cu trei locuri. */
   .bar-mult { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); } .bar-mult svg { width: 24px; height: 24px; } .bar-mult .tab-nr { position: absolute; top: 0; right: 0; margin: 0; }

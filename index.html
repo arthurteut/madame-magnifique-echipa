@@ -1387,7 +1387,7 @@
   #toast { width: max-content; } #view .jr-filtru { flex-wrap: wrap; }
   /* ---------- Ecranele „Acum”, „Calendar” și al conducerii ----------
      Aceeași identitate ca restul portalului: Montserrat și Roboto, cerneală, greige, nisip, colțuri drepte.
-     Aici stau numai clasele noi (ac-, cal-, cd-). Paginile existente nu se restilizează de aici. */
+     Aici stau numai clasele noi (ac-, cal-, cd-, vt-). Paginile existente nu se restilizează de aici. */
   .ac { width: 100%; max-width: 640px; margin: 0 auto; padding: 22px 16px 30px; }
   .ac-band { padding: 0; } .ac-band .wrap { display: grid; grid-template-columns: minmax(0, 1fr) clamp(118px, 34%, 420px); align-items: stretch; }
   .ac-band.fara .wrap { grid-template-columns: minmax(0, 1fr); } .ac-band .wrap > div { align-self: center; padding: 18px 12px 18px 0; } .ac-band figure { position: relative; margin: 0 calc(var(--gutter) * -1) 0 0; min-height: 104px; overflow: hidden; background: #cfccc6; }
@@ -1460,6 +1460,17 @@
   .cd-motive { display: flex; flex-wrap: wrap; gap: 8px; } .cd-motive button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--ink); background: #fff; font-size: .95rem; }
   .cd-linie { display: grid; grid-template-columns: minmax(0, 1fr) 88px 44px; gap: 8px; align-items: end; margin-bottom: 10px; } .cd-linie label { display: grid; gap: 5px; font-size: .88rem; color: var(--muted); } .cd-mesaj q { color: var(--muted); }
   .cd-bife { margin: 0; padding: 0; border: 1px solid var(--line); } .cd-bife legend { float: left; width: 100%; padding: 12px 16px 4px; font-weight: 500; } .cd-bife .ac-rand { clear: both; }
+
+  /* Comanda magazinelor */
+  .vt-camp { cursor: text; } .frm label.ac-rand.vt-camp { display: flex; justify-content: space-between; font-size: 1rem; color: var(--ink); } .ac-rand .vt-nr { flex: none; width: 84px; min-height: 48px; padding: 6px 10px; text-align: center; font-size: 1.15rem; font-variant-numeric: tabular-nums; background: #fff; color: var(--ink); } .vt-nr[aria-invalid=true] { border-color: #9b2c2c; box-shadow: inset 0 0 0 1px #9b2c2c; }
+  .cd-card .ac-rand.vt-dif b small, .vt-ist b small { display: block; } .cd-card .ac-rand.vt-dif > span { flex: none; color: var(--ink); font-size: 1.1rem; font-variant-numeric: tabular-nums; } .vt-dif strong { font-weight: 600; } .vt-mag { margin: 14px 0 8px; }
+  .vt-t { margin: 28px 0 10px; } .vt-stare .ac-btn { min-height: 48px; } .vt-gol { padding: 14px 16px; margin: 0; } .vt-ist span { flex: none; font-size: .88rem; }
+  .vt-tabel { display: block; margin: 0 0 14px; background: #fff; border: 1px solid var(--line); } .vt-rand { display: grid; grid-template-columns: minmax(0, 1fr) 46px 60px 60px; gap: 4px; align-items: center; width: 100%; min-height: 48px; margin: 0; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; }
+  .vt-rand b { min-width: 0; font-weight: 400; overflow-wrap: anywhere; } .vt-rand small { display: block; font-size: .84rem; line-height: 1.35; color: var(--muted); } .vt-rand i { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; } .vt-rand .vt-f { font-weight: 600; } .vt-rand .vt-f small { font-weight: 400; }
+  button.vt-rand { cursor: pointer; } button.vt-rand:hover { background: var(--bg-soft); } button.vt-rand:disabled { opacity: .55; cursor: default; } .vt-alt { background: #fdf8ee; } .vt-alt b { font-weight: 500; } .vt-alt b small { font-weight: 400; }
+  .vt-cap { min-height: 40px; background: var(--ink); color: #fff; } .vt-cap b { font: 500 1rem 'Montserrat', sans-serif; } .vt-cap i { font-size: .8rem; color: var(--sand); } .vt-total b, .vt-sum b { font-weight: 500; }
+  .vt-oprit { margin: 0; padding: 12px; background: #f6e4e4; color: #8a1f1f; } .vt-tabel summary { cursor: pointer; list-style: none; } .vt-tabel summary::-webkit-details-marker { display: none; } details[open] > summary .vt-mai { display: none; }
+  .vt-limite .ac-rand { text-align: left; } .vt-limite .ac-rand > span { flex: none; }
 
   /* Antetul: logo, clopoțel, meniu. Bara de jos rămâne cea închisă, cu trei locuri. */
   .bar-mult { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); } .bar-mult svg { width: 24px; height: 24px; } .bar-mult .tab-nr { position: absolute; top: 0; right: 0; margin: 0; }
@@ -1568,7 +1579,7 @@ function showApp() {
   puncteNoiCurand(); mesajeDeConfirmat();
 }
 function showLock(msg) {
-  D = ME = null; BONUS_LOC = []; AGENDA_AM = false; ORAR_SEF = false;
+  D = ME = null; BONUS_LOC = []; AGENDA_AM = false; ORAR_SEF = false; VT_ROL = ''; VT = null;
   document.getElementById('app').classList.add('hidden');
   document.getElementById('lock').classList.remove('hidden');
   if (msg) showErr(msg);
@@ -1667,6 +1678,7 @@ async function deschideSesiunea(user) {
   BONUS_LOC = await SB.rpc('bonus_locatii').then(r => (r.error || !Array.isArray(r.data) ? [] : r.data), () => []);
   AGENDA_AM = await SB.rpc('agenda_am').then(r => r.data === true, () => false);   // vine cu migrarea 0030
   ORAR_SEF = await SB.rpc('orar_sef').then(r => r.data === true, () => false);       // vine cu migrarea 0036
+  VT = null; VT_ROL = await SB.rpc('vitrina_rol').then(r => (r.error ? '' : r.data || ''), () => '');   // comanda magazinelor; fără funcție în bază, nimic nu se vede
   showApp();
   prezentareLaIntrare();
 }
@@ -1791,6 +1803,7 @@ function route() {
   else if (a === 'mesaje') { html = viewMesaje(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'semnalari') { html = viewSemnalari(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'comenzi') { html = viewComenzi(params); nav = areTura() ? 'tura' : 'echipa'; }
+  else if (a === 'comanda-agent' && VT_ROL === 'agent') { html = viewComandaAgent(); nav = 'acum'; }
   else if (a === 'livrari') { html = viewLivrari(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'zi') { html = viewZi(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'standarde') { html = viewStandarde(params); nav = areTura() ? 'tura' : 'echipa'; }
@@ -1836,7 +1849,7 @@ function route() {
 // ---------- Meniul din stânga și locația în care lucrezi ----------
 // Navigarea are trei locuri: Acum, Calendar, Academia (sus pe calculator, bara de jos pe telefon). Restul stă sub „…”
 // (deschideToate): meniul întreg, Magazine, Roluri, P&L, Admin, căutarea. Pe calculator, paginile de lucru au și meniul din stânga.
-const MENIU_PAGINI = new Set(['tablou', 'standardul', 'evenimente', 'pl-meu', 'pontaje', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
+const MENIU_PAGINI = new Set(['comanda-agent', 'tablou', 'standardul', 'evenimente', 'pl-meu', 'pontaje', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
 function locCurenta() {
   const L = locatiiOperative(); let ales = ''; try { ales = localStorage.getItem('mm-loc') || ''; } catch (e) {}
   return (L.find(x => x.id === ales) || L.find(x => x.tip === 'magazin') || L[0] || {}).id || '';
@@ -1892,7 +1905,7 @@ function meniuLegaturi(a, params) {
   if (loc) azi.push([(SP[loc] || {}).tip === 'productie' ? 'Stocul de azi' : 'Încasări și nota zilei', '#/zi' + q, a === 'zi']);
   if (areTura() && !vedeEchipa()) azi.push(['Pontajul meu', '#/pontaje?tab=luna', a === 'pontaje']);
   if (azi.length) G.push(['Azi', azi]);
-  G.push(['Lucru', [['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ['Standarde', '#/standarde', a === 'standarde'], ['Evenimente', '#/evenimente', a === 'evenimente'],
+  G.push(['Lucru', [...(VT_ROL === 'agent' ? [['Comanda magazinelor', '#/comanda-agent', a === 'comanda-agent']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ['Standarde', '#/standarde', a === 'standarde'], ['Evenimente', '#/evenimente', a === 'evenimente'],
     ['Semnalări', '#/semnalari' + q, a === 'semnalari'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]]);
   if (vedeEchipa()) { const e = [];
     if (multe) e.push(['Toate locațiile, acum', '#/echipa?tab=toate', a === 'echipa' && (tab === 'toate' || !tab)]);
@@ -8946,7 +8959,7 @@ function pasiiZilei(c) {
   const pune = p => { out.push({ gata: false, rang: 5, deLa: null, termen: null, cat: 1, facut: p.gata ? 1 : 0, tip: 'pas', ...p, ord: out.length }); };
   if (T.deschis && T.uitata) pune({ id: 'iesire', fel: 'pontaj', ce: 'iesire', uitata: true, etapa: 'Tura', rang: 0, space_id: T.deschis.space_id, titlu: 'Încheie tura' });
   if (!T.deschis && T.tura) pune({ id: 'intrare', fel: 'pontaj', ce: 'intrare', etapa: 'Tura', rang: 0, space_id: T.tura.space_id, tura: T.tura, deLa: T.tura.inceput - AC_VENIRE, ora: String(T.tura.starts).slice(0, 5), titlu: 'Începe tura' });
-  if (T.deschis && !T.uitata) { acFise(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acSemnalari(c, pune); }
+  if (T.deschis && !T.uitata) { acFise(c, T, pune); acVitrina(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acSemnalari(c, pune); }
   acLivrari(c, pune); if (T.deschis || c.b2b) acB2B(c, pune);
   // Ce a dispărut din liste (o comandă confirmată, o livrare preluată de altul) rămâne numărat ca făcut, ca numerele să nu sară înapoi.
   for (const d of c.disparute || []) if (!out.some(p => p.id === d.id)) pune({ ...d, fel: 'disparut', gata: true, facut: d.cat || 1 });
@@ -9006,6 +9019,16 @@ function acFise(c, T, pune) {
         space_id: T.deschis.space_id, etapa, tip: s.tip, titlu: s.t, u: s.u || '', sec: ora ? '' : s.sec || '', text: s.i || '', detalii: s.d || [], fisa: f.titlu, gata: !!m, inchidere: fel === 'inchidere' });
     });
   }
+}
+// Vitrina: dimineața ce a venit, seara ce a rămas. Le face responsabilul; când nu e în tură, cine deschide, respectiv cine închide.
+function acVitrina(c, T, pune) {
+  const v = c.vitrina; if (!v || !(v.linii || []).length) return;
+  const tura = T.tura, inchide = c.ore && c.ore.closes ? c.moment(c.azi, c.ore.closes) : tura ? tura.sfarsit : null, resp = v.responsabili || [], eu = resp.includes(c.eu.id);
+  const pana = t => { const a = String(t.starts).slice(0, 5), b = String(t.ends).slice(0, 5); return c.moment(b <= a ? acZi(c.azi, 1) : c.azi, b); }, deLaInchidere = inchide === null ? null : inchide - AC_INCHIDERE;
+  const altii = (c.colegi || []).filter(t => t.user_id !== c.eu.id && resp.includes(t.user_id)), pas = (ce, titlu, x) => pune({ id: 'vt:' + ce, fel: 'vitrina', ce, titlu, etapa: 'Vitrina', linii: v.linii, gata: !!v[ce + '_gata'], ...x });
+  if (eu || (!altii.length && tura && tura.opens)) pas('primit', 'Ce ai primit', { rang: 2 });
+  const laInchidere = sf => inchide === null || sf >= inchide;
+  if (eu ? !tura || laInchidere(tura.sfarsit) : tura && tura.closes && !altii.some(t => laInchidere(pana(t)))) pas('ramas', 'Ce a rămas', { rang: 3, deLa: deLaInchidere, termen: inchide });
 }
 // Agenda responsabilului: ce e de azi sau în urmă. Cele care se bifează singure (încasări, nota zilei) deschid pagina lor.
 function acAgenda(c, pune) {
@@ -9198,7 +9221,7 @@ async function acDate() {
   const [t] = await Promise.all([dateTura(), oreLocatii()]), azi = t.azi, loc = t.deschis ? t.deschis.space_id : '';
   const b2b = areRol('CB2B'), sofer = areRol('LOG');
   if (!AC.sectii) AC.sectii = (await tacut(SB.rpc('cmd_sectiile_mele'))) || [];
-  const s = { azi, t, loc, b2b, fise: [], runs: [], marks: [], colegi: [], comenzi: [], livrari: null, agenda: [], semnalari: [], evenimente: [] };
+  const s = { azi, t, loc, b2b, fise: [], runs: [], marks: [], colegi: [], comenzi: [], livrari: null, agenda: [], semnalari: [], evenimente: [], vitrina: null };
   const comenzi = async () => {
     const zile = (await tacut(SB.rpc('cmd_zile', { p_de: azi, p_pana: plusZile(azi, 7) }))) || [];
     const d = await Promise.all(zile.filter(z => z.de_confirmat || z.refuzate).slice(0, 4).map(z => tacut(SB.rpc('cmd_zi', { p_zi: z.zi }))));
@@ -9218,6 +9241,7 @@ async function acDate() {
     loc && fise(), loc && tacut(SB.from('shifts').select('*').eq('space_id', loc).eq('day', azi)).then(x => { s.colegi = x || []; }),
     (b2b || (loc && (AC.sectii.length || areRol('RL')))) && comenzi(), (b2b || sofer) && livrari(),
     loc && AGENDA_AM && (SP[loc] || {}).tip === 'magazin' && tacut(SB.rpc('agenda_zi', { p_space: loc })).then(d => { s.agenda = d ? d.sarcini : []; }),
+    loc && VT_ROL === 'magazin' && (SP[loc] || {}).tip === 'magazin' && tacut(SB.rpc('vitrina_zi', { p_space: loc })).then(d => { s.vitrina = d; }),
     loc && vedeEchipa() && tacut(SB.rpc('semnalarile', { p_space: loc })).then(d => { s.semnalari = d || []; }),
     b2b && tacut(SB.rpc('evenimente_lista', { p_de: azi, p_pana: plusZile(azi, 14) })).then(d => { s.evenimente = d ? d.evenimente : []; }),
   ]);
@@ -9225,7 +9249,7 @@ async function acDate() {
 }
 const acCtx = (s, now = Date.now()) => ({ now, azi: s.azi, moment: (zi, ora) => Date.parse(laOra(zi, ora)), eu: { id: SB_USER_ID, areTura: areTura() }, pontaj: s.t.pontaj, ture: s.t.ture, colegi: s.colegi,
   ore: s.loc ? { opens: oraLocatie(s.loc, s.azi, 'opens'), closes: oraLocatie(s.loc, s.azi, 'closes') } : {}, fise: s.fise, runs: s.runs, marks: s.marks, comenzi: s.comenzi, sectii: s.loc ? AC.sectii : [], livrari: s.livrari,
-  agenda: s.agenda, semnalari: s.semnalari, evenimente: s.evenimente, b2b: s.b2b, amanari: AC.amanari });
+  agenda: s.agenda, semnalari: s.semnalari, evenimente: s.evenimente, vitrina: s.vitrina, b2b: s.b2b, amanari: AC.amanari });
 async function incarcaAcum() {
   if (!document.getElementById('acum') || AC.ocupat) return;
   if (AC.zi !== ziLocala()) { route(); return; }     // a trecut miezul nopții
@@ -9314,7 +9338,8 @@ function acCard(r) {
         <button class="ac-btn" type="submit" data-ac="da">Done</button></form>`;
     else h += buton('Done');
     jos = acProcedura(p);
-  } else if (p.fel === 'agenda' || p.auto) {
+  } else if (p.fel === 'vitrina') h = vtCard(p);
+  else if (p.fel === 'agenda' || p.auto) {
     const unde = p.unde.startsWith('#/') ? p.unde : p.auto ? '#/zi?s=' + enc(AC.s.loc) : '';
     h = acCap(p, p.ora ? 'Agenda · ' + p.ora : 'Agenda', p.titlu, esc(p.text) + (p.unde && !unde ? ` <b>${esc(p.unde)}</b>` : '')) + (p.auto ? `<a class="ac-btn" href="${esc(unde)}">Completează acum</a>` : buton('Done'));
   } else if (p.fel === 'comanda') {
@@ -9335,7 +9360,7 @@ function acCard(r) {
     h = acCap({}, o ? `${cmdCine(o)} · ${cmdZiNume(o.zi)}` : e ? `Eveniment ${cmdZiNume(e.zi)} · ${e.ora_start}` : p.etapa, p.titlu, esc(p.text)) + `<a class="ac-btn" href="${esc(p.href)}">${esc(p.buton)}</a>`;
     jos = p.vazut ? acPeste('sar', 'Am văzut') : tarziu;
   }
-  if (r.poatePleca && p.fel !== 'fisa' && p.fel !== 'agenda' && !p.auto) jos += acPeste('pleaca', 'Încheie tura');
+  if (r.poatePleca && p.fel !== 'fisa' && p.fel !== 'agenda' && p.fel !== 'vitrina' && !p.auto) jos += acPeste('pleaca', 'Încheie tura');
   return `<article class="ac-card" data-pas="${esc(p.id)}">${h}${jos}</article>`;
 }
 // Nimic de făcut acum: stare liniștită, cu pasul următor și ora lui.
@@ -9462,6 +9487,7 @@ async function acApasa(ce) {
     if (p.tip === 'valoare') { const i = $('#acVal'), v = acValoare(i.value, p.u); if (v === null) { toast(p.u ? 'Scrie un număr, de exemplu 3,5.' : 'Scrie valoarea.', true); i.setAttribute('aria-invalid', 'true'); i.focus(); return; } i.blur(); return acBifeaza(p, 'facut', v); }
     return acBifeaza(p, 'facut', p.tip === 'dans' ? 'DA' : '');
   }
+  if (p.fel === 'vitrina') return vtSalveaza(p);
   if (p.fel === 'agenda') return acSalveaza(() => acRpc('agenda_bifeaza', { p_sarcina: p.sarcina, p_space: AC.s.loc, p_facut: true, p_nota: '' }), () => { const t = AC.s.agenda.find(x => x.id === p.sarcina), vechi = { ...t }; Object.assign(t, { bifat_azi: true }); acSpune('Salvat.');
     acInapoi({ et: 'Bifat în agendă', fa: async () => { await acRpc('agenda_bifeaza', { p_sarcina: p.sarcina, p_space: AC.s.loc, p_facut: false, p_nota: '' }); const x = AC.s.agenda.find(y => y.id === p.sarcina); if (x) Object.assign(x, vechi); AC.fortat = p.id; } }); });
   if (p.fel === 'comanda') return ce === 'nu' ? acRefuz(p) : acRaspunde(p.linii, 'confirmata', '');
@@ -9630,17 +9656,18 @@ const cdLinie = l => `${l.cantitate ? esc(l.cantitate) + ' ' + esc(l.unitate || 
 function cdCardHtml(x, intra) {
   const p = x.sursa === 'whatsapp' ? x.propunere || {} : {}, ev = x.actiune === 'eveniment', rand = (a, b) => b ? `<div class="ac-rand"><span>${a}</span><b>${b}</b></div>` : '';
   const zi = p.zi && /^\d{4}-\d\d-\d\d$/.test(p.zi) ? ziUman(p.zi) : '';
-  const corp = x.sursa === 'raport' ? `${x.text ? `<p class="ac-text">${esc(x.text)}</p>` : ''}${x.propunere ? `<p class="ac-text cd-prop"><b>Propunere</b> ${esc(x.propunere)}</p>` : ''}`
+  const doar = x.sursa === 'comanda';   // comanda magazinelor: un singur buton, fără ajustare
+  const corp = doar ? vtDecizie(x) : x.sursa === 'raport' ? `${x.text ? `<p class="ac-text">${esc(x.text)}</p>` : ''}${x.propunere ? `<p class="ac-text cd-prop"><b>Propunere</b> ${esc(x.propunere)}</p>` : ''}`
     : x.sursa === 'pontaj' ? `<div class="ac-lista">${rand('Intrare', cdOra(x.intrare))}${rand('Ieșire', x.iesire ? cdOra(x.iesire) : 'lipsește')}</div><p class="ac-text">${esc(x.text || '')}</p>`
     : `<div class="ac-lista">${rand('Când', esc([zi, ev ? p.ora_start : p.ora, !ev && p.tura ? 'tura ' + p.tura : ''].filter(Boolean).join(', ')))}${rand('Unde', esc(ev ? p.loc || '' : p.livrare || (p.space_id ? numeLoc(p.space_id) : '')))}${ev || x.actiune === 'anulare' ? '' : (p.linii || []).slice(0, 6).map(l => `<div class="ac-rand"><b>${cdLinie(l)}</b></div>`).join('')}${(p.linii || []).length > 6 ? `<div class="ac-rand"><span>și încă ${p.linii.length - 6}</span></div>` : ''}</div>${p.nota ? `<p class="ac-text">${esc(p.nota)}</p>` : ''}`;
   const det = x.sursa === 'raport' ? [...(x.detalii || []).map(([a, b]) => `${esc(a)}: <b>${esc(b)}</b>`), x.cauza ? `${x.ipoteza ? 'Cauză posibilă' : 'Cauză'}: ${esc(x.cauza)}` : '', x.provizoriu ? 'Cifre provizorii: lipsesc date.' : ''].filter(Boolean)
     : x.sursa === 'whatsapp' ? [x.text ? `<q>${esc(x.text)}</q>` : '', x.poze ? `${x.poze} ${x.poze === 1 ? 'poză' : 'poze'} în conversație` : ''].filter(Boolean) : [];
-  return `<article class="ac-card cd-card ${intra ? 'ac-intra' : ''}" data-cheie="${esc(cdCheie(x))}"><span class="ac-et ${x.gravitate === 'alarma' || (x.de_verificat || []).length ? 'ac-atent' : ''}">${esc(x.eticheta)}</span>
+  return `<article class="ac-card cd-card ${intra ? 'ac-intra' : ''}" data-cheie="${esc(cdCheie(x))}" ${doar ? 'data-doar-done' : ''}><span class="ac-et ${x.gravitate === 'alarma' || (x.de_verificat || []).length ? 'ac-atent' : ''}">${esc(x.eticheta)}</span>
     <h2 class="ac-titlu" tabindex="-1">${esc(x.titlu)}</h2>${corp}
     ${(x.de_verificat || []).length ? `<ul class="cd-verif">${x.de_verificat.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}
     ${det.length ? `<details class="ac-detalii"><summary>${x.sursa === 'whatsapp' ? 'Mesajul primit' : 'Detalii'}</summary><ul>${det.map(d => `<li>${d}</li>`).join('')}</ul></details>` : ''}
     ${x.eroare ? `<div class="ac-stare ac-atent" role="alert">${esc(x.eroare)}</div>` : ''}
-    <div class="ac-doi"><button class="ac-btn" type="button" data-cd="aproba">Aprobă</button><button class="ac-btn cd-alt" type="button" data-cd="ajusteaza">Ajustează</button></div>
+    <div class="ac-doi"><button class="ac-btn" type="button" data-cd="aproba">${doar ? 'Done' : 'Aprobă'}</button>${doar ? '' : '<button class="ac-btn cd-alt" type="button" data-cd="ajusteaza">Ajustează</button>'}</div>
     ${CD.lista.length > 1 ? '<button class="ac-btn2" type="button" data-cd="tarziu">Mai târziu</button>' : ''}</article>`;
 }
 
@@ -9683,6 +9710,7 @@ function cdApasa(ce, spre) {
   const x = CD.lista && CD.lista[0]; if (!x) return;
   if (ce === 'tarziu') { CD.lista = [...CD.lista.slice(1), x]; return cdDeseneaza('stanga'); }
   if (ce === 'aproba' && x.direct) return cdHotaraste(x, 'aproba', '', null, spre);
+  if (x.sursa === 'comanda') return;
   cdFoaie(x);
 }
 function cdWire() {
@@ -9695,7 +9723,7 @@ function cdWire() {
   rad.addEventListener('pointerdown', e => { const card = e.target.closest('.cd-card'); if (!card || e.button || e.target.closest('button, a, summary, input, q')) return; g = { card, x: e.clientX, y: e.clientY, dx: 0, tras: false, id: e.pointerId }; });
   rad.addEventListener('pointermove', e => { if (!g || e.pointerId !== g.id) return; g.dx = e.clientX - g.x;
     if (!g.tras) { if (Math.abs(e.clientY - g.y) > 12) { g = null; return; } if (Math.abs(g.dx) < 10) return; g.tras = true; g.card.classList.add('cd-tras'); try { g.card.setPointerCapture(e.pointerId); } catch (x) {} }
-    g.card.style.transform = `translateX(${g.dx}px) rotate(${cdMiscare() ? g.dx / 40 : 0}deg)`; g.card.classList.toggle('cd-da', g.dx > 60); g.card.classList.toggle('cd-aj', g.dx < -60); });
+    g.card.style.transform = `translateX(${g.dx}px) rotate(${cdMiscare() ? g.dx / 40 : 0}deg)`; g.card.classList.toggle('cd-da', g.dx > 60); g.card.classList.toggle('cd-aj', g.dx < -60 && !g.card.hasAttribute('data-doar-done')); });
   rad.addEventListener('pointerup', () => gata(true)); rad.addEventListener('pointercancel', () => gata(false));
 }
 
@@ -9774,10 +9802,138 @@ function cdUrgenteHtml() {
 }
 function cdJosHtml() {
   const n = !CD.faraMigrare && CD.urgente && CD.urgente.randuri ? CD.urgente.randuri.reduce((s, r) => s + r[0], 0) : 0;
-  return `<a class="ac-rand" href="#/tablou"><b>Locațiile, acum</b>${n ? `<i class="cd-nr" aria-label="${n} de rezolvat">${n}</i>` : ''}</a>${typeof deschideToate === 'function' ? '<button class="ac-rand" type="button" data-cd="toate"><b>Toate paginile</b></button>' : ''}`;
+  return `${VT_ROL === 'agent' ? '<a class="ac-rand" href="#/comanda-agent"><b>Comanda magazinelor</b></a>' : ''}<a class="ac-rand" href="#/tablou"><b>Locațiile, acum</b>${n ? `<i class="cd-nr" aria-label="${n} de rezolvat">${n}</i>` : ''}</a>${typeof deschideToate === 'function' ? '<button class="ac-rand" type="button" data-cd="toate"><b>Toate paginile</b></button>' : ''}`;
 }
 // Ieșirea din cont în cele 5 secunde: ce s-a hotărât pleacă înainte.
 document.addEventListener('click', e => { if (e.target.closest('#logout')) for (const a of CD.asteapta.values()) cdTrimite(a); }, true);
+
+// ---------- Comanda magazinelor ----------
+// Trei locuri, după dreptul dat de baza de date (vitrina_rol): magazinul scrie ce a primit și ce a rămas (cardul din „Acum”),
+// cine aprobă are un card în coada de decizii, iar cine conduce agentul are pagina #/comanda-agent.
+// Fără funcția vitrina_rol în bază, VT_ROL rămâne gol și nimic din toate acestea nu se vede. Regulile de calcul stau în bază, nu aici.
+let VT_ROL = '', VT = null;
+const vtNr = x => cmdNr(x), vtProcent = (a, b) => b > 0 ? Math.round(a / b * 100) + '%' : '—';
+const vtSuma = (L, f) => L.reduce((s, x) => s + (+f(x) || 0), 0);
+
+// ----- Magazinul: cardul din „Acum” -----
+function vtCard(p) {
+  const primit = p.ce === 'primit', camp = l => { const v = primit ? l.cantitate : l.ramas;
+    return `<label class="ac-rand vt-camp"><b>${esc(l.produs)}${primit ? '' : `<small>primit ${vtNr(l.cantitate)}</small>`}</b><input class="field vt-nr" data-id="${esc(l.id)}" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(l.produs)}, ${esc(l.unitate)}" value="${v === null || v === undefined ? '' : esc(vtNr(v))}"></label>`; };
+  return acCap(p, primit ? 'Marfa de azi' : 'Înainte de închidere', p.titlu, primit ? 'Schimbă doar ce nu se potrivește cu ce ai în față.' : 'Numără fiecare produs. Dacă nu a rămas nimic, scrie 0.')
+    + `<form data-ac-form novalidate><div class="ac-lista">${p.linii.map(camp).join('')}</div><button class="ac-btn" type="submit" data-ac="da">Done</button></form>`;
+}
+function vtSalveaza(p) {
+  const linii = []; let gresit = null, pesteCat = null;
+  for (const i of document.querySelectorAll('#acCorp .vt-nr')) {
+    const x = i.value.trim().replace(',', '.'), l = p.linii.find(y => String(y.id) === i.dataset.id), ok = /^\d{1,4}(\.\d{1,2})?$/.test(x);
+    i.setAttribute('aria-invalid', String(!ok)); if (!ok) { gresit = gresit || i; continue; }
+    if (p.ce === 'ramas' && +x > +l.cantitate) pesteCat = pesteCat || i;
+    linii.push({ id: l.id, cantitate: +x });
+  }
+  if (gresit) { toast('Scrie un număr la fiecare produs.', true); gresit.focus(); return; }
+  // Mai mult decât a intrat e aproape mereu o greșeală de scris; dacă e adevărat, al doilea Done trece.
+  if (pesteCat && pesteCat.dataset.vazut !== pesteCat.value) { pesteCat.dataset.vazut = pesteCat.value; pesteCat.setAttribute('aria-invalid', 'true'); toast('La un produs a rămas mai mult decât ai primit. Verifică și apasă din nou Done.', true); pesteCat.focus(); return; }
+  if (document.activeElement) document.activeElement.blur();
+  const loc = AC.s.loc, camp = p.ce === 'primit' ? 'cantitate' : 'ramas';
+  return acSalveaza(() => acRpc('vitrina_salveaza', { p_space: loc, p_ce: p.ce, p_linii: linii }), () => {
+    const v = AC.s.vitrina; for (const n of linii) { const l = v.linii.find(y => y.id === n.id); if (l) l[camp] = n.cantitate; } v[p.ce + '_gata'] = true; acSpune('Salvat.');
+    acInapoi({ et: 'Salvat', fa: async () => { await acRpc('vitrina_anuleaza', { p_space: loc, p_ce: p.ce }); AC.s.vitrina[p.ce + '_gata'] = false; AC.fortat = p.id; } });
+  });
+}
+
+// ----- Cine aprobă: numai diferențele față de comanda fixă -----
+const vtSchimbare = l => `<div class="ac-rand vt-dif"><b>${esc(l.produs)}<small>${esc(l.motiv)}</small></b><span>${vtNr(l.fix)} → <strong>${vtNr(l.propus)}</strong></span></div>`;
+const vtDecizie = x => `${x.magazine.map(m => `<h3 class="ac-et vt-mag">${esc(m.nume)}</h3><div class="ac-lista">${m.linii.map(vtSchimbare).join('')}</div>`).join('')}
+  <p class="ac-text">Restul rămâne ca în comanda fixă. Fără Done până la ${esc(x.ora_limita)}, pleacă comanda fixă.</p>`;
+
+// ----- Pagina agentului -----
+// Ce pleacă la producție pentru un produs: hotărârea omului, apoi propunerea aprobată, apoi comanda fixă.
+function vtFinal(d, m, l) {
+  if (m.oprita) return 0;
+  if (l.schimbat) return l.schimbat.cantitate;
+  return d.pornit && d.aprobare ? l.propus : l.fix;
+}
+function viewComandaAgent() {
+  setTimeout(() => vtIncarca(), 0);
+  return `${acBanda('Comanda magazinelor', '', 'paine-cos', 'h1')}<div class="ac vt" id="vtCorp">${VT ? vtHtml(VT) : '<p class="ac-text">Se încarcă…</p>'}</div>`;
+}
+async function vtIncarca() {
+  let r; try { [r] = await Promise.all([SB.rpc('comanda_agent', {}), oreLocatii()]); } catch (e) { r = { error: e }; }
+  const el = document.getElementById('vtCorp'); if (!el) return;
+  if (r.error) { console.error('Comanda magazinelor:', r.error); el.innerHTML = '<div class="ac-card"><div class="ac-stare ac-atent">Comanda nu s-a putut încărca.</div><button class="ac-btn2" type="button" data-vt="reia">Încearcă din nou</button></div>'; return; }
+  VT = r.data; const deschise = [...el.querySelectorAll('details[open]')].map(x => x.dataset.d); el.innerHTML = vtHtml(VT);
+  for (const k of deschise) { const x = el.querySelector(`details[data-d="${k}"]`); if (x) x.open = true; }
+}
+function vtHtml(d) {
+  const stare = !d.pornit ? ['Agentul e oprit', 'Mâine pleacă comanda fixă, cu schimbările făcute de tine.'] : d.aprobare ? ['Aprobat pentru mâine', `${d.aprobare.de}, la ${oraLocala(d.aprobare.la)}.`]
+    : ['Așteaptă aprobarea', `Fără Done până la ${d.ora_limita}, pleacă comanda fixă.`];
+  return `<article class="ac-card vt-stare"><span class="ac-et">${d.pornit ? 'Agentul e pornit' : 'Agentul'}</span><h2 class="ac-titlu">${esc(stare[0])}</h2><p class="ac-text">${esc(stare[1])}</p>
+      <button class="ac-btn ${d.pornit ? 'ac-nu' : ''}" type="button" data-vt="comuta">${d.pornit ? 'Oprește agentul' : 'Pornește agentul'}</button></article>
+    <h2 class="ac-et vt-t">Comanda pentru ${esc(ziUman(d.zi))}</h2>${d.magazine.map(m => vtMagazin(d, m)).join('')}
+    <h2 class="ac-et vt-t">Limitele agentului</h2><div class="ac-lista vt-limite">${vtLimite(d)}</div>
+    <h2 class="ac-et vt-t">Ultimele 7 zile</h2>${d.mers.map(vtMers).join('')}
+    <h2 class="ac-et vt-t">Istoric</h2><div class="ac-lista">${d.istoric.length ? d.istoric.map(h => `<div class="ac-rand vt-ist"><b>${esc(h.ce)}<small>${esc(h.cine)}${h.motiv ? ' · ' + esc(h.motiv) : ''}</small></b><span>${esc(vtCand(h.la))}</span></div>`).join('') : '<p class="ac-text vt-gol">Nicio schimbare încă.</p>'}</div>`;
+}
+const vtCand = t => ziLocala(new Date(t)) === ziLocala() ? oraLocala(t) : `${cdZiua(t)}, ${oraLocala(t)}`;
+function vtMagazin(d, m) {
+  const f = l => vtFinal(d, m, l), rand = l => { const x = l.schimbat, difera = l.propus !== l.fix, nota = x ? `${x.de}: ${x.motiv}` : difera ? l.motiv : '';
+    return `<button type="button" class="vt-rand ${difera || x ? 'vt-alt' : ''}" data-vt="produs" data-s="${esc(m.space_id)}" data-p="${esc(l.id)}" ${m.oprita ? 'disabled' : ''}><b>${esc(l.produs)}${nota ? `<small>${esc(nota)}</small>` : ''}</b><i>${vtNr(l.fix)}</i><i>${d.pornit ? vtNr(l.propus) : '—'}</i><i class="vt-f">${vtNr(f(l))}</i></button>`; };
+  return `<section class="vt-tabel" aria-label="${esc(m.nume)}"><div class="vt-rand vt-cap"><b>${esc(m.nume)}</b><i>Fix</i><i>Propus</i><i>Pleacă</i></div>${m.linii.map(rand).join('')}
+    <div class="vt-rand vt-total"><b>Total</b><i>${vtNr(vtSuma(m.linii, l => l.fix))}</i><i>${d.pornit ? vtNr(vtSuma(m.linii, l => l.propus)) : '—'}</i><i class="vt-f">${vtNr(vtSuma(m.linii, f))}</i></div>
+    ${m.oprita ? `<p class="vt-oprit">Comanda e oprită de ${esc(m.oprita.de)}: ${esc(m.oprita.motiv)}</p>` : ''}
+    <button class="ac-btn2" type="button" data-vt="opreste" data-s="${esc(m.space_id)}">${m.oprita ? 'Pornește comanda la loc' : 'Oprește comanda'}</button></section>`;
+}
+function vtMers(m) {
+  const S = k => vtSuma(m.linii, l => l[k]), rand = (nume, x, c = '') => `<div class="vt-rand ${c}"><b>${esc(nume)}</b><i>${vtNr(x.intrat)}</i><i>${vtNr(x.vandut)}</i><i class="vt-f">${vtNr(x.ramas)}<small>${vtProcent(x.ramas, x.intrat)}</small></i></div>`;
+  return `<details class="vt-tabel" data-d="${esc(m.space_id)}"><summary><div class="vt-rand vt-cap"><b>${esc(m.nume)}</b><i>Intrat</i><i>Vândut</i><i>Rămas</i></div>${rand('Total', { intrat: S('intrat'), vandut: S('vandut'), ramas: S('ramas') }, 'vt-sum')}<span class="ac-btn2 vt-mai">Pe produse</span></summary>${m.linii.map(l => rand(l.produs, l)).join('')}</details>`;
+}
+async function vtFa(nume, args, gata) {
+  try { await acRpc(nume, args); toast(gata); } catch (e) { console.error(nume, e); toast(acEroare(e), true); return; }
+  await vtIncarca();
+}
+function vtFoaieProdus(m, l) {
+  const f = acFoaie(l.produs, `<form class="frm"><p class="ac-text">${esc(m.nume)} · fix ${vtNr(l.fix)}, propus ${vtNr(l.propus)}</p><label>Cât pleacă<input class="field" name="cantitate" inputmode="decimal" autocomplete="off" value="${esc(vtNr(vtFinal(VT, m, l)))}"></label>
+    <label>De ce<input class="field" name="motiv" maxlength="200" autocomplete="off"></label><p class="err" role="alert"></p><button class="ac-btn" type="submit">Salvează</button></form>`);
+  f.el.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const el = e.target.elements, x = el.cantitate.value.trim().replace(',', '.'), n = el.motiv.value.trim(), er = f.el.querySelector('.err');
+    if (!/^\d{1,4}(\.\d{1,2})?$/.test(x)) { er.textContent = 'Scrie un număr.'; return; } if (n.length < 3) { er.textContent = 'Scrie motivul, ca să rămână în istoric.'; return; }
+    f.inchide(); vtFa('comanda_agent_schimba', { p_space: m.space_id, p_produs: l.id, p_cantitate: +x, p_motiv: n }, 'Cantitatea e schimbată.'); });
+}
+const vtDurata = n => `${n >= 60 ? Math.floor(n / 60) + 'h' : ''}${n % 60 ? (n >= 60 ? String(n % 60).padStart(2, '0') : n % 60 + ' min') : ''}`;
+// Ora până la care vitrina stă plină, din programul fiecărui magazin. Aceeași peste tot: o singură oră.
+function vtPlinaPana(d) {
+  const L = d.magazine.map(m => { const c = oraLocatie(m.space_id, d.zi, 'closes'); if (!c) return [m.nume, 'fără program']; const n = +c.slice(0, 2) * 60 + +c.slice(3, 5) - d.limite.plina_minute; return [m.nume, `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`]; });
+  return new Set(L.map(x => x[1])).size === 1 ? 'Mâine, ora ' + L[0][1] : L.map(x => x.join(' ')).join(' · ');
+}
+function vtLimite(d) {
+  const L = d.limite, raman = L.la_inchidere.filter(x => x.bucati > 0), rand = (ce, et, val, sub) => `<button type="button" class="ac-rand" data-vt="limite" data-l="${ce}"><b>${et}<small>${sub}</small></b><span>${val}</span></button>`;
+  return rand('maxim', 'Cel mult pe produs, pe zi', `${vtNr(L.procent)}% sau ${vtNr(L.bucati)} buc`, 'se ia valoarea mai mare')
+    + rand('plina', 'Vitrina plină până la', esc(vtDurata(L.plina_minute)), `înainte de închidere · ${esc(vtPlinaPana(d))}`)
+    + rand('inchidere', 'La închidere rămân', raman.length ? `${vtNr(vtSuma(raman, x => x.bucati))} buc` : 'nimic', `doar cele mai vândute${raman.length ? ': ' + raman.map(x => `${esc(x.produs)} ${vtNr(x.bucati)}`).join(', ') : ''}`);
+}
+function vtFoaieLimite(ce) {
+  const L = VT.limite, camp = (et, n, v) => `<label>${et}<input class="field" name="${n}" inputmode="numeric" autocomplete="off" value="${esc(v)}"></label>`;
+  const [titlu, text, corp, ia] = {
+    maxim: ['Cel mult pe produs, pe zi', 'Agentul nu poate schimba singur mai mult de atât. Se ia valoarea mai mare.', camp('În procente', 'procent', L.procent) + camp('În bucăți', 'bucati', L.bucati), v => ({ procent: v('procent'), bucati: v('bucati') })],
+    plina: ['Vitrina plină până la', 'Până la ora asta vitrina nu arată goală. După ea, marfa poate scădea.', camp('Minute înainte de închidere', 'plina_minute', L.plina_minute), v => ({ plina_minute: v('plina_minute') })],
+    inchidere: ['La închidere rămân', 'Doar cele mai vândute, câte bucăți din fiecare. La restul rămâne 0.', `<div class="ac-lista">${L.la_inchidere.map(x => `<label class="ac-rand vt-camp"><b>${esc(x.produs)}</b><input class="field vt-nr" name="p${esc(x.id)}" inputmode="numeric" autocomplete="off" value="${esc(x.bucati)}"></label>`).join('')}</div>`, v => ({ la_inchidere: L.la_inchidere.map(x => ({ id: x.id, bucati: v('p' + x.id) })) })],
+  }[ce];
+  const f = acFoaie(titlu, `<form class="frm"><p class="ac-text">${text}</p>${corp}<label>De ce<input class="field" name="motiv" maxlength="200" autocomplete="off"></label><p class="err" role="alert"></p><button class="ac-btn" type="submit">Salvează</button></form>`);
+  f.el.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const el = e.target.elements, er = f.el.querySelector('.err'), n = el.motiv.value.trim(); let bun = true;
+    const p = ia(k => { const x = el[k].value.trim(); if (!/^\d{1,3}$/.test(x)) bun = false; return +x; });
+    if (!bun || p.procent > 100) { er.textContent = 'Scrie numere întregi' + (ce === 'maxim' ? '; procentul, cel mult 100.' : '.'); return; } if (n.length < 3) { er.textContent = 'Scrie motivul, ca să rămână în istoric.'; return; }
+    f.inchide(); vtFa('comanda_agent_limite', { p_limite: p, p_motiv: n }, 'Limita e schimbată.'); });
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('#vtCorp [data-vt]'); if (!b || b.disabled) return; const ce = b.dataset.vt; if (ce === 'reia') return vtIncarca();
+  if (!VT) return; const m = VT.magazine.find(x => x.space_id === b.dataset.s);
+  if (ce === 'produs') return vtFoaieProdus(m, m.linii.find(l => String(l.id) === b.dataset.p));
+  if (ce === 'limite') return vtFoaieLimite(b.dataset.l);
+  const motiv = (titlu, text, buton) => intreaba(titlu, { text, loc: 'Motivul rămâne în istoric.', obligatoriu: true, buton });
+  if (ce === 'comuta') { const pe = !VT.pornit, n = await motiv(pe ? 'Pornești agentul?' : 'Oprești agentul?', pe ? 'Propune din nou schimbări față de comanda fixă.' : 'Până îl pornești la loc, magazinele primesc comanda fixă.', pe ? 'Pornește' : 'Oprește');
+    if (n) vtFa('comanda_agent_porneste', { p_pornit: pe, p_motiv: n }, pe ? 'Agentul e pornit.' : 'Agentul e oprit.'); return; }
+  if (ce === 'opreste') { const op = !m.oprita, n = await motiv(op ? `Oprești comanda pentru ${m.nume}?` : `Pornești comanda pentru ${m.nume}?`, op ? 'Mâine magazinul nu primește marfă din această comandă.' : 'Comanda pleacă din nou, cu cantitățile din tabel.', op ? 'Oprește' : 'Pornește');
+    if (n) vtFa('comanda_agent_opreste', { p_space: m.space_id, p_opreste: op, p_motiv: n }, op ? 'Comanda e oprită.' : 'Comanda e pornită.'); }
+});
 
 </script>
 </body>

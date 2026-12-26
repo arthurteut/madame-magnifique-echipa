@@ -53,7 +53,7 @@ function pasiiZilei(c) {
   const pune = p => { out.push({ gata: false, rang: 5, deLa: null, termen: null, cat: 1, facut: p.gata ? 1 : 0, tip: 'pas', ...p, ord: out.length }); };
   if (T.deschis && T.uitata) pune({ id: 'iesire', fel: 'pontaj', ce: 'iesire', uitata: true, etapa: 'Tura', rang: 0, space_id: T.deschis.space_id, titlu: 'Încheie tura' });
   if (!T.deschis && T.tura) pune({ id: 'intrare', fel: 'pontaj', ce: 'intrare', etapa: 'Tura', rang: 0, space_id: T.tura.space_id, tura: T.tura, deLa: T.tura.inceput - AC_VENIRE, ora: String(T.tura.starts).slice(0, 5), titlu: 'Începe tura' });
-  if (T.deschis && !T.uitata) { acFise(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acSemnalari(c, pune); }
+  if (T.deschis && !T.uitata) { acFise(c, T, pune); acVitrina(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acSemnalari(c, pune); }
   acLivrari(c, pune); if (T.deschis || c.b2b) acB2B(c, pune);
   // Ce a dispărut din liste (o comandă confirmată, o livrare preluată de altul) rămâne numărat ca făcut, ca numerele să nu sară înapoi.
   for (const d of c.disparute || []) if (!out.some(p => p.id === d.id)) pune({ ...d, fel: 'disparut', gata: true, facut: d.cat || 1 });
@@ -113,6 +113,16 @@ function acFise(c, T, pune) {
         space_id: T.deschis.space_id, etapa, tip: s.tip, titlu: s.t, u: s.u || '', sec: ora ? '' : s.sec || '', text: s.i || '', detalii: s.d || [], fisa: f.titlu, gata: !!m, inchidere: fel === 'inchidere' });
     });
   }
+}
+// Vitrina: dimineața ce a venit, seara ce a rămas. Le face responsabilul; când nu e în tură, cine deschide, respectiv cine închide.
+function acVitrina(c, T, pune) {
+  const v = c.vitrina; if (!v || !(v.linii || []).length) return;
+  const tura = T.tura, inchide = c.ore && c.ore.closes ? c.moment(c.azi, c.ore.closes) : tura ? tura.sfarsit : null, resp = v.responsabili || [], eu = resp.includes(c.eu.id);
+  const pana = t => { const a = String(t.starts).slice(0, 5), b = String(t.ends).slice(0, 5); return c.moment(b <= a ? acZi(c.azi, 1) : c.azi, b); }, deLaInchidere = inchide === null ? null : inchide - AC_INCHIDERE;
+  const altii = (c.colegi || []).filter(t => t.user_id !== c.eu.id && resp.includes(t.user_id)), pas = (ce, titlu, x) => pune({ id: 'vt:' + ce, fel: 'vitrina', ce, titlu, etapa: 'Vitrina', linii: v.linii, gata: !!v[ce + '_gata'], ...x });
+  if (eu || (!altii.length && tura && tura.opens)) pas('primit', 'Ce ai primit', { rang: 2 });
+  const laInchidere = sf => inchide === null || sf >= inchide;
+  if (eu ? !tura || laInchidere(tura.sfarsit) : tura && tura.closes && !altii.some(t => laInchidere(pana(t)))) pas('ramas', 'Ce a rămas', { rang: 3, deLa: deLaInchidere, termen: inchide });
 }
 // Agenda responsabilului: ce e de azi sau în urmă. Cele care se bifează singure (încasări, nota zilei) deschid pagina lor.
 function acAgenda(c, pune) {

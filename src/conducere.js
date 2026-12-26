@@ -85,17 +85,18 @@ const cdLinie = l => `${l.cantitate ? esc(l.cantitate) + ' ' + esc(l.unitate || 
 function cdCardHtml(x, intra) {
   const p = x.sursa === 'whatsapp' ? x.propunere || {} : {}, ev = x.actiune === 'eveniment', rand = (a, b) => b ? `<div class="ac-rand"><span>${a}</span><b>${b}</b></div>` : '';
   const zi = p.zi && /^\d{4}-\d\d-\d\d$/.test(p.zi) ? ziUman(p.zi) : '';
-  const corp = x.sursa === 'raport' ? `${x.text ? `<p class="ac-text">${esc(x.text)}</p>` : ''}${x.propunere ? `<p class="ac-text cd-prop"><b>Propunere</b> ${esc(x.propunere)}</p>` : ''}`
+  const doar = x.sursa === 'comanda';   // comanda magazinelor: un singur buton, fără ajustare
+  const corp = doar ? vtDecizie(x) : x.sursa === 'raport' ? `${x.text ? `<p class="ac-text">${esc(x.text)}</p>` : ''}${x.propunere ? `<p class="ac-text cd-prop"><b>Propunere</b> ${esc(x.propunere)}</p>` : ''}`
     : x.sursa === 'pontaj' ? `<div class="ac-lista">${rand('Intrare', cdOra(x.intrare))}${rand('Ieșire', x.iesire ? cdOra(x.iesire) : 'lipsește')}</div><p class="ac-text">${esc(x.text || '')}</p>`
     : `<div class="ac-lista">${rand('Când', esc([zi, ev ? p.ora_start : p.ora, !ev && p.tura ? 'tura ' + p.tura : ''].filter(Boolean).join(', ')))}${rand('Unde', esc(ev ? p.loc || '' : p.livrare || (p.space_id ? numeLoc(p.space_id) : '')))}${ev || x.actiune === 'anulare' ? '' : (p.linii || []).slice(0, 6).map(l => `<div class="ac-rand"><b>${cdLinie(l)}</b></div>`).join('')}${(p.linii || []).length > 6 ? `<div class="ac-rand"><span>și încă ${p.linii.length - 6}</span></div>` : ''}</div>${p.nota ? `<p class="ac-text">${esc(p.nota)}</p>` : ''}`;
   const det = x.sursa === 'raport' ? [...(x.detalii || []).map(([a, b]) => `${esc(a)}: <b>${esc(b)}</b>`), x.cauza ? `${x.ipoteza ? 'Cauză posibilă' : 'Cauză'}: ${esc(x.cauza)}` : '', x.provizoriu ? 'Cifre provizorii: lipsesc date.' : ''].filter(Boolean)
     : x.sursa === 'whatsapp' ? [x.text ? `<q>${esc(x.text)}</q>` : '', x.poze ? `${x.poze} ${x.poze === 1 ? 'poză' : 'poze'} în conversație` : ''].filter(Boolean) : [];
-  return `<article class="ac-card cd-card ${intra ? 'ac-intra' : ''}" data-cheie="${esc(cdCheie(x))}"><span class="ac-et ${x.gravitate === 'alarma' || (x.de_verificat || []).length ? 'ac-atent' : ''}">${esc(x.eticheta)}</span>
+  return `<article class="ac-card cd-card ${intra ? 'ac-intra' : ''}" data-cheie="${esc(cdCheie(x))}" ${doar ? 'data-doar-done' : ''}><span class="ac-et ${x.gravitate === 'alarma' || (x.de_verificat || []).length ? 'ac-atent' : ''}">${esc(x.eticheta)}</span>
     <h2 class="ac-titlu" tabindex="-1">${esc(x.titlu)}</h2>${corp}
     ${(x.de_verificat || []).length ? `<ul class="cd-verif">${x.de_verificat.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}
     ${det.length ? `<details class="ac-detalii"><summary>${x.sursa === 'whatsapp' ? 'Mesajul primit' : 'Detalii'}</summary><ul>${det.map(d => `<li>${d}</li>`).join('')}</ul></details>` : ''}
     ${x.eroare ? `<div class="ac-stare ac-atent" role="alert">${esc(x.eroare)}</div>` : ''}
-    <div class="ac-doi"><button class="ac-btn" type="button" data-cd="aproba">Aprobă</button><button class="ac-btn cd-alt" type="button" data-cd="ajusteaza">Ajustează</button></div>
+    <div class="ac-doi"><button class="ac-btn" type="button" data-cd="aproba">${doar ? 'Done' : 'Aprobă'}</button>${doar ? '' : '<button class="ac-btn cd-alt" type="button" data-cd="ajusteaza">Ajustează</button>'}</div>
     ${CD.lista.length > 1 ? '<button class="ac-btn2" type="button" data-cd="tarziu">Mai târziu</button>' : ''}</article>`;
 }
 
@@ -138,6 +139,7 @@ function cdApasa(ce, spre) {
   const x = CD.lista && CD.lista[0]; if (!x) return;
   if (ce === 'tarziu') { CD.lista = [...CD.lista.slice(1), x]; return cdDeseneaza('stanga'); }
   if (ce === 'aproba' && x.direct) return cdHotaraste(x, 'aproba', '', null, spre);
+  if (x.sursa === 'comanda') return;
   cdFoaie(x);
 }
 function cdWire() {
@@ -150,7 +152,7 @@ function cdWire() {
   rad.addEventListener('pointerdown', e => { const card = e.target.closest('.cd-card'); if (!card || e.button || e.target.closest('button, a, summary, input, q')) return; g = { card, x: e.clientX, y: e.clientY, dx: 0, tras: false, id: e.pointerId }; });
   rad.addEventListener('pointermove', e => { if (!g || e.pointerId !== g.id) return; g.dx = e.clientX - g.x;
     if (!g.tras) { if (Math.abs(e.clientY - g.y) > 12) { g = null; return; } if (Math.abs(g.dx) < 10) return; g.tras = true; g.card.classList.add('cd-tras'); try { g.card.setPointerCapture(e.pointerId); } catch (x) {} }
-    g.card.style.transform = `translateX(${g.dx}px) rotate(${cdMiscare() ? g.dx / 40 : 0}deg)`; g.card.classList.toggle('cd-da', g.dx > 60); g.card.classList.toggle('cd-aj', g.dx < -60); });
+    g.card.style.transform = `translateX(${g.dx}px) rotate(${cdMiscare() ? g.dx / 40 : 0}deg)`; g.card.classList.toggle('cd-da', g.dx > 60); g.card.classList.toggle('cd-aj', g.dx < -60 && !g.card.hasAttribute('data-doar-done')); });
   rad.addEventListener('pointerup', () => gata(true)); rad.addEventListener('pointercancel', () => gata(false));
 }
 
@@ -229,7 +231,7 @@ function cdUrgenteHtml() {
 }
 function cdJosHtml() {
   const n = !CD.faraMigrare && CD.urgente && CD.urgente.randuri ? CD.urgente.randuri.reduce((s, r) => s + r[0], 0) : 0;
-  return `<a class="ac-rand" href="#/tablou"><b>Locațiile, acum</b>${n ? `<i class="cd-nr" aria-label="${n} de rezolvat">${n}</i>` : ''}</a>${typeof deschideToate === 'function' ? '<button class="ac-rand" type="button" data-cd="toate"><b>Toate paginile</b></button>' : ''}`;
+  return `${VT_ROL === 'agent' ? '<a class="ac-rand" href="#/comanda-agent"><b>Comanda magazinelor</b></a>' : ''}<a class="ac-rand" href="#/tablou"><b>Locațiile, acum</b>${n ? `<i class="cd-nr" aria-label="${n} de rezolvat">${n}</i>` : ''}</a>${typeof deschideToate === 'function' ? '<button class="ac-rand" type="button" data-cd="toate"><b>Toate paginile</b></button>' : ''}`;
 }
 // Ieșirea din cont în cele 5 secunde: ce s-a hotărât pleacă înainte.
 document.addEventListener('click', e => { if (e.target.closest('#logout')) for (const a of CD.asteapta.values()) cdTrimite(a); }, true);

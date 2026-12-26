@@ -88,4 +88,12 @@ proba('ziua întreagă, minut cu minut: pasul nu trece de total și nu sare îna
     assert.ok(r.pas >= 1 && r.pas <= r.total); assert.ok(r.pas >= (ultim[r.etapa] || 0), r.etapa); ultim[r.etapa] = r.pas;
     if (p.id === 'iesire') { assert.equal(facuti, 9); return; } marks.push({ run_id: p.run_id, idx: p.idx, status: 'facut', marked_by: EU }); facuti++; }
   assert.fail('nu s-a ajuns la Încheie tura'); });
+const VITR = { responsabili: [EU], linii: [{ id: 1, produs: 'Produs', unitate: 'buc', cantitate: 10, ramas: null }], primit_gata: false, ramas_gata: false }, areP = (c, id) => pasiiZilei(c).some(p => p.id === id);
+proba('vitrina: responsabilul scrie întâi ce a primit, apoi seara ce a rămas', () => { const z = { ture: [tura('08:00', '19:30')], pontaj: intrat('07:55'), fise: [], vitrina: VITR };
+  assert.equal(pasulCurent(ctx('08:10', z)).curent.id, 'vt:primit'); const g = { ...z, vitrina: { ...VITR, primit_gata: true } }; assert.equal(pasulCurent(ctx('18:29', g)).curent, null); assert.equal(pasulCurent(ctx('18:30', g)).curent.id, 'vt:ramas');
+  assert.equal(pasulCurent(ctx('19:31', g)).curent.intarziat, true); assert.equal(pasulCurent(ctx('19:31', { ...g, vitrina: { ...g.vitrina, ramas_gata: true } })).curent.id, 'iesire'); });
+proba('vitrina: responsabilul pleacă devreme, ce a rămas scrie cine închide', () => { const resp = { user_id: ALT, starts: '08:00:00', ends: '17:00:00' }, eu = { ture: [tura('08:00', '17:00')], pontaj: intrat('07:55'), vitrina: VITR }; assert.ok(!areP(ctx('16:50', eu), 'vt:ramas'));
+  const inchid = { ture: [tura('11:00', '19:30', { closes: true })], pontaj: intrat('10:55'), colegi: [resp], vitrina: { ...VITR, responsabili: [ALT] } }; assert.ok(areP(ctx('18:40', inchid), 'vt:ramas')); assert.ok(!areP(ctx('18:40', inchid), 'vt:primit'));
+  assert.ok(!areP(ctx('18:40', { ...inchid, colegi: [{ ...resp, ends: '19:30:00' }] }), 'vt:ramas')); });
+proba('vitrina: fără responsabil azi, ce a venit scrie cine deschide; fără date, nimic', () => { assert.ok(areP(ctx('07:40', { ...deschid, vitrina: { ...VITR, responsabili: [ALT] } }), 'vt:primit')); assert.ok(!pasiiZilei(ctx('07:40', deschid)).some(p => p.fel === 'vitrina')); });
 console.log(`${nr} probe trecute${process.exitCode ? ', unele au picat' : ''}.`);
