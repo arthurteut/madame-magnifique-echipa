@@ -1,7 +1,7 @@
 // Probele motorului „Următorul pas” (src/acum-motor.js), fără bază și fără browser: node tools/banc/test_motor.js
 // Textele fișelor sunt inventate.
 const assert = require('assert'), fs = require('fs'), path = require('path');
-const { pasiiZilei, pasulCurent, acOraDin } = require('../../src/acum-motor.js');
+const { acMoment, pasiiZilei, pasulCurent, acOraDin } = require('../../src/acum-motor.js');
 // laOra se ia chiar din pagină, ca ora de vară și de iarnă să fie probate cu funcția adevărată.
 const sablon = fs.readFileSync(path.join(__dirname, '../../src/template.html'), 'utf8'), sursa = sablon.match(/function laOra\(zi, ora\) \{[\s\S]*?\n\}/)[0];
 const laOra = new Function(`const TZ = 'Europe/Bucharest'; ${sursa}; return laOra;`)();
@@ -40,6 +40,19 @@ proba('sarcina cu oră: cu 15 minute înainte, nu mai devreme', () => {
   const r = pasulCurent(ctx('09:45', gataD)); assert.equal(r.curent.titlu, 'La 10'); assert.equal(r.curent.intarziat, false); });
 proba('în urmă are întâietate, cea mai veche prima', () => { const r = pasulCurent(ctx('12:20', gataD)); assert.equal(r.curent.titlu, 'La 10'); assert.ok(r.curent.intarziat); });
 proba('sarcinile din afara turei mele nu sunt ale mele', () => { const t = pasiiZilei(ctx('13:10', { ture: [tura('13:00', '17:00')], pontaj: intrat('12:55') })).filter(p => p.cheie === 'taskuri:V').map(p => p.titlu); assert.deepEqual(t, ['Oricând']); });
+const MOM = { ...ZILNIC, pasi: ['Înainte de deschidere', 'La sosirea mărfii', 'La prânz', 'Pe parcursul zilei', 'După prânz', 'Înainte de închidere'].map(s => ({ t: s, tip: 'pas', sec: s })) }, SEARA = { ...ZILNIC, cheie: 'taskuri-seara:V', tip: 'inchidere', pasi: ['Cu 30 de minute înainte de închidere · 19:00', 'Seara, la închidere', 'După închidere'].map(s => ({ t: s, tip: 'pas', sec: s })) };
+const vede = (ora, x = {}) => pasiiZilei(ctx(ora, { ...deschid, fise: [MOM, SEARA], ...x })).filter(p => p.fel === 'fisa' && p.activ).map(p => p.titlu), dorm = { ture: [tura('13:00', '19:30', { closes: true })], pontaj: intrat('12:55') };
+proba('momentele: ora vine din program, și sâmbăta', () => {
+  const l = { opens: '07:30', closes: '18:00' }, s = { opens: '09:00', closes: '16:00' }, T = 'Zilnic, seara, cu 30 de minute înainte de închidere';
+  assert.deepEqual([acMoment(T, l).termen, acMoment(T, s).termen], ['17:30', '15:30']); assert.deepEqual([acMoment('Zilnic, după prânz', l).la, acMoment('Zilnic, după prânz', s).la], ['16:00', '15:00']);
+  assert.equal(acMoment('Zilnic, înainte de deschidere', s).termen, '09:00'); assert.equal(acMoment('Zilnic, la închidere', l), null); assert.equal(acMoment('Zilnic, înainte de închidere', {}).la, ''); });
+proba('momentele: fiecare sarcină apare la vremea ei', () => {
+  assert.deepEqual(vede('07:40'), ['Înainte de deschidere', 'Pe parcursul zilei']); assert.deepEqual(vede('08:05'), ['Înainte de deschidere', 'La sosirea mărfii', 'Pe parcursul zilei']);
+  assert.ok(!vede('10:55').includes('La prânz')); assert.ok(vede('11:00').includes('La prânz')); assert.ok(!vede('15:55').includes('După prânz')); assert.ok(vede('16:00').includes('După prânz'));
+  assert.deepEqual(vede('18:35').filter(x => /închidere/.test(x)), ['Cu 30 de minute înainte de închidere · 19:00', 'Înainte de închidere', 'Seara, la închidere', 'După închidere']); });
+proba('momentele: în urmă doar la deschidere și la închidere', () => { const d = o => pasiiZilei(ctx(o, { ...deschid, fise: [MOM, SEARA] })).filter(p => p.intarziat).map(p => p.titlu);
+  assert.deepEqual(d('08:10'), []); assert.deepEqual(d('08:16'), ['Înainte de deschidere']); assert.deepEqual(d('18:00'), ['Înainte de deschidere']); assert.ok(!d('19:50').includes('După închidere')); assert.ok(d('19:10').includes('Cu 30 de minute înainte de închidere · 19:00')); });
+proba('momentele: cine vine la prânz nu primește dimineața', () => { const t = pasiiZilei(ctx('13:10', { ...dorm, fise: [MOM, SEARA] })).filter(p => p.fel === 'fisa').map(p => p.titlu); assert.ok(!t.some(x => /deschidere|mărfii|^La prânz/.test(x)), t.join()); assert.ok(t.includes('După prânz')); });
 const toateBine = { ...gataD, runs: [run(DESCH, 5), run(ZILNIC, 6)], marks: [...bif('', 5, 3), ...bif('', 6, 2), { run_id: 6, idx: 3, status: 'nefacut', marked_by: EU }] };
 proba('la zi: pasul următor cu ora lui; Fac acum îl aduce', () => { const r = pasulCurent(ctx('13:00', toateBine)); assert.equal(r.curent, null); assert.equal(r.stare, 'la_zi'); assert.equal(r.urmatorul.titlu, 'La 18');
   const f = pasulCurent(ctx('13:00', { ...toateBine, fortat: r.urmatorul.id })); assert.equal(f.curent.titlu, 'La 18'); assert.deepEqual([f.pas, f.total], [4, 4]); });

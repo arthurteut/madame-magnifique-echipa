@@ -14,6 +14,23 @@ const acZi = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.ge
 const acMs = t => t ? new Date(t).getTime() : null;
 const acOraDin = s => { const m = String(s || '').match(/(\d{1,2})[:.](\d{2})/); return m && +m[1] < 24 && +m[2] < 60 ? m[1].padStart(2, '0') + ':' + m[2] : ''; };
 
+// Sarcinile nu au ore, ci momente ale zilei. Ora vine mereu din programul locației, deci se potrivește și sâmbăta, și duminica.
+// ord: locul în zi; la: ora momentului (doar pentru calcul); deLa: de când apare; termen: abia după el e „în urmă”.
+const AC_PRANZ = '11:00', AC_DUPA_PRANZ = '16:00';
+const acScade = (ora, min) => { const [h, m] = ora.split(':').map(Number), x = h * 60 + m - min; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
+function acMoment(text, ore) {
+  const s = String(text || ''), o = ore && ore.opens || '', c = ore && ore.closes || '', are = re => re.test(s);
+  const m = s.match(/cu (\d{1,2}) de minute înainte de închidere/i);
+  if (m) { const la = c && acScade(c, +m[1]); return { ord: 6, nume: `Cu ${m[1]} de minute înainte de închidere`, la, deLa: c && acScade(c, 60), termen: la }; }
+  if (are(/înainte de deschidere/i)) return { ord: 0, nume: 'Înainte de deschidere', la: o, deLa: '', termen: o };
+  if (are(/la sosirea mărfii/i)) return { ord: 1, nume: 'La sosirea mărfii', la: o, deLa: o, termen: '' };
+  if (are(/după prânz/i)) { const la = !c || acScade(c, 60) > AC_DUPA_PRANZ ? AC_DUPA_PRANZ : acScade(c, 60); return { ord: 5, nume: 'După prânz', la, deLa: la, termen: '' }; }
+  if (are(/la prânz/i)) return { ord: 3, nume: 'La prânz', la: AC_PRANZ, deLa: AC_PRANZ, termen: '' };
+  if (are(/înainte de închidere/i)) return { ord: 7, nume: 'Înainte de închidere', la: c, deLa: c && acScade(c, 60), termen: c };
+  if (are(/după închidere/i)) return { ord: 9, nume: 'După închidere', la: c, deLa: c && acScade(c, 60), termen: '' };
+  return null;
+}
+
 // Tura omului: cea în care e (după pontaj) sau cea care urmează azi. O tură care trece de miezul nopții se termină a doua zi.
 function acTura(c) {
   const ture = (c.ture || []).map(t => { const a = String(t.starts).slice(0, 5), b = String(t.ends).slice(0, 5);
@@ -85,11 +102,14 @@ function acFise(c, T, pune) {
     if (!vad) continue;
     const etapa = { deschidere: 'Deschidere', inceput: 'Început de tură', zilnic: 'În timpul zilei', inchidere: 'Închidere' }[fel] || f.titlu;
     pasi.forEach((s, i) => {
-      const m = M.get(i), ora = fel === 'zilnic' && /^Ora /.test(s.sec || '') ? acOraDin(s.sec) : '', la = ora ? c.moment(c.azi, ora) : null;
+      const m = M.get(i), ora = fel === 'zilnic' && /^Ora /.test(s.sec || '') ? acOraDin(s.sec) : '', mom = /^taskuri/.test(f.cheie) && !ora ? acMoment(s.sec, ore) : null;
+      const ms = x => x ? c.moment(c.azi, x) : null, la = fel === 'zilnic' ? ms(ora || (mom && mom.la)) : null;
+      const cand = ora ? { rang: 3, termen: la, deLa: la - AC_INAINTE, toleranta: AC_TOLERANTA, ora } : !mom || !mom.la ? {}
+        : fel === 'zilnic' ? { rang: mom.termen ? 3 : 5, termen: ms(mom.termen), deLa: ms(mom.deLa), toleranta: AC_TOLERANTA } : { termen: mom.termen ? Math.min(ms(mom.termen), baza.termen ?? Infinity) : null };   // seara, fișa apare tot cu o oră înainte de închidere
       // Sarcinile cu oră din afara turei mele sunt ale celui de dinainte sau de după.
       if (la !== null && !m && (la < start - AC_INAINTE || (tura && la > tura.sfarsit))) return;
       if (la !== null && m && m.marked_by !== c.eu.id && (la < start - AC_INAINTE || (tura && la > tura.sfarsit))) return;
-      pune({ ...baza, ...(la !== null ? { rang: 3, termen: la, deLa: la - AC_INAINTE, toleranta: AC_TOLERANTA, ora } : {}), id: `f:${f.cheie}:${i}`, fel: 'fisa', cheie: f.cheie, idx: i, run_id: run ? run.id : null,
+      pune({ ...baza, ...cand, id: `f:${f.cheie}:${i}`, fel: 'fisa', cheie: f.cheie, idx: i, run_id: run ? run.id : null,
         space_id: T.deschis.space_id, etapa, tip: s.tip, titlu: s.t, u: s.u || '', sec: ora ? '' : s.sec || '', text: s.i || '', detalii: s.d || [], fisa: f.titlu, gata: !!m, inchidere: fel === 'inchidere' });
     });
   }
@@ -171,4 +191,4 @@ function pasulCurent(c) {
   r.stare = T.deschis || !c.eu.areTura || c.b2b || (c.livrari && c.livrari.sofer) ? 'la_zi' : T.incheiat ? 'incheiat' : 'liber';
   return r;
 }
-if (typeof module !== 'undefined') module.exports = { pasiiZilei, pasulCurent, acTura, acOraDin };
+if (typeof module !== 'undefined') module.exports = { acMoment, pasiiZilei, pasulCurent, acTura, acOraDin };

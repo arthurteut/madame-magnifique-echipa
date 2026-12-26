@@ -1528,7 +1528,7 @@ async function incarcaDate() {
     proceduri: proceduri.map(p => ({ cod: p.code, titlu: p.title, p: p.process_code, rol: p.role_code, decl: p.trigger,
       tip: p.trigger_type, prio: p.priority, val: p.wave, pasi: str(p.steps), teren: p.field_update, initial: p.original })),
     taskuri: taskuri.map(t => ({ id: t.id, p: t.process_code, sub: t.subprocess, t: t.text, rol: t.role_code,
-      min: str(t.minutes), cand: t.schedule, verif: t.verification, proc: t.procedure_code || '',
+      min: str(t.minutes), cand: t.schedule, verif: t.verification, proc: t.procedure_code || '', ord: t.ordine ?? 999,
       teren: t.field_update, initial: t.original })),
     abateri: abateri.map(a => ({ loc: a.location, zona: a.area, text: a.text, dece: a.reason })),
     docs, organigrama,
@@ -5012,15 +5012,16 @@ function pasiDin(body, titlu) {
   }
   return pasi;
 }
-// Task-urile zilnice ale rolului la locație (din hartă, cu ajustările locale), în ordinea orei.
+// Task-urile zilnice ale rolului la locație (din hartă, cu ajustările locale), în ordinea momentelor zilei (acMoment), apoi a câmpului „ordine”.
 // Task-urile zilnice ale rolului. Cele cu „seara” în program stau într-o fișă separată, pe care o vede doar cine închide.
 const eDeSeara = c => /sear[aă]/i.test(c || '');
 function taskuriZilei(rol, spaceId, seara) {
-  const aj = (SP[spaceId] && SP[spaceId].ajustari) || {};
+  const aj = (SP[spaceId] && SP[spaceId].ajustari) || {}, zi = ziLocala(), ore = { opens: oraLocatie(spaceId, zi, 'opens'), closes: oraLocatie(spaceId, zi, 'closes') };
   return D.taskuri.map(t => aj[t.id] ? { ...t, cand: aj[t.id].cand || t.cand, rol: aj[t.id].rol || t.rol, t: aj[t.id].t || t.t } : t)
     .filter(t => t.rol === rol && /^Zilnic/i.test(t.cand || '') && eDeSeara(t.cand) === !!seara)
-    .sort((a, b) => (a.cand.match(/\d{1,2}:\d{2}/) || ['99'])[0].padStart(5, '0').localeCompare((b.cand.match(/\d{1,2}:\d{2}/) || ['99'])[0].padStart(5, '0')))
-    .map(t => ({ t: t.t, tip: 'pas', sec: (t.cand.match(/\d{1,2}:\d{2}/) || [''])[0] ? 'Ora ' + t.cand.match(/\d{1,2}:\d{2}/)[0] : seara ? 'Seara, la închidere' : 'Pe parcursul zilei', ...(t.verif ? { d: ['Verificare: ' + t.verif] } : {}) }));
+    .map(t => { const ora = acOraDin(t.cand), m = ora ? null : acMoment(t.cand, ore); return { ...t, ora, m, loc: m ? m.ord : ora ? 2 : seara ? 8 : 4 }; })
+    .sort((a, b) => a.loc - b.loc || a.ora.localeCompare(b.ora) || a.ord - b.ord)
+    .map(t => ({ t: t.t, tip: 'pas', sec: t.ora ? 'Ora ' + t.ora : t.m ? t.m.nume + (t.m.ord === 6 && t.m.la ? ' · ' + t.m.la : '') : seara ? 'Seara, la închidere' : 'Pe parcursul zilei', ...(t.verif ? { d: ['Verificare: ' + t.verif] } : {}) }));
 }
 // Fișele de bifat la o locație, pentru rolul meu: deschiderea / închiderea locației, fișele rolului, task-urile zilei.
 // Fișele unei locații pentru toate rolurile contului, fără dubluri.
