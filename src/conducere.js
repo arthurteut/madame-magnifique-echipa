@@ -57,13 +57,14 @@ function cdCifreHtml() {
 
 // ----- Coada -----
 async function cdIncarca() {
-  const uid = SB_USER_ID; let r; try { r = await SB.rpc('decizii_de_luat', {}); } catch (e) { r = { error: e }; }
+  const uid = SB_USER_ID, birou = PR_ROL && areRol('CB2B') ? SB.rpc('productie_date', { p_space: null }).then(y => y, e => ({ error: e })) : null; let r, b = null; try { r = await SB.rpc('decizii_de_luat', {}); } catch (e) { r = { error: e }; }
+  if (birou) { b = await birou; if (b.error) console.error('Producția:', b.error); }
   if (uid !== SB_USER_ID || CD.uid !== uid) return;
   CD.t = Date.now(); CD.faraMigrare = !!r.error && cdLipsaMigrare(r.error); CD.eroare = r.error && !CD.faraMigrare ? 'Deciziile nu s-au putut încărca.' : '';
   if (r.error) { if (!CD.faraMigrare) console.error('Deciziile:', r.error); CD.lista = CD.lista || []; }
   else { const pr = (r.data.find(x => x.sursa === 'comanda' && x.productie) || {}).productie; CD.probleme = pr ? prProbleme(pr.intrare, pr.azi, pr.gata) : [];
     for (const [id, h] of [['cdAlarma', prAlarmaHtml], ['cdProbleme', prProblemeHtml]]) { const el = document.getElementById(id); if (el) el.innerHTML = h(CD.probleme); }
-    CD.erori = r.data.filter(x => x.sursa === 'eroare').map(x => x.titlu); CD.lista = r.data.filter(x => x.sursa !== 'eroare' && prDecizie(x) && !CD.asteapta.has(cdCheie(x))); CD.facute = 0; }
+    CD.erori = [...r.data.filter(x => x.sursa === 'eroare').map(x => x.titlu), ...(b && b.error ? ['Comenzile neclare de la producție nu s-au putut citi.'] : [])]; CD.lista = [...prBirou(b && b.data), ...r.data].filter(x => x.sursa !== 'eroare' && prDecizie(x) && !CD.asteapta.has(cdCheie(x))); CD.facute = 0; }
   cdDeseneaza();
 }
 function cdDeseneaza(iese) {
@@ -89,8 +90,8 @@ const cdLinie = l => `${l.cantitate ? esc(l.cantitate) + ' ' + esc(l.unitate || 
 function cdCardHtml(x, intra) {
   const p = x.sursa === 'whatsapp' ? x.propunere || {} : {}, ev = x.actiune === 'eveniment', rand = (a, b) => b ? `<div class="ac-rand"><span>${a}</span><b>${b}</b></div>` : '';
   const zi = p.zi && /^\d{4}-\d\d-\d\d$/.test(p.zi) ? ziUman(p.zi) : '';
-  const doar = x.sursa === 'comanda';   // comanda magazinelor: un singur buton, fără ajustare
-  const corp = doar ? vtDecizie(x) : x.sursa === 'raport' ? `${x.text ? `<p class="ac-text">${esc(x.text)}</p>` : ''}${x.propunere ? `<p class="ac-text cd-prop"><b>Propunere</b> ${esc(x.propunere)}</p>` : ''}`
+  const doar = x.sursa === 'comanda' || !!x.problema;   // comanda magazinelor și problemele biroului: un singur buton, fără ajustare
+  const corp = x.problema ? `${x.text ? `<p class="ac-text">${esc(x.text)}</p>` : ''}${prLipsaRanduri(x.problema)}` : doar ? vtDecizie(x) : x.sursa === 'raport' ? `${x.text ? `<p class="ac-text">${esc(x.text)}</p>` : ''}${x.propunere ? `<p class="ac-text cd-prop"><b>Propunere</b> ${esc(x.propunere)}</p>` : ''}`
     : x.sursa === 'pontaj' ? `<div class="ac-lista">${rand('Intrare', cdOra(x.intrare))}${rand('Ieșire', x.iesire ? cdOra(x.iesire) : 'lipsește')}</div><p class="ac-text">${esc(x.text || '')}</p>`
     : `<div class="ac-lista">${rand('Când', esc([zi, ev ? p.ora_start : p.ora, !ev && p.tura ? 'tura ' + p.tura : ''].filter(Boolean).join(', ')))}${rand('Unde', esc(ev ? p.loc || '' : p.livrare || (p.space_id ? numeLoc(p.space_id) : '')))}${ev || x.actiune === 'anulare' ? '' : (p.linii || []).slice(0, 6).map(l => `<div class="ac-rand"><b>${cdLinie(l)}</b></div>`).join('')}${(p.linii || []).length > 6 ? `<div class="ac-rand"><span>și încă ${p.linii.length - 6}</span></div>` : ''}</div>${p.nota ? `<p class="ac-text">${esc(p.nota)}</p>` : ''}`;
   const det = x.sursa === 'raport' ? [...(x.detalii || []).map(([a, b]) => `${esc(a)}: <b>${esc(b)}</b>`), x.cauza ? `${x.ipoteza ? 'Cauză posibilă' : 'Cauză'}: ${esc(x.cauza)}` : '', x.provizoriu ? 'Cifre provizorii: lipsesc date.' : ''].filter(Boolean)
@@ -108,7 +109,7 @@ function cdCardHtml(x, intra) {
 const CD_FACUT = { aproba: 'Aprobat', ajusteaza: 'Aprobat cu schimbări', respinge: 'Respins' };
 function cdUndoHtml() {
   const u = [...CD.asteapta.values()].filter(a => !a.pleaca).pop();
-  return u ? `<div class="ac-undo" role="status"><span>${CD_FACUT[u.decizie]}</span><button type="button" data-cd="anuleaza">Anulează</button></div>` : '';
+  return u ? `<div class="ac-undo" role="status"><span>${u.x.problema ? 'Salvat' : CD_FACUT[u.decizie]}</span><button type="button" data-cd="anuleaza">Anulează</button></div>` : '';
 }
 function cdHotaraste(x, decizie, nota = '', date = null, spre = 'dreapta') {
   const k = cdCheie(x); if (CD.asteapta.has(k)) return;
@@ -119,7 +120,7 @@ function cdHotaraste(x, decizie, nota = '', date = null, spre = 'dreapta') {
 async function cdTrimite(a) {
   if (a.pleaca || a.uid !== SB_USER_ID) return; a.pleaca = true; clearTimeout(a.h);
   const de = CD, k = cdCheie(a.x), u = document.getElementById('cdUndo'); if (u) u.innerHTML = cdUndoHtml();
-  let r; try { r = await SB.rpc('decizie_ia', { p_org: a.x.org, p_sursa: a.x.sursa, p_id: String(a.x.id), p_decizie: a.decizie, p_nota: a.nota, p_date: a.date }); } catch (e) { r = { error: e }; }
+  let r; try { r = a.x.problema ? await SB.rpc('productie_gata', { p_zi: a.x.azi, p_ce: a.x.id, p_space: null, p_vazut: { nume: a.x.problema.nume, ce: a.x.problema.ce } }) : await SB.rpc('decizie_ia', { p_org: a.x.org, p_sursa: a.x.sursa, p_id: String(a.x.id), p_decizie: a.decizie, p_nota: a.nota, p_date: a.date }); } catch (e) { r = { error: e }; }
   de.asteapta.delete(k); if (de !== CD) return;
   if (r.error) { console.error('Decizia:', r.error);   // cardul se întoarce în față, cu motivul
     a.x.eroare = /fetch|network|timeout|load failed/i.test(r.error.message || '') ? 'Nu s-a salvat: verifică internetul și apasă din nou.' : 'Nu s-a salvat. ' + (r.error.message || '');
@@ -143,8 +144,8 @@ function cdApasa(ce, spre) {
   const x = CD.lista && CD.lista[0]; if (!x) return;
   if (ce === 'tarziu') { CD.lista = [...CD.lista.slice(1), x]; return cdDeseneaza('stanga'); }
   if (ce === 'aproba' && x.plan) return cdHotaraste(x, 'aproba', '', { productie: prAmprenta(x.plan, 'aproba') }, spre);   // ce a văzut la Done, ca schimbările de după să se poată arăta
-  if (ce === 'aproba' && x.direct) return cdHotaraste(x, 'aproba', '', null, spre);
-  if (x.sursa === 'comanda') return;
+  if (ce === 'aproba' && (x.direct || x.problema)) return cdHotaraste(x, 'aproba', '', null, spre);
+  if (x.sursa === 'comanda' || x.problema) return;
   cdFoaie(x);
 }
 function cdWire() {

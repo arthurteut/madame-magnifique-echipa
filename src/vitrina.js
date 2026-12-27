@@ -75,8 +75,11 @@ const PR_CINE = { artizan: 'artizanul', gestiune: 'gestiunea', birou: 'biroul' }
 const prPana = t => t.zi <= ziLocala() ? (t.parte === 'seara' ? 'până diseară' : 'acum') : 'până ' + (t.zi === plusZile(ziLocala(), 1) ? (t.parte === 'seara' ? 'mâine seară' : 'mâine dimineață') : `${prNumeZi(t.zi)} ${t.parte}`);
 const prCui = p => prSi(p.cui.map(c => PR_CINE[c] || (p.locuri.length === 1 ? 'responsabilul' : 'responsabilii')));
 const prMare = t => t.charAt(0).toUpperCase() + t.slice(1);
-const prLipsaCard = p => { const q = p.problema, r = (et, v) => v ? `<div class="ac-rand vt-pr vt-pt"><b><small>${et}</small>${esc(v)}</b></div>` : '';
-  return acCap(p, PR_ET[q.fel] || 'Comandă neclară', q.nume, q.ce ? esc(prMare(q.ce)) + '.' : '') + `<div class="ac-lista">${r('Pentru', q.produse.filter(x => x !== q.nume).join(', '))}${r('Unde', q.fel === 'netrimisa' ? '' : q.locuri.join(', '))}${r('Când', prPana(q.pana))}</div><button class="ac-btn" type="button" data-ac="da">Done</button>`; };
+const prLipsaRanduri = q => { const r = (et, v) => v ? `<div class="ac-rand vt-pr vt-pt"><b><small>${et}</small>${esc(v)}</b></div>` : '';
+  return `<div class="ac-lista">${r('Pentru', q.produse.filter(x => x !== q.nume).join(', '))}${r('Unde', q.fel === 'netrimisa' ? '' : q.locuri.join(', '))}${r('Când', prPana(q.pana))}</div>`; };
+const prLipsaCard = p => { const q = p.problema; return acCap(p, PR_ET[q.fel] || 'Comandă neclară', q.nume, q.ce ? esc(prMare(q.ce)) + '.' : '') + prLipsaRanduri(q) + '<button class="ac-btn" type="button" data-ac="da">Done</button>'; };
+// Contul biroului B2B care are ecranul conducerii: aceleași probleme, în coada lui de hotărâri, cu Done și „Anulează”. În umbră, nimic.
+const prBirou = d => !d || !d.pornit ? [] : prAleMele(prProbleme(d.intrare, d.azi, d.gata), 'birou', null, d.azi).filter(q => !q.rezolvat).map(q => ({ org: 'productie', sursa: 'productie', id: 'lipsa|' + q.k, azi: d.azi, problema: q, eticheta: PR_ET[q.fel] || 'Comandă neclară', titlu: q.nume, text: q.ce ? prMare(q.ce) + '.' : '' }));
 // Pentru patron și control: doar de citit, cine se ocupă și dacă s-a rezolvat.
 const prProblemeRanduri = L => L.map(p => prRand(p.nume, `${p.ce ? p.ce + ' · ' : ''}${p.rezolvat ? p.rezolvat.de || prCui(p) : `${prCui(p)} · ${prPana(p.pana)}`}`, p.rezolvat ? 'rezolvat' : 'deschis', p.rezolvat ? 'vt-ok' : '')).join('');
 const prDeRezolvat = n => n === 1 ? 'Un lucru de rezolvat' : `${n}${prDe(n)} lucruri de rezolvat`;
@@ -84,7 +87,8 @@ function prProblemeHtml(L) {
   const n = L.filter(p => !p.rezolvat).length; if (!L.length) return '';
   return `<details class="vt-tabel vt-lant vt-info" data-d="pr-probleme"><summary>${prRand(n ? prDeRezolvat(n) : 'Totul e rezolvat', '', '')}</summary>${prProblemeRanduri(L)}</details>`;
 }
-const prAlarmaHtml = L => { const N = prNerezolvate(L, Date.now() >= Date.parse(laOra(ziLocala(), AC_SEARA))); return N.length ? `<section class="vt-alarma"><h2 class="ac-et">Nerezolvat până seara</h2><div class="ac-lista">${prProblemeRanduri(N)}</div></section>` : ''; };
+// Alarma de seară nu cuprinde ce rezolvă biroul: acelea rămân în coada lui, până la Done. În lista de mai sus se văd și ele.
+const prAlarmaHtml = L => { const N = prNerezolvate(L, Date.now() >= Date.parse(laOra(ziLocala(), AC_SEARA))).filter(p => !p.cui.includes('birou')); return N.length ? `<section class="vt-alarma"><h2 class="ac-et">Nerezolvat până seara</h2><div class="ac-lista">${prProblemeRanduri(N)}</div></section>` : ''; };
 
 function prCard(p) {
   if (p.ce === 'lipsa') return prLipsaCard(p);
@@ -133,15 +137,19 @@ function prDecizieHtml(x) {
 function prControl(d) {
   const x = d.intrare, P = prPlanMaine(x, d.zi), azi = prPlanAzi(x, d.azi), L = prListe(x, d.azi), ziua = P.umplere.filter(u => u.zi === P.zi), T = P.totaluri.filter(t => t.zi === P.zi), B = P.baze.filter(b => b.zi === P.zi), g = d.gata || {};
   const stare = (plan, ce, zi) => { const q = g[ce]; if (!q || q.zi !== zi) return 'fără Done'; const n = prSchimbari(plan, ce, q.vazut).length; return `Done: ${q.de}${n ? (n === 1 ? ' · o schimbare după' : ` · ${n}${prDe(n)} schimbări după`) : ''}`; };
+  // Valorile presupuse se văd ca atare până le confirmă omul: pierderea, ziua în care vine marfa, cremele mutate pe altă zi.
+  const S = { ...PR_SETARI, ...x.setari }, nesigur = S.de_confirmat || [], deConf = da => da ? ', de confirmat' : '', mutate = (S.sarje_zile || []).filter(z => z.de_confirmat), sosire = S.sosire === 1 ? 'a doua zi' : S.sosire ? `după ${S.sosire}${prDe(S.sosire)} zile` : 'în aceeași zi';
+  const presupus = [...(nesigur.includes('pierdere') ? [['Pierdere la creme', '', vtNr(S.pierdere) + '%']] : []), ...(nesigur.includes('sosire') ? [['Marfa comandată vine', '', sosire]] : []), ...mutate.filter(z => z.face >= d.azi && z.zile.length).map(z => ['Creme făcute ' + cdZiua(z.face + 'T12:00:00Z'), 'pentru ' + prSi(z.zile.map(y => cdZiua(y + 'T12:00:00Z'))), 'propunere'])];
   const bloc = (k, titlu, sub, val, corp) => corp ? `<details class="vt-tabel vt-lant" data-d="pr-${k}"><summary>${prRand(titlu, sub, val)}</summary>${corp}</details>` : '';
   const tabel = `<div class="vt-rand vt-cap"><b>Produs</b><i>Clienți</i><i>Magazine</i><i>Total</i></div>${T.map(t => `<div class="vt-rand"><b>${esc(t.nume)}${Object.keys(t.variante).length ? `<small>${esc(Object.entries(t.variante).map(([v, n]) => `${vtNr(n)} ${v}`).join(' · '))}</small>` : ''}</b><i>${vtNr(t.clienti)}</i><i>${vtNr(t.magazine)}</i><i class="vt-f">${vtNr(t.total)}${t.unitate === 'buc' ? '' : `<small>${esc(t.unitate)}</small>`}</i></div>`).join('')}`;
   const lista = p => { const nume = prNumeZi(p.lista.lista), tot = p.furnizor.length + p.magazin.length + p.faraSursa.length, parte = (ce, et) => p[ce].length ? `<h3 class="ac-et vt-sub">${et}${ce === 'faraSursa' ? '' : ' · ' + esc(stare(p, ce, p.lista.lista))}</h3>${p[ce].map(i => prRand(i.nume, i.schimbata ? 'sursă schimbată pentru lista aceasta' : '', prCat(i.n, i.fel))).join('')}` : '';
-    return bloc('lista-' + p.lista.lista, 'Lista de ' + nume, `pentru ce se produce de ${prNumeZi(p.lista.de)} până ${prNumeZi(p.lista.pana)}`, tot === 1 ? 'un ingredient' : `${tot}${prDe(tot)} ingrediente`, parte('furnizor', 'Livrează furnizorii') + parte('magazin', 'Din magazine') + parte('faraSursa', 'Fără sursă') + (p.dinStoc.length ? `<h3 class="ac-et vt-sub">Scoase, sunt în stoc</h3>${p.dinStoc.map(i => prRand(i.nume, prZiStoc(i.stocZi), prCat(i.stoc, i.fel))).join('')}` : '')); };
+    return bloc('lista-' + p.lista.lista, 'Lista de ' + nume, `pentru ce se produce de ${prNumeZi(p.lista.de)} până ${prNumeZi(p.lista.pana)} · marfa vine ${sosire}${deConf(nesigur.includes('sosire'))}`, tot === 1 ? 'un ingredient' : `${tot}${prDe(tot)} ingrediente`, parte('furnizor', 'Livrează furnizorii') + parte('magazin', 'Din magazine') + parte('faraSursa', 'Fără sursă') + (p.dinStoc.length ? `<h3 class="ac-et vt-sub">Scoase, sunt în stoc</h3>${p.dinStoc.map(i => prRand(i.nume, prZiStoc(i.stocZi), prCat(i.stoc, i.fel))).join('')}` : '')); };
   const creme = p => p.creme.map(prCrema).join(''), kg = p => prCat(vtSuma(p.creme, c => c.n), 'g');
   return `<h2 class="ac-et vt-t">Producția pentru ${esc(ziUman(P.zi))}</h2>${prProblemeHtml(prProbleme(x, d.azi, g))}
+    ${bloc('confirmat', 'De confirmat', 'valori presupuse, folosite în calcul', presupus.length === 1 ? 'o valoare' : presupus.length + ' valori', presupus.map(r => prRand(...r)).join(''))}
     ${bloc('total', 'Total pe produse', P.fixe.filter(f => f.zi === P.zi).map(f => f.nume + ': comanda fixă').join(' · '), prBucati(prTotal(P, 'total')), tabel)}
     ${bloc('baze', 'Baze de trimis, neumplute', '', prBucati(vtSuma(B, b => b.n)), B.map(b => prRand(b.nume, '', vtNr(b.n))).join(''))}
-    ${bloc('creme', azi.creme.length ? 'Cremele de azi' : 'Cremele pentru mâine', `cu ${vtNr({ ...PR_SETARI, ...x.setari }.pierdere)}% pierdere · ${azi.creme.length ? stare(azi, 'creme', d.azi) : 'făcute ' + prSi([...new Set(P.creme.map(c => prNumeZi(c.face)))])}`, kg(azi.creme.length ? azi : P), creme(azi.creme.length ? azi : P))}
+    ${bloc('creme', azi.creme.length ? 'Cremele de azi' : 'Cremele pentru mâine', `cu ${vtNr(S.pierdere)}% pierdere${deConf(nesigur.includes('pierdere'))} · ${azi.creme.length ? stare(azi, 'creme', d.azi) : 'făcute ' + prSi([...new Set(P.creme.map(c => prNumeZi(c.face)))])}${deConf(mutate.some(z => (azi.creme.length ? azi : P).creme.some(c => c.face === z.face)))}`, kg(azi.creme.length ? azi : P), creme(azi.creme.length ? azi : P))}
     ${bloc('umplut', 'De umplut mâine', '', prBucati(vtSuma(ziua.flatMap(u => u.linii.filter(l => !l.simplu && l.unitate === 'buc')), l => l.n)), ziua.map(u => prDest(u)).join(''))}
     ${bloc('local', 'Se fac în magazine', '', prCat(vtSuma(P.local.filter(c => c.zi === P.zi), c => c.n), 'g'), P.local.filter(c => c.zi === P.zi).map(c => prRand(c.nume, c.unde, prCat(c.n, 'g'))).join(''))}
     ${L.map(lista).join('')}`;

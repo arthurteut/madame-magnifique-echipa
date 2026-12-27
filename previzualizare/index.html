@@ -6510,7 +6510,7 @@ function cmdLeagaLista(box, d, cat, zi, params, reia) {
 // ----- Formularul de comandă -----
 function cmdFeluri(d) {
   const f = [];
-  if (d.birou) f.push('b2b');
+  if (d.birou || d.paine) f.push('b2b');       // d.paine: brutăria pune singură pâinea clienților, când e pornit în bază
   if (locatiiOperative().length) f.push('client', 'magazin', 'intern');
   return f;
 }
@@ -6529,14 +6529,15 @@ function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
   const loc = document.getElementById('cmdFormLoc'); if (!loc) return;
   const feluri = cmdFeluri(d), locuri = locatiiOperative(), edit = !!(c && c.id);
   let ultim = ''; try { ultim = localStorage.getItem('mm-loc-cmd') || ''; } catch (e) {}
-  const F = CMD.form = { id: edit ? c.id : null, fel: c ? c.fel : (d.birou ? 'b2b' : ME.role_code === 'PP + B' ? 'intern' : 'magazin'),
+  const F = CMD.form = { id: edit ? c.id : null, fel: c ? c.fel : (d.birou || d.paine ? 'b2b' : ME.role_code === 'PP + B' ? 'intern' : 'magazin'),
     linii: c ? c.linii.map(l => ({ id: l.id, produs_id: l.produs_id, produs: l.produs, sectie: l.sectie, cantitate: l.cantitate, unitate: l.unitate, detalii: l.detalii })) : [] };
   if (!feluri.includes(F.fel)) F.fel = feluri[0];
+  const paine = () => d.paine && F.fel === 'b2b', numeFel = f => d.paine && f === 'b2b' ? 'Pâine pentru client' : CMD_FEL[f];
   const v = k => (c && c[k]) || '', spImplicit = v('space_id') || (locuri.find(s => s.id === ultim) || locuri.find(s => s.tip === 'magazin') || locuri[0] || {}).id || '';
   loc.innerHTML = `<form class="calc-card frm cmd-form" id="cmdForm" autocomplete="off">
       <span class="eyebrow">${wa ? 'Din WhatsApp · ' + esc(wa.conversatie) : edit ? 'Schimbi comanda' : c ? 'Repeți comanda' : 'Comandă nouă'}</span>
-      ${edit ? `<p class="muted mic">${esc(CMD_FEL[F.fel])}. Liniile pe care le schimbi se întorc la secție, pentru o nouă confirmare.</p>`
-        : `<div class="cmd-fel" role="radiogroup" aria-label="Felul comenzii">${feluri.map(f => `<button type="button" role="radio" aria-checked="${f === F.fel}" class="pl-chip ${f === F.fel ? 'on' : ''}" data-fel="${f}">${CMD_FEL[f]}</button>`).join('')}</div>`}
+      ${edit ? `<p class="muted mic">${esc(numeFel(F.fel))}. Liniile pe care le schimbi se întorc la secție, pentru o nouă confirmare.</p>`
+        : `<div class="cmd-fel" role="radiogroup" aria-label="Felul comenzii">${feluri.map(f => `<button type="button" role="radio" aria-checked="${f === F.fel}" class="pl-chip ${f === F.fel ? 'on' : ''}" data-fel="${f}">${numeFel(f)}</button>`).join('')}</div>`}
       <div class="frm-2">
         <label data-pt="b2b client">Clientul<input class="field" name="client_nume" list="cmdClienti" value="${esc(v('client_nume'))}" maxlength="120" placeholder="Numele firmei sau al clientului"></label>
         <label data-pt="client magazin intern">Locația<select class="field" name="space_id">${locuri.map(s => `<option value="${esc(s.id)}" ${s.id === spImplicit ? 'selected' : ''}>${esc(numeLoc(s.id))}</option>`).join('')}</select></label>
@@ -6554,7 +6555,7 @@ function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
         <div id="cmdRanduri"></div>
         <div class="cmd-adauga"><input class="field" id="cmdCauta" list="cmdProduse" placeholder="Caută un produs și alege-l din listă" aria-label="Caută un produs">
           <button class="btn ghost sm" type="button" data-liber>Produs care nu e în listă</button></div>
-        <datalist id="cmdProduse">${cat.produse.filter(x => x.activ).map(x => `<option value="${esc(x.nume)}">${esc(cat.sectie[x.sectie] || '')}</option>`).join('')}</datalist>
+        <datalist id="cmdProduse"></datalist>
       </div>
       <label class="cmd-nota">Notă pentru producție<textarea class="field" name="nota" rows="2" maxlength="1000" placeholder="Opțional: ce trebuie știut și nu ține de un singur produs.">${esc(v('nota'))}</textarea></label>
       <p class="muted mic" id="cmdLimita"></p>
@@ -6563,7 +6564,8 @@ function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
   const arataFel = () => {
     form.querySelectorAll('[data-pt]').forEach(x => { x.hidden = !x.dataset.pt.split(' ').includes(F.fel); });
     form.querySelectorAll('[data-fel]').forEach(b => { const on = b.dataset.fel === F.fel; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
-    el.client_nume.placeholder = F.fel === 'client' ? 'Numele clientului' : 'Alege din listă sau scrie numele firmei';
+    el.client_nume.placeholder = F.fel === 'client' ? 'Numele clientului' : paine() ? 'Alege din listă' : 'Alege din listă sau scrie numele firmei';
+    form.querySelector('#cmdProduse').innerHTML = cat.produse.filter(x => x.activ && (!paine() || x.sectie === d.paine)).map(x => `<option value="${esc(x.nume)}">${esc(cat.sectie[x.sectie] || '')}</option>`).join('');
   };
   const citeste = () => randuri.querySelectorAll('[data-rand]').forEach(r => { const l = F.linii[+r.dataset.rand]; r.querySelectorAll('[data-c]').forEach(i => { l[i.dataset.c] = i.value; }); });
   const deseneaza = focus => {
@@ -6584,7 +6586,7 @@ function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
     const t = e.target.closest('[data-fel], [data-scoate], [data-liber], [data-renunt]'); if (!t) return;
     if (t.dataset.fel) { F.fel = t.dataset.fel; arataFel(); }
     else if (t.dataset.scoate) { citeste(); F.linii.splice(+t.dataset.scoate, 1); deseneaza(); }
-    else if (t.dataset.liber !== undefined) { citeste(); F.linii.push({ produs: cauta.value.trim(), sectie: cat.sectii[0].cod, unitate: 'buc', cantitate: '', detalii: '' }); cauta.value = ''; deseneaza(F.linii.length - 1); }
+    else if (t.dataset.liber !== undefined) { citeste(); F.linii.push({ produs: cauta.value.trim(), sectie: paine() ? d.paine : cat.sectii[0].cod, unitate: 'buc', cantitate: '', detalii: '' }); cauta.value = ''; deseneaza(F.linii.length - 1); }
     else { loc.innerHTML = ''; CMD.form = null; }
   });
   cauta.addEventListener('input', () => adauga(cauta.value));
@@ -6597,7 +6599,7 @@ function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
     const k = cat.clienti.find(x => plNorm(x.nume) === plNorm(el.client_nume.value)), ale = k ? (cat.adrese || []).filter(a => a.client_id === k.id).map(a => a.adresa) : [];
     form.querySelector('#cmdAdrese').innerHTML = ale.map(a => `<option value="${esc(a)}">`).join('');
     form.querySelector('#cmdAdrNota').textContent = F.fel !== 'b2b' || !el.client_nume.value.trim() ? '' : k ? (ale.length > 1 ? `${ale.length} adrese salvate pentru acest client: alege din listă sau scrie una nouă.` : '')
-      : 'Client nou: îl salvez în listă, cu adresa, ora și avizul scrise aici.';
+      : paine() ? 'Alege clientul din listă.' : 'Client nou: îl salvez în listă, cu adresa, ora și avizul scrise aici.';
   };
   el.client_nume.addEventListener('change', () => {
     const k = F.fel === 'b2b' && cat.clienti.find(x => x.activ && plNorm(x.nume) === plNorm(el.client_nume.value));
@@ -6616,7 +6618,8 @@ function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
     }
     if (!linii.length) return toast('Adaugă cel puțin un produs.', true);
     const are = k => !form.querySelector(`[name=${k}]`).closest('[data-pt]') || !form.querySelector(`[name=${k}]`).closest('[data-pt]').hidden;
-    const k = F.fel === 'b2b' ? cat.clienti.find(x => x.activ && plNorm(x.nume) === plNorm(el.client_nume.value)) : null;
+    const k = F.fel === 'b2b' ? cat.clienti.find(x => (x.activ || (paine() && edit && x.id === c.client_id)) && plNorm(x.nume) === plNorm(el.client_nume.value)) : null;
+    if (paine() && !k) return toast('Alege clientul din listă.', true);
     const avans = are('avans') && el.avans.value.trim() ? plNr(el.avans.value) : null;
     if (Number.isNaN(avans) || avans < 0) return toast('Avansul e o sumă în lei.', true);
     const p = { id: F.id, fel: F.fel, zi: el.zi.value, client_id: k ? k.id : null, client_nume: are('client_nume') ? el.client_nume.value.trim() : '',
@@ -6628,7 +6631,7 @@ function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
     if (error) { buton.disabled = false; return toast(error.message || 'Comanda nu s-a trimis.', true); }
     if (p.space_id) { try { localStorage.setItem('mm-loc-cmd', p.space_id); } catch (er) {} }
     if (p.fel === 'b2b') await cmdCatalog(true).catch(() => {});     // clientul și adresa tocmai salvate apar la următoarea comandă
-    toast(F.id ? 'Comanda e schimbată. Secțiile atinse au fost anunțate.' : 'Comanda a plecat. Primești o notificare când secțiile răspund.');
+    toast(F.id ? 'Comanda e schimbată. Secțiile atinse au fost anunțate.' : paine() ? 'Comanda e la brutărie.' : 'Comanda a plecat. Primești o notificare când secțiile răspund.');
     CMD.form = null; location.hash = cmdUrl(p.zi, 'comenzi', '&c=' + data);
     if (location.hash === cmdUrl(p.zi, 'comenzi', '&c=' + data)) reia({ c: String(data), wa: '' });
   });
@@ -10218,13 +10221,14 @@ function cdCifreHtml() {
 
 // ----- Coada -----
 async function cdIncarca() {
-  const uid = SB_USER_ID; let r; try { r = await SB.rpc('decizii_de_luat', {}); } catch (e) { r = { error: e }; }
+  const uid = SB_USER_ID, birou = PR_ROL && areRol('CB2B') ? SB.rpc('productie_date', { p_space: null }).then(y => y, e => ({ error: e })) : null; let r, b = null; try { r = await SB.rpc('decizii_de_luat', {}); } catch (e) { r = { error: e }; }
+  if (birou) { b = await birou; if (b.error) console.error('Producția:', b.error); }
   if (uid !== SB_USER_ID || CD.uid !== uid) return;
   CD.t = Date.now(); CD.faraMigrare = !!r.error && cdLipsaMigrare(r.error); CD.eroare = r.error && !CD.faraMigrare ? 'Deciziile nu s-au putut încărca.' : '';
   if (r.error) { if (!CD.faraMigrare) console.error('Deciziile:', r.error); CD.lista = CD.lista || []; }
   else { const pr = (r.data.find(x => x.sursa === 'comanda' && x.productie) || {}).productie; CD.probleme = pr ? prProbleme(pr.intrare, pr.azi, pr.gata) : [];
     for (const [id, h] of [['cdAlarma', prAlarmaHtml], ['cdProbleme', prProblemeHtml]]) { const el = document.getElementById(id); if (el) el.innerHTML = h(CD.probleme); }
-    CD.erori = r.data.filter(x => x.sursa === 'eroare').map(x => x.titlu); CD.lista = r.data.filter(x => x.sursa !== 'eroare' && prDecizie(x) && !CD.asteapta.has(cdCheie(x))); CD.facute = 0; }
+    CD.erori = [...r.data.filter(x => x.sursa === 'eroare').map(x => x.titlu), ...(b && b.error ? ['Comenzile neclare de la producție nu s-au putut citi.'] : [])]; CD.lista = [...prBirou(b && b.data), ...r.data].filter(x => x.sursa !== 'eroare' && prDecizie(x) && !CD.asteapta.has(cdCheie(x))); CD.facute = 0; }
   cdDeseneaza();
 }
 function cdDeseneaza(iese) {
@@ -10250,8 +10254,8 @@ const cdLinie = l => `${l.cantitate ? esc(l.cantitate) + ' ' + esc(l.unitate || 
 function cdCardHtml(x, intra) {
   const p = x.sursa === 'whatsapp' ? x.propunere || {} : {}, ev = x.actiune === 'eveniment', rand = (a, b) => b ? `<div class="ac-rand"><span>${a}</span><b>${b}</b></div>` : '';
   const zi = p.zi && /^\d{4}-\d\d-\d\d$/.test(p.zi) ? ziUman(p.zi) : '';
-  const doar = x.sursa === 'comanda';   // comanda magazinelor: un singur buton, fără ajustare
-  const corp = doar ? vtDecizie(x) : x.sursa === 'raport' ? `${x.text ? `<p class="ac-text">${esc(x.text)}</p>` : ''}${x.propunere ? `<p class="ac-text cd-prop"><b>Propunere</b> ${esc(x.propunere)}</p>` : ''}`
+  const doar = x.sursa === 'comanda' || !!x.problema;   // comanda magazinelor și problemele biroului: un singur buton, fără ajustare
+  const corp = x.problema ? `${x.text ? `<p class="ac-text">${esc(x.text)}</p>` : ''}${prLipsaRanduri(x.problema)}` : doar ? vtDecizie(x) : x.sursa === 'raport' ? `${x.text ? `<p class="ac-text">${esc(x.text)}</p>` : ''}${x.propunere ? `<p class="ac-text cd-prop"><b>Propunere</b> ${esc(x.propunere)}</p>` : ''}`
     : x.sursa === 'pontaj' ? `<div class="ac-lista">${rand('Intrare', cdOra(x.intrare))}${rand('Ieșire', x.iesire ? cdOra(x.iesire) : 'lipsește')}</div><p class="ac-text">${esc(x.text || '')}</p>`
     : `<div class="ac-lista">${rand('Când', esc([zi, ev ? p.ora_start : p.ora, !ev && p.tura ? 'tura ' + p.tura : ''].filter(Boolean).join(', ')))}${rand('Unde', esc(ev ? p.loc || '' : p.livrare || (p.space_id ? numeLoc(p.space_id) : '')))}${ev || x.actiune === 'anulare' ? '' : (p.linii || []).slice(0, 6).map(l => `<div class="ac-rand"><b>${cdLinie(l)}</b></div>`).join('')}${(p.linii || []).length > 6 ? `<div class="ac-rand"><span>și încă ${p.linii.length - 6}</span></div>` : ''}</div>${p.nota ? `<p class="ac-text">${esc(p.nota)}</p>` : ''}`;
   const det = x.sursa === 'raport' ? [...(x.detalii || []).map(([a, b]) => `${esc(a)}: <b>${esc(b)}</b>`), x.cauza ? `${x.ipoteza ? 'Cauză posibilă' : 'Cauză'}: ${esc(x.cauza)}` : '', x.provizoriu ? 'Cifre provizorii: lipsesc date.' : ''].filter(Boolean)
@@ -10269,7 +10273,7 @@ function cdCardHtml(x, intra) {
 const CD_FACUT = { aproba: 'Aprobat', ajusteaza: 'Aprobat cu schimbări', respinge: 'Respins' };
 function cdUndoHtml() {
   const u = [...CD.asteapta.values()].filter(a => !a.pleaca).pop();
-  return u ? `<div class="ac-undo" role="status"><span>${CD_FACUT[u.decizie]}</span><button type="button" data-cd="anuleaza">Anulează</button></div>` : '';
+  return u ? `<div class="ac-undo" role="status"><span>${u.x.problema ? 'Salvat' : CD_FACUT[u.decizie]}</span><button type="button" data-cd="anuleaza">Anulează</button></div>` : '';
 }
 function cdHotaraste(x, decizie, nota = '', date = null, spre = 'dreapta') {
   const k = cdCheie(x); if (CD.asteapta.has(k)) return;
@@ -10280,7 +10284,7 @@ function cdHotaraste(x, decizie, nota = '', date = null, spre = 'dreapta') {
 async function cdTrimite(a) {
   if (a.pleaca || a.uid !== SB_USER_ID) return; a.pleaca = true; clearTimeout(a.h);
   const de = CD, k = cdCheie(a.x), u = document.getElementById('cdUndo'); if (u) u.innerHTML = cdUndoHtml();
-  let r; try { r = await SB.rpc('decizie_ia', { p_org: a.x.org, p_sursa: a.x.sursa, p_id: String(a.x.id), p_decizie: a.decizie, p_nota: a.nota, p_date: a.date }); } catch (e) { r = { error: e }; }
+  let r; try { r = a.x.problema ? await SB.rpc('productie_gata', { p_zi: a.x.azi, p_ce: a.x.id, p_space: null, p_vazut: { nume: a.x.problema.nume, ce: a.x.problema.ce } }) : await SB.rpc('decizie_ia', { p_org: a.x.org, p_sursa: a.x.sursa, p_id: String(a.x.id), p_decizie: a.decizie, p_nota: a.nota, p_date: a.date }); } catch (e) { r = { error: e }; }
   de.asteapta.delete(k); if (de !== CD) return;
   if (r.error) { console.error('Decizia:', r.error);   // cardul se întoarce în față, cu motivul
     a.x.eroare = /fetch|network|timeout|load failed/i.test(r.error.message || '') ? 'Nu s-a salvat: verifică internetul și apasă din nou.' : 'Nu s-a salvat. ' + (r.error.message || '');
@@ -10304,8 +10308,8 @@ function cdApasa(ce, spre) {
   const x = CD.lista && CD.lista[0]; if (!x) return;
   if (ce === 'tarziu') { CD.lista = [...CD.lista.slice(1), x]; return cdDeseneaza('stanga'); }
   if (ce === 'aproba' && x.plan) return cdHotaraste(x, 'aproba', '', { productie: prAmprenta(x.plan, 'aproba') }, spre);   // ce a văzut la Done, ca schimbările de după să se poată arăta
-  if (ce === 'aproba' && x.direct) return cdHotaraste(x, 'aproba', '', null, spre);
-  if (x.sursa === 'comanda') return;
+  if (ce === 'aproba' && (x.direct || x.problema)) return cdHotaraste(x, 'aproba', '', null, spre);
+  if (x.sursa === 'comanda' || x.problema) return;
   cdFoaie(x);
 }
 function cdWire() {
@@ -10479,8 +10483,11 @@ const PR_CINE = { artizan: 'artizanul', gestiune: 'gestiunea', birou: 'biroul' }
 const prPana = t => t.zi <= ziLocala() ? (t.parte === 'seara' ? 'până diseară' : 'acum') : 'până ' + (t.zi === plusZile(ziLocala(), 1) ? (t.parte === 'seara' ? 'mâine seară' : 'mâine dimineață') : `${prNumeZi(t.zi)} ${t.parte}`);
 const prCui = p => prSi(p.cui.map(c => PR_CINE[c] || (p.locuri.length === 1 ? 'responsabilul' : 'responsabilii')));
 const prMare = t => t.charAt(0).toUpperCase() + t.slice(1);
-const prLipsaCard = p => { const q = p.problema, r = (et, v) => v ? `<div class="ac-rand vt-pr vt-pt"><b><small>${et}</small>${esc(v)}</b></div>` : '';
-  return acCap(p, PR_ET[q.fel] || 'Comandă neclară', q.nume, q.ce ? esc(prMare(q.ce)) + '.' : '') + `<div class="ac-lista">${r('Pentru', q.produse.filter(x => x !== q.nume).join(', '))}${r('Unde', q.fel === 'netrimisa' ? '' : q.locuri.join(', '))}${r('Când', prPana(q.pana))}</div><button class="ac-btn" type="button" data-ac="da">Done</button>`; };
+const prLipsaRanduri = q => { const r = (et, v) => v ? `<div class="ac-rand vt-pr vt-pt"><b><small>${et}</small>${esc(v)}</b></div>` : '';
+  return `<div class="ac-lista">${r('Pentru', q.produse.filter(x => x !== q.nume).join(', '))}${r('Unde', q.fel === 'netrimisa' ? '' : q.locuri.join(', '))}${r('Când', prPana(q.pana))}</div>`; };
+const prLipsaCard = p => { const q = p.problema; return acCap(p, PR_ET[q.fel] || 'Comandă neclară', q.nume, q.ce ? esc(prMare(q.ce)) + '.' : '') + prLipsaRanduri(q) + '<button class="ac-btn" type="button" data-ac="da">Done</button>'; };
+// Contul biroului B2B care are ecranul conducerii: aceleași probleme, în coada lui de hotărâri, cu Done și „Anulează”. În umbră, nimic.
+const prBirou = d => !d || !d.pornit ? [] : prAleMele(prProbleme(d.intrare, d.azi, d.gata), 'birou', null, d.azi).filter(q => !q.rezolvat).map(q => ({ org: 'productie', sursa: 'productie', id: 'lipsa|' + q.k, azi: d.azi, problema: q, eticheta: PR_ET[q.fel] || 'Comandă neclară', titlu: q.nume, text: q.ce ? prMare(q.ce) + '.' : '' }));
 // Pentru patron și control: doar de citit, cine se ocupă și dacă s-a rezolvat.
 const prProblemeRanduri = L => L.map(p => prRand(p.nume, `${p.ce ? p.ce + ' · ' : ''}${p.rezolvat ? p.rezolvat.de || prCui(p) : `${prCui(p)} · ${prPana(p.pana)}`}`, p.rezolvat ? 'rezolvat' : 'deschis', p.rezolvat ? 'vt-ok' : '')).join('');
 const prDeRezolvat = n => n === 1 ? 'Un lucru de rezolvat' : `${n}${prDe(n)} lucruri de rezolvat`;
@@ -10488,7 +10495,8 @@ function prProblemeHtml(L) {
   const n = L.filter(p => !p.rezolvat).length; if (!L.length) return '';
   return `<details class="vt-tabel vt-lant vt-info" data-d="pr-probleme"><summary>${prRand(n ? prDeRezolvat(n) : 'Totul e rezolvat', '', '')}</summary>${prProblemeRanduri(L)}</details>`;
 }
-const prAlarmaHtml = L => { const N = prNerezolvate(L, Date.now() >= Date.parse(laOra(ziLocala(), AC_SEARA))); return N.length ? `<section class="vt-alarma"><h2 class="ac-et">Nerezolvat până seara</h2><div class="ac-lista">${prProblemeRanduri(N)}</div></section>` : ''; };
+// Alarma de seară nu cuprinde ce rezolvă biroul: acelea rămân în coada lui, până la Done. În lista de mai sus se văd și ele.
+const prAlarmaHtml = L => { const N = prNerezolvate(L, Date.now() >= Date.parse(laOra(ziLocala(), AC_SEARA))).filter(p => !p.cui.includes('birou')); return N.length ? `<section class="vt-alarma"><h2 class="ac-et">Nerezolvat până seara</h2><div class="ac-lista">${prProblemeRanduri(N)}</div></section>` : ''; };
 
 function prCard(p) {
   if (p.ce === 'lipsa') return prLipsaCard(p);
@@ -10537,15 +10545,19 @@ function prDecizieHtml(x) {
 function prControl(d) {
   const x = d.intrare, P = prPlanMaine(x, d.zi), azi = prPlanAzi(x, d.azi), L = prListe(x, d.azi), ziua = P.umplere.filter(u => u.zi === P.zi), T = P.totaluri.filter(t => t.zi === P.zi), B = P.baze.filter(b => b.zi === P.zi), g = d.gata || {};
   const stare = (plan, ce, zi) => { const q = g[ce]; if (!q || q.zi !== zi) return 'fără Done'; const n = prSchimbari(plan, ce, q.vazut).length; return `Done: ${q.de}${n ? (n === 1 ? ' · o schimbare după' : ` · ${n}${prDe(n)} schimbări după`) : ''}`; };
+  // Valorile presupuse se văd ca atare până le confirmă omul: pierderea, ziua în care vine marfa, cremele mutate pe altă zi.
+  const S = { ...PR_SETARI, ...x.setari }, nesigur = S.de_confirmat || [], deConf = da => da ? ', de confirmat' : '', mutate = (S.sarje_zile || []).filter(z => z.de_confirmat), sosire = S.sosire === 1 ? 'a doua zi' : S.sosire ? `după ${S.sosire}${prDe(S.sosire)} zile` : 'în aceeași zi';
+  const presupus = [...(nesigur.includes('pierdere') ? [['Pierdere la creme', '', vtNr(S.pierdere) + '%']] : []), ...(nesigur.includes('sosire') ? [['Marfa comandată vine', '', sosire]] : []), ...mutate.filter(z => z.face >= d.azi && z.zile.length).map(z => ['Creme făcute ' + cdZiua(z.face + 'T12:00:00Z'), 'pentru ' + prSi(z.zile.map(y => cdZiua(y + 'T12:00:00Z'))), 'propunere'])];
   const bloc = (k, titlu, sub, val, corp) => corp ? `<details class="vt-tabel vt-lant" data-d="pr-${k}"><summary>${prRand(titlu, sub, val)}</summary>${corp}</details>` : '';
   const tabel = `<div class="vt-rand vt-cap"><b>Produs</b><i>Clienți</i><i>Magazine</i><i>Total</i></div>${T.map(t => `<div class="vt-rand"><b>${esc(t.nume)}${Object.keys(t.variante).length ? `<small>${esc(Object.entries(t.variante).map(([v, n]) => `${vtNr(n)} ${v}`).join(' · '))}</small>` : ''}</b><i>${vtNr(t.clienti)}</i><i>${vtNr(t.magazine)}</i><i class="vt-f">${vtNr(t.total)}${t.unitate === 'buc' ? '' : `<small>${esc(t.unitate)}</small>`}</i></div>`).join('')}`;
   const lista = p => { const nume = prNumeZi(p.lista.lista), tot = p.furnizor.length + p.magazin.length + p.faraSursa.length, parte = (ce, et) => p[ce].length ? `<h3 class="ac-et vt-sub">${et}${ce === 'faraSursa' ? '' : ' · ' + esc(stare(p, ce, p.lista.lista))}</h3>${p[ce].map(i => prRand(i.nume, i.schimbata ? 'sursă schimbată pentru lista aceasta' : '', prCat(i.n, i.fel))).join('')}` : '';
-    return bloc('lista-' + p.lista.lista, 'Lista de ' + nume, `pentru ce se produce de ${prNumeZi(p.lista.de)} până ${prNumeZi(p.lista.pana)}`, tot === 1 ? 'un ingredient' : `${tot}${prDe(tot)} ingrediente`, parte('furnizor', 'Livrează furnizorii') + parte('magazin', 'Din magazine') + parte('faraSursa', 'Fără sursă') + (p.dinStoc.length ? `<h3 class="ac-et vt-sub">Scoase, sunt în stoc</h3>${p.dinStoc.map(i => prRand(i.nume, prZiStoc(i.stocZi), prCat(i.stoc, i.fel))).join('')}` : '')); };
+    return bloc('lista-' + p.lista.lista, 'Lista de ' + nume, `pentru ce se produce de ${prNumeZi(p.lista.de)} până ${prNumeZi(p.lista.pana)} · marfa vine ${sosire}${deConf(nesigur.includes('sosire'))}`, tot === 1 ? 'un ingredient' : `${tot}${prDe(tot)} ingrediente`, parte('furnizor', 'Livrează furnizorii') + parte('magazin', 'Din magazine') + parte('faraSursa', 'Fără sursă') + (p.dinStoc.length ? `<h3 class="ac-et vt-sub">Scoase, sunt în stoc</h3>${p.dinStoc.map(i => prRand(i.nume, prZiStoc(i.stocZi), prCat(i.stoc, i.fel))).join('')}` : '')); };
   const creme = p => p.creme.map(prCrema).join(''), kg = p => prCat(vtSuma(p.creme, c => c.n), 'g');
   return `<h2 class="ac-et vt-t">Producția pentru ${esc(ziUman(P.zi))}</h2>${prProblemeHtml(prProbleme(x, d.azi, g))}
+    ${bloc('confirmat', 'De confirmat', 'valori presupuse, folosite în calcul', presupus.length === 1 ? 'o valoare' : presupus.length + ' valori', presupus.map(r => prRand(...r)).join(''))}
     ${bloc('total', 'Total pe produse', P.fixe.filter(f => f.zi === P.zi).map(f => f.nume + ': comanda fixă').join(' · '), prBucati(prTotal(P, 'total')), tabel)}
     ${bloc('baze', 'Baze de trimis, neumplute', '', prBucati(vtSuma(B, b => b.n)), B.map(b => prRand(b.nume, '', vtNr(b.n))).join(''))}
-    ${bloc('creme', azi.creme.length ? 'Cremele de azi' : 'Cremele pentru mâine', `cu ${vtNr({ ...PR_SETARI, ...x.setari }.pierdere)}% pierdere · ${azi.creme.length ? stare(azi, 'creme', d.azi) : 'făcute ' + prSi([...new Set(P.creme.map(c => prNumeZi(c.face)))])}`, kg(azi.creme.length ? azi : P), creme(azi.creme.length ? azi : P))}
+    ${bloc('creme', azi.creme.length ? 'Cremele de azi' : 'Cremele pentru mâine', `cu ${vtNr(S.pierdere)}% pierdere${deConf(nesigur.includes('pierdere'))} · ${azi.creme.length ? stare(azi, 'creme', d.azi) : 'făcute ' + prSi([...new Set(P.creme.map(c => prNumeZi(c.face)))])}${deConf(mutate.some(z => (azi.creme.length ? azi : P).creme.some(c => c.face === z.face)))}`, kg(azi.creme.length ? azi : P), creme(azi.creme.length ? azi : P))}
     ${bloc('umplut', 'De umplut mâine', '', prBucati(vtSuma(ziua.flatMap(u => u.linii.filter(l => !l.simplu && l.unitate === 'buc')), l => l.n)), ziua.map(u => prDest(u)).join(''))}
     ${bloc('local', 'Se fac în magazine', '', prCat(vtSuma(P.local.filter(c => c.zi === P.zi), c => c.n), 'g'), P.local.filter(c => c.zi === P.zi).map(c => prRand(c.nume, c.unde, prCat(c.n, 'g'))).join(''))}
     ${L.map(lista).join('')}`;
