@@ -1,15 +1,18 @@
 // ---------- Comenzile clienților: ecranele ----------
 // Coordonatorul primește în „Acum” numai ce nu a putut intra singur, câte un card. Pagina #/clienti arată toată ziua: cine, ce, în ce stare.
 // Socoteala stă în clienti-motor.js; comenzile rămân cele din cmd_comenzi. Fără clienti_date în bază, nimic din toate acestea nu apare.
-let CL = null;
+let CL = null, CL_ARE = false;      // CL_ARE: baza are clienti_date; altfel nici legătura, nici pagina nu se arată
 const clTimp = () => ({ now: Date.now(), moment: (zi, ora) => Date.parse(laOra(zi, ora)) });
-const clVede = () => ['birou', 'aproba', 'agent'].includes(VT_ROL), clScrieComenzi = () => VT_ROL === 'birou';
+const clRol = () => ['birou', 'aproba', 'agent'].includes(VT_ROL), clVede = () => CL_ARE && clRol(), clScrieComenzi = () => VT_ROL === 'birou';
 const clNr = l => `${vtNr(l.cantitate)} ${l.unitate && l.unitate !== 'buc' ? l.unitate + ' ' : ''}${l.produs}${l.detalii ? ' (' + l.detalii + ')' : ''}`;
 const clText = L => L.length ? L.map(clNr).join(', ') : 'fără comandă';
 const clSumeText = L => clSume(L).map(s => s.unitate === 'buc' ? prBucati(s.n) : `${vtNr(s.n)} ${s.unitate}`).join(' · ');
 const clZiua = z => z === ziLocala() ? 'azi' : z === plusZile(ziLocala(), 1) ? 'mâine' : ziUman(z);
 const clLa = t => ziLocala(new Date(t)) === ziLocala() ? oraLocala(t) : `${cdZiua(t)}, ${oraLocala(t)}`;
 const clCheama = async (nume, args) => { const { data, error } = await SB.rpc(nume, args); if (error) throw error; return data; };
+
+// O dată, la intrare. Numai lipsa funcției ascunde pagina; la o rețea căzută legătura rămâne, iar pagina spune ce nu a mers.
+const clVerifica = async () => { CL_ARE = false; if (clRol()) CL_ARE = await SB.rpc('clienti_date', {}).then(r => !(r.error && cdLipsaMigrare(r.error)), () => true); };
 
 const clFaraMesaj = () => { const t = document.getElementById('toast'); if (t) t.hidden = true; };      // avertismentul nu rămâne peste „Anulează”
 // ----- Cardul din „Acum” -----
