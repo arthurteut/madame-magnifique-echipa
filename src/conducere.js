@@ -13,8 +13,10 @@ function viewConducere(params) {
   setTimeout(() => { if (!document.getElementById('cdCoada')) return; cdIncarcaCifre(); cdIncarca(); cdUrgente(); cdWire(); }, 0);
   return `${acBanda(numeScurt(), '', 'paine-cos', 'h1')}<div class="ac cd">
     ${poatePL() ? `<div id="cdCifre">${cdCifreHtml()}</div>` : ''}
+    <div id="cdAlarma">${prAlarmaHtml(CD.probleme || [])}</div>
     <div id="cdCoada" aria-live="polite">${cdCoadaHtml()}</div>
     <div id="cdUndo">${cdUndoHtml()}</div>
+    <div id="cdProbleme">${prProblemeHtml(CD.probleme || [])}</div>
     <div class="ac-lista cd-jos" id="cdJos">${cdJosHtml()}</div></div>`;
 }
 
@@ -59,7 +61,9 @@ async function cdIncarca() {
   if (uid !== SB_USER_ID || CD.uid !== uid) return;
   CD.t = Date.now(); CD.faraMigrare = !!r.error && cdLipsaMigrare(r.error); CD.eroare = r.error && !CD.faraMigrare ? 'Deciziile nu s-au putut încărca.' : '';
   if (r.error) { if (!CD.faraMigrare) console.error('Deciziile:', r.error); CD.lista = CD.lista || []; }
-  else { CD.erori = r.data.filter(x => x.sursa === 'eroare').map(x => x.titlu); CD.lista = r.data.filter(x => x.sursa !== 'eroare' && !CD.asteapta.has(cdCheie(x))); CD.facute = 0; }
+  else { const pr = (r.data.find(x => x.sursa === 'comanda' && x.productie) || {}).productie; CD.probleme = pr ? prProbleme(pr.intrare, pr.azi, pr.gata) : [];
+    for (const [id, h] of [['cdAlarma', prAlarmaHtml], ['cdProbleme', prProblemeHtml]]) { const el = document.getElementById(id); if (el) el.innerHTML = h(CD.probleme); }
+    CD.erori = r.data.filter(x => x.sursa === 'eroare').map(x => x.titlu); CD.lista = r.data.filter(x => x.sursa !== 'eroare' && prDecizie(x) && !CD.asteapta.has(cdCheie(x))); CD.facute = 0; }
   cdDeseneaza();
 }
 function cdDeseneaza(iese) {
@@ -138,6 +142,7 @@ function cdApasa(ce, spre) {
   if (Date.now() - CD.pus < CD_SARIT) return;
   const x = CD.lista && CD.lista[0]; if (!x) return;
   if (ce === 'tarziu') { CD.lista = [...CD.lista.slice(1), x]; return cdDeseneaza('stanga'); }
+  if (ce === 'aproba' && x.plan) return cdHotaraste(x, 'aproba', '', { productie: prAmprenta(x.plan, 'aproba') }, spre);   // ce a văzut la Done, ca schimbările de după să se poată arăta
   if (ce === 'aproba' && x.direct) return cdHotaraste(x, 'aproba', '', null, spre);
   if (x.sursa === 'comanda') return;
   cdFoaie(x);

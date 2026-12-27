@@ -85,6 +85,16 @@
   .vt-oprit { margin: 0; padding: 12px; background: #f6e4e4; color: #8a1f1f; } .vt-tabel summary { cursor: pointer; list-style: none; } .vt-tabel summary::-webkit-details-marker { display: none; } details[open] > summary .vt-mai { display: none; }
   .vt-limite .ac-rand { text-align: left; } .vt-limite .ac-rand > span { flex: none; }
 
+  /* Lanțul producției: creme, umplere, cumpărături */
+  .vt-pr b em { display: block; font-style: normal; font-weight: 500; } .ac-card .vt-pr > span, .vt-lant .vt-pr > span { flex: none; color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; } .cd-card .ac-rand.vt-pr > span { min-width: 0; } .cd-card .ac-rand.vt-pr b { text-align: left; } .cd-card .ac-rand.vt-pr b small { display: block; }
+  .vt-crema .vt-cap2 { background: #fff; } .vt-crema .vt-cap2 b { font: 500 1.05rem/1.35 'Montserrat', sans-serif; } .vt-crema .vt-cap2 b small { font: 400 .88rem/1.35 'Roboto', sans-serif; }
+  .vt-ing { display: flex; justify-content: space-between; gap: 12px; padding: 8px 16px; border-top: 1px solid var(--line); color: var(--ink); } .vt-ing b { min-width: 0; font-weight: 400; } .vt-ing span { flex: none; font-variant-numeric: tabular-nums; }
+  .vt-met { margin: 0; padding: 10px 16px 12px; border-top: 1px solid var(--line); font-size: .95rem; color: var(--muted); } .vt-lipsa { color: #9b2c2c; }
+  .vt-lant { margin: 0 0 8px; } .vt-lant summary .ac-rand::after { content: '+'; flex: none; font-size: 1.1rem; color: var(--muted); } .vt-lant[open] summary .ac-rand::after { content: '–'; } .vt-lant > :is(.ac-rand, .vt-rand) { border-top: 1px solid var(--line); border-bottom: 0; } .vt-lant > .ac-lista { margin: 0; border-width: 1px 0 0; } .vt-lant > .vt-mag, .vt-sub { margin: 0; padding: 14px 16px 8px; border-top: 1px solid var(--line); }
+
+  .vt-info { margin: 24px 0 0; } .vt-info > .ac-rand { border-top: 1px solid var(--line); border-bottom: 0; } .vt-info summary .ac-rand > span { display: none; } .vt-pr.vt-ok > span { color: var(--muted); font-weight: 400; } .vt-pt b { font-weight: 400; } .vt-pt b small { display: block; }
+  .vt-alarma { margin: 0 0 20px; padding: 14px 16px; border: 1px solid #9b2c2c; } .vt-alarma .ac-et { margin: 0 0 10px; color: #9b2c2c; } .vt-alarma .ac-lista { margin: 0; }
+
   /* Antetul: logo, clopoțel, meniu. Bara de jos rămâne cea închisă, cu trei locuri. */
   .bar-mult { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); } .bar-mult svg { width: 24px; height: 24px; } .bar-mult .tab-nr { position: absolute; top: 0; right: 0; margin: 0; }
   .bara-jos { display: none; } .bara-jos svg { width: 22px; height: 22px; } #view:has(.ac) { min-height: calc(100vh - 186px); }

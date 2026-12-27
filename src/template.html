@@ -1470,7 +1470,7 @@ function showApp() {
   puncteNoiCurand(); mesajeDeConfirmat();
 }
 function showLock(msg) {
-  D = ME = null; BONUS_LOC = []; AGENDA_AM = false; ORAR_SEF = false; VT_ROL = ''; VT = null;
+  D = ME = null; BONUS_LOC = []; AGENDA_AM = false; ORAR_SEF = false; VT_ROL = ''; VT = VT_PR = null;
   document.getElementById('app').classList.add('hidden');
   document.getElementById('lock').classList.remove('hidden');
   if (msg) showErr(msg);
@@ -1569,7 +1569,7 @@ async function deschideSesiunea(user) {
   BONUS_LOC = await SB.rpc('bonus_locatii').then(r => (r.error || !Array.isArray(r.data) ? [] : r.data), () => []);
   AGENDA_AM = await SB.rpc('agenda_am').then(r => r.data === true, () => false);   // vine cu migrarea 0030
   ORAR_SEF = await SB.rpc('orar_sef').then(r => r.data === true, () => false);       // vine cu migrarea 0036
-  VT = null; VT_ROL = await SB.rpc('vitrina_rol').then(r => (r.error ? '' : r.data || ''), () => '');   // comanda magazinelor; fără funcție în bază, nimic nu se vede
+  VT = VT_PR = null; VT_ROL = await SB.rpc('vitrina_rol').then(r => (r.error ? '' : r.data || ''), () => '');   // comanda magazinelor; fără funcție în bază, nimic nu se vede
   showApp();
   prezentareLaIntrare();
 }
@@ -8796,6 +8796,7 @@ function wireView() {
 }
 
 /*INCLUDE acum-motor.js*/
+/*INCLUDE productie-motor.js*/
 /*INCLUDE acum.js*/
 /*INCLUDE calendar.js*/
 /*INCLUDE conducere.js*/

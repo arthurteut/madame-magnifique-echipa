@@ -54,7 +54,7 @@ def main():
     h = re.sub(r'<link rel="(?:manifest|apple-touch-icon|preconnect|stylesheet)"[^>]*>\n?', "", h)
     h = re.sub(r'<link href="https?:[^>]*>\n?', "", h)
     h = re.sub(r'<img src="assets/img/([\w-]+)\.jpg"', lambda m: f'<img src="{poze[m[1]]}"', h)
-    h = schimba(h, "const FOTO = { ", "const FOTO = { centru: 'croissant', parc: 'patiserie-logo', laborator: 'paine-cos', ")
+    h = schimba(h, "const FOTO = { ", "const FOTO = { centru: 'croissant', parc: 'patiserie-logo', gara: 'franzela', laborator: 'paine-cos', ")
     h = schimba(h, "const IMG = n => `assets/img/${n}.jpg`;", "const POZE_DEMO = " + json.dumps(poze) + ";\nconst IMG = n => POZE_DEMO[n];")
     h = schimba(h, "function route() {\n", "function route() {\n  if (DEMO.pagina()) return;\n")
     h = schimba(h, "async function scaneaza(ce) {", "async function scaneaza(ce) {\n  return DEMO.qr(ce);")

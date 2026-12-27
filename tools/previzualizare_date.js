@@ -4,7 +4,7 @@
   const memorie = () => Object.create({ getItem(k) { return Object.prototype.hasOwnProperty.call(this, k) ? this[k] : null; }, setItem(k, v) { this[k] = String(v); }, removeItem(k) { delete this[k]; }, clear() { for (const k of Object.keys(this)) delete this[k]; } });
   for (const n of ['localStorage', 'sessionStorage']) { const m = memorie(); try { Object.defineProperty(window, n, { configurable: true, get: () => m }); } catch (e) {} }
 
-  // ----- Ceasul demo: o marți inventată, care merge mai departe de la ora rolului -----
+  // ----- Ceasul demo: o marți inventată, care merge mai departe de la ora rolului (gestiunea și șoferul: joi, când se închide lista) -----
   const Real = Date, ZI = '2027-01-12', la = (o, z = 0) => Real.parse(`${ZI}T${o}:00+02:00`) + z * 864e5, iso = t => new Real(t).toISOString();
   let decalaj = 0;
   window.Date = new Proxy(Real, { construct: (T, a, N) => Reflect.construct(T, a.length ? a : [Real.now() + decalaj], N === window.Date ? T : N), apply: () => new Real(Real.now() + decalaj).toString(), get: (T, k) => k === 'now' ? () => Real.now() + decalaj : T[k] });
@@ -12,27 +12,59 @@
 
   // ----- Rolurile din comutator -----
   const U = n => '00000000-0000-4000-8000-00000000000' + n;
-  const ROLURI = { V: [U(1), 'Vânzare', '07:20'], PPT: [U(2), 'Laborator', '05:45'], LOG: [U(3), 'Șofer', '09:00'], RL: [U(4), 'Responsabil', '08:05'], GM: [U(5), 'Patron', '09:30'], AE: [U(6), 'Control', '10:00'] };
-  let rol = 'V', T, F, VIT;
+  const ROLURI = { V: [U(1), 'Vânzare', '07:20'], PPT: [U(2), 'Laborator', '05:45'], 'PP + B': [U(7), 'Artizan', '05:45'], GD: [U(8), 'Gestiune', '16:05', 2], LOG: [U(3), 'Șofer', '09:00', 2], RL: [U(4), 'Responsabil', '08:05'], GM: [U(5), 'Patron', '09:30'], AE: [U(6), 'Control', '10:00'] };
+  let rol = 'V', T, F, VIT, COM, GATA;
+  const ziR = () => ROLURI[rol][3] || 0;      // a câta zi e azi pentru rolul ales
+
+  // ----- Lanțul producției: catalog, rețete și stoc, toate inventate, cu cifre rotunde -----
+  const g = (semi, cantitate, fara) => ({ semi, cantitate, unitate: 'g', fara }), P = (id, nume, x = {}, sectie = 'patiserie', optiuni = '') => ({ id, nume, sectie, optiuni, ...x });
+  const CATALOG = [P(1, 'Croissant cu unt', { baza: 'Croissant', simplu: true }), P(2, 'Croissant cu fistic', { baza: 'Croissant', compozitie: [g('fistic', 40)] }), P(3, 'Pain au chocolat', { baza: 'Pain au chocolat', simplu: true }),
+    P(4, 'Tartă cu fructe', { baza: 'Coajă de tartă', compozitie: [g('frisca', 30)] }), P(5, 'Pâine cu maia', {}, 'brutarie'), P(6, 'Croissant cu cacao și vișine', { baza: 'Croissant bicolor', compozitie: [g('cacao', 30), g('visine', 20, 'vișine')] }, 'patiserie', 'cu sau fără vișine'),
+    P(7, 'Daneză cu vanilie', { baza: 'Daneză', compozitie: [g('vanilie', 50)] }), P(8, 'Daneză cu pere și caramel', { baza: 'Daneză', compozitie: [g('caramel', 40)] }), P(9, 'Daneză cu brânză', { baza: 'Daneză' })];
+  const i = (id, nume, cantitate, unitate) => ({ id, nume, cantitate, unitate }), reteta = (kg, ...ingrediente) => ({ randament: { cantitate: kg, unitate: 'kg' }, ingrediente });
+  const SEMI = [
+    { id: 'fistic', nume: 'Cremă de fistic', metoda: 'Fierbe laptele cu zahărul, adaugă pasta de fistic, apoi untul.', reteta: reteta(4, i('lapte', 'Lapte', 2, 'l'), i('pasta', 'Pastă de fistic', 1, 'kg'), i('zahar', 'Zahăr', 1, 'kg'), i('unt', 'Unt', 500, 'g')) },
+    { id: 'cacao', nume: 'Cremă de cacao', metoda: 'Fierbe laptele, toarnă peste cacao și zahăr, amestecă până e netedă.', reteta: reteta(5, i('lapte', 'Lapte', 3, 'l'), i('zahar', 'Zahăr', 1.5, 'kg'), i('cacao', 'Cacao', 1, 'kg')) },
+    { id: 'visine', nume: 'Coulis de vișine', metoda: 'Fierbe încet până scade, apoi răcește.', reteta: reteta(2, i('visine', 'Vișine congelate', 2, 'kg'), i('zahar', 'Zahăr', 500, 'g'), i('apa', 'Apă', 500, 'ml')) },
+    { id: 'vanilie', nume: 'Cremă de vanilie', metoda: 'Încălzește laptele, adaugă gălbenușul și fierbe până se leagă.', stoc: { cantitate: 1, unitate: 'kg', zi: zi(0) }, reteta: reteta(3, i('lapte', 'Lapte', 2.5, 'l'), i('galbenus', 'Gălbenuș', 500, 'g'), i('zahar', 'Zahăr', 500, 'g'), i('vanilie', 'Pastă de vanilie', 50, 'g'), i('lamai', 'Lămâi', 2, 'buc')) },
+    { id: 'caramel', nume: 'Caramel sărat', metoda: '', reteta: reteta(3, i('zahar', 'Zahăr', 500, 'kg'), i('unt', 'Unt', 1, 'kg')) },
+    { id: 'frisca', nume: 'Frișcă bătută', local: true, metoda: 'Bate frișca rece cu zahărul, chiar înainte de umplere.', reteta: reteta(1, i('frisca', 'Frișcă lichidă', 1, 'l'), i('zahar', 'Zahăr', 100, 'g')) }];
+  const stoc = (cantitate, unitate) => ({ cantitate, unitate, zi: zi(0) });
+  const INGREDIENTE = [{ id: 'lapte', sursa: 'furnizor', stoc: stoc(2, 'l'), pas: { cantitate: 1, unitate: 'l' } }, { id: 'zahar', sursa: 'furnizor', stoc: stoc(50, 'kg') }, { id: 'unt', sursa: 'furnizor' }, { id: 'cacao', sursa: 'furnizor' }, { id: 'galbenus', sursa: 'furnizor' }, { id: 'frisca', sursa: 'furnizor', pas: { cantitate: 1, unitate: 'l' } },
+    { id: 'visine', sursa: 'magazin', pas: { cantitate: 500, unitate: 'g' } }, { id: 'pasta', sursa: 'magazin', stoc: stoc(200, 'g') }, { id: 'lamai', sursa: 'furnizor' }, { id: 'vanilie', sursa: '' }, { id: 'apa', sursa: 'casa' }];
+  // Ce primește motorul din pagină. propus: cu schimbările propuse deja puse, cum le vede cine aprobă.
+  function intrare(propus) {
+    const fin = l => l.schimbat ? l.schimbat.cantitate : VIT.pornit && (VIT.aprobare || propus) ? vtPropus(l) : l.fix, linii = (m, f) => m.linii.map(l => ({ produs_id: l.id, produs: l.produs, cantitate: f(l), unitate: 'buc' }));
+    const scrisa = (m, z) => COM.some(c => c.fel === 'magazin' && c.stare === 'trimisa' && c.space_id === m.space_id && c.zi === z), dinTabel = VIT.magazine.flatMap(m => [0, 1].filter(z => !scrisa(m, zi(z)) && (m.trimisa || (z && m.oprita))).map(z => ({ fel: 'magazin', space_id: m.space_id, zi: zi(z), oprita: !!(z && m.oprita), linii: z && m.oprita ? [] : linii(m, z ? fin : l => l.fix) })));
+    return { sectii: ['patiserie'], setari: { pierdere: 5, sarje: [{ face: 2, acopera: [3, 4, 5, 6] }, { face: 6, acopera: [7, 1, 2] }], liste: [2, 4] }, magazine: VIT.magazine.map(m => ({ space_id: m.space_id, nume: m.nume, inchis: m.space_id === 'gara' ? [zi(6)] : [] })), fixe: VIT.magazine.flatMap(m => [{ space_id: m.space_id, zi: zi(1), linii: linii(m, fin) }, { space_id: m.space_id, linii: linii(m, l => l.fix) }]),
+      facute: [{ zi: zi(-3), semi: ['cacao', 'visine', 'vanilie', 'caramel', 'frisca'] }, ...(ziR() ? [{ zi: zi(0) }] : [])], comenzi: dinTabel.concat(COM), produse: CATALOG, semifabricate: SEMI, ingrediente: INGREDIENTE, surse: [{ lista: zi(2), id: 'lamai', sursa: 'magazin' }] };
+  }
 
   // ----- Comanda magazinelor: aceeași pentru toate rolurile, ca aprobarea unuia să se vadă la celălalt -----
   function vitrina() {
     const L = (id, produs, fix, dorit, motiv, ramas7) => ({ id, produs, unitate: 'buc', fix, dorit, motiv, ramas7, schimbat: null, aprobat: null });
+    const D = (...n) => n.map((x, i) => L(6 + i, CATALOG[5 + i].nume, x, x, '', x)); GATA = {};
+    const linie = (id, produs, cantitate, detalii = '') => { const p = CATALOG.find(x => x.nume === produs); return { id, a_mea: true, stare: 'noua', produs, sectie: p.sectie, tarzie: false, detalii, raspuns: '', unitate: 'buc', cantitate, produs_id: p.id, modificata: false, raspuns_de: null, raspuns_la: null }; };
+    const comanda = (id, z, client_nume, ora, livrare, linii) => ({ id, zi: zi(z), fel: 'b2b', loc: null, ora, nota: '', tura: null, a_mea: false, autor: 'Birou demo', avans: null, linii, motiv: '', stare: 'trimisa', aviz_pe: '', livrare, telefon: '', space_id: null, client_id: null, created_at: iso(la('16:00', -1)), updated_at: iso(la('16:00', -1)), client_nume, pot_schimba: false });
+    COM = [comanda(1, 0, 'Cafenea Inventată', '11:00', 'Strada Exemplu 1', [linie(1, 'Croissant cu unt', 30), linie(2, 'Tartă cu fructe', 12), linie(4, 'Croissant cu cacao și vișine', 6, 'fără vișine')]), comanda(2, 1, 'Hotel Imaginar', '08:00', 'Strada Exemplu 2', [linie(3, 'Croissant cu unt', 60)]),
+      comanda(3, 1, 'Bistro Exemplu', '08:00', 'Strada Exemplu 3', [linie(5, 'Croissant cu cacao și vișine', 8, 'fără vișine'), linie(6, 'Daneză cu vanilie', 10)]), comanda(4, 5, 'Ceainăria Fictivă', '09:00', 'Strada Exemplu 4', [linie(7, 'Croissant cu fistic', 20)])];
     VIT = { pornit: true, aprobare: null, limite: { procent: 20, bucati: 2, plina_minute: 90, la_inchidere: [[1, 'Croissant cu unt', 3], [2, 'Croissant cu fistic', 0], [3, 'Pain au chocolat', 2], [4, 'Tartă cu fructe', 0], [5, 'Pâine cu maia', 2]].map(([id, produs, bucati]) => ({ id, produs, bucati })) }, zile: {}, magazine: [
-      { space_id: 'centru', nume: 'Magazin Centru', oprita: null, linii: [L(1, 'Croissant cu unt', 24, 20, 'Aseară au rămas 7 din 24', 34), L(2, 'Croissant cu fistic', 10, 12, 'Aseară s-a terminat la 14:00', 2), L(3, 'Pain au chocolat', 12, 12, '', 11), L(4, 'Tartă cu fructe', 8, 8, '', 9), L(5, 'Pâine cu maia', 15, 15, '', 12)] },
-      { space_id: 'parc', nume: 'Magazin Parc', oprita: null, linii: [L(1, 'Croissant cu unt', 16, 20, 'Târg în parc, mâine de la 10:00', 9), L(2, 'Croissant cu fistic', 8, 8, '', 10), L(3, 'Pain au chocolat', 10, 10, '', 12), L(4, 'Tartă cu fructe', 6, 4, 'Ploaie mâine, aseară au rămas 3 din 6', 17), L(5, 'Pâine cu maia', 10, 10, '', 8)] }],
+      { space_id: 'centru', nume: 'Magazin Centru', trimisa: true, oprita: null, linii: [L(1, 'Croissant cu unt', 24, 20, 'Aseară au rămas 7 din 24', 34), L(2, 'Croissant cu fistic', 10, 12, 'Aseară s-a terminat la 14:00', 2), L(3, 'Pain au chocolat', 12, 12, '', 11), L(4, 'Tartă cu fructe', 8, 8, '', 9), L(5, 'Pâine cu maia', 15, 15, '', 12), ...D(10, 12, 6, 4)] },
+      { space_id: 'parc', nume: 'Magazin Parc', trimisa: true, oprita: null, linii: [L(1, 'Croissant cu unt', 16, 20, 'Târg în parc, mâine de la 10:00', 9), L(2, 'Croissant cu fistic', 8, 8, '', 10), L(3, 'Pain au chocolat', 10, 10, '', 12), L(4, 'Tartă cu fructe', 6, 4, 'Ploaie mâine, aseară au rămas 3 din 6', 17), L(5, 'Pâine cu maia', 10, 10, '', 8), ...D(8, 10, 6, 4)] },
+      { space_id: 'gara', nume: 'Magazin Gară', trimisa: false, oprita: null, linii: [L(1, 'Croissant cu unt', 20, 20, '', 11), L(2, 'Croissant cu fistic', 6, 6, '', 4), L(3, 'Pain au chocolat', 8, 8, '', 6), L(4, 'Tartă cu fructe', 4, 4, '', 3), L(5, 'Pâine cu maia', 12, 12, '', 9), ...D(6, 8, 4, 4)] }],
       istoric: [{ la: iso(la('08:10', -1)), cine: 'Patron Demo', ce: 'A aprobat 3 schimbări', motiv: '' }, { la: iso(la('17:20', -4)), cine: 'Control Demo', ce: 'Vitrina plină până la: 1h → 1h30 înainte de închidere', motiv: 'vitrina arăta goală seara' }] };
   }
-  const vtPropus = l => { if (l.aprobat !== null) return l.aprobat; const { procent, bucati, la_inchidere } = VIT.limite, minim = la_inchidere.find(x => x.id === l.id).bucati, max = Math.max(Math.floor(l.fix * procent / 100), bucati), x = Math.min(l.fix + max, Math.max(l.fix - max, l.dorit)); return x < l.fix ? Math.min(l.fix, Math.max(x, minim)) : x; };
+  const vtPropus = l => { if (l.aprobat !== null) return l.aprobat; const { procent, bucati, la_inchidere } = VIT.limite, minim = (la_inchidere.find(x => x.id === l.id) || { bucati: 0 }).bucati, max = Math.max(Math.floor(l.fix * procent / 100), bucati), x = Math.min(l.fix + max, Math.max(l.fix - max, l.dorit)); return x < l.fix ? Math.min(l.fix, Math.max(x, minim)) : x; };
   const vtDif = () => !VIT.pornit || VIT.aprobare ? [] : VIT.magazine.filter(m => !m.oprita).map(m => ({ nume: m.nume, linii: m.linii.filter(l => !l.schimbat && vtPropus(l) !== l.fix).map(l => ({ produs: l.produs, fix: l.fix, propus: vtPropus(l), motiv: l.motiv })) })).filter(m => m.linii.length);
   const vtScrie = (ce, motiv = '') => VIT.istoric.unshift({ la: iso(acum()), cine: ROLURI[rol][1] + ' Demo', ce, motiv });
   const vtZi = s => VIT.zile[s] || (VIT.zile[s] = { primit_gata: false, ramas_gata: false, linii: VIT.magazine.find(m => m.space_id === s).linii.map(l => ({ id: l.id, produs: l.produs, unitate: l.unitate, comandat: l.fix, cantitate: l.fix, ramas: null })) });
-  const vtDecizii = () => { const M = vtDif(), n = M.reduce((s, m) => s + m.linii.length, 0); return n ? [{ org: 'demo', sursa: 'comanda', id: zi(1), eticheta: 'Comanda de mâine', titlu: n === 1 ? 'O schimbare față de comanda fixă' : n + ' schimbări față de comanda fixă', magazine: M, ora_limita: '19:00', de_verificat: [], direct: true }] : []; };
+  const vtDecizii = () => { const M = vtDif(), n = M.reduce((s, m) => s + m.linii.length, 0), v = GATA.aproba; return [{ org: 'demo', sursa: 'comanda', id: zi(1), eticheta: 'Comanda de mâine', titlu: n === 1 ? 'O schimbare față de comanda fixă' : n + ' schimbări față de comanda fixă', magazine: M, ora_limita: '19:00', de_verificat: [], direct: true, productie: { azi: zi(0), zi: zi(1), intrare: intrare(true), vazut: v ? v.vazut : null, gata: GATA } }]; };
 
   function datele() {
     const ture = [], tura = (o, s, z, a, b, x) => ture.push({ id: ture.length + 1, user_id: o, space_id: s, day: zi(z), starts: a + ':00', ends: b + ':00', opens: false, closes: false, note: '', ...x });
     tura(U(1), 'centru', 0, '07:30', '19:30', { opens: true, closes: true }); tura(U(1), 'centru', 1, '11:30', '19:30', { closes: true }); tura(U(1), 'centru', 3, '07:30', '15:30', { opens: true });
     tura(U(2), 'laborator', 0, '06:00', '14:00'); tura(U(2), 'laborator', 1, '06:00', '14:00'); tura(U(2), 'laborator', 2, '06:00', '14:00');
+    for (const z of [0, 1, 4]) tura(U(7), 'laborator', z, '06:00', '14:00'); for (const z of [2, 3]) tura(U(8), 'depozit', z, '08:00', '17:00');
     tura(U(4), 'centru', 0, '08:00', '19:00'); tura(U(4), 'centru', 1, '08:00', '17:00'); tura(U(4), 'centru', 4, '09:00', '18:00');
     const doc = (id, space_id, title, sf, body) => ({ id, space_id, title, source_file: sf, body, procedure_code: null, role_code: null, module: '', pdf_path: null, position: id });
     const proc = (id, role_code, cod, title, body) => ({ ...doc(id, null, title, 'Demo_' + cod, body), procedure_code: cod, role_code });
@@ -40,21 +72,19 @@
     const spatiu = (id, type, title, position) => ({ id, type, name: title.replace('Magazin ', ''), title, subtitle: '', deviations_location: '', deviations_filter: {}, domains: [], deliveries_note: '', equipment_note: '', position });
     const rolD = (code, name, position, x = {}) => ({ code, name, responsibilities: 'Rol de probă.', main_processes: [], is_admin: false, sees_all: false, position, ...x });
     const agenda = (id, titlu, ora) => ({ id, ora, rol: 'RL', auto: null, date: [], plan: null, ritm: 'zilnic', unde: '', activ: true, stare: 'azi', tinta: 1, titlu, facute: 0, termen: null, ultima: null, detaliu: '', proprie: false, zi_luna: null, zi_sapt: null, creat_de: null, position: id, pot_bifa: true, bifat_azi: false, pot_sterge: false, pot_programa: false });
-    const linie = (id, produs, cantitate, unitate = 'buc', stare = 'noua') => ({ id, a_mea: true, stare, produs, sectie: 'patiserie', tarzie: false, detalii: '', raspuns: '', unitate, cantitate, produs_id: null, modificata: false, raspuns_de: null, raspuns_la: null });
-    const comanda = (id, z, client_nume, ora, livrare, linii) => ({ id, zi: zi(z), fel: 'b2b', loc: null, ora, nota: '', tura: null, a_mea: false, autor: 'Birou demo', avans: null, linii, motiv: '', stare: 'trimisa', aviz_pe: '', livrare, telefon: '', space_id: null, client_id: null, created_at: iso(la('16:00', -1)), updated_at: iso(la('16:00', -1)), client_nume, pot_schimba: false });
-    const livrare = (id, fel, titlu, unde, ora, al_meu, continut) => ({ id, zi: zi(0), fel, ora, nota: '', poza: '', tura: null, unde, sofer: al_meu ? 'Șofer Demo' : null, stare: 'de_facut', titlu, al_meu, aviz_pe: '', de_unde: 'laborator', detalii: '', facut_de: null, facut_la: null, problema: '', sofer_id: al_meu ? U(3) : null, space_id: null, ceruta_de: null, fara_poza: '', primit_de: '', comanda_id: null, pot_sterge: false,
+    const livrare = (id, fel, titlu, unde, ora, al_meu, continut) => ({ id, zi: zi(ziR()), fel, ora, nota: '', poza: '', tura: null, unde, sofer: al_meu ? 'Șofer Demo' : null, stare: 'de_facut', titlu, al_meu, aviz_pe: '', de_unde: 'laborator', detalii: '', facut_de: null, facut_la: null, problema: '', sofer_id: al_meu ? U(3) : null, space_id: null, ceruta_de: null, fara_poza: '', primit_de: '', comanda_id: null, pot_sterge: false,
       continut: continut.map(([produs, cantitate]) => ({ pentru: '', produs, detalii: '', unitate: 'buc', cantitate, confirmat: true })) });
     const eu = Object.entries(ROLURI).map(([role_code, [user_id, nume]]) => ({ user_id, username: 'demo.' + role_code.toLowerCase(), full_name: nume + ' Demo', role_code, active: true }));
     T = {
       profiles: eu, shifts: ture, clockings: [], checklist_runs: [], checklist_marks: [], notifications: [],
-      roles: [rolD('GM', 'Patron', 1, { is_admin: false, sees_all: true }), rolD('AE', 'Control', 6, { sees_all: true }), rolD('RL', 'Responsabil de locație', 2), rolD('V', 'Vânzare', 3), rolD('PPT', 'Laborator', 4), rolD('LOG', 'Șofer', 5, { responsibilities: 'Marfa ajunge la timp, întreagă și cu semnătura celui care o primește.' })],
-      role_parents: [{ role_code: 'RL', parent_code: 'GM' }, { role_code: 'V', parent_code: 'RL' }, { role_code: 'PPT', parent_code: 'GM' }],
-      role_section_access: ['V', 'PPT', 'LOG', 'RL', 'GM', 'AE'].map(role_code => ({ role_code, section: 'cursuri' })).concat([{ role_code: 'GM', section: 'pl' }]),
+      roles: [rolD('GM', 'Patron', 1, { is_admin: false, sees_all: true }), rolD('AE', 'Control', 6, { sees_all: true }), rolD('RL', 'Responsabil de locație', 2), rolD('V', 'Vânzare', 3), rolD('PPT', 'Laborator', 4), rolD('PP + B', 'Artizan', 7), rolD('GD', 'Gestiune', 8), rolD('LOG', 'Șofer', 5, { responsibilities: 'Marfa ajunge la timp, întreagă și cu semnătura celui care o primește.' })],
+      role_parents: [{ role_code: 'RL', parent_code: 'GM' }, { role_code: 'V', parent_code: 'RL' }, { role_code: 'PPT', parent_code: 'GM' }, { role_code: 'PP + B', parent_code: 'GM' }, { role_code: 'GD', parent_code: 'GM' }],
+      role_section_access: ['V', 'PPT', 'PP + B', 'GD', 'LOG', 'RL', 'GM', 'AE'].map(role_code => ({ role_code, section: 'cursuri' })).concat([{ role_code: 'GM', section: 'pl' }]),
       domains: [], processes: [{ code: 'DEMO', name: 'Demo', domain_code: 'D', stake: '', lead_role: '', wave: '', position: 1 }], subprocesses: [],
-      spaces: [spatiu('centru', 'magazin', 'Magazin Centru', 1), spatiu('parc', 'magazin', 'Magazin Parc', 2), spatiu('laborator', 'productie', 'Laborator', 3)],
-      space_processes: ['centru', 'parc', 'laborator'].map(space_id => ({ space_id, process_code: 'DEMO', is_specific: false, position: 1 })),
-      space_roles: [['centru', 'V'], ['centru', 'RL'], ['parc', 'V'], ['laborator', 'PPT']].map(([space_id, role_code]) => ({ space_id, role_code, position: 1 })),
-      space_hours: ['centru', 'parc'].flatMap(space_id => [1, 2, 3, 4, 5, 6, 7].map(weekday => ({ space_id, weekday, opens: '08:00:00', closes: '19:00:00' }))),
+      spaces: [spatiu('centru', 'magazin', 'Magazin Centru', 1), spatiu('parc', 'magazin', 'Magazin Parc', 2), spatiu('gara', 'magazin', 'Magazin Gară', 3), spatiu('laborator', 'productie', 'Laborator', 4), spatiu('depozit', 'productie', 'Depozit', 5)],
+      space_processes: ['centru', 'parc', 'gara', 'laborator', 'depozit'].map(space_id => ({ space_id, process_code: 'DEMO', is_specific: false, position: 1 })),
+      space_roles: [['centru', 'V'], ['centru', 'RL'], ['parc', 'V'], ['gara', 'V'], ['laborator', 'PPT'], ['laborator', 'PP + B'], ['depozit', 'GD']].map(([space_id, role_code]) => ({ space_id, role_code, position: 1 })),
+      space_hours: ['centru', 'parc', 'gara'].flatMap(space_id => [1, 2, 3, 4, 5, 6, 7].map(weekday => ({ space_id, weekday, opens: '08:00:00', closes: '19:00:00' }))),
       procedure_docs: [
         doc(1, 'centru', 'Procedura de deschidere', 'Demo_Deschidere', '## Deschidere\n1. Aprinde luminile\nTemperatura vitrinei: ____ °C\n2. Recepționează marfa de la laborator\n- 40 croissante\n- 12 pâini\nEtichetele de preț sunt la locul lor: ☐ DA ☐ NU\n3. Pornește muzica'),
         doc(2, 'centru', 'Procedura de închidere', 'Demo_Inchidere', '## Închidere\n1. Strânge vitrina\nTemperatura frigiderului: ____ °C\n2. Stinge luminile'),
@@ -64,14 +94,14 @@
       tasks: [task(1, 'V', 'la prânz', 'Completează vitrina pentru prânz', 'DEMO-1'), task(2, 'V', 'după prânz', 'Curăță mesele'), task(3, 'PPT', '09:00', 'Pregătește tăvile pentru mâine', 'DEMO-2'), task(4, 'PPT', '13:00', 'Curăță masa de lucru'), task(5, 'V', 'înainte de deschidere', 'Verifică pungile și cutiile de la pult'), task(6, 'V', 'seara, cu 30 de minute înainte de închidere', 'Trimite comanda pentru mâine'), task(7, 'V', 'seara, după închidere', 'Trimite raportul zilei')],
       courses: [{ id: 1, title: 'Cum primim un oaspete', description: 'Curs de probă, cu text inventat.', is_common: true, published: true, pass_percent: 80, position: 1, category: 'vanzare-servire' }, { id: 2, title: 'Croissantul, pe scurt', description: 'Curs de probă, cu text inventat.', is_common: true, published: true, pass_percent: 80, position: 2, category: 'patiserie' }],
       lessons: [{ id: 1, course_id: 1, position: 1, title: 'Primele zece secunde', body: 'Text de probă. Salută, zâmbește și lasă omul să aleagă.', video_url: '' }, { id: 2, course_id: 2, position: 1, title: 'Straturi și unt', body: 'Text de probă. Aluatul stă rece, straturile rămân separate.', video_url: '' }],
-      cmd_sectii: [{ cod: 'patiserie', nume: 'Patiserie', roluri: ['PPT'], position: 1 }, { cod: 'brutarie', nume: 'Brutărie', roluri: [], position: 2 }],
-      cmd_produse: [[1, 'Croissant cu unt', 'patiserie'], [2, 'Tartă cu fructe', 'patiserie'], [3, 'Pâine cu maia', 'brutarie']].map(([id, nume, sectie]) => ({ id, nume, sectie, unitate: 'buc', optiuni: '', activ: true, position: id })),
+      cmd_sectii: [{ cod: 'patiserie', nume: 'Patiserie', roluri: ['PPT', 'PP + B'], position: 1 }, { cod: 'brutarie', nume: 'Brutărie', roluri: [], position: 2 }],
+      cmd_produse: CATALOG.map(({ id, nume, sectie, optiuni }) => ({ id, nume, sectie, unitate: 'buc', optiuni, activ: true, position: id })),
+      cmd_clienti: ['Cafenea Inventată', 'Hotel Imaginar', 'Bistro Exemplu', 'Ceainăria Fictivă'].map((nume, i) => ({ id: i + 1, nume, livrare: 'Strada Exemplu ' + (i + 1), ora: '08:00', aviz_pe: '', nota: '', activ: true })),
       pl_books: [{ id: 1, name: 'P&L demo', year: 2026, settings: {}, position: 1 }],
       pl_months: [{ book_id: 1, month: 12, note: '', publicat: false, data: { bauturi: 40000, food: 60000, retail: 20000, faina: 14000, lapte: 9000, cafea: 6000, ambalaje: 3000, salarii: 30000, mentenanta: 2000, utilitati: 7000, software: 1000, marketing: 2000 } }],
       semnalari: [{ id: 1, text: 'Mașina de cafea curge puțin', a_mea: false, autor: 'Vânzare Demo (V)', status: 'deschisa', urgent: true, privata: false, raspuns: '', space_id: 'centru', categorie: 'echipament', created_at: iso(la('07:50')), pot_decide: true, preluat_de: null, updated_at: iso(la('07:50')), rezolvat_de: null, rezolvat_la: null }],
     };
     F = {
-      comenzi: [comanda(1, 0, 'Cafenea Inventată', '11:00', 'Strada Exemplu 1', [linie(1, 'Croissant cu unt', 30), linie(2, 'Tartă cu fructe', 12)]), comanda(2, 1, 'Hotel Imaginar', '08:00', 'Strada Exemplu 2', [linie(3, 'Croissant cu unt', 60)])],
       livrari: [livrare(1, 'comanda', 'Cafenea Inventată', 'Strada Exemplu 1', '09:30', true, [['Croissant cu unt', 30], ['Tartă cu fructe', 12]]), livrare(2, 'comanda', 'Hotel Imaginar', 'Strada Exemplu 2', '11:00', false, [['Pâine cu maia', 20]])],
       evenimente: [{ id: 1, titlu: 'Degustare demo', client: '', zi: zi(0), ora_start: '17:00', ora_sfarsit: '19:00', loc: 'Magazin Centru', detalii: '', anulat: false, eu: rol === 'V', oameni: [{ user_id: U(1), nume: 'Vânzare Demo' }] }],
       agenda: [agenda(1, 'Verifică vitrina cu echipa', '09:00'), agenda(2, 'Trimite necesarul pentru mâine', '15:00')],
@@ -81,6 +111,7 @@
           propunere: { fel: 'b2b', client_id: 1, client_nume: 'Cafenea Inventată', zi: zi(2), ora: '08:00', livrare: 'Strada Exemplu 1', linii: [{ produs_id: 1, produs_nume: 'Croissant cu unt', sectie: 'patiserie', cantitate: 40, unitate: 'buc' }] } },
         { org: 'demo', sursa: 'pontaj', id: '3', eticheta: 'Tură de confirmat', titlu: 'Tura de ieri · Magazin Parc', text: 'în afara zonei locației', intrare: iso(la('08:02', -1)), iesire: iso(la('16:01', -1)), cere_iesire: false, de_verificat: [], direct: false }],
     };
+    if (rol === 'GD') T.clockings.push({ id: 1, user_id: U(8), space_id: 'depozit', shift_id: null, clock_in: iso(la('07:55', 2)), clock_out: null });
     // La ora la care vine responsabilul, vânzarea a făcut deja deschiderea.
     if (rol === 'RL') { const d = T.procedure_docs[0], steps = pasiDin(d.body, d.title); T.clockings.push({ id: 1, user_id: U(1), space_id: 'centru', shift_id: null, clock_in: iso(la('07:28')), clock_out: null });
       T.checklist_runs.push({ id: 1, cheie: 'doc:1', doc_id: 1, title: 'Deschidere', space_id: 'centru', day: zi(0), steps, due_at: iso(la('08:00')), started_by: U(1), started_at: iso(la('07:30')), finished_at: iso(la('07:50')), finished_by: U(1), note: '' });
@@ -118,16 +149,25 @@
   for (const [n, fn] of Object.entries(OP)) Q.prototype[n] = function (c, v) { this.f.push(x => fn(x[c], v)); return this; };
 
   // ----- Funcțiile bazei -----
-  const eu = () => ROLURI[rol][0], eroare = m => { throw { message: m }; }, sef = () => rol === 'GM';
+  const eu = () => ROLURI[rol][0], eroare = m => { throw { message: m }; }, sef = () => rol === 'GM', vedeCom = () => !['V', 'LOG', 'GD'].includes(rol), istGata = [];
   const zile = (L, f) => [...new Set(L.map(x => x.zi))].sort().map(z => f(z, L.filter(x => x.zi === z)));
   const RPC = {
     valori_vazute: () => true, agenda_am: () => rol === 'RL', orar_sef: () => false, bonus_locatii: () => [], prezentare_rol: () => 0, wa_de_confirmat: () => [], pl_calculat: () => null, pl_evidente: () => [], std_rezumat: () => null,
-    cmd_sectiile_mele: () => rol === 'PPT' ? ['patiserie'] : [],
+    cmd_sectiile_mele: () => rol === 'PPT' || rol === 'PP + B' ? ['patiserie'] : [],
     pontaj_intrare_geo: ({ p_space }) => { if (T.clockings.some(c => c.user_id === eu() && !c.clock_out)) eroare('Ai deja o tură deschisă.'); const c = { id: ++nr, user_id: eu(), space_id: p_space, shift_id: null, clock_in: iso(acum()), clock_out: null }; T.clockings.push(c); return { ...c, geo: 'valid' }; },
     pontaj_iesire_geo: () => { const c = T.clockings.find(x => x.user_id === eu() && !x.clock_out); if (!c) eroare('Nu ești în tură.'); c.clock_out = iso(acum()); return { ...c, geo: 'valid' }; },
-    cmd_zile: ({ p_de, p_pana }) => zile(rol === 'V' || rol === 'LOG' ? [] : F.comenzi, (z, L) => ({ zi: z, comenzi: L.length, refuzate: L.filter(c => c.linii.some(l => l.stare === 'refuzata')).length, de_confirmat: L.reduce((n, c) => n + c.linii.filter(l => l.stare === 'noua').length, 0) })).filter(z => z.zi >= p_de && z.zi <= p_pana),
-    cmd_zi: ({ p_zi }) => ({ zi: p_zi, birou: sef(), tarzie: false, comenzi: rol === 'V' || rol === 'LOG' ? [] : F.comenzi.filter(c => c.zi === p_zi), ora_limita: '19:00', sectiile_mele: RPC.cmd_sectiile_mele() }),
-    cmd_raspunde: ({ p_linii, p_stare, p_raspuns }) => { for (const c of F.comenzi) for (const l of c.linii) if (p_linii.includes(l.id)) Object.assign(l, { stare: p_stare, raspuns: p_raspuns || '', raspuns_de: 'Laborator Demo', raspuns_la: iso(acum()) }); return null; },
+    cmd_zile: ({ p_de, p_pana }) => zile(vedeCom() ? COM : [], (z, L) => ({ zi: z, comenzi: L.length, refuzate: L.filter(c => c.linii.some(l => l.stare === 'refuzata')).length, de_confirmat: L.reduce((n, c) => n + c.linii.filter(l => l.stare === 'noua').length, 0) })).filter(z => z.zi >= p_de && z.zi <= p_pana),
+    cmd_zi: ({ p_zi }) => ({ zi: p_zi, birou: sef(), tarzie: false, comenzi: vedeCom() ? COM.filter(c => c.zi === p_zi).map(c => ({ ...c, pot_schimba: sef() && c.stare === 'trimisa' })) : [], ora_limita: '19:00', sectiile_mele: RPC.cmd_sectiile_mele() }),
+    cmd_raspunde: ({ p_linii, p_stare, p_raspuns }) => { for (const c of COM) for (const l of c.linii) if (p_linii.includes(l.id)) Object.assign(l, { stare: p_stare, raspuns: p_raspuns || '', raspuns_de: 'Laborator Demo', raspuns_la: iso(acum()) }); return null; },
+    // Formularul de comenzi existent: o comandă nouă sau schimbată intră în același calcul.
+    cmd_salveaza: ({ p }) => { const v = p.id && COM.find(c => c.id === p.id), c = v || { id: ++nr, loc: null, a_mea: false, autor: ROLURI[rol][1] + ' Demo', motiv: '', stare: 'trimisa', created_at: iso(acum()), pot_schimba: false };
+      Object.assign(c, { fel: p.fel, zi: p.zi, ora: p.ora, nota: p.nota, tura: p.tura, avans: p.avans, aviz_pe: p.aviz_pe, livrare: p.livrare, telefon: p.telefon, space_id: p.space_id, client_id: p.client_id, client_nume: p.client_nume, updated_at: iso(acum()),
+        linii: p.linii.map(l => { const y = CATALOG.find(q => q.id === l.produs_id); return { id: l.id || ++nr, a_mea: true, stare: 'noua', produs: y ? y.nume : l.produs_nume, sectie: y ? y.sectie : l.sectie, tarzie: false, detalii: l.detalii, raspuns: '', unitate: l.unitate, cantitate: l.cantitate, produs_id: l.produs_id, modificata: !!l.id, raspuns_de: null, raspuns_la: null }; }) });
+      if (!v) COM.push(c); vtScrie(`${v ? 'Comandă schimbată' : 'Comandă nouă'}: ${p.client_nume || p.space_id}`); return c.id; },
+    cmd_anuleaza: ({ p_id, p_motiv }) => { const c = COM.find(x => x.id === p_id); Object.assign(c, { stare: 'anulata', motiv: p_motiv }); vtScrie(`Comandă anulată: ${c.client_nume || c.space_id}`, p_motiv); return null; },
+    productie_date: ({ p_space }) => { if (!RPC.vitrina_rol()) eroare('Nu ai acces.'); const k = ce => ce === 'local' ? 'local|' + p_space : ce; return { azi: zi(ziR()), zi: zi(1), space_id: p_space, responsabili: [U(4)], intrare: intrare(false), gata: Object.fromEntries(['urgent', 'creme', 'umplere', 'local', 'furnizor', 'magazin', ...Object.keys(GATA).filter(c => c.startsWith('lipsa|'))].filter(ce => GATA[k(ce)]).map(ce => [ce, GATA[k(ce)]])) }; },
+    productie_gata: ({ p_zi, p_ce, p_space, p_vazut }) => { const k = p_ce === 'local' ? 'local|' + p_space : p_ce; istGata.push([k, GATA[k]]); GATA[k] = { zi: p_zi, vazut: p_vazut, de: ROLURI[rol][1] + ' Demo', la: iso(acum()) }; vtScrie(p_ce.startsWith('lipsa|') ? 'A rezolvat: ' + [p_vazut.nume, p_vazut.ce].filter(Boolean).join(', ') : { urgent: 'Crema care lipsea e gata', creme: 'Cremele sunt gata', umplere: 'Umplerea e gata', local: 'Preparat în magazin', furnizor: 'Comandat la furnizori', magazin: 'Cumpărat din magazine' }[p_ce]); return null; },
+    productie_anuleaza: ({ p_ce, p_space }) => { const k = p_ce === 'local' ? 'local|' + p_space : p_ce, u = istGata.filter(x => x[0] === k).pop(); if (u && u[1]) GATA[k] = u[1]; else delete GATA[k]; vtScrie('A dat înapoi un Done'); return null; },
     liv_zile: () => zile(F.livrari, (z, L) => ({ zi: z, toate: L.length, ramase: L.filter(l => l.stare !== 'livrat').length, fara_sofer: L.filter(l => !l.sofer_id).length })),
     liv_zi: ({ p_zi }) => ({ zi: p_zi, birou: sef(), sofer: rol === 'LOG', soferi: sef() ? [{ user_id: U(3), nume: 'Șofer Demo' }] : [], livrari: rol === 'LOG' || sef() ? F.livrari.filter(l => l.zi === p_zi).map(l => ({ ...l, al_meu: l.sofer_id === eu() })) : [], pot_adauga: false }),
     liv_pune_sofer: ({ p_id, p_sofer }) => { Object.assign(F.livrari.find(l => l.id === p_id), { sofer_id: p_sofer || null, sofer: p_sofer ? 'Șofer Demo' : null }); return null; },
@@ -137,23 +177,23 @@
     agenda_bifeaza: ({ p_sarcina, p_facut }) => { Object.assign(F.agenda.find(a => a.id === p_sarcina), { bifat_azi: p_facut, stare: p_facut ? 'gata' : 'azi', facute: p_facut ? 1 : 0 }); return null; },
     semnalarile: () => T.semnalari,
     tablou_bord: () => ({ azi: zi(0), acum: '09:30', zile: [], b2b_de_confirmat: 0, locatii: [{ lipsesc: [], semnalari: { deschise: T.semnalari.filter(s => s.status === 'deschisa').length, urgente: T.semnalari.filter(s => s.status === 'deschisa').length }, comenzi: { de_confirmat: 0 } }] }),
-    vitrina_rol: () => ({ V: 'magazin', RL: 'magazin', GM: 'aproba', AE: 'agent' })[rol] || null,
+    vitrina_rol: () => ({ V: 'magazin', RL: 'magazin', GM: 'aproba', AE: 'agent', 'PP + B': 'artizan', GD: 'gestiune', LOG: 'sofer' })[rol] || null,
     vitrina_zi: ({ p_space }) => ({ ...vtZi(p_space), responsabili: [U(4)] }),
     vitrina_salveaza: ({ p_space, p_ce, p_linii }) => { const z = vtZi(p_space), k = p_ce === 'primit' ? 'cantitate' : 'ramas'; for (const n of p_linii) z.linii.find(l => l.id === n.id)[k] = n.cantitate; z[p_ce + '_gata'] = true;
       const nume = VIT.magazine.find(m => m.space_id === p_space).nume, s = f => z.linii.reduce((a, l) => a + f(l), 0), lipsa = z.linii.filter(l => l.cantitate !== l.comandat).map(l => `${l.produs}: ${l.cantitate} din ${l.comandat}`).join(', ');
       vtScrie(p_ce === 'primit' ? `${nume}: primit ${s(l => l.cantitate)} din ${s(l => l.comandat)}` : `${nume}: rămas ${s(l => l.ramas)} din ${s(l => l.cantitate)}`, p_ce === 'primit' ? lipsa : ''); return null; },
     vitrina_anuleaza: ({ p_space, p_ce }) => { vtZi(p_space)[p_ce + '_gata'] = false; vtScrie(`${VIT.magazine.find(m => m.space_id === p_space).nume}: a dat înapoi „${p_ce === 'primit' ? 'Ce ai primit' : 'Ce a rămas'}”`); return null; },
     comanda_agent: () => rol !== 'AE' ? eroare('Nu ai acces.') : ({ zi: zi(1), ora_limita: '19:00', pornit: VIT.pornit, aprobare: VIT.aprobare, limite: copie(VIT.limite), istoric: VIT.istoric,
-      magazine: VIT.magazine.map(m => ({ space_id: m.space_id, nume: m.nume, oprita: m.oprita, linii: m.linii.map(l => ({ id: l.id, produs: l.produs, unitate: l.unitate, fix: l.fix, propus: vtPropus(l), motiv: l.motiv, schimbat: l.schimbat })) })),
+      magazine: VIT.magazine.map(m => ({ space_id: m.space_id, nume: m.nume, trimisa: m.trimisa, oprita: m.oprita, linii: m.linii.map(l => ({ id: l.id, produs: l.produs, unitate: l.unitate, fix: l.fix, propus: vtPropus(l), motiv: l.motiv, schimbat: l.schimbat })) })),
       mers: VIT.magazine.map(m => ({ space_id: m.space_id, nume: m.nume, linii: m.linii.map(l => ({ produs: l.produs, intrat: l.fix * 7, vandut: l.fix * 7 - l.ramas7, ramas: l.ramas7 })) })) }),
     comanda_agent_porneste: ({ p_pornit, p_motiv }) => { VIT.pornit = p_pornit; vtScrie(p_pornit ? 'A pornit agentul' : 'A oprit agentul', p_motiv); return null; },
     comanda_agent_limite: ({ p_limite, p_motiv }) => { const v = VIT.limite, ce = []; for (const [k, et, u] of [['procent', 'Cel mult', '%'], ['bucati', 'Cel mult', ' buc'], ['plina_minute', 'Vitrina plină până la', ' min înainte de închidere']]) if (k in p_limite && p_limite[k] !== v[k]) { ce.push(`${et}: ${v[k]} → ${p_limite[k]}${u}`); v[k] = p_limite[k]; }
       for (const n of p_limite.la_inchidere || []) { const x = v.la_inchidere.find(y => y.id === n.id); if (x.bucati !== n.bucati) { ce.push(`La închidere, ${x.produs}: ${x.bucati} → ${n.bucati}`); x.bucati = n.bucati; } } if (ce.length) vtScrie(ce.join(', '), p_motiv); return null; },
     comanda_agent_schimba: ({ p_space, p_produs, p_cantitate, p_motiv }) => { const m = VIT.magazine.find(x => x.space_id === p_space), l = m.linii.find(x => x.id === p_produs), vechi = l.schimbat ? l.schimbat.cantitate : VIT.pornit && VIT.aprobare ? vtPropus(l) : l.fix; l.schimbat = { cantitate: p_cantitate, de: 'Control Demo', motiv: p_motiv }; vtScrie(`${m.nume}, ${l.produs}: ${vechi} → ${p_cantitate}`, p_motiv); return null; },
     comanda_agent_opreste: ({ p_space, p_opreste, p_motiv }) => { const m = VIT.magazine.find(x => x.space_id === p_space); m.oprita = p_opreste ? { de: 'Control Demo', motiv: p_motiv } : null; vtScrie(`${m.nume}: comanda ${p_opreste ? 'oprită' : 'pornită la loc'}`, p_motiv); return null; },
-    decizii_de_luat: () => rol === 'AE' ? [] : [...vtDecizii(), ...F.decizii], decizie_ia: ({ p_sursa, p_id, p_decizie }) => {
-      if (p_sursa === 'comanda') { const n = vtDif().reduce((s, m) => s + m.linii.length, 0); for (const m of VIT.magazine) for (const l of m.linii) l.aprobat = vtPropus(l); vtScrie(n === 1 ? 'A aprobat o schimbare' : `A aprobat ${n} schimbări`); VIT.aprobare = { de: 'Patron Demo', la: iso(acum()) }; return { stare: 'salvat', decizie: p_decizie, anuntati: 0 }; } F.decizii = F.decizii.filter(d => d.id !== p_id); return { stare: 'salvat', decizie: p_decizie, anuntati: 1 }; },
-    orarul_meu: () => ({ azi: zi(0), ture: T.shifts.filter(t => t.user_id === eu()).map(t => ({ id: t.id, zi: t.day, loc: T.spaces.find(s => s.id === t.space_id).title, starts: t.starts.slice(0, 5), ends: t.ends.slice(0, 5), note: '', opens: t.opens, closes: t.closes, colegi: [], space_id: t.space_id })) }),
+    decizii_de_luat: () => rol === 'AE' ? [] : [...vtDecizii(), ...F.decizii], decizie_ia: ({ p_sursa, p_id, p_decizie, p_date }) => {
+      if (p_sursa === 'comanda') { const n = vtDif().reduce((s, m) => s + m.linii.length, 0); for (const m of VIT.magazine) for (const l of m.linii) l.aprobat = vtPropus(l); GATA.aproba = { vazut: (p_date || {}).productie || null }; vtScrie(!n ? 'A aprobat comanda de mâine' : n === 1 ? 'A aprobat o schimbare' : `A aprobat ${n} schimbări`); VIT.aprobare = { de: 'Patron Demo', la: iso(acum()) }; return { stare: 'salvat', decizie: p_decizie, anuntati: 0 }; } F.decizii = F.decizii.filter(d => d.id !== p_id); return { stare: 'salvat', decizie: p_decizie, anuntati: 1 }; },
+    orarul_meu: () => ({ azi: zi(ziR()), ture: T.shifts.filter(t => t.user_id === eu()).map(t => ({ id: t.id, zi: t.day, loc: T.spaces.find(s => s.id === t.space_id).title, starts: t.starts.slice(0, 5), ends: t.ends.slice(0, 5), note: '', opens: t.opens, closes: t.closes, colegi: [], space_id: t.space_id })) }),
     puncte_noi: () => ({ acum: iso(acum()), evenimente: [] }),
   };
   const om = () => ({ id: eu(), email: 'demo@exemplu.invalid' });
@@ -179,21 +219,21 @@
       document.getElementById('baraJosLoc').innerHTML = baraJos(''); document.body.classList.add('are-bara-jos'); document.querySelectorAll('#nav a').forEach(x => x.classList.remove('on')); return true;
     },
     qr(ce) {
-      const des = T.clockings.find(c => c.user_id === eu() && !c.clock_out), t = T.shifts.find(x => x.user_id === eu() && x.day === zi(0)), loc = ce === 'iesire' && des ? des.space_id : t ? t.space_id : 'centru';
+      const des = T.clockings.find(c => c.user_id === eu() && !c.clock_out), t = T.shifts.find(x => x.user_id === eu() && x.day === zi(ziR())), loc = ce === 'iesire' && des ? des.space_id : t ? t.space_id : 'centru';
       const f = acFoaie('Cod QR simulat', `<div class="demo-qr" aria-hidden="true">QR</div><p class="ac-text">În portal, telefonul scanează codul de la intrare. Aici doar confirmi.</p><button class="ac-btn" type="button" data-demo-qr>Am scanat codul</button>`);
       f.el.querySelector('[data-demo-qr]').addEventListener('click', async e => { e.target.disabled = true; const ok = await pontaj(loc, 'demo', ce); f.inchide(); if (ok) { AC.scris = 0; AC.tine = null; incarcaAcum(); } });
     },
     porneste(r, deLaCapat) {
       stari[rol] = { T, F, t: acum() }; if (deLaCapat) vitrina();
       rol = r; const s = !deLaCapat && stari[r];
-      if (s) { ({ T, F } = s); puneOra(s.t); } else { puneOra(la(ROLURI[r][2])); datele(); localStorage.clear(); }
+      if (s) { ({ T, F } = s); puneOra(s.t); } else { puneOra(la(ROLURI[r][2], ziR())); datele(); localStorage.clear(); }
     },
     async schimba(r, deLaCapat) {
       acInchideFoaia(); document.querySelectorAll('.qr-modal').forEach(x => x.remove()); D.porneste(r, deLaCapat);
       AC = acNou(); AC.om = null; CD.uid = null; for (const a of CD.asteapta.values()) clearTimeout(a.h); CD.asteapta.clear(); PL = null; CMD.cat = null;
       D.inlocuieste(null, '', r === 'AE' ? '#/comanda-agent' : '#/acum'); await deschideSesiunea(om()); D.bara();
     },
-    urmator() { const r = typeof AC !== 'undefined' && AC && AC.r, u = r && !r.curent && document.getElementById('acum') && r.urmatorul, t = u && (u.amanat || u.deLa); return t && t > acum() && t < la('23:59') ? t : 0; },
+    urmator() { const r = typeof AC !== 'undefined' && AC && AC.r, u = r && !r.curent && document.getElementById('acum') && r.urmatorul, t = u && (u.amanat || u.deLa); return t && t > acum() && t < la('23:59', ziR()) ? t : 0; },
     bara() {
       const b = document.getElementById('demoOra'); if (!b) return; const u = D.urmator(), o = t => new Intl.DateTimeFormat('ro-RO', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Bucharest' }).format(new Real(t));
       const x = u ? 'Sari la ' + o(u) : o(acum()); if (b.textContent !== x) b.textContent = x; b.disabled = !u; const s = document.getElementById('demoRol'); if (s.value !== rol && document.activeElement !== s) s.value = rol;

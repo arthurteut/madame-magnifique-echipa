@@ -3,7 +3,7 @@
 // Fără DOM și fără rețea, ca să poată fi probate cu node (tools/banc/test_motor.js).
 //
 // ctx: { now, azi, moment(zi, ora) → ms, eu: { id, areTura }, pontaj, ture, colegi, ore: { opens, closes }, fise, runs, marks,
-//        comenzi, sectii, livrari: { sofer, birou, lista }, agenda, semnalari, evenimente, b2b, amanari, disparute, fortat }
+//        comenzi, sectii, livrari: { sofer, birou, lista }, agenda, semnalari, evenimente, productie: { responsabili, stari }, b2b, amanari, disparute, fortat }
 const AC_MIN = 60000;
 const AC_INAINTE = 15 * AC_MIN;         // un pas cu oră devine curent cu 15 minute înainte
 const AC_TOLERANTA = 15 * AC_MIN;       // și e „în urmă” la 15 minute după ora lui
@@ -16,7 +16,7 @@ const acOraDin = s => { const m = String(s || '').match(/(\d{1,2})[:.](\d{2})/);
 
 // Sarcinile nu au ore, ci momente ale zilei. Ora vine mereu din programul locației, deci se potrivește și sâmbăta, și duminica.
 // ord: locul în zi; la: ora momentului (doar pentru calcul); deLa: de când apare; termen: abia după el e „în urmă”.
-const AC_PRANZ = '11:00', AC_DUPA_PRANZ = '16:00';
+const AC_PRANZ = '11:00', AC_DUPA_PRANZ = '16:00', AC_SEARA = '18:00';
 const acScade = (ora, min) => { const [h, m] = ora.split(':').map(Number), x = h * 60 + m - min; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
 function acMoment(text, ore) {
   const s = String(text || ''), o = ore && ore.opens || '', c = ore && ore.closes || '', are = re => re.test(s);
@@ -53,7 +53,8 @@ function pasiiZilei(c) {
   const pune = p => { out.push({ gata: false, rang: 5, deLa: null, termen: null, cat: 1, facut: p.gata ? 1 : 0, tip: 'pas', ...p, ord: out.length }); };
   if (T.deschis && T.uitata) pune({ id: 'iesire', fel: 'pontaj', ce: 'iesire', uitata: true, etapa: 'Tura', rang: 0, space_id: T.deschis.space_id, titlu: 'Încheie tura' });
   if (!T.deschis && T.tura) pune({ id: 'intrare', fel: 'pontaj', ce: 'intrare', etapa: 'Tura', rang: 0, space_id: T.tura.space_id, tura: T.tura, deLa: T.tura.inceput - AC_VENIRE, ora: String(T.tura.starts).slice(0, 5), titlu: 'Începe tura' });
-  if (T.deschis && !T.uitata) { acFise(c, T, pune); acVitrina(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acSemnalari(c, pune); }
+  if (T.deschis && !T.uitata) { acFise(c, T, pune); acVitrina(c, T, pune); acProductie(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acSemnalari(c, pune); }
+  else if (c.b2b || (c.livrari && c.livrari.sofer)) acProductie(c, T, pune);   // șoferul și biroul lucrează și fără tură pusă
   acLivrari(c, pune); if (T.deschis || c.b2b) acB2B(c, pune);
   // Ce a dispărut din liste (o comandă confirmată, o livrare preluată de altul) rămâne numărat ca făcut, ca numerele să nu sară înapoi.
   for (const d of c.disparute || []) if (!out.some(p => p.id === d.id)) pune({ ...d, fel: 'disparut', gata: true, facut: d.cat || 1 });
@@ -123,6 +124,25 @@ function acVitrina(c, T, pune) {
   if (eu || (!altii.length && tura && tura.opens)) pas('primit', 'Ce ai primit', { rang: 2 });
   const laInchidere = sf => inchide === null || sf >= inchide;
   if (eu ? !tura || laInchidere(tura.sfarsit) : tura && tura.closes && !altii.some(t => laInchidere(pana(t)))) pas('ramas', 'Ce a rămas', { rang: 3, deLa: deLaInchidere, termen: inchide });
+}
+// Producția: artizanul umple întâi, din ce e făcut, ca vitrinele să fie pline la deschidere, apoi face cremele pentru zilele următoare; dacă îi lipsește o cremă, o face întâi pe aceea; magazinul face ce nu i se livrează; gestiunea comandă la furnizori, șoferul cumpără din magazine.
+// După Done, dacă o comandă venită târziu schimbă ceva, apare încă un pas, numai cu diferența: pasul făcut rămâne făcut.
+function acProductie(c, T, pune) {
+  const p = c.productie; if (!p) return;
+  const seara = T.tura ? T.tura.sfarsit - AC_INCHIDERE : c.moment(c.azi, AC_SEARA), resp = p.responsabili || [], tura = T.tura;
+  const pas = (ce, titlu, etapa, x) => { const s = (p.stari || {})[ce]; if (!s || !(s.plin || s.gata)) return;
+    pune({ id: 'pr:' + ce, fel: 'productie', ce, titlu, etapa, gata: s.gata, ...x });
+    if (s.gata && s.schimbari.length) pune({ id: 'pr:' + ce + ':nou', fel: 'productie', ce, titlu: 'S-a schimbat după Done', etapa, schimbari: s.schimbari, rang: 2 }); };
+  pas('urgent', 'Întâi crema care lipsește', 'Producție', { rang: 2 }); pas('umplere', 'De umplut', 'Producție', { rang: 2 });
+  const deLoc = resp.includes(c.eu.id) || !!(tura && tura.opens && !(c.colegi || []).some(t => t.user_id !== c.eu.id && resp.includes(t.user_id)));
+  // Ce lipsește ajunge la omul care poate repara. La magazin, la responsabil sau, fără el, la cine deschide.
+  for (const q of p.probleme || []) if (!q.cui.includes('magazin') || p.rol !== 'magazin' || deLoc)
+    pune({ id: 'pr:lipsa:' + q.k, fel: 'productie', ce: 'lipsa', problema: q, titlu: q.nume, etapa: 'De rezolvat', gata: !!q.rezolvat, rang: 2, ...(q.fel === 'netrimisa' ? { deLa: Math.min(c.moment(c.azi, AC_DUPA_PRANZ), T.tura ? T.tura.sfarsit - AC_INCHIDERE : Infinity), moment: 'după-amiază' } : {}) });
+  pas('creme', 'Cremele de azi', 'Producție', { rang: 2 });
+  if (deLoc) pas('local', 'De preparat azi', 'Vitrina', { rang: 2 });
+  // Lista se închide seara; dacă ziua ei a trecut și nu are Done, apare imediat.
+  const lista = p.listaAzi ? { deLa: seara, moment: 'diseară' } : {};
+  pas('furnizor', 'Comandă la furnizori', 'Cumpărături', { rang: 5, ...lista }); pas('magazin', 'De cumpărat din magazine', 'Cumpărături', { rang: 5, ...lista });
 }
 // Agenda responsabilului: ce e de azi sau în urmă. Cele care se bifează singure (încasări, nota zilei) deschid pagina lor.
 function acAgenda(c, pune) {
