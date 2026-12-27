@@ -3,6 +3,8 @@
 // cine aprobă are un card în coada de decizii, iar cine conduce agentul are pagina #/comanda-agent.
 // Fără funcția vitrina_rol în bază, VT_ROL rămâne gol și nimic din toate acestea nu se vede. Regulile de calcul stau în bază, nu aici.
 let VT_ROL = '', VT = null, VT_PR = null;
+// Rolul în lanțul producției, din productie_rol: are comutatorul lui, separat de comanda magazinelor. Gol: nimic din producție nu se vede.
+let PR_ROL = '';
 const vtNr = x => cmdNr(x), vtProcent = (a, b) => b > 0 ? Math.round(a / b * 100) + '%' : '—';
 const vtSuma = (L, f) => L.reduce((s, x) => s + (+f(x) || 0), 0);
 
@@ -51,12 +53,12 @@ const PR_AMP = { artizan: ['urgent', 'umplere', 'creme'], gestiune: ['furnizor']
 
 // Planurile de care are nevoie omul, cu ce e gata și ce s-a schimbat. d: { azi, space_id, intrare, responsabili, gata: { ce: { zi, vazut, de, la } } }
 function prCitita(d) {
-  const ce = PR_AMP[VT_ROL] || [], lista = VT_ROL === 'gestiune' || VT_ROL === 'sofer', inchisa = lista ? prUltimaLista(d.intrare, d.azi) : null;
+  const ce = PR_AMP[PR_ROL] || [], lista = PR_ROL === 'gestiune' || PR_ROL === 'sofer', inchisa = lista ? prUltimaLista(d.intrare, d.azi) : null;
   let plan = lista ? prPlanLista(d.intrare, inchisa) : prPlanAzi(d.intrare, d.azi);
   if (!plan) plan = prPlan({});      // fără zilele de listă în setări
-  if (VT_ROL === 'magazin') plan = { ...plan, local: plan.local.filter(c => c.dest === 'm:' + d.space_id) };
-  const s = { d, plan, zi: inchisa || d.azi, listaAzi: inchisa === d.azi, responsabili: d.responsabili || [], rol: VT_ROL, stari: {} };
-  s.reia = () => { for (const k of ce) s.stari[k] = prStare(plan, k, prVazut(d, k, s.zi)); s.probleme = prAleMele(prProbleme(d.intrare, d.azi, d.gata), VT_ROL, d.space_id, d.azi); }; s.reia(); return s;
+  if (PR_ROL === 'magazin') plan = { ...plan, local: plan.local.filter(c => c.dest === 'm:' + d.space_id) };
+  const s = { d, plan, zi: inchisa || d.azi, listaAzi: inchisa === d.azi, responsabili: d.responsabili || [], rol: PR_ROL, stari: {} };
+  s.reia = () => { for (const k of ce) s.stari[k] = prStare(plan, k, prVazut(d, k, s.zi)); s.probleme = prAleMele(prProbleme(d.intrare, d.azi, d.gata), PR_ROL, d.space_id, d.azi); }; s.reia(); return s;
 }
 const prVazut = (d, ce, zi) => { const g = (d.gata || {})[ce]; return g && g.zi === zi ? g.vazut : null; };
 
@@ -121,8 +123,8 @@ const prTotal = (P, k) => vtSuma(P.totaluri.filter(t => t.zi === P.zi && t.unita
 function prDecizieHtml(x) {
   const P = x.plan, S = x.schimbari;
   if (S) return `${prDif(S.slice(0, 6))}${S.length > 6 ? `<p class="ac-text">și încă ${S.length - 6}</p>` : ''}`;
-  const T = P.totaluri.filter(t => t.zi === P.zi), fara = P.fixe.filter(f => f.zi === P.zi);
-  return `<h3 class="ac-et vt-mag">Mâine, în total</h3><div class="ac-lista">${prRand('Patiserie', `magazine ${vtNr(prTotal(P, 'magazine'))} · clienți ${vtNr(prTotal(P, 'clienti'))}`, prBucati(prTotal(P, 'total')))}${fara.map(f => prRand(f.nume, 'nu a trimis comanda', 'comanda fixă')).join('')}</div>
+  const T = P.totaluri.filter(t => t.zi === P.zi);
+  return `<h3 class="ac-et vt-mag">Mâine, în total</h3><div class="ac-lista">${prRand('Patiserie', `magazine ${vtNr(prTotal(P, 'magazine'))} · clienți ${vtNr(prTotal(P, 'clienti'))}`, prBucati(prTotal(P, 'total')))}</div>
     <details class="ac-detalii"><summary>Pe produse</summary><div class="ac-lista">${T.map(t => prRand(t.nume, Object.entries(t.variante).map(([v, n]) => `${vtNr(n)} ${v}`).join(' · '), t.unitate === 'buc' ? vtNr(t.total) : `${vtNr(t.total)} ${t.unitate}`)).join('')}</div>${prStocHtml(x.liste)}</details>`;
 }
 
@@ -178,7 +180,7 @@ function vtMagazin(d, m) {
     return `<button type="button" class="vt-rand ${difera || x ? 'vt-alt' : ''}" data-vt="produs" data-s="${esc(m.space_id)}" data-p="${esc(l.id)}" ${m.oprita ? 'disabled' : ''}><b>${esc(l.produs)}${nota ? `<small>${esc(nota)}</small>` : ''}</b><i>${vtNr(l.fix)}</i><i>${d.pornit ? vtNr(l.propus) : '—'}</i><i class="vt-f">${vtNr(f(l))}</i></button>`; };
   return `<section class="vt-tabel" aria-label="${esc(m.nume)}"><div class="vt-rand vt-cap"><b>${esc(m.nume)}</b><i>Fix</i><i>Propus</i><i>Pleacă</i></div>${m.linii.map(rand).join('')}
     <div class="vt-rand vt-total"><b>Total</b><i>${vtNr(vtSuma(m.linii, l => l.fix))}</i><i>${d.pornit ? vtNr(vtSuma(m.linii, l => l.propus)) : '—'}</i><i class="vt-f">${vtNr(vtSuma(m.linii, f))}</i></div>
-    ${m.trimisa === false && !m.oprita ? '<p class="ac-text vt-gol">Nu a trimis comanda. Pleacă cea fixă.</p>' : ''}${m.oprita ? `<p class="vt-oprit">Comanda e oprită de ${esc(m.oprita.de)}: ${esc(m.oprita.motiv)}</p>` : ''}
+    ${m.oprita ? `<p class="vt-oprit">Comanda e oprită de ${esc(m.oprita.de)}: ${esc(m.oprita.motiv)}</p>` : ''}
     <button class="ac-btn2" type="button" data-vt="opreste" data-s="${esc(m.space_id)}">${m.oprita ? 'Pornește comanda la loc' : 'Oprește comanda'}</button></section>`;
 }
 function vtMers(m) {

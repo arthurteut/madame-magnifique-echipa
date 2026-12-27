@@ -203,6 +203,7 @@
     agenda_bifeaza: ({ p_sarcina, p_facut }) => { Object.assign(F.agenda.find(a => a.id === p_sarcina), { bifat_azi: p_facut, stare: p_facut ? 'gata' : 'azi', facute: p_facut ? 1 : 0 }); return null; },
     semnalarile: () => T.semnalari,
     tablou_bord: () => ({ azi: zi(0), acum: '09:30', zile: [], b2b_de_confirmat: 0, locatii: [{ lipsesc: [], semnalari: { deschise: T.semnalari.filter(s => s.status === 'deschisa').length, urgente: T.semnalari.filter(s => s.status === 'deschisa').length }, comenzi: { de_confirmat: 0 } }] }),
+    productie_rol: () => RPC.vitrina_rol(),
     vitrina_rol: () => ({ V: 'magazin', RL: 'magazin', GM: 'aproba', AE: 'agent', 'PP + B': 'artizan', GD: 'gestiune', LOG: 'sofer', CB2B: 'birou' })[rol] || null,
     vitrina_zi: ({ p_space }) => ({ ...vtZi(p_space), responsabili: [U(4)] }),
     vitrina_salveaza: ({ p_space, p_ce, p_linii }) => { const z = vtZi(p_space), k = p_ce === 'primit' ? 'cantitate' : 'ramas'; for (const n of p_linii) z.linii.find(l => l.id === n.id)[k] = n.cantitate; z[p_ce + '_gata'] = true;

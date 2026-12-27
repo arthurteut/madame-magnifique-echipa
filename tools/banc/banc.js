@@ -1,8 +1,9 @@
 // Bancul de probă: pagina reală, vorbind cu baza locală „ghid” ca un cont anume (RLS activ).
+// BANC_BAZA: altă bază. BANC_PSQL: altă conexiune, de ex. '-h localhost -U rol' (parola, din PGPASSWORD). BANC_TMP: alt folder de lucru.
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const { execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path');
-const DIR = __dirname, TMP = '/tmp/ghiddb', RAD = path.resolve(__dirname, '../..'), BAZA = process.env.BANC_BAZA || 'ghid';
+const DIR = __dirname, TMP = process.env.BANC_TMP || '/tmp/ghiddb', RAD = path.resolve(__dirname, '../..'), BAZA = process.env.BANC_BAZA || 'ghid';
 const SETOF = new Set(['oameni_de_programat', 'echipa_mea', 'autori_jurnal']);
 const ident = c => { if (!/^[a-z_][a-z0-9_]*$/.test(c)) throw new Error('nume nepermis: ' + c); return '"' + c + '"'; };
 const lit = v => v === null || v === undefined ? 'null' : typeof v === 'number' || typeof v === 'boolean' ? String(v)
@@ -10,11 +11,13 @@ const lit = v => v === null || v === undefined ? 'null' : typeof v === 'number' 
   : typeof v === 'object' ? `'${JSON.stringify(v).replace(/'/g, "''")}'` : `'${String(v).replace(/'/g, "''")}'`;
 const unde = f => !f.length ? '' : ' where ' + f.map(([c, op, v]) => op === 'in' ? (v.length ? `${ident(c)} in (${v.map(lit).join(',')})` : 'false')
   : op === 'is' ? `${ident(c)} is ${v === null ? 'null' : v}` : `${ident(c)} ${op} ${lit(v)}`).join(' and ');
+const ruleaza = f => { const a = ['-d', BAZA, '-At', '-q', '-v', 'ON_ERROR_STOP=1', '-f', f], o = { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64e6 }, C = process.env.BANC_PSQL;
+  return (C ? execFileSync('psql', [...C.split(' '), ...a], o) : execFileSync('su', ['postgres', '-c', `psql -p 54329 ${a.join(' ')}`], o)).trim(); };
 let nr = 0;
 function psql(uid, sql) {
   const f = path.join(TMP, `q_${process.pid}_${nr++ % 50}.sql`);
   fs.writeFileSync(f, `begin;\nset local role authenticated;\nselect set_config('request.jwt.claim.sub', '${uid}', true) \\g /dev/null\n${sql};\ncommit;\n`, { mode: 0o644 });
-  try { return { out: execFileSync('su', ['postgres', '-c', `psql -p 54329 -d ${BAZA} -At -q -v ON_ERROR_STOP=1 -f ${f}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64e6 }).trim() }; }
+  try { return { out: ruleaza(f) }; }
   catch (e) { const m = String(e.stderr || e.message).match(/ERROR:\s+(.*)/); return { err: m ? m[1].trim() : String(e.stderr || e.message) }; }
 }
 function db(uid, s, log) {
@@ -72,6 +75,5 @@ async function deschide(b, { k, user, vp = { width: 390, height: 844 }, mob = tr
   catch (e) { console.log('NU S-A DESCHIS:', err.slice(0, 5), log.filter(x => x[2] !== 'ok').slice(0, 8), (await p.locator('body').innerText()).slice(0, 300)); throw e; }
   return { p, ctx, log, err, mergi: async (h, sel) => { await p.evaluate(x => { location.hash = x; }, h); await p.waitForSelector(sel); await p.waitForTimeout(700); } };
 }
-const sqlAdmin = sql => { const f = path.join(TMP, `adm_${process.pid}.sql`); fs.writeFileSync(f, sql, { mode: 0o644 });
-  return execFileSync('su', ['postgres', '-c', `psql -p 54329 -d ${BAZA} -At -q -v ON_ERROR_STOP=1 -f ${f}`], { encoding: 'utf8' }).trim(); };
+const sqlAdmin = sql => { const f = path.join(TMP, `adm_${process.pid}.sql`); fs.writeFileSync(f, sql, { mode: 0o644 }); return ruleaza(f); };
 module.exports = { chromium, deschide, sqlAdmin, U };

@@ -1591,7 +1591,7 @@ function showApp() {
   puncteNoiCurand(); mesajeDeConfirmat();
 }
 function showLock(msg) {
-  D = ME = null; BONUS_LOC = []; AGENDA_AM = false; ORAR_SEF = false; VT_ROL = ''; VT = VT_PR = CL = null;
+  D = ME = null; BONUS_LOC = []; AGENDA_AM = false; ORAR_SEF = false; VT_ROL = PR_ROL = ''; VT = VT_PR = CL = null;
   document.getElementById('app').classList.add('hidden');
   document.getElementById('lock').classList.remove('hidden');
   if (msg) showErr(msg);
@@ -1690,7 +1690,7 @@ async function deschideSesiunea(user) {
   BONUS_LOC = await SB.rpc('bonus_locatii').then(r => (r.error || !Array.isArray(r.data) ? [] : r.data), () => []);
   AGENDA_AM = await SB.rpc('agenda_am').then(r => r.data === true, () => false);   // vine cu migrarea 0030
   ORAR_SEF = await SB.rpc('orar_sef').then(r => r.data === true, () => false);       // vine cu migrarea 0036
-  VT = VT_PR = CL = null; VT_ROL = await SB.rpc('vitrina_rol').then(r => (r.error ? '' : r.data || ''), () => '');   // comanda magazinelor; fără funcție în bază, nimic nu se vede
+  VT = VT_PR = CL = null; [VT_ROL, PR_ROL] = await Promise.all(['vitrina_rol', 'productie_rol'].map(f => SB.rpc(f).then(r => (r.error ? '' : r.data || ''), () => '')));   // comanda magazinelor; fără funcție în bază, nimic nu se vede
   showApp();
   prezentareLaIntrare();
 }
@@ -9056,7 +9056,7 @@ function acProductie(c, T, pune) {
   const deLoc = resp.includes(c.eu.id) || !!(tura && tura.opens && !(c.colegi || []).some(t => t.user_id !== c.eu.id && resp.includes(t.user_id)));
   // Ce lipsește ajunge la omul care poate repara. La magazin, la responsabil sau, fără el, la cine deschide.
   for (const q of p.probleme || []) if (!q.cui.includes('magazin') || p.rol !== 'magazin' || deLoc)
-    pune({ id: 'pr:lipsa:' + q.k, fel: 'productie', ce: 'lipsa', problema: q, titlu: q.nume, etapa: 'De rezolvat', gata: !!q.rezolvat, rang: 2, ...(q.fel === 'netrimisa' ? { deLa: Math.min(c.moment(c.azi, AC_DUPA_PRANZ), T.tura ? T.tura.sfarsit - AC_INCHIDERE : Infinity), moment: 'după-amiază' } : {}) });
+    pune({ id: 'pr:lipsa:' + q.k, fel: 'productie', ce: 'lipsa', problema: q, titlu: q.nume, etapa: 'De rezolvat', gata: !!q.rezolvat, rang: 2 });
   pas('creme', 'Cremele de azi', 'Producție', { rang: 2 });
   if (deLoc) pas('local', 'De preparat azi', 'Vitrina', { rang: 2 });
   // Lista se închide seara; dacă ziua ei a trecut și nu are Done, apare imediat.
@@ -9147,14 +9147,15 @@ if (typeof module !== 'undefined') module.exports = { acMoment, pasiiZilei, pasu
 // ---------- Motorul producției: comenzi → total → creme → cumpărături → fișa artizanului ----------
 // Funcții pure, fără DOM și fără rețea, probate cu node tools/banc/test_productie.js. Rețetele, gramajele, stocul și setările vin din bază; aici sunt numai regulile.
 //
-// intrare: { sectii: ['patiserie'], setari: { sarje, liste, sosire, pierdere },
+// intrare: { sectii: ['patiserie'], setari: { sarje, sarje_zile, liste, sosire, pierdere },     sarje_zile: [{ face: zi, zile: [zile] }], ce se face la o dată anume, în locul ritmului obișnuit
 //   magazine: [{ space_id, nume, inchis: [zile] }], fixe: [{ space_id, zi (sau fără, pentru orice zi), linii }],
 //   comenzi: [{ fel, zi, stare, space_id, client_nume, oprita, linii: [{ produs_id, produs, sectie, cantitate, unitate, detalii, stare }] }],
-//   produse: [{ id, nume, sectie, baza, simplu, compozitie: [{ semi, cantitate, unitate, fara }] }],     simplu: nu se umple; fara: ce se scoate la „fără …”
-//   semifabricate: [{ id, nume, local, metoda, stoc, reteta: { randament, ingrediente: [{ id, nume, cantitate, unitate }] } }],     local: se face în fiecare magazin, nu se livrează
+//   produse: [{ id, nume, sectie, baza, simplu, compozitie: [{ semi, cantitate, unitate, fara, variante: [{ fara: semi, cantitate, unitate }] }] }],     simplu: nu se umple; fara: ce se scoate la „fără …”; variante: cât se pune din crema aceasta când lipsește cealaltă
+//   semifabricate: [{ id, nume, local, direct, metoda, stoc, reteta: { randament, ingrediente: [{ id, nume, cantitate, unitate }] } }],     local: se face în fiecare magazin, nu se livrează; direct: se pune pe produs așa cum e (fructe, brânză), deci numai se cumpără
 //   ingrediente: [{ id, nume, sursa, stoc, pas }],     sursa: 'furnizor' (livrează), 'magazin' (se cumpără) sau 'casa' (apa); stoc: { cantitate, unitate, zi }
 //   facute: [{ zi, semi: [id] }],     ce creme s-au făcut la fiecare șarjă, din Done; fără semi, toate; fără facute, nu știm și nu ne plângem
-//   surse: [{ lista, id, sursa }] }     altă sursă decât cea obișnuită, numai pentru lista închisă în ziua aceea
+//   surse: [{ lista, id, sursa }],     altă sursă decât cea obișnuită, numai pentru lista închisă în ziua aceea
+//   netrimise: [{ space_id, zi, motiv }] }     avarie: comanda magazinului trebuia să plece singură și nu a plecat; în zilele obișnuite, nimic
 //
 // Rotunjirea e mereu în sus: crema la 100 g (în magazin la 10 g), cântărirea la 1 g, cumpărăturile la „pas” (implicit 100 g, 100 ml sau o bucată).
 const PR_CREMA = 100, PR_LOCAL = 10, PR_PAS = { g: 100, ml: 100, buc: 1 };
@@ -9197,7 +9198,13 @@ const prCantareste = (R, n) => R.ing.map(i => ({ ...i, n: prSus(i.n * n / R.iese
 
 // ----- Calendarul: șarjele de creme și listele de cumpărături -----
 // Șarjele făcute între două zile, cu zilele din calendar pe care le acoperă. Zilele închise ies abia la calcul, după comenzi.
-const prSarje = (x, de, pana) => prZile(de, pana).flatMap(d => prSetari(x).sarje.filter(s => s.face === prSapt(d)).map(s => ({ face: d, zile: prZile(prZi(d, 1), prZi(d, 7)).filter(z => s.acopera.includes(prSapt(z))) })));
+// O dată anume (sarje_zile) trece înaintea ritmului: înlocuiește șarja din ziua ei, iar zilele pe care le acoperă nu mai intră în nicio șarjă obișnuită. Fără zile: în ziua aceea nu se fac creme.
+const prAreRitm = x => { const S = prSetari(x); return S.sarje.length > 0 || (S.sarje_zile || []).length > 0; };
+function prSarje(x, de, pana) {
+  const S = prSetari(x), E = S.sarje_zile || [], luate = E.flatMap(e => e.zile);
+  return prZile(de, pana).flatMap(d => { const e = E.find(y => y.face === d); if (e) return [{ face: d, zile: e.zile.filter(z => z > d).sort() }];
+    return S.sarje.filter(s => s.face === prSapt(d)).map(s => ({ face: d, zile: prZile(prZi(d, 1), prZi(d, 7)).filter(z => s.acopera.includes(prSapt(z)) && !luate.includes(z)) })); }).filter(s => s.zile.length);
+}
 // O listă ține de când vine marfa ei până în ajunul zilei în care vine marfa listei următoare.
 function prLista(x, inchisa) {
   const S = prSetari(x); if (!inchisa || !S.liste.length) return null; let u = prZi(inchisa, 1); while (!S.liste.includes(prSapt(u))) u = prZi(u, 1);
@@ -9212,7 +9219,7 @@ const prPlanLista = (x, inchisa) => { const L = prLista(x, inchisa); return L &&
 // Umplerea de dimineață folosește ce e făcut deja. Aici sunt cremele pe care ziua le cere și care nu există: nici din șarjele dinainte, nici în stoc.
 // Privit din ajun, șarja care se face azi e bună; ce are rețeta greșită se raportează separat.
 function prLipsesc(x, zi, azi) {
-  if (!prSetari(x).sarje.length) return [];
+  if (!prAreRitm(x)) return [];
   const S = prSarje(x, prZi(zi, -7), prZi(zi, -1)).filter(s => s.zile.includes(zi)), facuta = (s, id) => s.face >= azi || !x.facute || x.facute.some(f => f.zi === s.face && (!f.semi || f.semi.map(String).includes(String(id))));
   return prPlan({ ...x, zi, sarje: [{ face: zi, zile: [zi] }], locale: [] }).creme.filter(c => c.n > 0 && !c.lipsa && !S.some(s => facuta(s, c.id)));
 }
@@ -9233,7 +9240,7 @@ function prProbleme(x, azi, gata) {
     adauga(l, l.fel === 'sursa' || l.fel === 'stocIng' ? { zi: lista && lista > azi ? lista : azi, parte: 'seara' } : l.fel === 'comanda' ? { zi: azi, parte: 'seara' } : { zi: l.semi ? face || azi : zi, parte: 'dimineața' });
   } };
   for (const zi of [azi, maine]) for (const c of prLipsesc(x, zi, azi)) adauga({ k: `crema|${c.id}|${zi}`, fel: 'crema', nume: c.nume, ce: 'nu e făcută', zi, ...c.pentru }, { zi, parte: 'dimineața' });
-  for (const f of planMaine.fixe) if (f.zi === maine) adauga({ k: `netrimisa|${f.space_id}|${maine}`, fel: 'netrimisa', nume: f.nume, ce: 'comanda de mâine nu e trimisă, pleacă cea fixă', zi: maine, produse: [], locuri: [f.nume], spatii: [f.space_id] }, { zi: azi, parte: 'seara' });
+  for (const f of x.netrimise || []) if (f.zi === maine) { const nume = ((x.magazine || []).find(m => m.space_id === f.space_id) || {}).nume || f.space_id; adauga({ k: `netrimisa|${f.space_id}|${maine}`, fel: 'netrimisa', nume, ce: 'comanda de mâine nu a plecat' + (f.motiv ? ': ' + f.motiv : ''), zi: maine, produse: [], locuri: [nume], spatii: [f.space_id] }, { zi: azi, parte: 'seara' }); }
   dinPlan(prPlanAzi(x, azi)); dinPlan(planMaine); if (L1) for (const l of [u, L1.urmatoarea]) dinPlan(prPlanLista(x, l), l);
   return [...M.values()].map(p => {
     const g = G['lipsa|' + p.k], facut = p.fel === 'crema' && p.zi === azi && G.urgent && G.urgent.zi === azi ? G.urgent : null;
@@ -9264,7 +9271,7 @@ function prPlan(x) {
     if (!Number.isFinite(n) || n < 0 || l.cantitate === null || l.cantitate === '') return lipsa('cantitate', `${nume}, ${d.unde}: cantitatea lipsește`, { ...d, nume });
     if (!n) return;
     if (!p) lipsa('produs', `${nume}: nu e în catalog`, { ...d, nume });
-    if (unitate !== 'buc') lipsa('unitate', `${nume}, ${d.unde}: comandat în ${unitate}, nu în bucăți`, { ...d, nume });
+    if (unitate !== 'buc' && !(p && p.simplu)) lipsa('unitate', `${nume}, ${d.unde}: comandat în ${unitate}, nu în bucăți`, { ...d, nume });
     if (v.neclar) lipsa('varianta', `${nume}, ${d.unde}: „${l.detalii}” nu e în rețetă`, { ...d, nume });
     const k = [d.zi, d.dest, p ? p.id : prNorm(nume), unitate, prNorm(l.detalii)].join('|'), r = randuri.find(y => y.k === k);
     if (r) r.n += n; else randuri.push({ k, ...d, produs: p, nume, n, unitate, varianta: String(l.detalii || '').trim(), fara: v.fara });
@@ -9299,16 +9306,16 @@ function prPlan(x) {
     if (r.faraReteta) lipsa('reteta', `${p.nume}: lipsește rețeta de umplere`, r);
     for (const c of p.simplu ? [] : p.compozitie || []) {
       if (r.fara.includes(c.semi)) continue;
-      const s = S.get(String(c.semi)), g = prMasura(c), nume = s ? s.nume : String(c.semi), bun = g && g.fel === 'g' && g.n >= 1 && g.n <= PR_BUCATA;
+      const s = S.get(String(c.semi)), g = prMasura((c.variante || []).find(v => r.fara.includes(v.fara)) || c), nume = s ? s.nume : String(c.semi), bun = g && g.fel === 'g' && g.n >= 1 && g.n <= PR_BUCATA;
       if (!bun) lipsa('gramaj', `${p.nume}: gramajul de ${nume.toLowerCase()} lipsește sau pare greșit`, r);
       // Ce se face în magazin nu intră în cremele centrale. Pentru un client nu are cine să o facă în altă parte, deci rămâne centrală.
-      const local = !!(s && s.local) && r.dest.startsWith('m:'), k = String(c.semi), M = local ? inMagazin : cere, kk = local ? [r.zi, r.dest, k].join('|') : k;
+      const direct = !!(s && s.direct), local = !!(s && s.local) && !direct && r.dest.startsWith('m:'), k = String(c.semi), M = local || direct ? inMagazin : cere, kk = local || direct ? [r.zi, r.dest, k].join('|') : k;
       r.semi.push(k); r.umpleri.push({ nume, g: bun ? g.n : null, local });
       if (!M.has(kk)) M.set(kk, { id: k, nume, zi: r.zi, dest: r.dest, unde: r.unde, peZi: {}, neclar: false });
       const q = M.get(kk); if (bun) q.peZi[r.zi] = (q.peZi[r.zi] || 0) + r.n * g.n; else q.neclar = true;
     }
   }
-  if (cere.size && !prSetari(x).sarje.length && !sarje.length) lipsa('setare', 'Nu știm în ce zile se fac cremele');
+  if (cere.size && !prAreRitm(x) && !sarje.length) lipsa('setare', 'Nu știm în ce zile se fac cremele');
   const creme = [], local = [], nevoie = new Map();
   const cumpara = (ing, semi) => { for (const i of ing) { const k = i.id + '|' + i.fel; if (!nevoie.has(k)) nevoie.set(k, { k, id: i.id, nume: i.nume, fel: i.fel, necesar: 0, semi: [] }); const v = nevoie.get(k); v.necesar += i.n; if (!v.semi.includes(semi)) v.semi.push(semi); } };
   for (const q of cere.values()) {
@@ -9326,9 +9333,9 @@ function prPlan(x) {
   }
   for (const q of inMagazin.values()) {
     if (q.zi !== x.zi && !locale.includes(q.zi)) continue;      // se face în ziua ei, nu odată cu șarja centrală
-    const s = S.get(q.id), R = prReteta(s), necesar = (q.peZi[q.zi] || 0) * pierdere, n = prSus(necesar, PR_LOCAL), rau = R.lipsa || (q.neclar ? 'un gramaj pe bucată lipsește' : ''), ing = rau || !n ? [] : prCantareste(R, n);
+    const s = S.get(q.id), R = prReteta(s), necesar = (q.peZi[q.zi] || 0) * pierdere, n = s.direct ? necesar : prSus(necesar, PR_LOCAL), rau = R.lipsa || (q.neclar ? 'un gramaj pe bucată lipsește' : ''), ing = rau || !n ? [] : prCantareste(R, n);
     if (R.lipsa) lipsa('reteta', `${q.nume}: ${R.lipsa}`, { semi: q.id, randuri: cuSemi([q.id]) });
-    local.push({ k: [q.zi, q.dest, q.id].join('|'), id: q.id, nume: q.nume, zi: q.zi, zile: [q.zi], dest: q.dest, unde: q.unde, necesar, stoc: 0, n, pas: PR_LOCAL, ing, metoda: s.metoda || '', lipsa: rau });
+    if (!s.direct) local.push({ k: [q.zi, q.dest, q.id].join('|'), id: q.id, nume: q.nume, zi: q.zi, zile: [q.zi], dest: q.dest, unde: q.unde, necesar, stoc: 0, n, pas: PR_LOCAL, ing, metoda: s.metoda || '', lipsa: rau });
     if (locale.includes(q.zi)) cumpara(ing, q.id);
   }
 
@@ -9505,7 +9512,7 @@ async function acDate() {
     (b2b || (loc && (AC.sectii.length || areRol('RL')))) && comenzi(), (b2b || sofer) && livrari(),
     loc && AGENDA_AM && (SP[loc] || {}).tip === 'magazin' && tacut(SB.rpc('agenda_zi', { p_space: loc })).then(d => { s.agenda = d ? d.sarcini : []; }),
     loc && VT_ROL === 'magazin' && (SP[loc] || {}).tip === 'magazin' && tacut(SB.rpc('vitrina_zi', { p_space: loc })).then(d => { s.vitrina = d; }),
-    (['sofer', 'birou'].includes(VT_ROL) || (loc && (['artizan', 'gestiune'].includes(VT_ROL) || (VT_ROL === 'magazin' && (SP[loc] || {}).tip === 'magazin')))) && tacut(SB.rpc('productie_date', { p_space: loc || null })).then(d => { s.productie = d && prCitita(d); }),
+    (['sofer', 'birou'].includes(PR_ROL) || (loc && (['artizan', 'gestiune'].includes(PR_ROL) || (PR_ROL === 'magazin' && (SP[loc] || {}).tip === 'magazin')))) && tacut(SB.rpc('productie_date', { p_space: loc || null })).then(d => { s.productie = d && prCitita(d); }),
     VT_ROL === 'birou' && tacut(SB.rpc('clienti_date', {})).then(d => { s.clienti = d; }),
     loc && vedeEchipa() && tacut(SB.rpc('semnalarile', { p_space: loc })).then(d => { s.semnalari = d || []; }),
     b2b && tacut(SB.rpc('evenimente_lista', { p_de: azi, p_pana: plusZile(azi, 14) })).then(d => { s.evenimente = d ? d.evenimente : []; }),
@@ -10087,6 +10094,8 @@ document.addEventListener('click', e => { if (e.target.closest('#logout')) for (
 // cine aprobă are un card în coada de decizii, iar cine conduce agentul are pagina #/comanda-agent.
 // Fără funcția vitrina_rol în bază, VT_ROL rămâne gol și nimic din toate acestea nu se vede. Regulile de calcul stau în bază, nu aici.
 let VT_ROL = '', VT = null, VT_PR = null;
+// Rolul în lanțul producției, din productie_rol: are comutatorul lui, separat de comanda magazinelor. Gol: nimic din producție nu se vede.
+let PR_ROL = '';
 const vtNr = x => cmdNr(x), vtProcent = (a, b) => b > 0 ? Math.round(a / b * 100) + '%' : '—';
 const vtSuma = (L, f) => L.reduce((s, x) => s + (+f(x) || 0), 0);
 
@@ -10135,12 +10144,12 @@ const PR_AMP = { artizan: ['urgent', 'umplere', 'creme'], gestiune: ['furnizor']
 
 // Planurile de care are nevoie omul, cu ce e gata și ce s-a schimbat. d: { azi, space_id, intrare, responsabili, gata: { ce: { zi, vazut, de, la } } }
 function prCitita(d) {
-  const ce = PR_AMP[VT_ROL] || [], lista = VT_ROL === 'gestiune' || VT_ROL === 'sofer', inchisa = lista ? prUltimaLista(d.intrare, d.azi) : null;
+  const ce = PR_AMP[PR_ROL] || [], lista = PR_ROL === 'gestiune' || PR_ROL === 'sofer', inchisa = lista ? prUltimaLista(d.intrare, d.azi) : null;
   let plan = lista ? prPlanLista(d.intrare, inchisa) : prPlanAzi(d.intrare, d.azi);
   if (!plan) plan = prPlan({});      // fără zilele de listă în setări
-  if (VT_ROL === 'magazin') plan = { ...plan, local: plan.local.filter(c => c.dest === 'm:' + d.space_id) };
-  const s = { d, plan, zi: inchisa || d.azi, listaAzi: inchisa === d.azi, responsabili: d.responsabili || [], rol: VT_ROL, stari: {} };
-  s.reia = () => { for (const k of ce) s.stari[k] = prStare(plan, k, prVazut(d, k, s.zi)); s.probleme = prAleMele(prProbleme(d.intrare, d.azi, d.gata), VT_ROL, d.space_id, d.azi); }; s.reia(); return s;
+  if (PR_ROL === 'magazin') plan = { ...plan, local: plan.local.filter(c => c.dest === 'm:' + d.space_id) };
+  const s = { d, plan, zi: inchisa || d.azi, listaAzi: inchisa === d.azi, responsabili: d.responsabili || [], rol: PR_ROL, stari: {} };
+  s.reia = () => { for (const k of ce) s.stari[k] = prStare(plan, k, prVazut(d, k, s.zi)); s.probleme = prAleMele(prProbleme(d.intrare, d.azi, d.gata), PR_ROL, d.space_id, d.azi); }; s.reia(); return s;
 }
 const prVazut = (d, ce, zi) => { const g = (d.gata || {})[ce]; return g && g.zi === zi ? g.vazut : null; };
 
@@ -10205,8 +10214,8 @@ const prTotal = (P, k) => vtSuma(P.totaluri.filter(t => t.zi === P.zi && t.unita
 function prDecizieHtml(x) {
   const P = x.plan, S = x.schimbari;
   if (S) return `${prDif(S.slice(0, 6))}${S.length > 6 ? `<p class="ac-text">și încă ${S.length - 6}</p>` : ''}`;
-  const T = P.totaluri.filter(t => t.zi === P.zi), fara = P.fixe.filter(f => f.zi === P.zi);
-  return `<h3 class="ac-et vt-mag">Mâine, în total</h3><div class="ac-lista">${prRand('Patiserie', `magazine ${vtNr(prTotal(P, 'magazine'))} · clienți ${vtNr(prTotal(P, 'clienti'))}`, prBucati(prTotal(P, 'total')))}${fara.map(f => prRand(f.nume, 'nu a trimis comanda', 'comanda fixă')).join('')}</div>
+  const T = P.totaluri.filter(t => t.zi === P.zi);
+  return `<h3 class="ac-et vt-mag">Mâine, în total</h3><div class="ac-lista">${prRand('Patiserie', `magazine ${vtNr(prTotal(P, 'magazine'))} · clienți ${vtNr(prTotal(P, 'clienti'))}`, prBucati(prTotal(P, 'total')))}</div>
     <details class="ac-detalii"><summary>Pe produse</summary><div class="ac-lista">${T.map(t => prRand(t.nume, Object.entries(t.variante).map(([v, n]) => `${vtNr(n)} ${v}`).join(' · '), t.unitate === 'buc' ? vtNr(t.total) : `${vtNr(t.total)} ${t.unitate}`)).join('')}</div>${prStocHtml(x.liste)}</details>`;
 }
 
@@ -10262,7 +10271,7 @@ function vtMagazin(d, m) {
     return `<button type="button" class="vt-rand ${difera || x ? 'vt-alt' : ''}" data-vt="produs" data-s="${esc(m.space_id)}" data-p="${esc(l.id)}" ${m.oprita ? 'disabled' : ''}><b>${esc(l.produs)}${nota ? `<small>${esc(nota)}</small>` : ''}</b><i>${vtNr(l.fix)}</i><i>${d.pornit ? vtNr(l.propus) : '—'}</i><i class="vt-f">${vtNr(f(l))}</i></button>`; };
   return `<section class="vt-tabel" aria-label="${esc(m.nume)}"><div class="vt-rand vt-cap"><b>${esc(m.nume)}</b><i>Fix</i><i>Propus</i><i>Pleacă</i></div>${m.linii.map(rand).join('')}
     <div class="vt-rand vt-total"><b>Total</b><i>${vtNr(vtSuma(m.linii, l => l.fix))}</i><i>${d.pornit ? vtNr(vtSuma(m.linii, l => l.propus)) : '—'}</i><i class="vt-f">${vtNr(vtSuma(m.linii, f))}</i></div>
-    ${m.trimisa === false && !m.oprita ? '<p class="ac-text vt-gol">Nu a trimis comanda. Pleacă cea fixă.</p>' : ''}${m.oprita ? `<p class="vt-oprit">Comanda e oprită de ${esc(m.oprita.de)}: ${esc(m.oprita.motiv)}</p>` : ''}
+    ${m.oprita ? `<p class="vt-oprit">Comanda e oprită de ${esc(m.oprita.de)}: ${esc(m.oprita.motiv)}</p>` : ''}
     <button class="ac-btn2" type="button" data-vt="opreste" data-s="${esc(m.space_id)}">${m.oprita ? 'Pornește comanda la loc' : 'Oprește comanda'}</button></section>`;
 }
 function vtMers(m) {

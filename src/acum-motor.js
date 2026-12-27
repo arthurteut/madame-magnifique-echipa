@@ -137,7 +137,7 @@ function acProductie(c, T, pune) {
   const deLoc = resp.includes(c.eu.id) || !!(tura && tura.opens && !(c.colegi || []).some(t => t.user_id !== c.eu.id && resp.includes(t.user_id)));
   // Ce lipsește ajunge la omul care poate repara. La magazin, la responsabil sau, fără el, la cine deschide.
   for (const q of p.probleme || []) if (!q.cui.includes('magazin') || p.rol !== 'magazin' || deLoc)
-    pune({ id: 'pr:lipsa:' + q.k, fel: 'productie', ce: 'lipsa', problema: q, titlu: q.nume, etapa: 'De rezolvat', gata: !!q.rezolvat, rang: 2, ...(q.fel === 'netrimisa' ? { deLa: Math.min(c.moment(c.azi, AC_DUPA_PRANZ), T.tura ? T.tura.sfarsit - AC_INCHIDERE : Infinity), moment: 'după-amiază' } : {}) });
+    pune({ id: 'pr:lipsa:' + q.k, fel: 'productie', ce: 'lipsa', problema: q, titlu: q.nume, etapa: 'De rezolvat', gata: !!q.rezolvat, rang: 2 });
   pas('creme', 'Cremele de azi', 'Producție', { rang: 2 });
   if (deLoc) pas('local', 'De preparat azi', 'Vitrina', { rang: 2 });
   // Lista se închide seara; dacă ziua ei a trecut și nu are Done, apare imediat.
