@@ -3,7 +3,7 @@
 // Fără DOM și fără rețea, ca să poată fi probate cu node (tools/banc/test_motor.js).
 //
 // ctx: { now, azi, moment(zi, ora) → ms, eu: { id, areTura }, pontaj, ture, colegi, ore: { opens, closes }, fise, runs, marks,
-//        comenzi, sectii, livrari: { sofer, birou, lista }, agenda, semnalari, evenimente, productie: { responsabili, stari }, b2b, amanari, disparute, fortat }
+//        comenzi, sectii, livrari: { sofer, birou, lista }, agenda, semnalari, evenimente, productie: { responsabili, stari }, clienti: din clHotarari, b2b, amanari, disparute, fortat }
 const AC_MIN = 60000;
 const AC_INAINTE = 15 * AC_MIN;         // un pas cu oră devine curent cu 15 minute înainte
 const AC_TOLERANTA = 15 * AC_MIN;       // și e „în urmă” la 15 minute după ora lui
@@ -179,13 +179,15 @@ function acLivrari(c, pune) {
 }
 // Coordonatorul B2B (și cine a comandat): ce a refuzat producția, ce nu are răspuns, livrări fără șofer, evenimente.
 function acB2B(c, pune) {
+  // Mesajele neclare și clienții care nu au răspuns: câte un card. Restul comenzilor intră singure.
+  if (c.b2b) for (const h of c.clienti || []) pune({ id: h.id, fel: 'client', ce: h.ce, hotarare: h, etapa: 'Clienți', titlu: h.client.nume, rang: 2, deLa: h.deLa });
   for (const o of c.comenzi || []) {
     if (o.stare !== 'trimisa' || o.zi < c.azi || !(c.b2b || o.a_mea)) continue;
     const ref = o.linii.filter(l => l.stare === 'refuzata'), noi = o.linii.filter(l => l.stare === 'noua'), href = `#/comenzi?zi=${o.zi}&c=${o.id}`;
     if (ref.length) pune({ id: 'ref:' + o.id + ':' + ref.map(l => l.id).join('-'), fel: 'link', comanda: o, etapa: 'B2B', titlu: 'Producția nu poate: ' + ref.map(l => l.produs).join(', '), text: ref.map(l => l.raspuns).filter(Boolean).join(' · '), href, buton: 'Vezi comanda', vazut: true, rang: 2 });
-    if (c.b2b && noi.length && o.zi <= acZi(c.azi, 1)) pune({ id: 'far:' + o.id, fel: 'link', comanda: o, etapa: 'B2B', titlu: noi.length === 1 ? 'Un produs fără răspuns de la producție' : `${noi.length} produse fără răspuns de la producție`, text: noi.map(l => l.produs).join(', '), href, buton: 'Vezi comanda', rang: 4 });
+    if (c.b2b && !c.clienti && noi.length && o.zi <= acZi(c.azi, 1)) pune({ id: 'far:' + o.id, fel: 'link', comanda: o, etapa: 'B2B', titlu: noi.length === 1 ? 'Un produs fără răspuns de la producție' : `${noi.length} produse fără răspuns de la producție`, text: noi.map(l => l.produs).join(', '), href, buton: 'Vezi comanda', rang: 4 });
   }
-  if (!c.b2b) return;
+  if (!c.b2b) return;   // cu lista clienților, răspunsul producției se vede acolo
   for (const l of (c.livrari && c.livrari.lista) || []) {
     const ora = acOraDin(l.ora);
     if (l.stare === 'problema') pune({ id: 'prob:' + l.id, fel: 'link', livrare: l, etapa: 'B2B', titlu: 'Problemă la livrare: ' + l.titlu, text: l.problema || '', href: `#/livrari?zi=${l.zi}&l=${l.id}`, buton: 'Vezi livrarea', vazut: true, rang: 2 });

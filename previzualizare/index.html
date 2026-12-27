@@ -1449,7 +1449,7 @@
   .cd-card .ac-rand > span:first-child { flex: none; min-width: 66px; } .cd-card .ac-rand > span + b { text-align: right; } .cd-card .ac-rand b small { display: inline; }
   .cd-card::after { position: absolute; top: 12px; right: 14px; padding: 8px 12px; font: 600 .76rem 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; opacity: 0; transition: opacity .12s; } .cd-card.cd-da::after { content: 'Aprobă'; left: 14px; right: auto; background: var(--ink); color: #fff; opacity: 1; } .cd-card.cd-aj::after { content: 'Ajustează'; background: var(--greige); color: var(--ink); opacity: 1; }
   .cd-prop { padding: 12px 14px; background: #fdf8ee; border: 1px solid var(--sand); } .cd-prop b { display: block; margin-bottom: 4px; font: 600 .7rem 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #7a6a45; }
-  #cdUndo .ac-undo { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top)); z-index: 40; transform: translateX(-50%); margin: 0; background: var(--ink); color: #fff; white-space: nowrap; } #cdUndo .ac-undo button { color: var(--gold); }
+  :is(#cdUndo, #clUndo) .ac-undo { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top)); z-index: 40; transform: translateX(-50%); margin: 0; background: var(--ink); color: #fff; white-space: nowrap; } :is(#cdUndo, #clUndo) .ac-undo button { color: var(--gold); }
   .cd-verif { margin: 0 0 14px; padding: 10px 14px 10px 32px; background: #f6e4e4; color: #8a1f1f; } .cd-verif li + li { margin-top: 4px; }
   .cd-erori { margin: 12px 0 0; font-size: .92rem; text-align: center; color: #9b2c2c; } .cd-jos { margin-top: 24px; } .cd-nu { color: #9b2c2c; }
   .cd-nr { flex: none; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; background: #a3262a; color: #fff; font: 600 .8rem/26px 'Montserrat', sans-serif; text-align: center; }
@@ -1474,6 +1474,8 @@
   .vt-ing { display: flex; justify-content: space-between; gap: 12px; padding: 8px 16px; border-top: 1px solid var(--line); color: var(--ink); } .vt-ing b { min-width: 0; font-weight: 400; } .vt-ing span { flex: none; font-variant-numeric: tabular-nums; }
   .vt-met { margin: 0; padding: 10px 16px 12px; border-top: 1px solid var(--line); font-size: .95rem; color: var(--muted); } .vt-lipsa { color: #9b2c2c; }
   .vt-lant { margin: 0 0 8px; } .vt-lant summary .ac-rand::after { content: '+'; flex: none; font-size: 1.1rem; color: var(--muted); } .vt-lant[open] summary .ac-rand::after { content: '–'; } .vt-lant > :is(.ac-rand, .vt-rand) { border-top: 1px solid var(--line); border-bottom: 0; } .vt-lant > .ac-lista { margin: 0; border-width: 1px 0 0; } .vt-lant > .vt-mag, .vt-sub { margin: 0; padding: 14px 16px 8px; border-top: 1px solid var(--line); }
+
+  #acum .cd-mesaj q { color: inherit; } .vt-alege { justify-content: flex-start; cursor: pointer; } .vt-alege:has(:checked) { box-shadow: inset 4px 0 0 var(--ink); background: #fff; } .vt-det { display: grid; gap: 5px; margin: -2px 0 12px; font-size: .88rem; color: var(--muted); } .vt-rosu b small { color: #9b2c2c; } #clCorp .vt-lant > .ac-btn2 { border-top: 1px solid var(--line); margin: 0; } #clCorp .vt-stare .ac-btn { margin-top: 4px; }
 
   .vt-info { margin: 24px 0 0; } .vt-info > .ac-rand { border-top: 1px solid var(--line); border-bottom: 0; } .vt-info summary .ac-rand > span { display: none; } .vt-pr.vt-ok > span { color: var(--muted); font-weight: 400; } .vt-pt b { font-weight: 400; } .vt-pt b small { display: block; }
   .vt-alarma { margin: 0 0 20px; padding: 14px 16px; border: 1px solid #9b2c2c; } .vt-alarma .ac-et { margin: 0 0 10px; color: #9b2c2c; } .vt-alarma .ac-lista { margin: 0; }
@@ -1510,7 +1512,7 @@
   .demo-bara { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; background: var(--sand); color: var(--ink); font-size: .85rem; }
   .demo-bara b { margin-right: auto; white-space: nowrap; font-weight: 500; } .demo-bara :is(button, select) { height: 34px; min-height: 34px; padding: 0 10px; border: 1px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); font-size: .85rem !important; }
   .demo-bara button { white-space: nowrap; } .demo-bara button:enabled { background: var(--ink); color: #fff; } .demo-bara button:disabled { border: 0; background: none; padding: 0 2px; opacity: 1; } .demo-bara select { flex: 0 1 164px; min-width: 0; padding: 0 6px; }
-  header.top, .filterbar { top: 44px !important; } .meniu-lat:not(.deschis) { top: 120px !important; height: calc(100vh - 120px); } #cdUndo .ac-undo { top: calc(108px + env(safe-area-inset-top)); }
+  header.top, .filterbar { top: 44px !important; } .meniu-lat:not(.deschis) { top: 120px !important; height: calc(100vh - 120px); } :is(#cdUndo, #clUndo) .ac-undo { top: calc(108px + env(safe-area-inset-top)); }
   @media screen and (max-width: 900px) { body.are-bara-jos:has(#acum) #toast { top: calc(108px + env(safe-area-inset-top)); } body.are-bara-jos #app:not(.hidden) { min-height: calc(100vh - 44px); min-height: calc(100dvh - 44px); } }
   .cd-sursa::after { content: ' · cifre demo, inventate'; } #clopotel { display: none !important; }
   .demo-qr { display: grid; place-items: center; width: 132px; height: 132px; margin: 4px auto 16px; border: 6px solid var(--ink); background: #fff; font: 600 1.6rem 'Montserrat', sans-serif; }
@@ -1533,8 +1535,8 @@
 
   // ----- Rolurile din comutator -----
   const U = n => '00000000-0000-4000-8000-00000000000' + n;
-  const ROLURI = { V: [U(1), 'Vânzare', '07:20'], PPT: [U(2), 'Laborator', '05:45'], 'PP + B': [U(7), 'Artizan', '05:45'], GD: [U(8), 'Gestiune', '16:05', 2], LOG: [U(3), 'Șofer', '09:00', 2], RL: [U(4), 'Responsabil', '08:05'], GM: [U(5), 'Patron', '09:30'], AE: [U(6), 'Control', '10:00'] };
-  let rol = 'V', T, F, VIT, COM, GATA;
+  const ROLURI = { V: [U(1), 'Vânzare', '07:20'], PPT: [U(2), 'Laborator', '05:45'], 'PP + B': [U(7), 'Artizan', '05:45'], GD: [U(8), 'Gestiune', '16:05', 2], LOG: [U(3), 'Șofer', '09:00', 2], RL: [U(4), 'Responsabil', '08:05'], GM: [U(5), 'Patron', '09:30'], AE: [U(6), 'Control', '10:00'], CB2B: [U(9), 'Coordonator B2B', '17:05'] };
+  let rol = 'V', T, F, VIT, COM, GATA, CLI;
   const ziR = () => ROLURI[rol][3] || 0;      // a câta zi e azi pentru rolul ales
 
   // ----- Lanțul producției: catalog, rețete și stoc, toate inventate, cu cifre rotunde -----
@@ -1566,14 +1568,40 @@
     const L = (id, produs, fix, dorit, motiv, ramas7) => ({ id, produs, unitate: 'buc', fix, dorit, motiv, ramas7, schimbat: null, aprobat: null });
     const D = (...n) => n.map((x, i) => L(6 + i, CATALOG[5 + i].nume, x, x, '', x)); GATA = {};
     const linie = (id, produs, cantitate, detalii = '') => { const p = CATALOG.find(x => x.nume === produs); return { id, a_mea: true, stare: 'noua', produs, sectie: p.sectie, tarzie: false, detalii, raspuns: '', unitate: 'buc', cantitate, produs_id: p.id, modificata: false, raspuns_de: null, raspuns_la: null }; };
-    const comanda = (id, z, client_nume, ora, livrare, linii) => ({ id, zi: zi(z), fel: 'b2b', loc: null, ora, nota: '', tura: null, a_mea: false, autor: 'Birou demo', avans: null, linii, motiv: '', stare: 'trimisa', aviz_pe: '', livrare, telefon: '', space_id: null, client_id: null, created_at: iso(la('16:00', -1)), updated_at: iso(la('16:00', -1)), client_nume, pot_schimba: false });
+    const comanda = (id, z, client_nume, ora, livrare, linii) => ({ id, zi: zi(z), fel: 'b2b', loc: null, ora, nota: '', tura: null, a_mea: false, autor: 'Birou demo', avans: null, linii, motiv: '', stare: 'trimisa', aviz_pe: '', livrare, telefon: '', space_id: null, client_id: (CLI.clienti.find(c => c.nume === client_nume) || {}).id || null, created_at: iso(la('16:00', -1)), updated_at: iso(la('16:00', -1)), client_nume, pot_schimba: false });
+    clientii();
     COM = [comanda(1, 0, 'Cafenea Inventată', '11:00', 'Strada Exemplu 1', [linie(1, 'Croissant cu unt', 30), linie(2, 'Tartă cu fructe', 12), linie(4, 'Croissant cu cacao și vișine', 6, 'fără vișine')]), comanda(2, 1, 'Hotel Imaginar', '08:00', 'Strada Exemplu 2', [linie(3, 'Croissant cu unt', 60)]),
-      comanda(3, 1, 'Bistro Exemplu', '08:00', 'Strada Exemplu 3', [linie(5, 'Croissant cu cacao și vișine', 8, 'fără vișine'), linie(6, 'Daneză cu vanilie', 10)]), comanda(4, 5, 'Ceainăria Fictivă', '09:00', 'Strada Exemplu 4', [linie(7, 'Croissant cu fistic', 20)])];
+      comanda(3, 1, 'Bistro Exemplu', '08:00', 'Strada Exemplu 3', [linie(5, 'Croissant cu cacao și vișine', 8, 'fără vișine'), linie(6, 'Daneză cu vanilie', 10)]), comanda(4, 5, 'Ceainăria Fictivă', '09:00', 'Strada Exemplu 4', [linie(7, 'Croissant cu fistic', 20)]),
+      ...[comanda(5, 1, 'Restaurantul Imaginat', '07:30', 'Strada Exemplu 5', [linie(8, 'Pâine cu maia', 25)]), comanda(6, 4, 'Hotel Imaginar', '08:00', 'Strada Exemplu 2', [linie(9, 'Croissant cu unt', 110)]),
+        // Comenzile fixe sunt scrise pentru toată săptămâna, ca producția să le vadă din timp.
+        ...[2, 3, 6].map((z, i) => comanda(10 + i, z, 'Hotel Imaginar', '08:00', 'Strada Exemplu 2', [linie(20 + i, 'Croissant cu unt', 60)])), ...[2, 3, 4, 6].map((z, i) => comanda(15 + i, z, 'Restaurantul Imaginat', '07:30', 'Strada Exemplu 5', [linie(30 + i, 'Pâine cu maia', 25)]))].map(c => ({ ...c, linii: c.linii.map(l => ({ ...l, stare: 'confirmata', raspuns_de: 'Laborator Demo', raspuns_la: iso(la('17:00', -1)) })) }))];
     VIT = { pornit: true, aprobare: null, limite: { procent: 20, bucati: 2, plina_minute: 90, la_inchidere: [[1, 'Croissant cu unt', 3], [2, 'Croissant cu fistic', 0], [3, 'Pain au chocolat', 2], [4, 'Tartă cu fructe', 0], [5, 'Pâine cu maia', 2]].map(([id, produs, bucati]) => ({ id, produs, bucati })) }, zile: {}, magazine: [
       { space_id: 'centru', nume: 'Magazin Centru', trimisa: true, oprita: null, linii: [L(1, 'Croissant cu unt', 24, 20, 'Aseară au rămas 7 din 24', 34), L(2, 'Croissant cu fistic', 10, 12, 'Aseară s-a terminat la 14:00', 2), L(3, 'Pain au chocolat', 12, 12, '', 11), L(4, 'Tartă cu fructe', 8, 8, '', 9), L(5, 'Pâine cu maia', 15, 15, '', 12), ...D(10, 12, 6, 4)] },
       { space_id: 'parc', nume: 'Magazin Parc', trimisa: true, oprita: null, linii: [L(1, 'Croissant cu unt', 16, 20, 'Târg în parc, mâine de la 10:00', 9), L(2, 'Croissant cu fistic', 8, 8, '', 10), L(3, 'Pain au chocolat', 10, 10, '', 12), L(4, 'Tartă cu fructe', 6, 4, 'Ploaie mâine, aseară au rămas 3 din 6', 17), L(5, 'Pâine cu maia', 10, 10, '', 8), ...D(8, 10, 6, 4)] },
       { space_id: 'gara', nume: 'Magazin Gară', trimisa: false, oprita: null, linii: [L(1, 'Croissant cu unt', 20, 20, '', 11), L(2, 'Croissant cu fistic', 6, 6, '', 4), L(3, 'Pain au chocolat', 8, 8, '', 6), L(4, 'Tartă cu fructe', 4, 4, '', 3), L(5, 'Pâine cu maia', 12, 12, '', 9), ...D(6, 8, 4, 4)] }],
       istoric: [{ la: iso(la('08:10', -1)), cine: 'Patron Demo', ce: 'A aprobat 3 schimbări', motiv: '' }, { la: iso(la('17:20', -4)), cine: 'Control Demo', ce: 'Vitrina plină până la: 1h → 1h30 înainte de închidere', motiv: 'vitrina arăta goală seara' }] };
+  }
+  // Clienții: fiecare cu comanda lui obișnuită și cu regula lui. Numele, mesajele și cifrele sunt inventate.
+  const clL = (produs, cantitate, detalii = '') => { const p = CATALOG.find(x => x.nume === produs); return { produs_id: p.id, produs, sectie: p.sectie, cantitate, unitate: 'buc', detalii }; };
+  function clientii() {
+    const c = (id, nume, ora, fel, obisnuit, x = {}) => ({ id, nume, ora, livrare: 'Strada Exemplu ' + id, fel, obisnuit, pe_zi: { 7: null }, inchis: [], ...x });
+    const m = (id, client_id, z, ziua, ora, text, fel, x = {}) => ({ id, client_id, zi: zi(z), la: iso(la(ora, ziua)), text, fel, intrebare: '', variante: [], rezolvat: null, ...x }), U1 = clL('Croissant cu unt', 10);
+    CLI = { inapoi: [], clienti: [c(1, 'Cafenea Inventată', '11:00', 'propusa', [clL('Croissant cu unt', 30), clL('Tartă cu fructe', 12)]), c(2, 'Hotel Imaginar', '08:00', 'fixa', [clL('Croissant cu unt', 60)], { pe_zi: { 6: [clL('Croissant cu unt', 90)], 7: null } }),
+      c(3, 'Bistro Exemplu', '08:00', 'propusa', [clL('Croissant cu cacao și vișine', 8, 'fără vișine'), clL('Daneză cu vanilie', 8)]), c(4, 'Ceainăria Fictivă', '09:00', 'cere', []), c(5, 'Restaurantul Imaginat', '07:30', 'fixa', [clL('Pâine cu maia', 25)]),
+      c(6, 'Bistroul de Probă', '09:30', 'propusa', [clL('Pâine cu maia', 15)]), c(7, 'Atelierul Demo', '08:30', 'propusa', [clL('Pain au chocolat', 20)]), c(8, 'Cantina Închipuită', '10:00', 'propusa', [clL('Pâine cu maia', 40)], { inchis: [{ de: zi(-2), pana: zi(6) }] })],
+      mesaje: [m(1, 3, 1, -1, '16:20', 'Bună ziua! La fel ca data trecută, dar 10 daneze. Mulțumesc!', 'comanda'), m(2, 2, 4, -1, '11:05', 'Only this Saturday 110, please. Next week as usual.', 'comanda'), m(3, 7, 1, 0, '15:40', 'Mâine nu, mulțumim!', 'nimic'),
+        m(4, 1, 1, 0, '16:12', 'Bună! Pe mâine mai puneți 10 croissante, vă rog', 'neclar', { intrebare: '10 în plus față de comanda obișnuită sau numai 10?', variante: [{ et: 'Ca de obicei și încă 10', fa: 'aduna', baza: 'obisnuit', linii: [U1] }, { et: 'Numai 10', fa: 'inlocuieste', linii: [U1] }] })] };
+  }
+  // Numai ce ține de clientul și de ziua aceea: „Anulează” nu atinge altă comandă.
+  const clStarea = (id, z) => { const f = x => x.client_id === id && x.zi === z; return { com: copie(COM.filter(f)), mes: copie(CLI.mesaje.filter(f)) }; };
+  const clDate = () => ({ azi: zi(ziR()), termen: '17:00', sectii: { patiserie: 'Patiserie', brutarie: 'Brutărie' }, clienti: CLI.clienti, ultime: {}, mesaje: CLI.mesaje.filter(x => Real.parse(x.la) <= acum()), comenzi: COM.filter(c => !['magazin', 'intern'].includes(c.fel)) });
+  // Un mesaj venit după ora-limită: comanda intră ca târzie și așteaptă producția.
+  function clTarziu() { if (CLI.tarziu) return; CLI.tarziu = true; const c = CLI.clienti[3], linii = [clL('Croissant cu fistic', 6)]; CLI.mesaje.push({ id: 5, client_id: 4, zi: zi(1), la: iso(la('17:02')), text: 'Bună seara, se mai poate 6 croissante cu fistic pe mâine?', fel: 'comanda', intrebare: '', variante: [], rezolvat: null }); clPune(c, zi(1), linii, true); }
+  function clPune(c, z, linii, tarzie) {
+    const v = COM.find(x => x.client_id === c.id && x.zi === z && x.stare === 'trimisa'), vechi = v ? copie(v.linii) : [], k = l => [l.produs_id, l.detalii, l.cantitate].join('|');
+    const id = RPC.cmd_salveaza({ p: { id: v && v.id, fel: 'b2b', zi: z, ora: v ? v.ora : c.ora, nota: v ? v.nota : '', tura: null, avans: null, aviz_pe: '', livrare: v ? v.livrare : c.livrare, telefon: '', space_id: null, client_id: c.id, client_nume: c.nume, linii } });
+    // Ce nu s-a schimbat rămâne confirmat; restul se întoarce la producție.
+    for (const l of COM.find(x => x.id === id).linii) { const w = vechi.find(x => k(x) === k(l)); if (w) Object.assign(l, w); else Object.assign(l, { tarzie, modificata: vechi.some(x => x.produs_id === l.produs_id && x.detalii === l.detalii) }); }
   }
   const vtPropus = l => { if (l.aprobat !== null) return l.aprobat; const { procent, bucati, la_inchidere } = VIT.limite, minim = (la_inchidere.find(x => x.id === l.id) || { bucati: 0 }).bucati, max = Math.max(Math.floor(l.fix * procent / 100), bucati), x = Math.min(l.fix + max, Math.max(l.fix - max, l.dorit)); return x < l.fix ? Math.min(l.fix, Math.max(x, minim)) : x; };
   const vtDif = () => !VIT.pornit || VIT.aprobare ? [] : VIT.magazine.filter(m => !m.oprita).map(m => ({ nume: m.nume, linii: m.linii.filter(l => !l.schimbat && vtPropus(l) !== l.fix).map(l => ({ produs: l.produs, fix: l.fix, propus: vtPropus(l), motiv: l.motiv })) })).filter(m => m.linii.length);
@@ -1598,9 +1626,9 @@
     const eu = Object.entries(ROLURI).map(([role_code, [user_id, nume]]) => ({ user_id, username: 'demo.' + role_code.toLowerCase(), full_name: nume + ' Demo', role_code, active: true }));
     T = {
       profiles: eu, shifts: ture, clockings: [], checklist_runs: [], checklist_marks: [], notifications: [],
-      roles: [rolD('GM', 'Patron', 1, { is_admin: false, sees_all: true }), rolD('AE', 'Control', 6, { sees_all: true }), rolD('RL', 'Responsabil de locație', 2), rolD('V', 'Vânzare', 3), rolD('PPT', 'Laborator', 4), rolD('PP + B', 'Artizan', 7), rolD('GD', 'Gestiune', 8), rolD('LOG', 'Șofer', 5, { responsibilities: 'Marfa ajunge la timp, întreagă și cu semnătura celui care o primește.' })],
-      role_parents: [{ role_code: 'RL', parent_code: 'GM' }, { role_code: 'V', parent_code: 'RL' }, { role_code: 'PPT', parent_code: 'GM' }, { role_code: 'PP + B', parent_code: 'GM' }, { role_code: 'GD', parent_code: 'GM' }],
-      role_section_access: ['V', 'PPT', 'PP + B', 'GD', 'LOG', 'RL', 'GM', 'AE'].map(role_code => ({ role_code, section: 'cursuri' })).concat([{ role_code: 'GM', section: 'pl' }]),
+      roles: [rolD('GM', 'Patron', 1, { is_admin: false, sees_all: true }), rolD('AE', 'Control', 6, { sees_all: true }), rolD('RL', 'Responsabil de locație', 2), rolD('V', 'Vânzare', 3), rolD('PPT', 'Laborator', 4), rolD('PP + B', 'Artizan', 7), rolD('GD', 'Gestiune', 8), rolD('CB2B', 'Coordonator B2B', 9, { responsibilities: 'Fiecare client primește exact ce a cerut, la ora lui.' }), rolD('LOG', 'Șofer', 5, { responsibilities: 'Marfa ajunge la timp, întreagă și cu semnătura celui care o primește.' })],
+      role_parents: [{ role_code: 'RL', parent_code: 'GM' }, { role_code: 'V', parent_code: 'RL' }, { role_code: 'PPT', parent_code: 'GM' }, { role_code: 'PP + B', parent_code: 'GM' }, { role_code: 'GD', parent_code: 'GM' }, { role_code: 'CB2B', parent_code: 'GM' }],
+      role_section_access: ['V', 'PPT', 'PP + B', 'GD', 'LOG', 'RL', 'GM', 'AE', 'CB2B'].map(role_code => ({ role_code, section: 'cursuri' })).concat([{ role_code: 'GM', section: 'pl' }]),
       domains: [], processes: [{ code: 'DEMO', name: 'Demo', domain_code: 'D', stake: '', lead_role: '', wave: '', position: 1 }], subprocesses: [],
       spaces: [spatiu('centru', 'magazin', 'Magazin Centru', 1), spatiu('parc', 'magazin', 'Magazin Parc', 2), spatiu('gara', 'magazin', 'Magazin Gară', 3), spatiu('laborator', 'productie', 'Laborator', 4), spatiu('depozit', 'productie', 'Depozit', 5)],
       space_processes: ['centru', 'parc', 'gara', 'laborator', 'depozit'].map(space_id => ({ space_id, process_code: 'DEMO', is_specific: false, position: 1 })),
@@ -1617,7 +1645,7 @@
       lessons: [{ id: 1, course_id: 1, position: 1, title: 'Primele zece secunde', body: 'Text de probă. Salută, zâmbește și lasă omul să aleagă.', video_url: '' }, { id: 2, course_id: 2, position: 1, title: 'Straturi și unt', body: 'Text de probă. Aluatul stă rece, straturile rămân separate.', video_url: '' }],
       cmd_sectii: [{ cod: 'patiserie', nume: 'Patiserie', roluri: ['PPT', 'PP + B'], position: 1 }, { cod: 'brutarie', nume: 'Brutărie', roluri: [], position: 2 }],
       cmd_produse: CATALOG.map(({ id, nume, sectie, optiuni }) => ({ id, nume, sectie, unitate: 'buc', optiuni, activ: true, position: id })),
-      cmd_clienti: ['Cafenea Inventată', 'Hotel Imaginar', 'Bistro Exemplu', 'Ceainăria Fictivă'].map((nume, i) => ({ id: i + 1, nume, livrare: 'Strada Exemplu ' + (i + 1), ora: '08:00', aviz_pe: '', nota: '', activ: true })),
+      cmd_clienti: CLI.clienti.map(({ nume }, i) => ({ id: i + 1, nume, livrare: 'Strada Exemplu ' + (i + 1), ora: '08:00', aviz_pe: '', nota: '', activ: true })),
       pl_books: [{ id: 1, name: 'P&L demo', year: 2026, settings: {}, position: 1 }],
       pl_months: [{ book_id: 1, month: 12, note: '', publicat: false, data: { bauturi: 40000, food: 60000, retail: 20000, faina: 14000, lapte: 9000, cafea: 6000, ambalaje: 3000, salarii: 30000, mentenanta: 2000, utilitati: 7000, software: 1000, marketing: 2000 } }],
       semnalari: [{ id: 1, text: 'Mașina de cafea curge puțin', a_mea: false, autor: 'Vânzare Demo (V)', status: 'deschisa', urgent: true, privata: false, raspuns: '', space_id: 'centru', categorie: 'echipament', created_at: iso(la('07:50')), pot_decide: true, preluat_de: null, updated_at: iso(la('07:50')), rezolvat_de: null, rezolvat_la: null }],
@@ -1628,10 +1656,10 @@
       agenda: [agenda(1, 'Verifică vitrina cu echipa', '09:00'), agenda(2, 'Trimite necesarul pentru mâine', '15:00')],
       decizii: [
         { org: 'demo', sursa: 'raport', id: '1:pret', eticheta: 'Aprovizionare', gravitate: 'alarma', titlu: 'Creștere preț unt +4,5% în SoftPro', text: 'Untul costă 31,35 lei/kg, față de 30,00 lei/kg luna trecută.', propunere: 'Cere o ofertă de la al doilea furnizor până vineri.', cauza: '', provizoriu: false, detalii: [['Preț nou', '31,35 lei/kg'], ['Preț vechi', '30,00 lei/kg'], ['Efect pe lună', '270 lei']], de_verificat: [], direct: true },
-        { org: 'demo', sursa: 'whatsapp', id: '2', eticheta: 'Comandă din WhatsApp', titlu: 'Comandă nouă: Cafenea Inventată', text: 'Bună! 40 de croissante pentru joi la 8, mulțumesc.', conversatie: 'Cafenea Inventată', actiune: 'comanda_noua', poze: 0, de_verificat: [], direct: true,
-          propunere: { fel: 'b2b', client_id: 1, client_nume: 'Cafenea Inventată', zi: zi(2), ora: '08:00', livrare: 'Strada Exemplu 1', linii: [{ produs_id: 1, produs_nume: 'Croissant cu unt', sectie: 'patiserie', cantitate: 40, unitate: 'buc' }] } },
         { org: 'demo', sursa: 'pontaj', id: '3', eticheta: 'Tură de confirmat', titlu: 'Tura de ieri · Magazin Parc', text: 'în afara zonei locației', intrare: iso(la('08:02', -1)), iesire: iso(la('16:01', -1)), cere_iesire: false, de_verificat: [], direct: false }],
     };
+    // Biroul: livrările de azi sunt făcute, evenimentul e al magazinului.
+    if (rol === 'CB2B') { F.livrari.forEach(l => { l.stare = 'livrat'; }); F.evenimente = []; }
     if (rol === 'GD') T.clockings.push({ id: 1, user_id: U(8), space_id: 'depozit', shift_id: null, clock_in: iso(la('07:55', 2)), clock_out: null });
     // La ora la care vine responsabilul, vânzarea a făcut deja deschiderea.
     if (rol === 'RL') { const d = T.procedure_docs[0], steps = pasiDin(d.body, d.title); T.clockings.push({ id: 1, user_id: U(1), space_id: 'centru', shift_id: null, clock_in: iso(la('07:28')), clock_out: null });
@@ -1670,7 +1698,7 @@
   for (const [n, fn] of Object.entries(OP)) Q.prototype[n] = function (c, v) { this.f.push(x => fn(x[c], v)); return this; };
 
   // ----- Funcțiile bazei -----
-  const eu = () => ROLURI[rol][0], eroare = m => { throw { message: m }; }, sef = () => rol === 'GM', vedeCom = () => !['V', 'LOG', 'GD'].includes(rol), istGata = [];
+  const eu = () => ROLURI[rol][0], eroare = m => { throw { message: m }; }, sef = () => rol === 'GM' || rol === 'CB2B', vedeCom = () => !['V', 'LOG', 'GD'].includes(rol), istGata = [];
   const zile = (L, f) => [...new Set(L.map(x => x.zi))].sort().map(z => f(z, L.filter(x => x.zi === z)));
   const RPC = {
     valori_vazute: () => true, agenda_am: () => rol === 'RL', orar_sef: () => false, bonus_locatii: () => [], prezentare_rol: () => 0, wa_de_confirmat: () => [], pl_calculat: () => null, pl_evidente: () => [], std_rezumat: () => null,
@@ -1698,7 +1726,7 @@
     agenda_bifeaza: ({ p_sarcina, p_facut }) => { Object.assign(F.agenda.find(a => a.id === p_sarcina), { bifat_azi: p_facut, stare: p_facut ? 'gata' : 'azi', facute: p_facut ? 1 : 0 }); return null; },
     semnalarile: () => T.semnalari,
     tablou_bord: () => ({ azi: zi(0), acum: '09:30', zile: [], b2b_de_confirmat: 0, locatii: [{ lipsesc: [], semnalari: { deschise: T.semnalari.filter(s => s.status === 'deschisa').length, urgente: T.semnalari.filter(s => s.status === 'deschisa').length }, comenzi: { de_confirmat: 0 } }] }),
-    vitrina_rol: () => ({ V: 'magazin', RL: 'magazin', GM: 'aproba', AE: 'agent', 'PP + B': 'artizan', GD: 'gestiune', LOG: 'sofer' })[rol] || null,
+    vitrina_rol: () => ({ V: 'magazin', RL: 'magazin', GM: 'aproba', AE: 'agent', 'PP + B': 'artizan', GD: 'gestiune', LOG: 'sofer', CB2B: 'birou' })[rol] || null,
     vitrina_zi: ({ p_space }) => ({ ...vtZi(p_space), responsabili: [U(4)] }),
     vitrina_salveaza: ({ p_space, p_ce, p_linii }) => { const z = vtZi(p_space), k = p_ce === 'primit' ? 'cantitate' : 'ramas'; for (const n of p_linii) z.linii.find(l => l.id === n.id)[k] = n.cantitate; z[p_ce + '_gata'] = true;
       const nume = VIT.magazine.find(m => m.space_id === p_space).nume, s = f => z.linii.reduce((a, l) => a + f(l), 0), lipsa = z.linii.filter(l => l.cantitate !== l.comandat).map(l => `${l.produs}: ${l.cantitate} din ${l.comandat}`).join(', ');
@@ -1714,6 +1742,13 @@
     comanda_agent_opreste: ({ p_space, p_opreste, p_motiv }) => { const m = VIT.magazine.find(x => x.space_id === p_space); m.oprita = p_opreste ? { de: 'Control Demo', motiv: p_motiv } : null; vtScrie(`${m.nume}: comanda ${p_opreste ? 'oprită' : 'pornită la loc'}`, p_motiv); return null; },
     decizii_de_luat: () => rol === 'AE' ? [] : [...vtDecizii(), ...F.decizii], decizie_ia: ({ p_sursa, p_id, p_decizie, p_date }) => {
       if (p_sursa === 'comanda') { const n = vtDif().reduce((s, m) => s + m.linii.length, 0); for (const m of VIT.magazine) for (const l of m.linii) l.aprobat = vtPropus(l); GATA.aproba = { vazut: (p_date || {}).productie || null }; vtScrie(!n ? 'A aprobat comanda de mâine' : n === 1 ? 'A aprobat o schimbare' : `A aprobat ${n} schimbări`); VIT.aprobare = { de: 'Patron Demo', la: iso(acum()) }; return { stare: 'salvat', decizie: p_decizie, anuntati: 0 }; } F.decizii = F.decizii.filter(d => d.id !== p_id); return { stare: 'salvat', decizie: p_decizie, anuntati: 1 }; },
+    clienti_date: () => ['CB2B', 'GM', 'AE'].includes(rol) ? clDate() : eroare('Nu ai acces.'),
+    client_comanda: ({ p_client, p_zi, p_linii, p_mesaj }) => { if (rol !== 'CB2B') eroare('Nu ai acces.'); const c = CLI.clienti.find(x => x.id === p_client), v = COM.find(x => x.client_id === c.id && x.zi === p_zi && x.stare === 'trimisa'), M = CLI.mesaje.filter(x => x.client_id === c.id && x.zi === p_zi && !x.rezolvat && (p_mesaj ? x.id === p_mesaj : true)), scris = M.filter(x => x.fel !== 'comanda').map(x => Real.parse(x.la)).sort().pop();
+      const inainte = clStarea(c.id, p_zi); for (const x of M) x.rezolvat = { de: 'Coordonator B2B Demo' };
+      if (p_linii.length) clPune(c, p_zi, p_linii, clTarzie({ termen: '17:00' }, p_zi, scris || acum(), { moment: (z, o) => Date.parse(laOra(z, o)) }));
+      else { if (v) RPC.cmd_anuleaza({ p_id: v.id, p_motiv: 'Clientul nu mai are nevoie' }); CLI.mesaje.push({ id: ++nr, client_id: c.id, zi: p_zi, la: iso(acum()), text: '', fel: 'nimic', intrebare: '', variante: [], rezolvat: null }); vtScrie(`${c.nume}: fără comandă`); } CLI.inapoi.push({ c: p_client, z: p_zi, inainte, dupa: JSON.stringify(clStarea(c.id, p_zi)) }); return clDate(); },
+    client_inapoi: ({ p_client, p_zi }) => { if (rol !== 'CB2B') eroare('Nu ai acces.'); const u = CLI.inapoi.filter(x => x.c === p_client && x.z === p_zi).pop(); if (!u) eroare('Nu mai e nimic de dat înapoi.'); if (u.dupa !== JSON.stringify(clStarea(p_client, p_zi))) eroare('Comanda s-a schimbat între timp. Deschide-o și corectează.');
+      const alt = x => !(x.client_id === p_client && x.zi === p_zi); COM = COM.filter(alt).concat(u.inainte.com).sort((a, b) => a.id - b.id); CLI.mesaje = CLI.mesaje.filter(alt).concat(u.inainte.mes); CLI.inapoi = CLI.inapoi.filter(x => x !== u); vtScrie('A dat înapoi o comandă'); return clDate(); },
     orarul_meu: () => ({ azi: zi(ziR()), ture: T.shifts.filter(t => t.user_id === eu()).map(t => ({ id: t.id, zi: t.day, loc: T.spaces.find(s => s.id === t.space_id).title, starts: t.starts.slice(0, 5), ends: t.ends.slice(0, 5), note: '', opens: t.opens, closes: t.closes, colegi: [], space_id: t.space_id })) }),
     puncte_noi: () => ({ acum: iso(acum()), evenimente: [] }),
   };
@@ -1728,7 +1763,7 @@
   }) };
 
   // ----- Bara „Date inventate”, codul QR simulat, paginile din afara probei -----
-  const PAGINI = new Set(['acum', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'pl', 'comanda-agent']), stari = {};
+  const PAGINI = new Set(['acum', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'pl', 'comanda-agent', 'clienti']), stari = {};
   const D = window.DEMO = {
     // Legăturile se urmează prin hash: într-un iframe fără adresă proprie, replace și replaceState ar duce în altă parte.
     mergi(h) { if (location.hash !== h) location.hash = h; },
@@ -1748,6 +1783,7 @@
       stari[rol] = { T, F, t: acum() }; if (deLaCapat) vitrina();
       rol = r; const s = !deLaCapat && stari[r];
       if (s) { ({ T, F } = s); puneOra(s.t); } else { puneOra(la(ROLURI[r][2], ziR())); datele(); localStorage.clear(); }
+      if (r === 'CB2B') clTarziu();
     },
     async schimba(r, deLaCapat) {
       acInchideFoaia(); document.querySelectorAll('.qr-modal').forEach(x => x.remove()); D.porneste(r, deLaCapat);
@@ -1780,7 +1816,7 @@
     setInterval(D.bara, 300);
   });
   // O singură dată, înainte de prima pagină.
-  puneOra(la(ROLURI.V[2])); datele(); vitrina();
+  puneOra(la(ROLURI.V[2])); vitrina(); datele();
 })();
 </script>
 
@@ -1860,7 +1896,7 @@ function showApp() {
   puncteNoiCurand(); mesajeDeConfirmat();
 }
 function showLock(msg) {
-  D = ME = null; BONUS_LOC = []; AGENDA_AM = false; ORAR_SEF = false; VT_ROL = ''; VT = VT_PR = null;
+  D = ME = null; BONUS_LOC = []; AGENDA_AM = false; ORAR_SEF = false; VT_ROL = ''; VT = VT_PR = CL = null;
   document.getElementById('app').classList.add('hidden');
   document.getElementById('lock').classList.remove('hidden');
   if (msg) showErr(msg);
@@ -1959,7 +1995,7 @@ async function deschideSesiunea(user) {
   BONUS_LOC = await SB.rpc('bonus_locatii').then(r => (r.error || !Array.isArray(r.data) ? [] : r.data), () => []);
   AGENDA_AM = await SB.rpc('agenda_am').then(r => r.data === true, () => false);   // vine cu migrarea 0030
   ORAR_SEF = await SB.rpc('orar_sef').then(r => r.data === true, () => false);       // vine cu migrarea 0036
-  VT = VT_PR = null; VT_ROL = await SB.rpc('vitrina_rol').then(r => (r.error ? '' : r.data || ''), () => '');   // comanda magazinelor; fără funcție în bază, nimic nu se vede
+  VT = VT_PR = CL = null; VT_ROL = await SB.rpc('vitrina_rol').then(r => (r.error ? '' : r.data || ''), () => '');   // comanda magazinelor; fără funcție în bază, nimic nu se vede
   showApp();
   prezentareLaIntrare();
 }
@@ -2086,6 +2122,7 @@ function route() {
   else if (a === 'semnalari') { html = viewSemnalari(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'comenzi') { html = viewComenzi(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'comanda-agent' && VT_ROL === 'agent') { html = viewComandaAgent(); nav = 'acum'; }
+  else if (a === 'clienti' && clVede()) { html = viewClienti(params); nav = 'acum'; }
   else if (a === 'livrari') { html = viewLivrari(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'zi') { html = viewZi(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'standarde') { html = viewStandarde(params); nav = areTura() ? 'tura' : 'echipa'; }
@@ -2131,7 +2168,7 @@ function route() {
 // ---------- Meniul din stânga și locația în care lucrezi ----------
 // Navigarea are trei locuri: Acum, Calendar, Academia (sus pe calculator, bara de jos pe telefon). Restul stă sub „…”
 // (deschideToate): meniul întreg, Magazine, Roluri, P&L, Admin, căutarea. Pe calculator, paginile de lucru au și meniul din stânga.
-const MENIU_PAGINI = new Set(['comanda-agent', 'tablou', 'standardul', 'evenimente', 'pl-meu', 'pontaje', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
+const MENIU_PAGINI = new Set(['comanda-agent', 'clienti', 'tablou', 'standardul', 'evenimente', 'pl-meu', 'pontaje', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
 function locCurenta() {
   const L = locatiiOperative(); let ales = ''; try { ales = localStorage.getItem('mm-loc') || ''; } catch (e) {}
   return (L.find(x => x.id === ales) || L.find(x => x.tip === 'magazin') || L[0] || {}).id || '';
@@ -2161,7 +2198,7 @@ function meniuLegaturi(a, params) {
     mag.push(['Contacte', '#/contacte', a === 'contacte'], ['Evenimente', '#/evenimente', a === 'evenimente'], ['Standardul Madame', '#/standardul', a === 'standardul']);
     if (poateAcademia()) mag.push(['Academia', '#/cursuri', a === 'cursuri']);
     return { loc, G: [['', [['Azi', '#/tura', a === 'tura' || a === 'fisa' || a === 'pontaj'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]],
-      ['Lucru', [['Semnalează o problemă', '#/semnalari?nou=1' + (loc ? '&s=' + enc(loc) : ''), a === 'semnalari'], ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ['Standarde', '#/standarde', a === 'standarde']]],
+      ['Lucru', [['Semnalează o problemă', '#/semnalari?nou=1' + (loc ? '&s=' + enc(loc) : ''), a === 'semnalari'], ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ['Standarde', '#/standarde', a === 'standarde']]],
       ['Eu', eu], ['Magazinul', mag]] };
   }
   if (eSimpluLog()) { const aj = []; if (loc) aj.push(['Reguli și proceduri', '#/s/' + enc(loc), a === 's']); aj.push(['Contacte', '#/contacte', a === 'contacte'], ['Evenimente', '#/evenimente', a === 'evenimente']); if (poateAcademia()) aj.push(['Academia', '#/cursuri', a === 'cursuri']);
@@ -2175,7 +2212,7 @@ function meniuLegaturi(a, params) {
     if (plMeuAm()) rar.push(['P&L-ul magazinului', '#/pl-meu', a === 'pl-meu']); rar.push(['Standardul Madame', '#/standardul', a === 'standardul']);
     const aj = []; if (loc) aj.push(['Reguli și proceduri', '#/s/' + enc(loc), a === 's']); aj.push(['Contacte', '#/contacte', a === 'contacte']); if (poateAcademia()) aj.push(['Academia', '#/cursuri', a === 'cursuri']);
     return { loc, G: [['', [['Azi', '#/tura', peAzi], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]],
-      [eProductie() ? 'Laboratorul, zi de zi' : 'Magazinul, zi de zi', [...(AGENDA_AM ? [['Agenda', '#/agenda' + q, a === 'agenda']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ['Semnalări', '#/semnalari' + q, a === 'semnalari'],
+      [eProductie() ? 'Laboratorul, zi de zi' : 'Magazinul, zi de zi', [...(AGENDA_AM ? [['Agenda', '#/agenda' + q, a === 'agenda']] : []), ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ['Semnalări', '#/semnalari' + q, a === 'semnalari'],
         [eProductie() ? 'Stocul de azi' : 'Încasări și nota zilei', '#/zi' + q, a === 'zi'], [eProductie() ? 'Cifrele zilei' : 'Cifrele magazinului', '#/tablou?cifre=1', a === 'tablou']]],
       ['Echipa', [['Echipa azi', '#/echipa?tab=azi' + (loc ? '&s=' + enc(loc) : ''), a === 'echipa' && tab !== 'oameni'], ORAR_SEF ? ['Orar general', '#/orar', a === 'orar'] : ['Program pe ture', '#/echipa?tab=program' + (loc ? '&s=' + enc(loc) : ''), false],
         ['Pontaj', '#/pontaje', a === 'pontaje'], ['Oameni și puncte', '#/echipa?tab=oameni', a === 'echipa' && tab === 'oameni']]],
@@ -2187,7 +2224,7 @@ function meniuLegaturi(a, params) {
   if (loc) azi.push([(SP[loc] || {}).tip === 'productie' ? 'Stocul de azi' : 'Încasări și nota zilei', '#/zi' + q, a === 'zi']);
   if (areTura() && !vedeEchipa()) azi.push(['Pontajul meu', '#/pontaje?tab=luna', a === 'pontaje']);
   if (azi.length) G.push(['Azi', azi]);
-  G.push(['Lucru', [...(VT_ROL === 'agent' ? [['Comanda magazinelor', '#/comanda-agent', a === 'comanda-agent']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ['Standarde', '#/standarde', a === 'standarde'], ['Evenimente', '#/evenimente', a === 'evenimente'],
+  G.push(['Lucru', [...(VT_ROL === 'agent' ? [['Comanda magazinelor', '#/comanda-agent', a === 'comanda-agent']] : []), ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ['Standarde', '#/standarde', a === 'standarde'], ['Evenimente', '#/evenimente', a === 'evenimente'],
     ['Semnalări', '#/semnalari' + q, a === 'semnalari'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]]);
   if (vedeEchipa()) { const e = [];
     if (multe) e.push(['Toate locațiile, acum', '#/echipa?tab=toate', a === 'echipa' && (tab === 'toate' || !tab)]);
@@ -9193,7 +9230,7 @@ function wireView() {
 // Fără DOM și fără rețea, ca să poată fi probate cu node (tools/banc/test_motor.js).
 //
 // ctx: { now, azi, moment(zi, ora) → ms, eu: { id, areTura }, pontaj, ture, colegi, ore: { opens, closes }, fise, runs, marks,
-//        comenzi, sectii, livrari: { sofer, birou, lista }, agenda, semnalari, evenimente, productie: { responsabili, stari }, b2b, amanari, disparute, fortat }
+//        comenzi, sectii, livrari: { sofer, birou, lista }, agenda, semnalari, evenimente, productie: { responsabili, stari }, clienti: din clHotarari, b2b, amanari, disparute, fortat }
 const AC_MIN = 60000;
 const AC_INAINTE = 15 * AC_MIN;         // un pas cu oră devine curent cu 15 minute înainte
 const AC_TOLERANTA = 15 * AC_MIN;       // și e „în urmă” la 15 minute după ora lui
@@ -9369,13 +9406,15 @@ function acLivrari(c, pune) {
 }
 // Coordonatorul B2B (și cine a comandat): ce a refuzat producția, ce nu are răspuns, livrări fără șofer, evenimente.
 function acB2B(c, pune) {
+  // Mesajele neclare și clienții care nu au răspuns: câte un card. Restul comenzilor intră singure.
+  if (c.b2b) for (const h of c.clienti || []) pune({ id: h.id, fel: 'client', ce: h.ce, hotarare: h, etapa: 'Clienți', titlu: h.client.nume, rang: 2, deLa: h.deLa });
   for (const o of c.comenzi || []) {
     if (o.stare !== 'trimisa' || o.zi < c.azi || !(c.b2b || o.a_mea)) continue;
     const ref = o.linii.filter(l => l.stare === 'refuzata'), noi = o.linii.filter(l => l.stare === 'noua'), href = `#/comenzi?zi=${o.zi}&c=${o.id}`;
     if (ref.length) pune({ id: 'ref:' + o.id + ':' + ref.map(l => l.id).join('-'), fel: 'link', comanda: o, etapa: 'B2B', titlu: 'Producția nu poate: ' + ref.map(l => l.produs).join(', '), text: ref.map(l => l.raspuns).filter(Boolean).join(' · '), href, buton: 'Vezi comanda', vazut: true, rang: 2 });
-    if (c.b2b && noi.length && o.zi <= acZi(c.azi, 1)) pune({ id: 'far:' + o.id, fel: 'link', comanda: o, etapa: 'B2B', titlu: noi.length === 1 ? 'Un produs fără răspuns de la producție' : `${noi.length} produse fără răspuns de la producție`, text: noi.map(l => l.produs).join(', '), href, buton: 'Vezi comanda', rang: 4 });
+    if (c.b2b && !c.clienti && noi.length && o.zi <= acZi(c.azi, 1)) pune({ id: 'far:' + o.id, fel: 'link', comanda: o, etapa: 'B2B', titlu: noi.length === 1 ? 'Un produs fără răspuns de la producție' : `${noi.length} produse fără răspuns de la producție`, text: noi.map(l => l.produs).join(', '), href, buton: 'Vezi comanda', rang: 4 });
   }
-  if (!c.b2b) return;
+  if (!c.b2b) return;   // cu lista clienților, răspunsul producției se vede acolo
   for (const l of (c.livrari && c.livrari.lista) || []) {
     const ora = acOraDin(l.ora);
     if (l.stare === 'problema') pune({ id: 'prob:' + l.id, fel: 'link', livrare: l, etapa: 'B2B', titlu: 'Problemă la livrare: ' + l.titlu, text: l.problema || '', href: `#/livrari?zi=${l.zi}&l=${l.id}`, buton: 'Vezi livrarea', vazut: true, rang: 2 });
@@ -9753,7 +9792,7 @@ async function acDate() {
   const [t] = await Promise.all([dateTura(), oreLocatii()]), azi = t.azi, loc = t.deschis ? t.deschis.space_id : '';
   const b2b = areRol('CB2B'), sofer = areRol('LOG');
   if (!AC.sectii) AC.sectii = (await tacut(SB.rpc('cmd_sectiile_mele'))) || [];
-  const s = { azi, t, loc, b2b, fise: [], runs: [], marks: [], colegi: [], comenzi: [], livrari: null, agenda: [], semnalari: [], evenimente: [], vitrina: null, productie: null };
+  const s = { azi, t, loc, b2b, fise: [], runs: [], marks: [], colegi: [], comenzi: [], livrari: null, agenda: [], semnalari: [], evenimente: [], vitrina: null, productie: null, clienti: null };
   const comenzi = async () => {
     const zile = (await tacut(SB.rpc('cmd_zile', { p_de: azi, p_pana: plusZile(azi, 7) }))) || [];
     const d = await Promise.all(zile.filter(z => z.de_confirmat || z.refuzate).slice(0, 4).map(z => tacut(SB.rpc('cmd_zi', { p_zi: z.zi }))));
@@ -9775,6 +9814,7 @@ async function acDate() {
     loc && AGENDA_AM && (SP[loc] || {}).tip === 'magazin' && tacut(SB.rpc('agenda_zi', { p_space: loc })).then(d => { s.agenda = d ? d.sarcini : []; }),
     loc && VT_ROL === 'magazin' && (SP[loc] || {}).tip === 'magazin' && tacut(SB.rpc('vitrina_zi', { p_space: loc })).then(d => { s.vitrina = d; }),
     (['sofer', 'birou'].includes(VT_ROL) || (loc && (['artizan', 'gestiune'].includes(VT_ROL) || (VT_ROL === 'magazin' && (SP[loc] || {}).tip === 'magazin')))) && tacut(SB.rpc('productie_date', { p_space: loc || null })).then(d => { s.productie = d && prCitita(d); }),
+    VT_ROL === 'birou' && tacut(SB.rpc('clienti_date', {})).then(d => { s.clienti = d; }),
     loc && vedeEchipa() && tacut(SB.rpc('semnalarile', { p_space: loc })).then(d => { s.semnalari = d || []; }),
     b2b && tacut(SB.rpc('evenimente_lista', { p_de: azi, p_pana: plusZile(azi, 14) })).then(d => { s.evenimente = d ? d.evenimente : []; }),
   ]);
@@ -9782,7 +9822,7 @@ async function acDate() {
 }
 const acCtx = (s, now = Date.now()) => ({ now, azi: s.azi, moment: (zi, ora) => Date.parse(laOra(zi, ora)), eu: { id: SB_USER_ID, areTura: areTura() }, pontaj: s.t.pontaj, ture: s.t.ture, colegi: s.colegi,
   ore: s.loc ? { opens: oraLocatie(s.loc, s.azi, 'opens'), closes: oraLocatie(s.loc, s.azi, 'closes') } : {}, fise: s.fise, runs: s.runs, marks: s.marks, comenzi: s.comenzi, sectii: s.loc ? AC.sectii : [], livrari: s.livrari,
-  agenda: s.agenda, semnalari: s.semnalari, evenimente: s.evenimente, vitrina: s.vitrina, productie: s.productie, b2b: s.b2b, amanari: AC.amanari });
+  agenda: s.agenda, semnalari: s.semnalari, evenimente: s.evenimente, vitrina: s.vitrina, productie: s.productie, clienti: s.clienti && clHotarari(s.clienti, clTimp()), b2b: s.b2b, amanari: AC.amanari });
 async function incarcaAcum() {
   if (!document.getElementById('acum') || AC.ocupat) return;
   if (AC.zi !== ziLocala()) { route(); return; }     // a trecut miezul nopții
@@ -9820,7 +9860,7 @@ for (const ev of ['online', 'offline']) window.addEventListener(ev, () => { if (
 const acScrie = () => { const e = document.activeElement; return !!document.querySelector('.ac-voal, .qr-modal') || !!(e && e.closest && e.closest('#acCorp') && /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && e.value); };
 function acCalculeaza() {
   const c = acCtx(AC.s);
-  for (const p of pasiiZilei(c)) if (['comanda', 'livrare', 'sofer'].includes(p.fel) || (p.fel === 'productie' && p.schimbari) || (p.fel === 'link' && !p.eveniment && !p.auto)) AC.vazute.set(p.id, { id: p.id, etapa: p.etapa, cat: p.cat });
+  for (const p of pasiiZilei(c)) if (['comanda', 'livrare', 'sofer', 'client'].includes(p.fel) || (p.fel === 'productie' && p.schimbari) || (p.fel === 'link' && !p.eveniment && !p.auto)) AC.vazute.set(p.id, { id: p.id, etapa: p.etapa, cat: p.cat });
   c.disparute = [...AC.vazute.values()];
   // Pasul de pe ecran rămâne pe loc până îl termini, chiar dacă între timp a devenit scadent altul: altfel s-ar schimba sub deget.
   const f = AC.fortat && pasiiZilei(c).find(p => p.id === AC.fortat && !p.gata), t = !f && AC.tine && pasiiZilei(c).find(p => p.id === AC.tine && p.activ && p.fel !== 'pontaj');
@@ -9873,6 +9913,7 @@ function acCard(r) {
     jos = acProcedura(p);
   } else if (p.fel === 'vitrina') h = vtCard(p);
   else if (p.fel === 'productie') h = prCard(p);
+  else if (p.fel === 'client') h = clCard(p);
   else if (p.fel === 'agenda' || p.auto) {
     const unde = p.unde.startsWith('#/') ? p.unde : p.auto ? '#/zi?s=' + enc(AC.s.loc) : '';
     h = acCap(p, p.ora ? 'Agenda · ' + p.ora : 'Agenda', p.titlu, esc(p.text) + (p.unde && !unde ? ` <b>${esc(p.unde)}</b>` : '')) + (p.auto ? `<a class="ac-btn" href="${esc(unde)}">Completează acum</a>` : buton('Done'));
@@ -9894,7 +9935,7 @@ function acCard(r) {
     h = acCap({}, o ? `${cmdCine(o)} · ${cmdZiNume(o.zi)}` : e ? `Eveniment ${cmdZiNume(e.zi)} · ${e.ora_start}` : p.etapa, p.titlu, esc(p.text)) + `<a class="ac-btn" href="${esc(p.href)}">${esc(p.buton)}</a>`;
     jos = p.vazut ? acPeste('sar', 'Am văzut') : tarziu;
   }
-  if (r.poatePleca && p.fel !== 'fisa' && p.fel !== 'agenda' && p.fel !== 'vitrina' && p.fel !== 'productie' && !p.auto) jos += acPeste('pleaca', 'Încheie tura');
+  if (r.poatePleca && p.fel !== 'fisa' && p.fel !== 'agenda' && p.fel !== 'vitrina' && p.fel !== 'productie' && p.fel !== 'client' && !p.auto) jos += acPeste('pleaca', 'Încheie tura');
   return `<article class="ac-card" data-pas="${esc(p.id)}">${h}${jos}</article>`;
 }
 // Nimic de făcut acum: stare liniștită, cu pasul următor și ora lui.
@@ -9916,7 +9957,7 @@ function acLiniste(r) {
     if (u) jos = u.id === 'iesire' ? acPeste('pleaca', 'Încheie tura acum') : acPeste('acum', 'Fac acum');
     else if (r.iesire) jos = acPeste('pleaca', 'Încheie tura');
   }
-  return `<article class="ac-card" data-stare="${r.stare}"><span class="ac-et">${r.stare === 'liber' || r.stare === 'inainte' || r.stare === 'incheiat' ? 'Tura ta' : 'Acum'}</span><h1 class="ac-titlu" tabindex="-1">${esc(titlu)}</h1><p class="ac-text">${esc(text)}</p>${jos}<a class="ac-btn2" href="#/calendar">Vezi calendarul</a>${r.stare === 'liber' || r.stare === 'incheiat' ? '' : acSfat()}</article>`;
+  return `<article class="ac-card" data-stare="${r.stare}"><span class="ac-et">${r.stare === 'liber' || r.stare === 'inainte' || r.stare === 'incheiat' ? 'Tura ta' : 'Acum'}</span><h1 class="ac-titlu" tabindex="-1">${esc(titlu)}</h1><p class="ac-text">${esc(text)}</p>${jos}${AC.s.clienti ? '<a class="ac-btn2" href="#/clienti">Vezi comenzile clienților</a>' : ''}<a class="ac-btn2" href="#/calendar">Vezi calendarul</a>${r.stare === 'liber' || r.stare === 'incheiat' ? '' : acSfat()}</article>`;
 }
 const livTitluPas = p => p.livrare ? livTitlu(p.livrare) : p.comanda ? cmdCine(p.comanda) : '';
 
@@ -10024,6 +10065,7 @@ async function acApasa(ce) {
   }
   if (p.fel === 'vitrina') return vtSalveaza(p);
   if (p.fel === 'productie') return prGata(p);
+  if (p.fel === 'client') return clApasa(p, ce);
   if (p.fel === 'agenda') return acSalveaza(() => acRpc('agenda_bifeaza', { p_sarcina: p.sarcina, p_space: AC.s.loc, p_facut: true, p_nota: '' }), () => { const t = AC.s.agenda.find(x => x.id === p.sarcina), vechi = { ...t }; Object.assign(t, { bifat_azi: true }); acSpune('Salvat.');
     acInapoi({ et: 'Bifat în agendă', fa: async () => { await acRpc('agenda_bifeaza', { p_sarcina: p.sarcina, p_space: AC.s.loc, p_facut: false, p_nota: '' }); const x = AC.s.agenda.find(y => y.id === p.sarcina); if (x) Object.assign(x, vechi); AC.fortat = p.id; } }); });
   if (p.fel === 'comanda') return ce === 'nu' ? acRefuz(p) : acRaspunde(p.linii, 'confirmata', '');
@@ -10343,7 +10385,7 @@ function cdUrgenteHtml() {
 }
 function cdJosHtml() {
   const n = !CD.faraMigrare && CD.urgente && CD.urgente.randuri ? CD.urgente.randuri.reduce((s, r) => s + r[0], 0) : 0;
-  return `${VT_ROL === 'agent' ? '<a class="ac-rand" href="#/comanda-agent"><b>Comanda magazinelor</b></a>' : ''}<a class="ac-rand" href="#/tablou"><b>Locațiile, acum</b>${n ? `<i class="cd-nr" aria-label="${n} de rezolvat">${n}</i>` : ''}</a>${typeof deschideToate === 'function' ? '<button class="ac-rand" type="button" data-cd="toate"><b>Toate paginile</b></button>' : ''}`;
+  return `${VT_ROL === 'agent' ? '<a class="ac-rand" href="#/comanda-agent"><b>Comanda magazinelor</b></a>' : ''}${clVede() ? '<a class="ac-rand" href="#/clienti"><b>Comenzile clienților</b></a>' : ''}<a class="ac-rand" href="#/tablou"><b>Locațiile, acum</b>${n ? `<i class="cd-nr" aria-label="${n} de rezolvat">${n}</i>` : ''}</a>${typeof deschideToate === 'function' ? '<button class="ac-rand" type="button" data-cd="toate"><b>Toate paginile</b></button>' : ''}`;
 }
 // Ieșirea din cont în cele 5 secunde: ce s-a hotărât pleacă înainte.
 document.addEventListener('click', e => { if (e.target.closest('#logout')) for (const a of CD.asteapta.values()) cdTrimite(a); }, true);
@@ -10582,6 +10624,221 @@ document.addEventListener('click', async e => {
   if (ce === 'opreste') { const op = !m.oprita, n = await motiv(op ? `Oprești comanda pentru ${m.nume}?` : `Pornești comanda pentru ${m.nume}?`, op ? 'Mâine magazinul nu primește marfă din această comandă.' : 'Comanda pleacă din nou, cu cantitățile din tabel.', op ? 'Oprește' : 'Pornește');
     if (n) vtFa('comanda_agent_opreste', { p_space: m.space_id, p_opreste: op, p_motiv: n }, op ? 'Comanda e oprită.' : 'Comanda e pornită.'); }
 });
+
+// ---------- Comenzile clienților, pe zi ----------
+// Funcții pure, fără DOM și fără rețea (probe: node tools/banc/test_clienti.js). Mesajul îl citește baza: spune ce fel de cerere e și ce produse numește.
+// Socoteala se face numai aici, ca „încă 10” sau „la fel, dar 8” să dea mereu același total. Ce nu iese clar nu devine comandă, ci întrebare.
+//
+// d: { azi, termen: 'HH:MM' (cu o zi înainte), clienti: [{ id, nume, ora, livrare, fel: 'fixa' | 'propusa' | 'cere', obisnuit: linii, pe_zi: { 6: linii, 7: null }, inchis: [{ de, pana }] }],
+//      comenzi: cele din cmd_comenzi, fără magazine, cu client_id (comanda fixă o scrie baza, pentru toată săptămâna, ca producția să o vadă din timp), ultime: { client_id: linii },
+//      mesaje: [{ id, client_id, zi, la, text, fel: 'comanda' | 'nimic' | 'neclar', intrebare, variante: [{ et, fa, baza, linii }], rezolvat: null | { de } }] }
+// o linie: { produs_id, produs, sectie, cantitate, unitate, detalii }; t: { now, moment(zi, ora) → ms }
+const clZiPlus = (z, n) => { const x = new Date(z + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const clZiSapt = z => new Date(z + 'T12:00:00Z').getUTCDay() || 7;
+const clCheie = l => [l.produs_id, l.unitate || 'buc', String(l.detalii || '').trim().toLowerCase()].join('|');
+const clRotund = n => Math.round(n * 1000) / 1000;
+
+// Ce iese dintr-o cerere. fa: 'inlocuieste' (numai ce scrie în mesaj), 'schimba' (cele numite iau cantitatea nouă, restul rămân; 0 scoate produsul), 'aduna' (în plus sau în minus), 'nimic'.
+// Întoarce liniile comenzii întregi sau null, când nu se poate socoti fără să ghicim.
+function clAplica(baza, r) {
+  if (r.fa === 'nimic') return [];
+  const cere = r.linii || [], cunoscut = l => !!l.produs_id && typeof l.cantitate === 'number' && isFinite(l.cantitate);
+  if (!cere.every(cunoscut) || new Set(cere.map(clCheie)).size !== cere.length) return null;
+  if (r.fa === 'inlocuieste') return cere.length && cere.every(l => l.cantitate > 0) ? cere.map(l => ({ ...l })) : null;
+  if (!['schimba', 'aduna'].includes(r.fa) || !baza || !baza.length || !baza.every(cunoscut)) return null;
+  const out = []; for (const l of baza) { const x = out.find(y => clCheie(y) === clCheie(l)); if (x) x.cantitate = clRotund(x.cantitate + l.cantitate); else out.push({ ...l }); }   // același produs pe două rânduri e o singură cantitate
+  for (const l of cere) {
+    const i = out.findIndex(x => clCheie(x) === clCheie(l)), n = r.fa === 'aduna' ? clRotund((i < 0 ? 0 : out[i].cantitate) + l.cantitate) : l.cantitate;
+    if (n < 0 || (i < 0 && n === 0)) return null;
+    if (i < 0) out.push({ ...l, cantitate: n }); else if (n === 0) out.splice(i, 1); else out[i].cantitate = n;
+  }
+  return out.length ? out : null;
+}
+// Comanda obișnuită pentru ziua aceea. null: în ziua aceea clientul nu ia nimic.
+const clObisnuit = (c, zi) => { const k = clZiSapt(zi), p = c.pe_zi || {}; return k in p ? (p[k] && p[k].length ? p[k] : null) : c.obisnuit && c.obisnuit.length ? c.obisnuit : null; };
+const clInchis = (c, zi) => (c.inchis || []).find(x => x.de <= zi && zi <= x.pana) || null;
+const clComenzi = (d, id, zi) => d.comenzi.filter(o => o.client_id === id && o.zi === zi && o.stare === 'trimisa');
+const clMesaje = (d, id, zi) => d.mesaje.filter(m => m.client_id === id && m.zi === zi).sort((a, b) => a.la < b.la ? -1 : a.la > b.la ? 1 : 0);
+// Baza unei schimbări: comanda dată; la clientul cu comandă fixă, și cea obișnuită, fiindcă ea e deja în vigoare.
+const clBaza = (d, c, zi, care) => { if (care === 'obisnuit') return clObisnuit(c, zi); if (care === 'ultima') return (d.ultime || {})[c.id] || null; const O = clComenzi(d, c.id, zi); return O.length > 1 ? null : O.length ? O[0].linii : c.fel === 'fixa' ? clObisnuit(c, zi) : null; };
+
+// Un client într-o zi. stare: neclar, renunta (a scris „nu” după ce comanda era dată), comanda, anulata, inchis, nimic, fixa (n-a fost încă scrisă de bază), asteapta (întrebat, nu a răspuns), tacut (a trecut ora), urmeaza (încă nu l-am întrebat), fara.
+// linii: exact ce are producția, adică numai comenzi scrise în cmd_comenzi. propus: ce urmează sau ce i s-a trimis spre confirmare; nu se produce și nu intră în total.
+function clRand(d, c, zi, t) {
+  const O = clComenzi(d, c.id, zi), M = clMesaje(d, c.id, zi), ob = clObisnuit(c, zi), inchis = clInchis(c, zi), ultim = M[M.length - 1] || null, neclare = M.filter(m => m.fel === 'neclar' && !m.rezolvat);
+  const r = { client: c, zi, comenzi: O, comanda: O.length === 1 ? O[0] : null, mesaje: neclare.length ? neclare : ultim && ultim.text ? [ultim] : [], inchis, linii: O.flatMap(o => o.linii.filter(l => l.stare !== 'refuzata')), propus: null };
+  if (neclare.length) return { ...r, stare: 'neclar' };
+  if (O.length) return { ...r, stare: ultim && ultim.fel === 'nimic' && !ultim.rezolvat && O.every(o => Date.parse(ultim.la) > Date.parse(o.updated_at)) ? 'renunta' : 'comanda' };
+  if (ultim && ultim.fel === 'nimic') return { ...r, stare: 'nimic' };
+  if (d.comenzi.some(o => o.client_id === c.id && o.zi === zi && o.stare === 'anulata')) return { ...r, stare: 'anulata' };
+  if (inchis) return { ...r, stare: 'inchis' };
+  if (c.fel === 'cere' || !ob || zi <= d.azi) return { ...r, stare: 'fara' };
+  if (c.fel === 'fixa') return { ...r, stare: 'fixa', propus: ob };
+  if (zi !== clZiPlus(d.azi, 1)) return { ...r, stare: 'urmeaza', propus: ob };
+  return { ...r, stare: t.now < t.moment(d.azi, d.termen) ? 'asteapta' : 'tacut', propus: ob };
+}
+// Toți clienții, plus comenzile scrise pentru cineva care nu e în listă: altfel totalul ar fi mai mic decât ce are producția.
+function clZi(d, zi, t) {
+  const stiuti = new Set(d.clienti.map(c => c.id));
+  return d.clienti.map(c => clRand(d, c, zi, t)).concat(d.comenzi.filter(o => o.zi === zi && o.stare === 'trimisa' && !stiuti.has(o.client_id)).map(o => ({ client: { id: 'o' + o.id, nume: o.client_nume, ora: o.ora, livrare: o.livrare, fel: 'cere', obisnuit: [], strain: true }, zi, comenzi: [o], comanda: o, mesaje: [], inchis: null, linii: o.linii.filter(l => l.stare !== 'refuzata'), propus: null, stare: 'comanda' })));
+}
+
+// Ce are de hotărât coordonatorul: mesajele neclare, cine a renunțat după ce comanda era dată și, după ora-limită, cine nu a răspuns. Fiecare variantă arată comanda întreagă, gata socotită.
+// lipsa: câte variante nu s-au putut socoti; cardul o spune, ca varianta rămasă să nu pară singura.
+function clHotarari(d, t) {
+  const out = [], maine = clZiPlus(d.azi, 1), C = new Map(d.clienti.map(c => [c.id, c]));
+  for (const m of [...d.mesaje].sort((a, b) => a.zi === b.zi ? (a.la < b.la ? -1 : 1) : a.zi < b.zi ? -1 : 1)) {
+    const c = C.get(m.client_id); if (!c || m.rezolvat || m.zi < d.azi) continue;
+    if (m.fel === 'neclar') { const V = (m.variante || []).map(v => ({ et: v.et, linii: clAplica(clBaza(d, c, m.zi, v.baza), v) })), bune = V.filter(v => v.linii); out.push({ id: 'cl:m' + m.id, ce: 'neclar', client: c, zi: m.zi, mesaj: m, intrebare: m.intrebare || '', deLa: null, variante: bune, lipsa: V.length - bune.length }); }
+    else if (m.fel === 'nimic') { const r = clRand(d, c, m.zi, t); if (r.stare === 'renunta' && r.mesaje[0] === m && r.comanda) out.push({ id: 'cl:m' + m.id, ce: 'renunta', client: c, zi: m.zi, mesaj: m, intrebare: 'Comanda e deja la producție.', deLa: null, lipsa: 0, variante: [{ et: 'Anulează comanda', linii: [] }, { et: 'Rămâne comanda', linii: r.comanda.linii }] }); }
+  }
+  const termen = t.moment(d.azi, d.termen);
+  for (const r of d.clienti.map(c => clRand(d, c, maine, t))) if (r.stare === 'asteapta' || r.stare === 'tacut')
+    out.push({ id: `cl:t${r.client.id}:${maine}`, ce: 'tacut', client: r.client, zi: maine, mesaj: null, intrebare: '', deLa: termen, lipsa: 0, variante: [{ et: 'Ca de obicei', linii: r.propus }, { et: 'Nimic', linii: [] }] });
+  return out;
+}
+// Totalul de produs, pe secții. Intră doar comenzile sigure; propunerile fără răspuns nu.
+function clTotal(randuri) {
+  const S = new Map();
+  for (const r of randuri) for (const l of r.linii) {
+    if (!S.has(l.sectie)) S.set(l.sectie, new Map()); const P = S.get(l.sectie), k = clCheie(l);
+    const x = P.get(k) || P.set(k, { produs: l.produs, detalii: l.detalii || '', unitate: l.unitate || 'buc', n: 0, clienti: 0 }).get(k); x.n = clRotund(x.n + l.cantitate); x.clienti++;
+  }
+  return [...S].map(([sectie, P]) => ({ sectie, produse: [...P.values()].sort((a, b) => a.produs.localeCompare(b.produs, 'ro') || a.detalii.localeCompare(b.detalii, 'ro')) })).sort((a, b) => a.sectie.localeCompare(b.sectie, 'ro'));
+}
+// O cantitate scrisă de mână. La bucăți, „1.500” e o mie cinci sute; la kg nu se știe, deci nu se primește. null: nu e un număr bun.
+function clCantitate(text, unitate) {
+  const x = String(text === undefined || text === null ? '' : text).trim(), buc = !unitate || unitate === 'buc'; let n = null;
+  if (/^\d{1,5}$/.test(x)) n = +x; else if (buc && /^\d{1,2}\.\d{3}$/.test(x)) n = +x.replace('.', ''); else if (!buc && /^\d{1,5}(,\d{1,3}|\.\d{1,2})$/.test(x)) n = +x.replace(',', '.');
+  return n > 0 ? n : null;
+}
+// Suma pe fiecare unitate: bucățile nu se adună cu kilogramele.
+function clSume(linii) { const S = new Map(); for (const l of linii) { const u = l.unitate || 'buc'; S.set(u, clRotund((S.get(u) || 0) + (l.n === undefined ? l.cantitate : l.n))); } return [...S].map(([unitate, n]) => ({ unitate, n })); }
+// O comandă e târzie după ora la care a scris clientul; dacă a spus-o la telefon, după ora la care se scrie.
+const clTarzie = (d, zi, la, t) => la > t.moment(clZiPlus(zi, -1), d.termen);
+
+if (typeof module !== 'undefined') module.exports = { clZiPlus, clAplica, clObisnuit, clInchis, clRand, clZi, clHotarari, clTotal, clSume, clTarzie, clCantitate };
+
+// ---------- Comenzile clienților: ecranele ----------
+// Coordonatorul primește în „Acum” numai ce nu a putut intra singur, câte un card. Pagina #/clienti arată toată ziua: cine, ce, în ce stare.
+// Socoteala stă în clienti-motor.js; comenzile rămân cele din cmd_comenzi. Fără clienti_date în bază, nimic din toate acestea nu apare.
+let CL = null;
+const clTimp = () => ({ now: Date.now(), moment: (zi, ora) => Date.parse(laOra(zi, ora)) });
+const clVede = () => ['birou', 'aproba', 'agent'].includes(VT_ROL), clScrieComenzi = () => VT_ROL === 'birou';
+const clNr = l => `${vtNr(l.cantitate)} ${l.unitate && l.unitate !== 'buc' ? l.unitate + ' ' : ''}${l.produs}${l.detalii ? ' (' + l.detalii + ')' : ''}`;
+const clText = L => L.length ? L.map(clNr).join(', ') : 'fără comandă';
+const clSumeText = L => clSume(L).map(s => s.unitate === 'buc' ? prBucati(s.n) : `${vtNr(s.n)} ${s.unitate}`).join(' · ');
+const clZiua = z => z === ziLocala() ? 'azi' : z === plusZile(ziLocala(), 1) ? 'mâine' : ziUman(z);
+const clLa = t => ziLocala(new Date(t)) === ziLocala() ? oraLocala(t) : `${cdZiua(t)}, ${oraLocala(t)}`;
+const clCheama = async (nume, args) => { const { data, error } = await SB.rpc(nume, args); if (error) throw error; return data; };
+
+const clFaraMesaj = () => { const t = document.getElementById('toast'); if (t) t.hidden = true; };      // avertismentul nu rămâne peste „Anulează”
+// ----- Cardul din „Acum” -----
+function clCard(p) {
+  const h = p.hotarare, V = h.variante, tacut = h.ce === 'tacut', renunta = h.ce === 'renunta';
+  return acCap(p, tacut ? 'Nu a răspuns' : renunta ? 'Nu mai are nevoie' : 'Comandă neclară', h.client.nume, `Pentru ${esc(clZiua(h.zi))}. ${tacut ? 'L-am întrebat și i-am reamintit. Fără răspuns, nu pleacă nimic.' : ''}`)
+    + (h.mesaj ? `<p class="ac-text cd-mesaj"><q>${esc(h.mesaj.text)}</q></p>${h.intrebare ? `<p class="ac-text"><b>${esc(h.intrebare)}</b></p>` : ''}` : '') + (h.lipsa ? '<p class="ac-text">Nu am putut socoti toate variantele. Dacă nu e nici una de mai jos, scrie comanda.</p>' : '')
+    + `<form data-ac-form novalidate>${V.length ? `<div class="ac-lista" role="radiogroup" aria-label="Ce a cerut clientul">${V.map((v, i) => `<label class="ac-rand vt-alege"><input type="radio" name="varianta" value="${i}"><b>${esc(v.et)}${v.linii.length ? `<small>${esc(clText(v.linii))}</small>` : ''}</b></label>`).join('')}</div>` : ''}
+      <button class="ac-btn" type="${V.length ? 'submit' : 'button'}" data-ac="${V.length ? 'da' : 'altceva'}">${V.length ? 'Done' : 'Scrie comanda'}</button></form>${V.length ? acPeste('altceva', 'Altă comandă') : ''}`;
+}
+function clApasa(p, ce) {
+  clFaraMesaj(); const h = p.hotarare, trimite = linii => acSalveaza(() => clCheama('client_comanda', { p_client: h.client.id, p_zi: h.zi, p_linii: linii, p_mesaj: h.mesaj ? h.mesaj.id : null }), d => {
+    AC.s.clienti = d; acSpune('Salvat.');
+    acInapoi({ et: 'Salvat', fa: async () => { AC.s.clienti = await clCheama('client_inapoi', { p_client: h.client.id, p_zi: h.zi }); AC.vazute.delete(p.id); AC.fortat = p.id; } });
+  });
+  if (ce === 'altceva') return clFoaie(h.client, h.zi, (h.variante[0] || {}).linii || [], trimite);
+  const ales = document.querySelector('#acCorp [name=varianta]:checked'); if (!ales) return toast('Alege ce a cerut clientul.', true);
+  return trimite(h.variante[+ales.value].linii);
+}
+
+// ----- Foaia de jos: comanda scrisă de om -----
+async function clFoaie(c, zi, linii, gata, nimic) {
+  let cat; try { cat = await cmdCatalog(); } catch (e) { console.error(e); return toast('Produsele nu s-au putut încărca. Verifică internetul și apasă din nou.', true); }
+  const L = (linii.length ? linii : [{ cantitate: '' }]).map(l => ({ ...l, brut: l.cantitate === '' ? '' : String(l.cantitate).replace('.', ',') })), produs = id => cat.produse.find(y => y.id === +id);
+  const rand = (l, i) => { const y = produs(l.produs_id), optiuni = (y && y.optiuni) || '';
+    return `<div class="cd-linie" data-i="${i}"><label>Produs<select class="field" data-c="produs"><option value="">Alege produsul</option>${cat.produse.filter(q => q.activ || q.id === +l.produs_id).map(q => `<option value="${q.id}" ${q.id === +l.produs_id ? 'selected' : ''}>${esc(q.nume)}</option>`).join('')}</select></label>
+      <label>${l.unitate && l.unitate !== 'buc' ? esc(l.unitate) : 'Bucăți'}<input class="field" data-c="cantitate" inputmode="decimal" autocomplete="off" value="${esc(l.brut || '')}"></label><button type="button" class="ac-inchide" data-scoate="${i}" aria-label="Scoate produsul">×</button></div>${optiuni || l.detalii ? `<label class="vt-det">Detalii<input class="field" data-d="${i}" maxlength="120" autocomplete="off" placeholder="${esc(optiuni)}" value="${esc(l.detalii || '')}"></label>` : ''}`; };
+  const f = acFoaie(c.nume, `<form class="frm" novalidate><p class="ac-text">Comanda întreagă pentru ${esc(clZiua(zi))}.</p><div data-linii></div><button type="button" class="ac-btn2" data-adauga>Adaugă un produs</button><p class="err" role="alert"></p><button class="ac-btn" type="submit">Salvează</button>${nimic ? `<button class="ac-btn2 cd-nu" type="button" data-nimic>Nimic ${esc(clZiua(zi))}</button>` : ''}</form>`);
+  const box = f.el.querySelector('[data-linii]'), er = f.el.querySelector('.err'), pune = () => { box.innerHTML = L.map(rand).join(''); };
+  const citeste = () => { for (const x of box.querySelectorAll('[data-i]')) { const l = L[+x.dataset.i], y = produs(x.querySelector('[data-c=produs]').value), n = x.querySelector('[data-c=cantitate]').value.trim(), d = box.querySelector(`[data-d="${x.dataset.i}"]`);
+    if (d) l.detalii = d.value.trim(); if (!y) l.produs_id = null; else if (y.id !== l.produs_id) Object.assign(l, { produs_id: y.id, produs: y.nume, sectie: y.sectie, unitate: y.unitate, detalii: '' });
+    l.brut = n; l.cantitate = clCantitate(n, l.unitate); } };
+  // Foaia se închide numai după ce s-a salvat: altfel, fără internet, s-ar pierde ce a scris omul.
+  const trimite = async linii => { const B = [...f.el.querySelectorAll('form button')]; B.forEach(b => { b.disabled = true; }); er.textContent = ''; const ok = await gata(linii); if (ok) return f.inchide(); B.forEach(b => { b.disabled = false; }); er.textContent = 'Nu s-a salvat. Ce ai scris a rămas aici; apasă din nou.'; er.scrollIntoView({ block: 'nearest' }); };
+  pune();
+  box.addEventListener('change', e => { if (e.target.matches('[data-c=produs]')) { citeste(); pune(); } });
+  f.el.addEventListener('click', e => { const s = e.target.closest('[data-scoate]');
+    if (s) { citeste(); L.splice(+s.dataset.scoate, 1); pune(); } else if (e.target.closest('[data-adauga]')) { citeste(); L.push({ brut: '' }); pune(); [...box.querySelectorAll('select')].pop().focus(); } else if (e.target.closest('[data-nimic]')) trimite([]); });
+  f.el.querySelector('form').addEventListener('submit', e => { e.preventDefault(); citeste();
+    const linii = L.map(l => ({ produs_id: l.produs_id, produs: l.produs, sectie: l.sectie, unitate: l.unitate, detalii: l.detalii || '', cantitate: l.cantitate }));
+    er.textContent = !L.length ? 'Adaugă cel puțin un produs.' : L.some(l => !l.produs_id) ? 'Alege fiecare produs din listă.' : L.some(l => !l.brut) ? 'Fiecare produs are nevoie de o cantitate.' : L.some(l => l.cantitate === null) ? (L.find(l => l.cantitate === null).unitate === 'buc' ? 'Scrie bucățile ca număr întreg, de exemplu 10.' : 'Scrie cantitatea cu virgulă, de exemplu 1,5.') : clAplica(null, { fa: 'inlocuieste', linii }) ? '' : 'Același produs apare de două ori.';
+    if (er.textContent) { const g = L.findIndex(l => l.cantitate === null); if (g >= 0) { const c = box.querySelector(`[data-i="${g}"] [data-c=cantitate]`); c.setAttribute('aria-invalid', 'true'); c.focus(); } return er.scrollIntoView({ block: 'nearest' }); } trimite(linii); });
+}
+
+// ----- Pagina: toată ziua -----
+function viewClienti(params) {
+  const zi = /^\d{4}-\d{2}-\d{2}$/.test(params.zi || '') && !isNaN(Date.parse(params.zi)) ? params.zi : plusZile(ziLocala(), 1);
+  setTimeout(() => clIncarca(zi), 0);
+  return `${acBanda('Comenzile clienților', '', 'franzela', 'h1')}<div class="ac vt" id="clCorp" data-zi="${zi}">${CL ? clHtml(CL, zi) : '<p class="ac-text">Se încarcă…</p>'}</div><div id="clUndo"></div>`;
+}
+async function clIncarca(zi, d) {
+  if (!d) try { d = await clCheama('clienti_date', {}); } catch (e) { console.error('Comenzile clienților:', e); }
+  const el = document.getElementById('clCorp'); if (!el || el.dataset.zi !== zi) return;
+  if (!d) { el.innerHTML = '<div class="ac-card"><div class="ac-stare ac-atent">Comenzile nu s-au putut încărca.</div><button class="ac-btn2" type="button" data-cl="reia">Încearcă din nou</button></div>'; return; }
+  CL = d; const deschise = [...el.querySelectorAll('details[open]')].map(x => x.dataset.d); el.innerHTML = clHtml(CL, zi);
+  for (const k of deschise) { const x = el.querySelector(`details[data-d="${k}"]`); if (x) x.open = true; }
+}
+const CL_GRUP = [['De lămurit', ['neclar', 'renunta', 'tacut']], ['Așteaptă răspuns', ['asteapta', 'urmeaza']], ['Comenzi', ['comanda', 'fixa']], ['Fără comandă', ['nimic', 'anulata', 'inchis', 'fara']]];
+function clStare(r) {
+  const linii = r.comenzi.flatMap(x => x.linii), o = linii.length > 0, ref = linii.filter(l => l.stare === 'refuzata');
+  if (r.stare === 'neclar') return ['mesaj neclar', 'ac-atent'];
+  if (r.stare === 'renunta') return ['a renunțat, comanda e la producție', 'ac-atent'];
+  if (r.stare === 'fixa') return ['comanda fixă nu a intrat încă', 'ac-atent'];
+  if (r.stare === 'tacut') return ['nu a răspuns', 'ac-atent'];
+  if (r.inchis && o) return ['are comandă, dar e închis', 'ac-atent'];
+  if (ref.length) return ['producția nu poate: ' + ref.map(l => l.produs).join(', '), 'ac-atent'];
+  if (o) { const noi = linii.filter(l => l.stare === 'noua'); return [(noi.length ? (noi.some(l => l.tarzie) ? 'comandă târzie, așteaptă producția' : 'trimisă la producție') : 'confirmată de producție') + (r.comenzi.length > 1 ? ` · ${r.comenzi.length} comenzi` : ''), '']; }
+  return [{ anulata: 'comandă anulată', asteapta: 'întrebat, așteptăm răspunsul', urmeaza: 'îl întrebăm cu o zi înainte', nimic: 'nu are nevoie', inchis: r.inchis ? 'închis până ' + ziUman(r.inchis.pana) : '', fara: r.client.fel === 'cere' ? 'comandă când are nevoie' : 'nicio comandă' }[r.stare], ''];
+}
+const CL_REGULA = { fixa: 'Intră singură, până scrie altceva', propusa: 'Îi propunem, pleacă doar dacă răspunde', cere: 'Comandă când are nevoie' };
+function clRandHtml(r) {
+  const c = r.client, [stare, clasa] = clStare(r), L = r.comenzi.flatMap(o => o.linii), ob = clObisnuit(c, r.zi), poate = clScrieComenzi() && r.zi > ziLocala(), alta = c.strain || r.comenzi.length > 1, info = (et, v) => v ? `<div class="ac-rand vt-pr vt-pt"><b><small>${et}</small>${v}</b></div>` : '';
+  return `<details class="vt-tabel vt-lant" data-d="cl-${esc(c.id)}"><summary>${prRand(c.nume, stare, r.linii.length ? clSumeText(r.linii) : '', clasa ? 'vt-rosu' : '')}</summary>
+    ${L.map(l => prRand(l.produs, [l.detalii, l.stare === 'refuzata' ? 'nu se poate' + (l.raspuns ? ': ' + l.raspuns : '') : ''].filter(Boolean).join(' · '), `${vtNr(l.cantitate)} ${l.unitate || 'buc'}`)).join('')}
+    ${r.propus ? info(r.stare === 'fixa' ? 'Comanda fixă' : r.stare === 'urmeaza' ? 'Ce îi vom propune' : 'Ce i-am propus', esc(clText(r.propus))) : ''}
+    ${r.mesaje.map(m => info('A scris, ' + esc(clLa(m.la)), `<q>${esc(m.text)}</q>`)).join('')}
+    ${info('Livrare', esc([(r.comanda || c).livrare, (r.comanda || c).ora].filter(Boolean).join(' · ')))}
+    ${c.strain ? '' : info(CL_REGULA[c.fel], ob && !r.propus ? 'De obicei: ' + esc(clText(ob)) : c.fel === 'cere' ? '' : esc(r.propus ? 'Comanda obișnuită' : 'În ziua aceasta nu ia nimic'))}
+    ${!poate ? '' : alta ? `<a class="ac-btn2" href="#/comenzi?zi=${r.zi}">Deschide în Comenzi</a>` : `<button class="ac-btn2" type="button" data-cl="schimba" data-c="${esc(c.id)}">${r.comanda ? 'Schimbă comanda' : 'Scrie o comandă'}</button>`}</details>`;
+}
+function clHtml(d, zi) {
+  const t = clTimp(), R = clZi(d, zi, t), T = clTotal(R), n = S => R.filter(r => S.includes(r.stare)).length, lamurit = n(['neclar', 'renunta', 'tacut']), comenzi = n(['comanda', 'fixa']), azi = ziLocala();
+  const zile = [...Array(7).keys()].map(i => plusZile(azi, i)), are = z => clZi(d, z, t).some(r => r.linii.length), sz = z => new Intl.DateTimeFormat('ro-RO', { weekday: 'short', timeZone: 'UTC' }).format(new Date(z + 'T12:00:00Z'));
+  return `<nav class="cal-zile" aria-label="Ziua">${zile.map(z => `<a href="#/clienti?zi=${z}" class="${[z === azi ? 'azi' : '', z === zi ? 'on' : '', are(z) ? 'are' : ''].filter(Boolean).join(' ')}" ${z === zi ? 'aria-current="date"' : ''}>${esc(sz(z))}<b>${+z.slice(8)}</b><i></i></a>`).join('')}</nav>
+    <article class="ac-card vt-stare"><span class="ac-et ${lamurit ? 'ac-atent' : ''}">${esc(ziUman(zi))}</span><h2 class="ac-titlu">${lamurit ? (lamurit === 1 ? 'Un client de lămurit' : `${lamurit}${prDe(lamurit)} clienți de lămurit`) : comenzi ? (comenzi === 1 ? 'O comandă' : `${comenzi}${prDe(comenzi)} comenzi`) : 'Nicio comandă'}</h2>
+      <p class="ac-text">${lamurit && comenzi ? `${comenzi === 1 ? 'O comandă a intrat' : `${comenzi}${prDe(comenzi)} comenzi au intrat`} deja. ` : ''}${zi > azi ? `Ora-limită: ${esc(d.termen)}, cu o zi înainte.` : ''}</p>${lamurit && clScrieComenzi() ? '<a class="ac-btn" href="#/acum">Lămurește acum</a>' : ''}</article>
+    ${CL_GRUP.map(([et, S]) => { const L = R.filter(r => S.includes(r.stare)); return L.length ? `<h2 class="ac-et vt-t">${et}</h2>${L.map(clRandHtml).join('')}` : ''; }).join('')}
+    ${T.length ? `<h2 class="ac-et vt-t">De produs pentru clienți</h2>${T.map(s => `<details class="vt-tabel vt-lant" data-d="cl-s-${esc(s.sectie)}"><summary>${prRand((d.sectii || {})[s.sectie] || s.sectie, '', clSumeText(s.produse))}</summary>${s.produse.map(p => prRand(p.produs, [p.detalii, p.clienti > 1 ? p.clienti + ' clienți' : ''].filter(Boolean).join(' · '), `${vtNr(p.n)} ${p.unitate}`)).join('')}</details>`).join('')}` : ''}`;
+}
+// Salvarea de pe pagină: întoarce true numai dacă baza a primit-o. „Anulează” stă 7 secunde, ca în „Acum”.
+async function clSalveaza(zi, nume, args, undo) {
+  let d; try { d = await clCheama(nume, args); } catch (x) { console.error('Comanda clientului:', x); toast(acEroare(x), true); return false; }
+  clFaraMesaj(); clearTimeout(clSalveaza.h); const u = document.getElementById('clUndo'), el = document.getElementById('clCorp'); if (!el || el.dataset.zi !== zi) return true;
+  if (u) { u.innerHTML = undo ? `<div class="ac-undo" role="status"><span>Salvat</span><button type="button" data-cl="inapoi" data-c="${esc(args.p_client)}">Anulează</button></div>` : ''; if (undo) clSalveaza.h = setTimeout(() => { u.innerHTML = ''; }, 7000); }
+  await clIncarca(zi, d); return true;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-cl]'), el = document.getElementById('clCorp'); if (!b || !el) return; const zi = el.dataset.zi;
+  if (b.dataset.cl === 'reia') return clIncarca(zi);
+  if (b.dataset.cl === 'inapoi') { b.disabled = true; return clSalveaza(zi, 'client_inapoi', { p_client: +b.dataset.c, p_zi: zi }, false); }
+  const c = CL.clienti.find(x => String(x.id) === b.dataset.c), r = clRand(CL, c, zi, clTimp()), h = clHotarari(CL, clTimp()).find(x => x.client.id === c.id && x.zi === zi && x.variante.length);
+  // Comanda întreagă scrisă aici răspunde la tot ce a scris clientul pentru ziua aceea: p_mesaj gol.
+  clFoaie(c, zi, r.comanda ? r.comanda.linii : (h && h.variante[0].linii) || r.propus || clObisnuit(c, zi) || [], linii => clSalveaza(zi, 'client_comanda', { p_client: c.id, p_zi: zi, p_linii: linii, p_mesaj: null }, true), true);
+});
+document.addEventListener('change', e => { if (e.target.matches('#acCorp [name=varianta]')) clFaraMesaj(); });
+// Un mesaj sau un răspuns al producției venit între timp apare singur, dar nu peste o foaie deschisă.
+const clReia = () => { const el = document.getElementById('clCorp'); if (el && document.visibilityState === 'visible' && !document.querySelector('.ac-voal')) clIncarca(el.dataset.zi); };
+setInterval(clReia, 60000); document.addEventListener('visibilitychange', clReia);
 
 </script>
 </body>
