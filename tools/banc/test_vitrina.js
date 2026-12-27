@@ -102,10 +102,10 @@ T['produs fără cod: pleacă fix, agentul nu îl atinge'] = () => {
 T['limite nestabilite: agentul păstrează fixa și scrie de ce'] = () => {
   pornit(); cron('2027-01-06 10:00'); assert.deepEqual(q(`select distinct pastrat from public.cmag_linii where zi = '2027-01-07'`).split('\n').sort(), ['Nu e stabilit câte săptămâni se compară', 'Nu e în catalog']); assert.equal(card('f2'), undefined); assert.ok(!/f2/.test(cui())); assert.equal(ca('f3', 'comanda_agent').lipsuri.length, 6);
   pornit(); date(); ca('f3', 'comanda_agent_limite', { p_limite: { la_inchidere: [{ id: 901, bucati: null }], vitrina: [{ id: 'porumbescu', bucati: null }] }, p_motiv: 'probă' }); cron('2027-01-06 10:00');
-  assert.equal(q(`select string_agg(propus || ' ' || pastrat, '|' order by id) from public.cmag_linii where zi = '2027-01-07' and space_id = 'porumbescu'`), '20 Minimul de vitrină nu e stabilit|7 |10 |1.2 Nu e în catalog');
+  assert.equal(q(`select string_agg(propus || ' ' || pastrat, '|' order by position) from public.cmag_linii where zi = '2027-01-07' and space_id = 'porumbescu'`), '20 Minimul de vitrină nu e stabilit|7 |10 |1.2 Nu e în catalog');
 };
 T['limita: 20% sau 2 bucăți, oricare e mai mare; minimul; vitrina sub jumătate'] = () => {
-  const p = (o, l) => { pornit(); date(o); if (l) ca('f3', 'comanda_agent_limite', { p_limite: l, p_motiv: 'probă' }); q(`select public.cmag_calculeaza('2027-01-07')`); return q(`select string_agg(propus::text, ',' order by id) from public.cmag_linii where zi = '2027-01-07' and space_id = 'porumbescu' and produs_id is not null`); };
+  const p = (o, l) => { pornit(); date(o); if (l) ca('f3', 'comanda_agent_limite', { p_limite: l, p_motiv: 'probă' }); q(`select public.cmag_calculeaza('2027-01-07')`); return q(`select string_agg(propus::text, ',' order by position) from public.cmag_linii where zi = '2027-01-07' and space_id = 'porumbescu' and produs_id is not null`); };
   assert.equal(p({ cro: { vandut: 1, ramas: 19 }, melc: { vandut: 0, ramas: 5 }, paine: { vandut: 0, ramas: 10 }, plina: 10 }), '16,3,8'); assert.equal(p({ cro: { vandut: 20, ramas: 0, ultima_vanzare: '15:50' }, melc: { vandut: 4, ramas: 1 }, paine: { vandut: 10, ramas: 0, ultima_vanzare: '09:00' } }), '22,6,12');
   assert.equal(p({ cro: { vandut: 1, ramas: 19 }, melc: { vandut: 1, ramas: 4 } }, { la_inchidere: [{ id: 902, bucati: 4 }] }), '16,5,10', 'nu coboară sub minim'); assert.equal(p({ cro: { vandut: 1, ramas: 19 }, plina: 60 }), '20,7,10', 'vitrina ar coborî sub jumătate');
 };
@@ -150,6 +150,60 @@ T['oprirea de către administrator, înainte și după plecare; pornirea la loc'
 T['agentul oprit: numai comanda fixă, chiar dacă s-a aprobat; tot oprit: nimic'] = () => {
   pornit(); date(); cron('2027-01-06 10:00'); done('f2', card('f2')); ca('f3', 'comanda_agent_porneste', { p_pornit: false, p_motiv: 'probă' }); cron('2027-01-06 19:00'); assert.equal(linii('2027-01-07', 'porumbescu'), FIXA);
   pornit(); date(); cron('2027-01-06 10:00'); ca('f3', 'comanda_agent_mod', { p_mod: 'oprit', p_motiv: 'probă' }); curata(); cron('2027-01-06 19:00'); assert.equal(nr('public.cmd_comenzi'), 0); assert.equal(nr('public.notifications'), 0);
+};
+// O comandă pusă de magazin, cu funcția portalului. Aceasta citește ceasul bazei, deci ziua livrării e în viitor față de el.
+const deMana = (linii, k = 'e1', s = 'porumbescu') => ca(k, 'cmd_salveaza', { p: { fel: 'magazin', space_id: s, zi: '2027-01-07', linii } });
+const total = (id, s = 'porumbescu') => q(`select coalesce(trim_scale(sum(l.cantitate)), 0) from public.cmd_linii l join public.cmd_comenzi c on c.id = l.comanda_id where c.zi = '2027-01-07' and c.space_id = '${s}' and c.stare = 'trimisa' and l.stare <> 'refuzata' and l.produs_id = ${id}`);
+const schimba = (s, p, n) => ca('f3', 'comanda_agent_schimba', { p_space: s, p_produs: lin(s, p), p_cantitate: n, p_motiv: 'grup anunțat' }), ultimul = () => q(`select ce from public.cmag_istoric order by id desc limit 1`);
+const vede = (s, p) => ca('f3', 'comanda_agent').magazine.find(m => m.space_id === s).linii.find(l => l.produs.startsWith(p)).trimis;
+T['G043: produs redenumit în catalog, comandat de mână: nu pleacă de două ori'] = () => {
+  const cu = f => { q(`update public.cmd_produse set nume = 'Croissant nou de probă' where id = 901`); try { f(); } finally { q(`update public.cmd_produse set nume = 'Croissant de probă' where id = 901`); } };
+  cu(() => { pornit(); deMana([{ produs_id: 901, cantitate: 8 }]); curata(); cron('2027-01-06 19:00'); assert.equal(total(901), '8'); assert.match(q(`select body from public.notifications where user_id = '${U('e1')}'`), /Comandat de tine, nu și din comanda fixă: Croissant de probă 8/);
+    for (const t of ['2027-01-07 08:00', '2027-01-07 08:05']) cron(t); assert.deepEqual(ca('e1', 'vitrina_zi', { p_space: 'porumbescu' }).linii.map(l => l.produs + ' ' + l.comandat), ['Croissant de probă 8', 'Melc de probă 5', 'Pâine de probă 10', 'Focaccia de probă 1.2'], 'un singur rând pe lista de primit'); });
+  // fără id, se potrivește numele: produs scris de mână, comanda fixă fără produs din catalog
+  pornit(); deMana([{ produs_nume: 'Focaccia de probă', sectie: 'brutarie', unitate: 'kg', cantitate: 2 }, { produs_nume: 'Melc de probă', sectie: 'patiserie', cantitate: 9 }]); cron('2027-01-06 19:00'); assert.equal(linii('2027-01-07', 'porumbescu'), 'Focaccia de probă 2 brutarie, Melc de probă 9 patiserie, Croissant de probă 20 patiserie, Pâine de probă 10 brutarie');
+};
+T['G043: magazin oprit, comandă de mână, pornit la loc după plecare: tot o singură dată'] = () => {
+  const o = x => ca('f3', 'comanda_agent_opreste', { p_space: 'porumbescu', p_opreste: x, p_motiv: 'inventar' }); pornit(); deMana([{ produs_id: 901, cantitate: 8 }]); ceas('2027-01-06 12:00'); o(true); assert.match(ultimul(), /oprită.*de mână rămâne/); cron('2027-01-06 19:00'); assert.equal(total(901), '8'); assert.equal(total(902), '0'); o(false); assert.equal(total(901), '8'); assert.equal(total(902), '5');
+  o(true); o(false); assert.equal(total(901), '8'); assert.equal(total(902), '5'); assert.equal(q(`select trimis from public.cmag_linii where id = ${lin('porumbescu', 'Croissant')}`), '0');
+  // totul de mână: pornirea la loc nu lasă o comandă goală
+  pornit(); deMana([...[901, 902, 903].map(id => ({ produs_id: id, cantitate: 3 })), { produs_nume: 'Focaccia de probă', sectie: 'brutarie', unitate: 'kg', cantitate: 1 }]); ceas('2027-01-06 12:00'); o(true); cron('2027-01-06 19:00'); o(false); assert.equal(nr("public.cmd_comenzi where space_id = 'porumbescu'"), 1);
+};
+T['G044: după plecare, cât scrie administratorul este totalul care ajunge în producție'] = () => {
+  pornit(); deMana([{ produs_id: 901, cantitate: 8 }]); cron('2027-01-06 19:00'); curata(); assert.equal(vede('porumbescu', 'Croissant'), 8, 'pagina arată ce ajunge, nu 0'); schimba('porumbescu', 'Croissant', 10); assert.equal(total(901), '10'); assert.equal(ultimul(), 'Porumbescu, Croissant de probă: 8 → 10'); assert.equal(vede('porumbescu', 'Croissant'), 10);
+  assert.match(MESAJE(), /a1 \| Comandă schimbată .*Croissant de probă: 8 → 10/); assert.match(q('select string_agg(text, chr(10)) from public.activitate'), /8 → 10/); schimba('porumbescu', 'Croissant', 12); assert.equal(total(901), '12'); schimba('porumbescu', 'Croissant', 8); assert.equal(total(901), '8'); assert.equal(q(`select count(*) from public.cmd_linii where produs_id = 901 and comanda_id in (select id from public.cmd_comenzi where space_id = 'porumbescu')`), '1');
+  // magazinul mai cere de mână, după plecare, și un produs plecat deja din comanda fixă
+  deMana([{ produs_id: 902, cantitate: 3 }]); assert.equal(total(902), '8'); schimba('porumbescu', 'Melc', 6); assert.equal(total(902), '6');
+  // sub ce a comandat magazinul: refuz clar, fără urme
+  const urme = () => q(`select (select count(*) from public.cmag_istoric) || '|' || (select count(*) from public.activitate) || '|' || (select count(*) from public.notifications) || '|' || (select schimbat from public.cmag_linii where id = ${lin('porumbescu', 'Croissant')})`), a = urme(); pica(() => schimba('porumbescu', 'Croissant', 5), /Magazinul a comandat de mână 8 buc\..*din Comenzi/); assert.equal(urme(), a); assert.equal(total(901), '8');
+  // administratorul chiar poate schimba comanda magazinului din Comenzi
+  const [cid, lid] = q(`select c.id || ',' || l.id from public.cmd_linii l join public.cmd_comenzi c on c.id = l.comanda_id where c.created_by = '${U('e1')}' and produs_id = 901`).split(','); ca('f3', 'cmd_salveaza', { p: { id: +cid, fel: 'magazin', space_id: 'porumbescu', zi: '2027-01-07', linii: [{ id: +lid, produs_id: 901, cantitate: 5 }] } }); assert.equal(total(901), '5');
+  // aceeași cantitate: nu s-a întâmplat nimic, nu se scrie nimic
+  const b = urme(); schimba('porumbescu', 'Croissant', 5); assert.equal(urme(), b);
+};
+T['G044: magazin numai cu comandă de mână: schimbarea ajunge în producție'] = () => {
+  pornit(); deMana([...[901, 902, 903].map(id => ({ produs_id: id, cantitate: 8 })), { produs_nume: 'Focaccia de probă', sectie: 'brutarie', unitate: 'kg', cantitate: 2 }]); curata(); cron('2027-01-06 19:00'); assert.equal(nr("public.cmd_comenzi where space_id = 'porumbescu'"), 1); assert.doesNotMatch(MESAJE(), /nu a plecat/); curata();
+  schimba('porumbescu', 'Melc', 12); assert.equal(total(902), '12'); assert.equal(ultimul(), 'Porumbescu, Melc de probă: 8 → 12'); assert.match(cui(), /a1.*e1/); schimba('porumbescu', 'Melc', 15); assert.equal(total(902), '15'); assert.equal(nr("public.cmd_comenzi where space_id = 'porumbescu'"), 2); pica(() => schimba('porumbescu', 'Melc', 3), /comandat de mână 8 buc/); assert.equal(total(902), '15');
+};
+T['G044: înainte de plecare, cu produs comandat de mână: totalul e cel scris'] = () => {
+  pornit(); deMana([{ produs_id: 901, cantitate: 8 }]); cron('2027-01-06 10:00'); pica(() => schimba('porumbescu', 'Croissant', 5), /comandat de mână 8 buc/); schimba('porumbescu', 'Croissant', 10); assert.equal(ultimul(), 'Porumbescu, Croissant de probă: 8 → 10'); curata(); cron('2027-01-06 19:00'); assert.equal(total(901), '10'); const m = q(`select body from public.notifications where user_id = '${U('e1')}'`); assert.match(m, /Schimbat: Croissant de probă 20 → 10/); assert.doesNotMatch(m, /nu și din comanda fixă/);
+};
+T['schimbarea după un refuz al producției cere din nou; comanda anulată nu se schimbă și nu anunță'] = () => {
+  pornit(); cron('2027-01-06 19:00'); const l = q(`select l.id from public.cmd_linii l join public.cmd_comenzi c on c.id = l.comanda_id where space_id = 'fructus' and produs_id = 902`); ca('a1', 'cmd_raspunde', { p_linii: `{${l}}`, p_stare: 'refuzata', p_raspuns: 'fără unt' }); assert.equal(total(902, 'fructus'), '0'); schimba('fructus', 'Melc', 5); assert.equal(total(902, 'fructus'), '5'); assert.equal(ultimul(), 'Fructus, Melc de probă: 0 → 5');
+  ca('f2', 'cmd_anuleaza', { p_id: +q("select comanda_id from public.cmag_comenzi where zi = '2027-01-07' and space_id = 'fructus'"), p_motiv: 'nu mai trebuie' }); curata(); const i = nr('public.cmag_istoric'); pica(() => schimba('fructus', 'Pâine', 12), /anulată.*din Comenzi/); assert.equal(nr('public.notifications') + nr('public.activitate'), 0); assert.equal(nr('public.cmag_istoric'), i);
+};
+T['Oprește tot: află magazinele cu comandă plecată; comanda lor rămâne'] = () => {
+  pornit(); cron('2027-01-06 19:00'); ca('f2', 'cmd_anuleaza', { p_id: +q("select comanda_id from public.cmag_comenzi where zi = '2027-01-07' and space_id = 'fructus'"), p_motiv: 'nu mai trebuie' }); curata(); ca('f3', 'comanda_agent_mod', { p_mod: 'oprit', p_motiv: 'probă' });
+  assert.equal(q(`select string_agg(right(user_id::text, 2), ',' order by user_id) from public.notifications where body like '%rămâne%de mână%'`), 'e1,e5', MESAJE()); assert.equal(linii('2027-01-07', 'porumbescu'), FIXA); curata(); ca('f3', 'comanda_agent_mod', { p_mod: 'umbra', p_motiv: 'probă' }); assert.equal(nr('public.notifications'), 0);
+};
+T['zi închisă după plecare: află o dată cine conduce agentul'] = () => {
+  pornit(); cron('2027-01-06 19:00'); curata(); cron('2027-01-06 19:05'); assert.equal(nr('public.notifications'), 0); q(`select horeca.zi_program('2027-01-07', 'inchis', 'DUMBRAVITA', 'probă')`); cron('2027-01-06 19:10'); cron('2027-01-06 19:15'); assert.equal(MESAJE().split('\n').length, 1, MESAJE()); assert.match(MESAJE(), /^f3 \| Zi închisă, comandă plecată · Dumbrăvița \| .*Comenzi/);
+  // toate închise: ziua dispare de pe pagina administratorului, dar mesajul vine
+  curata(); q(`delete from public.notificari_trimise; select horeca.zi_program('2027-01-07', 'inchis', l, 'probă') from unnest(array['PORUMBESCU', 'FRUCTUS']) l`); cron('2027-01-06 19:20'); assert.equal(nr('public.notifications'), 3); assert.equal(cui(), 'f3');
+};
+T['jurnalul nu adună bucăți cu kilograme'] = () => {
+  pornit(); cron('2027-01-06 19:00'); ceas('2027-01-07 08:00'); const v = ca('e1', 'vitrina_zi', { p_space: 'porumbescu' }).linii, f = (ce, n) => { ca('e1', 'vitrina_salveaza', { p_space: 'porumbescu', p_ce: ce, p_linii: v.map((l, i) => ({ id: l.id, cantitate: n[i] })) }); return ultimul(); };
+  assert.equal(f('primit', [18, 5, 10, 1]), 'Porumbescu: primit 33 din 35 buc, 1 din 1,2 kg'); assert.equal(f('ramas', [2, 0, 1, 0.5]), 'Porumbescu: rămas 3 din 33 buc, 0,5 din 1 kg'); assert.match(q('select string_agg(text, chr(10)) from public.activitate'), /primit 33 din 35 buc, 1 din 1,2 kg/);
 };
 T['producția refuză: află magazinul, un singur mesaj'] = () => {
   pornit(); cron('2027-01-06 19:00'); curata(); const ids = q(`select string_agg(l.id::text, ',') from public.cmd_linii l join public.cmd_comenzi c on c.id = l.comanda_id where space_id = 'porumbescu' and sectie = 'patiserie'`).split(',').map(Number); psql(`begin; set local role authenticated; select set_config('request.jwt.claim.sub', '${U('a1')}', true) \\g /dev/null\nselect public.cmd_raspunde('{${ids}}', 'refuzata', 'fără unt'); commit;`);
