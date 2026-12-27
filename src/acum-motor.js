@@ -116,9 +116,9 @@ function acFise(c, T, pune) {
   }
 }
 // Vitrina: dimineața ce a venit, seara ce a rămas. Le face responsabilul; când nu e în tură, cine deschide, respectiv cine închide.
-function acVitrina(c, T, pune) {
+function acVitrina(c, T, pune) {   // v.inchide: ora zilei acesteia, când diferă de programul obișnuit (31 decembrie)
   const v = c.vitrina; if (!v || !(v.linii || []).length) return;
-  const tura = T.tura, inchide = c.ore && c.ore.closes ? c.moment(c.azi, c.ore.closes) : tura ? tura.sfarsit : null, resp = v.responsabili || [], eu = resp.includes(c.eu.id);
+  const tura = T.tura, ora = v.inchide || c.ore && c.ore.closes, inchide = ora ? c.moment(c.azi, ora) : tura ? tura.sfarsit : null, resp = v.responsabili || [], eu = resp.includes(c.eu.id);
   const pana = t => { const a = String(t.starts).slice(0, 5), b = String(t.ends).slice(0, 5); return c.moment(b <= a ? acZi(c.azi, 1) : c.azi, b); }, deLaInchidere = inchide === null ? null : inchide - AC_INCHIDERE;
   const altii = (c.colegi || []).filter(t => t.user_id !== c.eu.id && resp.includes(t.user_id)), pas = (ce, titlu, x) => pune({ id: 'vt:' + ce, fel: 'vitrina', ce, titlu, etapa: 'Vitrina', linii: v.linii, gata: !!v[ce + '_gata'], ...x });
   if (eu || (!altii.length && tura && tura.opens)) pas('primit', 'Ce ai primit', { rang: 2 });

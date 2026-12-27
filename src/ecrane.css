@@ -82,6 +82,7 @@
   .vt-rand b { min-width: 0; font-weight: 400; overflow-wrap: anywhere; } .vt-rand small { display: block; font-size: .84rem; line-height: 1.35; color: var(--muted); } .vt-rand i { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; } .vt-rand .vt-f { font-weight: 600; } .vt-rand .vt-f small { font-weight: 400; }
   button.vt-rand { cursor: pointer; } button.vt-rand:hover { background: var(--bg-soft); } button.vt-rand:disabled { opacity: .55; cursor: default; } .vt-alt { background: #fdf8ee; } .vt-alt b { font-weight: 500; } .vt-alt b small { font-weight: 400; }
   .vt-cap { min-height: 40px; background: var(--ink); color: #fff; } .vt-cap b { font: 500 1rem 'Montserrat', sans-serif; } .vt-cap i { font-size: .8rem; color: var(--sand); } .vt-total b, .vt-sum b { font-weight: 500; }
+  @media (max-width: 350px) { .vt-rand { grid-template-columns: minmax(0, 1fr) 42px 54px 44px; padding: 8px 10px; } .vt-cap b { font-size: .94rem; } }   /* numele magazinelor încap întregi */
   .vt-oprit { margin: 0; padding: 12px; background: #f6e4e4; color: #8a1f1f; } .vt-tabel summary { cursor: pointer; list-style: none; } .vt-tabel summary::-webkit-details-marker { display: none; } details[open] > summary .vt-mai { display: none; }
   .vt-limite .ac-rand { text-align: left; } .vt-limite .ac-rand > span { flex: none; }
 

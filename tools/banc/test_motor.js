@@ -92,6 +92,8 @@ const VITR = { responsabili: [EU], linii: [{ id: 1, produs: 'Produs', unitate: '
 proba('vitrina: responsabilul scrie întâi ce a primit, apoi seara ce a rămas', () => { const z = { ture: [tura('08:00', '19:30')], pontaj: intrat('07:55'), fise: [], vitrina: VITR };
   assert.equal(pasulCurent(ctx('08:10', z)).curent.id, 'vt:primit'); const g = { ...z, vitrina: { ...VITR, primit_gata: true } }; assert.equal(pasulCurent(ctx('18:29', g)).curent, null); assert.equal(pasulCurent(ctx('18:30', g)).curent.id, 'vt:ramas');
   assert.equal(pasulCurent(ctx('19:31', g)).curent.intarziat, true); assert.equal(pasulCurent(ctx('19:31', { ...g, vitrina: { ...g.vitrina, ramas_gata: true } })).curent.id, 'iesire'); });
+proba('vitrina: în ziua cu închidere mai devreme, rămasul se leagă de ora acelei zile', () => { const z = { ture: [tura('08:00', '19:30')], pontaj: intrat('07:55'), fise: [], vitrina: { ...VITR, primit_gata: true, inchide: '16:00' } };
+  assert.equal(pasulCurent(ctx('14:59', z)).curent, null); assert.equal(pasulCurent(ctx('15:00', z)).curent.id, 'vt:ramas'); });
 proba('vitrina: responsabilul pleacă devreme, ce a rămas scrie cine închide', () => { const resp = { user_id: ALT, starts: '08:00:00', ends: '17:00:00' }, eu = { ture: [tura('08:00', '17:00')], pontaj: intrat('07:55'), vitrina: VITR }; assert.ok(!areP(ctx('16:50', eu), 'vt:ramas'));
   const inchid = { ture: [tura('11:00', '19:30', { closes: true })], pontaj: intrat('10:55'), colegi: [resp], vitrina: { ...VITR, responsabili: [ALT] } }; assert.ok(areP(ctx('18:40', inchid), 'vt:ramas')); assert.ok(!areP(ctx('18:40', inchid), 'vt:primit'));
   assert.ok(!areP(ctx('18:40', { ...inchid, colegi: [{ ...resp, ends: '19:30:00' }] }), 'vt:ramas')); });

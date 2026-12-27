@@ -3,7 +3,7 @@
 //
 // intrare: { sectii: ['patiserie'], setari: { sarje, sarje_zile, liste, sosire, pierdere },     sarje_zile: [{ face: zi, zile: [zile] }], ce se face la o dată anume, în locul ritmului obișnuit
 //   magazine: [{ space_id, nume, inchis: [zile] }], fixe: [{ space_id, zi (sau fără, pentru orice zi), linii }],
-//   comenzi: [{ fel, zi, stare, space_id, client_nume, oprita, linii: [{ produs_id, produs, sectie, cantitate, unitate, detalii, stare }] }],
+//   comenzi: [{ fel, zi, stare, space_id, client_nume, oprita, din_fixe, linii: [{ produs_id, produs, sectie, cantitate, unitate, detalii, stare, rest }] }],
 //   produse: [{ id, nume, sectie, baza, simplu, compozitie: [{ semi, cantitate, unitate, fara, variante: [{ fara: semi, cantitate, unitate }] }] }],     simplu: nu se umple; fara: ce se scoate la „fără …”; variante: cât se pune din crema aceasta când lipsește cealaltă
 //   semifabricate: [{ id, nume, local, direct, metoda, stoc, reteta: { randament, ingrediente: [{ id, nume, cantitate, unitate }] } }],     local: se face în fiecare magazin, nu se livrează; direct: se pune pe produs așa cum e (fructe, brânză), deci numai se cumpără
 //   ingrediente: [{ id, nume, sursa, stoc, pas }],     sursa: 'furnizor' (livrează), 'magazin' (se cumpără) sau 'casa' (apa); stoc: { cantitate, unitate, zi }
@@ -140,7 +140,9 @@ function prPlan(x) {
     if (!L.length) continue;
     if (!nume) lipsa('client', 'O comandă nu are numele clientului');
     const d = { zi: c.zi, dest: mag ? 'm:' + c.space_id : (c.fel === 'intern' ? 'i:' : 'c:') + prNorm(nume), unde: nume || 'Client fără nume', grup: mag || c.fel === 'intern' ? 'magazine' : 'clienti', fixa: false };
-    for (const l of L) if (l.stare !== 'refuzata') linie(l, d);
+    // „din_fixe”: restul comenzii fixe al unui magazin care a comandat și de mână. Cantitatea e cea din „fixe”, afară de linia care e deja numai diferența.
+    const F = c.din_fixe ? ((x.fixe || []).find(f => f.space_id === c.space_id && f.zi === c.zi) || {}).linii || [] : [];
+    for (const l of L) if (l.stare !== 'refuzata') linie({ ...l, cantitate: l.rest ? l.cantitate : (F.find(f => String(f.produs_id) === String(l.produs_id) && f.produs === l.produs) || l).cantitate }, d);
   }
   for (const zi of zile) for (const m of x.magazine || []) {
     if (trimis.has(zi + '|' + m.space_id) || (m.inchis || []).includes(zi)) continue;

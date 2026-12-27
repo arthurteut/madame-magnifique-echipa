@@ -108,10 +108,11 @@ function prGata(p) {
 
 // ----- Patronul: totul în cardul comenzii de mâine, cu același Done -----
 // Pregătește cardul. După aprobare rămâne doar dacă s-a schimbat ceva; întoarce false când nu mai are ce arăta.
+// Cât timp magazinele au schimbări neaprobate, cardul rămâne întreg, chiar dacă producția a primit deja un Done.
 function prDecizie(x) {
   if (x.sursa !== 'comanda' || !x.productie) return true;
   const { intrare, azi, zi, vazut } = x.productie; x.plan = prPlanMaine(intrare, zi); x.liste = prListe(intrare, azi); x.schimbari = null;
-  if (vazut) { x.schimbari = prSchimbari(x.plan, 'aproba', vazut); x.titlu = 'S-a schimbat după Done'; return x.schimbari.length > 0; }
+  if (vazut && !x.magazine.length) { x.schimbari = prSchimbari(x.plan, 'aproba', vazut); x.titlu = 'S-a schimbat după Done'; return x.schimbari.length > 0; }
   if (!x.magazine.length) x.titlu = 'Patiseria de mâine';
   return true;
 }
@@ -150,6 +151,7 @@ function prControl(d) {
 // Ce pleacă la producție pentru un produs: hotărârea omului, apoi propunerea aprobată, apoi comanda fixă.
 function vtFinal(d, m, l) {
   if (m.oprita) return 0;
+  if (l.trimis !== null && l.trimis !== undefined) return l.trimis;   // a plecat deja
   if (l.schimbat) return l.schimbat.cantitate;
   return d.pornit && d.aprobare ? l.propus : l.fix;
 }
@@ -165,12 +167,21 @@ async function vtIncarca() {
   for (const k of deschise) { const x = el.querySelector(`details[data-d="${k}"]`); if (x) x.open = true; }
 }
 function vtHtml(d) {
-  const stare = !d.pornit ? ['Agentul e oprit', 'Mâine pleacă comanda fixă, cu schimbările făcute de tine.'] : d.aprobare ? ['Aprobat pentru mâine', `${d.aprobare.de}, la ${oraLocala(d.aprobare.la)}.`]
+  const maine = d.zi === plusZile(ziLocala(), 1), ziua = maine ? 'mâine' : ziUman(d.zi);
+  // „oprit” și „umbra”: echipa nu vede nimic. Fără mod (previzualizarea), pagina e cea pornită.
+  const proba = d.mod === 'umbra', oprit = d.mod === 'oprit', L = proba && d.blocaje || [];
+  const stare = oprit ? ['Totul e oprit', 'Nu pleacă nicio comandă, iar echipa nu vede nimic.'] : proba ? ['Probă, numai pentru tine', `Calculează și salvează, fără să trimită ceva. ${L.length ? 'Înainte de pornire: ' + L.join(' ') : 'Echipa nu vede nimic.'}`]
+    : d.trimis_la ? ['A plecat la producție', `${vtCand(d.trimis_la)}. Ce schimbi acum ajunge imediat la secție.`]
+    : !d.pornit ? ['Agentul e oprit', `${maine ? 'Mâine' : 'Pentru ' + ziua} pleacă comanda fixă, cu schimbările făcute de tine.`] : d.aprobare ? [`Aprobat pentru ${ziua}`, `${d.aprobare.de}, la ${oraLocala(d.aprobare.la)}.`]
+    : d.mod && !d.magazine.some(m => !m.oprita && m.linii.some(l => l.propus !== l.fix && !l.schimbat)) ? ['Nimic de aprobat', `${maine ? 'Mâine' : 'Pentru ' + ziua} pleacă comanda fixă, la ora ${d.ora_limita}.`]
     : ['Așteaptă aprobarea', `Fără Done până la ${d.ora_limita}, pleacă comanda fixă.`];
-  return `<article class="ac-card vt-stare"><span class="ac-et">${d.pornit ? 'Agentul e pornit' : 'Agentul'}</span><h2 class="ac-titlu">${esc(stare[0])}</h2><p class="ac-text">${esc(stare[1])}</p>
-      <button class="ac-btn ${d.pornit ? 'ac-nu' : ''}" type="button" data-vt="comuta">${d.pornit ? 'Oprește agentul' : 'Pornește agentul'}</button></article>
+  const mod = (catre, text, c = 'ac-btn') => `<button class="${c}" type="button" data-vt="mod" data-m="${catre}">${text}</button>`;
+  const butoane = oprit ? mod('umbra', 'Pornește proba') : proba ? mod('pornit', 'Pornește pentru echipă') + mod('oprit', 'Oprește proba', 'ac-btn2')
+    : `<button class="ac-btn ${d.pornit ? 'ac-nu' : ''}" type="button" data-vt="comuta">${d.pornit ? 'Oprește agentul' : 'Pornește agentul'}</button>${d.mod ? mod('oprit', 'Oprește tot', 'ac-btn2') : ''}`;
+  return `<article class="ac-card vt-stare"><span class="ac-et">${d.pornit && !proba ? 'Agentul e pornit' : 'Agentul'}</span><h2 class="ac-titlu">${esc(stare[0])}</h2><p class="ac-text">${esc(stare[1])}</p>
+      ${butoane}</article>
     <h2 class="ac-et vt-t">Comanda pentru ${esc(ziUman(d.zi))}</h2>${d.magazine.map(m => vtMagazin(d, m)).join('')}${VT_PR ? prControl(VT_PR) : ''}
-    <h2 class="ac-et vt-t">Limitele agentului</h2><div class="ac-lista vt-limite">${vtLimite(d)}</div>
+    <h2 class="ac-et vt-t">Limitele agentului</h2><div class="ac-lista vt-limite">${vtLimite(d)}</div>${(d.lipsuri || []).length ? `<p class="ac-text">Până le stabilești, rămâne comanda fixă. ${d.lipsuri.map(esc).join(' ')}</p>` : ''}
     <h2 class="ac-et vt-t">Ultimele 7 zile</h2>${d.mers.map(vtMers).join('')}
     <h2 class="ac-et vt-t">Istoric</h2><div class="ac-lista">${d.istoric.length ? d.istoric.map(h => `<div class="ac-rand vt-ist"><b>${esc(h.ce)}<small>${esc(h.cine)}${h.motiv ? ' · ' + esc(h.motiv) : ''}</small></b><span>${esc(vtCand(h.la))}</span></div>`).join('') : '<p class="ac-text vt-gol">Nicio schimbare încă.</p>'}</div>`;
 }
@@ -192,7 +203,7 @@ async function vtFa(nume, args, gata) {
   await vtIncarca();
 }
 function vtFoaieProdus(m, l) {
-  const f = acFoaie(l.produs, `<form class="frm"><p class="ac-text">${esc(m.nume)} · fix ${vtNr(l.fix)}, propus ${vtNr(l.propus)}</p><label>Cât pleacă<input class="field" name="cantitate" inputmode="decimal" autocomplete="off" value="${esc(vtNr(vtFinal(VT, m, l)))}"></label>
+  const f = acFoaie(l.produs, `<form class="frm"><p class="ac-text">${esc(m.nume)} · fix ${vtNr(l.fix)}, propus ${vtNr(l.propus)}${l.pastrat ? '. ' + esc(l.pastrat) + '.' : ''}</p><label>Cât pleacă<input class="field" name="cantitate" inputmode="decimal" autocomplete="off" value="${esc(vtNr(vtFinal(VT, m, l)))}"></label>
     <label>De ce<input class="field" name="motiv" maxlength="200" autocomplete="off"></label><p class="err" role="alert"></p><button class="ac-btn" type="submit">Salvează</button></form>`);
   f.el.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const el = e.target.elements, x = el.cantitate.value.trim().replace(',', '.'), n = el.motiv.value.trim(), er = f.el.querySelector('.err');
     if (!/^\d{1,4}(\.\d{1,2})?$/.test(x)) { er.textContent = 'Scrie un număr.'; return; } if (n.length < 3) { er.textContent = 'Scrie motivul, ca să rămână în istoric.'; return; }
@@ -201,25 +212,29 @@ function vtFoaieProdus(m, l) {
 const vtDurata = n => `${n >= 60 ? Math.floor(n / 60) + 'h' : ''}${n % 60 ? (n >= 60 ? String(n % 60).padStart(2, '0') : n % 60 + ' min') : ''}`;
 // Ora până la care vitrina stă plină, din programul fiecărui magazin. Aceeași peste tot: o singură oră.
 function vtPlinaPana(d) {
-  const L = d.magazine.map(m => { const c = oraLocatie(m.space_id, d.zi, 'closes'); if (!c) return [m.nume, 'fără program']; const n = +c.slice(0, 2) * 60 + +c.slice(3, 5) - d.limite.plina_minute; return [m.nume, `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`]; });
-  return new Set(L.map(x => x[1])).size === 1 ? 'Mâine, ora ' + L[0][1] : L.map(x => x.join(' ')).join(' · ');
+  const L = d.magazine.map(m => { const c = m.inchide || oraLocatie(m.space_id, d.zi, 'closes'); if (!c) return [m.nume, 'fără program']; const n = +c.slice(0, 2) * 60 + +c.slice(3, 5) - d.limite.plina_minute; return [m.nume, `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`]; });
+  return new Set(L.map(x => x[1])).size === 1 ? (d.zi === plusZile(ziLocala(), 1) ? 'Mâine, ora ' : ziUman(d.zi) + ', ora ') + L[0][1] : L.map(x => x.join(' ')).join(' · ');
 }
 function vtLimite(d) {
   const L = d.limite, raman = L.la_inchidere.filter(x => x.bucati > 0), rand = (ce, et, val, sub) => `<button type="button" class="ac-rand" data-vt="limite" data-l="${ce}"><b>${et}<small>${sub}</small></b><span>${val}</span></button>`;
   return rand('maxim', 'Cel mult pe produs, pe zi', `${vtNr(L.procent)}% sau ${vtNr(L.bucati)} buc`, 'se ia valoarea mai mare')
     + rand('plina', 'Vitrina plină până la', esc(vtDurata(L.plina_minute)), `înainte de închidere · ${esc(vtPlinaPana(d))}`)
-    + rand('inchidere', 'La închidere rămân', raman.length ? `${vtNr(vtSuma(raman, x => x.bucati))} buc` : 'nimic', `doar cele mai vândute${raman.length ? ': ' + raman.map(x => `${esc(x.produs)} ${vtNr(x.bucati)}`).join(', ') : ''}`);
+    + rand('inchidere', 'La închidere rămân', raman.length ? `${vtNr(vtSuma(raman, x => x.bucati))} buc` : L.la_inchidere.some(x => x.bucati === null) ? 'de stabilit' : 'nimic', `doar cele mai vândute${raman.length ? ': ' + raman.map(x => `${esc(x.produs)} ${vtNr(x.bucati)}`).join(', ') : ''}`)
+    + (L.saptamani === undefined ? '' : rand('saptamani', 'Câte săptămâni compară', L.saptamani === null ? 'de stabilit' : vtNr(L.saptamani), 'aceeași zi a săptămânii'))
+    + (L.vitrina ? rand('vitrina', 'O vitrină plină are', L.vitrina.every(x => x.bucati === null) ? 'de stabilit' : 'bucăți', L.vitrina.map(x => `${esc(x.nume)} ${x.bucati === null ? '—' : vtNr(x.bucati)}`).join(' · ')) : '');
 }
 function vtFoaieLimite(ce) {
   const L = VT.limite, camp = (et, n, v) => `<label>${et}<input class="field" name="${n}" inputmode="numeric" autocomplete="off" value="${esc(v)}"></label>`;
   const [titlu, text, corp, ia] = {
     maxim: ['Cel mult pe produs, pe zi', 'Agentul nu poate schimba singur mai mult de atât. Se ia valoarea mai mare.', camp('În procente', 'procent', L.procent) + camp('În bucăți', 'bucati', L.bucati), v => ({ procent: v('procent'), bucati: v('bucati') })],
     plina: ['Vitrina plină până la', 'Până la ora asta vitrina nu arată goală. După ea, marfa poate scădea.', camp('Minute înainte de închidere', 'plina_minute', L.plina_minute), v => ({ plina_minute: v('plina_minute') })],
-    inchidere: ['La închidere rămân', 'Doar cele mai vândute, câte bucăți din fiecare. La restul rămâne 0.', `<div class="ac-lista">${L.la_inchidere.map(x => `<label class="ac-rand vt-camp"><b>${esc(x.produs)}</b><input class="field vt-nr" name="p${esc(x.id)}" inputmode="numeric" autocomplete="off" value="${esc(x.bucati)}"></label>`).join('')}</div>`, v => ({ la_inchidere: L.la_inchidere.map(x => ({ id: x.id, bucati: v('p' + x.id) })) })],
+    inchidere: ['La închidere rămân', 'Doar cele mai vândute, câte bucăți din fiecare. La restul rămâne 0.', `<div class="ac-lista">${L.la_inchidere.map(x => `<label class="ac-rand vt-camp"><b>${esc(x.produs)}</b><input class="field vt-nr" name="p${esc(x.id)}" inputmode="numeric" autocomplete="off" value="${esc(x.bucati ?? '')}"></label>`).join('')}</div>`, v => ({ la_inchidere: L.la_inchidere.map(x => ({ id: x.id, bucati: v('p' + x.id, true) })) })],
+    saptamani: ['Câte săptămâni compară', 'Agentul ia media acelorași zile ale săptămânii, din același magazin.', camp('Săptămâni', 'saptamani', L.saptamani ?? ''), v => ({ saptamani: v('saptamani') })],
+    vitrina: ['O vitrină plină are', 'Câte bucăți de patiserie are dimineața. Sub jumătate, vitrina arată goală, deci agentul nu mai scade comanda.', (L.vitrina || []).map((x, i) => camp(esc(x.nume), 'v' + i, x.bucati ?? '')).join(''), v => ({ vitrina: L.vitrina.map((x, i) => ({ id: x.id, bucati: v('v' + i, true) })) })],
   }[ce];
   const f = acFoaie(titlu, `<form class="frm"><p class="ac-text">${text}</p>${corp}<label>De ce<input class="field" name="motiv" maxlength="200" autocomplete="off"></label><p class="err" role="alert"></p><button class="ac-btn" type="submit">Salvează</button></form>`);
   f.el.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const el = e.target.elements, er = f.el.querySelector('.err'), n = el.motiv.value.trim(); let bun = true;
-    const p = ia(k => { const x = el[k].value.trim(); if (!/^\d{1,3}$/.test(x)) bun = false; return +x; });
+    const p = ia((k, gol) => { const x = el[k].value.trim(); if (gol && !x) return null; if (!/^\d{1,3}$/.test(x)) bun = false; return +x; });
     if (!bun || p.procent > 100) { er.textContent = 'Scrie numere întregi' + (ce === 'maxim' ? '; procentul, cel mult 100.' : '.'); return; } if (n.length < 3) { er.textContent = 'Scrie motivul, ca să rămână în istoric.'; return; }
     f.inchide(); vtFa('comanda_agent_limite', { p_limite: p, p_motiv: n }, 'Limita e schimbată.'); });
 }
@@ -229,8 +244,11 @@ document.addEventListener('click', async e => {
   if (ce === 'produs') return vtFoaieProdus(m, m.linii.find(l => String(l.id) === b.dataset.p));
   if (ce === 'limite') return vtFoaieLimite(b.dataset.l);
   const motiv = (titlu, text, buton) => intreaba(titlu, { text, loc: 'Motivul rămâne în istoric.', obligatoriu: true, buton });
+  if (ce === 'mod') { const M = { umbra: ['Pornești proba?', 'Calculează în fiecare zi, numai pentru tine.', 'Pornește', 'Proba e pornită.'], pornit: ['Pornești comanda magazinelor?', 'De la ora-limită, comenzile pleacă singure la producție. Magazinele și cine aprobă văd cardurile și primesc mesaje.', 'Pornește', 'Comanda magazinelor e pornită.'],
+      oprit: ['Oprești tot?', 'Nu mai pleacă nicio comandă, nici cea fixă. Ce a plecat deja rămâne.', 'Oprește', 'Totul e oprit.'] }[b.dataset.m], n = await motiv(M[0], M[1], M[2]);
+    if (n) vtFa('comanda_agent_mod', { p_mod: b.dataset.m, p_motiv: n }, M[3]); return; }
   if (ce === 'comuta') { const pe = !VT.pornit, n = await motiv(pe ? 'Pornești agentul?' : 'Oprești agentul?', pe ? 'Propune din nou schimbări față de comanda fixă.' : 'Până îl pornești la loc, magazinele primesc comanda fixă.', pe ? 'Pornește' : 'Oprește');
     if (n) vtFa('comanda_agent_porneste', { p_pornit: pe, p_motiv: n }, pe ? 'Agentul e pornit.' : 'Agentul e oprit.'); return; }
-  if (ce === 'opreste') { const op = !m.oprita, n = await motiv(op ? `Oprești comanda pentru ${m.nume}?` : `Pornești comanda pentru ${m.nume}?`, op ? 'Mâine magazinul nu primește marfă din această comandă.' : 'Comanda pleacă din nou, cu cantitățile din tabel.', op ? 'Oprește' : 'Pornește');
+  if (ce === 'opreste') { const op = !m.oprita, n = await motiv(op ? `Oprești comanda pentru ${m.nume}?` : `Pornești comanda pentru ${m.nume}?`, op ? 'Magazinul nu primește marfă din această comandă.' : 'Comanda pleacă din nou, cu cantitățile din tabel.', op ? 'Oprește' : 'Pornește');
     if (n) vtFa('comanda_agent_opreste', { p_space: m.space_id, p_opreste: op, p_motiv: n }, op ? 'Comanda e oprită.' : 'Comanda e pornită.'); }
 });
