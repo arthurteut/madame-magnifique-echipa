@@ -6201,7 +6201,7 @@ function cmdLeagaLista(box, d, cat, zi, params, reia) {
 // ----- Formularul de comandă -----
 function cmdFeluri(d) {
   const f = [];
-  if (d.birou) f.push('b2b');
+  if (d.birou || d.paine) f.push('b2b');       // d.paine: brutăria pune singură pâinea clienților, când e pornit în bază
   if (locatiiOperative().length) f.push('client', 'magazin', 'intern');
   return f;
 }
@@ -6220,14 +6220,15 @@ function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
   const loc = document.getElementById('cmdFormLoc'); if (!loc) return;
   const feluri = cmdFeluri(d), locuri = locatiiOperative(), edit = !!(c && c.id);
   let ultim = ''; try { ultim = localStorage.getItem('mm-loc-cmd') || ''; } catch (e) {}
-  const F = CMD.form = { id: edit ? c.id : null, fel: c ? c.fel : (d.birou ? 'b2b' : ME.role_code === 'PP + B' ? 'intern' : 'magazin'),
+  const F = CMD.form = { id: edit ? c.id : null, fel: c ? c.fel : (d.birou || d.paine ? 'b2b' : ME.role_code === 'PP + B' ? 'intern' : 'magazin'),
     linii: c ? c.linii.map(l => ({ id: l.id, produs_id: l.produs_id, produs: l.produs, sectie: l.sectie, cantitate: l.cantitate, unitate: l.unitate, detalii: l.detalii })) : [] };
   if (!feluri.includes(F.fel)) F.fel = feluri[0];
+  const paine = () => d.paine && F.fel === 'b2b', numeFel = f => d.paine && f === 'b2b' ? 'Pâine pentru client' : CMD_FEL[f];
   const v = k => (c && c[k]) || '', spImplicit = v('space_id') || (locuri.find(s => s.id === ultim) || locuri.find(s => s.tip === 'magazin') || locuri[0] || {}).id || '';
   loc.innerHTML = `<form class="calc-card frm cmd-form" id="cmdForm" autocomplete="off">
       <span class="eyebrow">${wa ? 'Din WhatsApp · ' + esc(wa.conversatie) : edit ? 'Schimbi comanda' : c ? 'Repeți comanda' : 'Comandă nouă'}</span>
-      ${edit ? `<p class="muted mic">${esc(CMD_FEL[F.fel])}. Liniile pe care le schimbi se întorc la secție, pentru o nouă confirmare.</p>`
-        : `<div class="cmd-fel" role="radiogroup" aria-label="Felul comenzii">${feluri.map(f => `<button type="button" role="radio" aria-checked="${f === F.fel}" class="pl-chip ${f === F.fel ? 'on' : ''}" data-fel="${f}">${CMD_FEL[f]}</button>`).join('')}</div>`}
+      ${edit ? `<p class="muted mic">${esc(numeFel(F.fel))}. Liniile pe care le schimbi se întorc la secție, pentru o nouă confirmare.</p>`
+        : `<div class="cmd-fel" role="radiogroup" aria-label="Felul comenzii">${feluri.map(f => `<button type="button" role="radio" aria-checked="${f === F.fel}" class="pl-chip ${f === F.fel ? 'on' : ''}" data-fel="${f}">${numeFel(f)}</button>`).join('')}</div>`}
       <div class="frm-2">
         <label data-pt="b2b client">Clientul<input class="field" name="client_nume" list="cmdClienti" value="${esc(v('client_nume'))}" maxlength="120" placeholder="Numele firmei sau al clientului"></label>
         <label data-pt="client magazin intern">Locația<select class="field" name="space_id">${locuri.map(s => `<option value="${esc(s.id)}" ${s.id === spImplicit ? 'selected' : ''}>${esc(numeLoc(s.id))}</option>`).join('')}</select></label>
@@ -6245,7 +6246,7 @@ function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
         <div id="cmdRanduri"></div>
         <div class="cmd-adauga"><input class="field" id="cmdCauta" list="cmdProduse" placeholder="Caută un produs și alege-l din listă" aria-label="Caută un produs">
           <button class="btn ghost sm" type="button" data-liber>Produs care nu e în listă</button></div>
-        <datalist id="cmdProduse">${cat.produse.filter(x => x.activ).map(x => `<option value="${esc(x.nume)}">${esc(cat.sectie[x.sectie] || '')}</option>`).join('')}</datalist>
+        <datalist id="cmdProduse"></datalist>
       </div>
       <label class="cmd-nota">Notă pentru producție<textarea class="field" name="nota" rows="2" maxlength="1000" placeholder="Opțional: ce trebuie știut și nu ține de un singur produs.">${esc(v('nota'))}</textarea></label>
       <p class="muted mic" id="cmdLimita"></p>
@@ -6254,7 +6255,8 @@ function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
   const arataFel = () => {
     form.querySelectorAll('[data-pt]').forEach(x => { x.hidden = !x.dataset.pt.split(' ').includes(F.fel); });
     form.querySelectorAll('[data-fel]').forEach(b => { const on = b.dataset.fel === F.fel; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
-    el.client_nume.placeholder = F.fel === 'client' ? 'Numele clientului' : 'Alege din listă sau scrie numele firmei';
+    el.client_nume.placeholder = F.fel === 'client' ? 'Numele clientului' : paine() ? 'Alege din listă' : 'Alege din listă sau scrie numele firmei';
+    form.querySelector('#cmdProduse').innerHTML = cat.produse.filter(x => x.activ && (!paine() || x.sectie === d.paine)).map(x => `<option value="${esc(x.nume)}">${esc(cat.sectie[x.sectie] || '')}</option>`).join('');
   };
   const citeste = () => randuri.querySelectorAll('[data-rand]').forEach(r => { const l = F.linii[+r.dataset.rand]; r.querySelectorAll('[data-c]').forEach(i => { l[i.dataset.c] = i.value; }); });
   const deseneaza = focus => {
@@ -6275,7 +6277,7 @@ function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
     const t = e.target.closest('[data-fel], [data-scoate], [data-liber], [data-renunt]'); if (!t) return;
     if (t.dataset.fel) { F.fel = t.dataset.fel; arataFel(); }
     else if (t.dataset.scoate) { citeste(); F.linii.splice(+t.dataset.scoate, 1); deseneaza(); }
-    else if (t.dataset.liber !== undefined) { citeste(); F.linii.push({ produs: cauta.value.trim(), sectie: cat.sectii[0].cod, unitate: 'buc', cantitate: '', detalii: '' }); cauta.value = ''; deseneaza(F.linii.length - 1); }
+    else if (t.dataset.liber !== undefined) { citeste(); F.linii.push({ produs: cauta.value.trim(), sectie: paine() ? d.paine : cat.sectii[0].cod, unitate: 'buc', cantitate: '', detalii: '' }); cauta.value = ''; deseneaza(F.linii.length - 1); }
     else { loc.innerHTML = ''; CMD.form = null; }
   });
   cauta.addEventListener('input', () => adauga(cauta.value));
@@ -6288,7 +6290,7 @@ function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
     const k = cat.clienti.find(x => plNorm(x.nume) === plNorm(el.client_nume.value)), ale = k ? (cat.adrese || []).filter(a => a.client_id === k.id).map(a => a.adresa) : [];
     form.querySelector('#cmdAdrese').innerHTML = ale.map(a => `<option value="${esc(a)}">`).join('');
     form.querySelector('#cmdAdrNota').textContent = F.fel !== 'b2b' || !el.client_nume.value.trim() ? '' : k ? (ale.length > 1 ? `${ale.length} adrese salvate pentru acest client: alege din listă sau scrie una nouă.` : '')
-      : 'Client nou: îl salvez în listă, cu adresa, ora și avizul scrise aici.';
+      : paine() ? 'Alege clientul din listă.' : 'Client nou: îl salvez în listă, cu adresa, ora și avizul scrise aici.';
   };
   el.client_nume.addEventListener('change', () => {
     const k = F.fel === 'b2b' && cat.clienti.find(x => x.activ && plNorm(x.nume) === plNorm(el.client_nume.value));
@@ -6307,7 +6309,8 @@ function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
     }
     if (!linii.length) return toast('Adaugă cel puțin un produs.', true);
     const are = k => !form.querySelector(`[name=${k}]`).closest('[data-pt]') || !form.querySelector(`[name=${k}]`).closest('[data-pt]').hidden;
-    const k = F.fel === 'b2b' ? cat.clienti.find(x => x.activ && plNorm(x.nume) === plNorm(el.client_nume.value)) : null;
+    const k = F.fel === 'b2b' ? cat.clienti.find(x => (x.activ || (paine() && edit && x.id === c.client_id)) && plNorm(x.nume) === plNorm(el.client_nume.value)) : null;
+    if (paine() && !k) return toast('Alege clientul din listă.', true);
     const avans = are('avans') && el.avans.value.trim() ? plNr(el.avans.value) : null;
     if (Number.isNaN(avans) || avans < 0) return toast('Avansul e o sumă în lei.', true);
     const p = { id: F.id, fel: F.fel, zi: el.zi.value, client_id: k ? k.id : null, client_nume: are('client_nume') ? el.client_nume.value.trim() : '',
@@ -6319,7 +6322,7 @@ function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
     if (error) { buton.disabled = false; return toast(error.message || 'Comanda nu s-a trimis.', true); }
     if (p.space_id) { try { localStorage.setItem('mm-loc-cmd', p.space_id); } catch (er) {} }
     if (p.fel === 'b2b') await cmdCatalog(true).catch(() => {});     // clientul și adresa tocmai salvate apar la următoarea comandă
-    toast(F.id ? 'Comanda e schimbată. Secțiile atinse au fost anunțate.' : 'Comanda a plecat. Primești o notificare când secțiile răspund.');
+    toast(F.id ? 'Comanda e schimbată. Secțiile atinse au fost anunțate.' : paine() ? 'Comanda e la brutărie.' : 'Comanda a plecat. Primești o notificare când secțiile răspund.');
     CMD.form = null; location.hash = cmdUrl(p.zi, 'comenzi', '&c=' + data);
     if (location.hash === cmdUrl(p.zi, 'comenzi', '&c=' + data)) reia({ c: String(data), wa: '' });
   });
