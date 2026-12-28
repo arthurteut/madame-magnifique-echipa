@@ -145,7 +145,7 @@
   }
 
   // ----- Tabelele -----
-  let nr = 100;
+  let nr = 100, SLAB = false;      // SLAB: „semnal slab”, orice salvare eșuează după o secundă și jumătate, ca să se vadă revenirea și „Reîncearcă”
   const copie = x => x === undefined ? null : JSON.parse(JSON.stringify(x)), ras = (data, error = null) => ({ data: copie(data), error });
   const dupa = { insert(t, r) {
     if (t === 'checklist_marks' && T[t].some(m => m.run_id === r.run_id && m.idx === r.idx)) return { code: '23505', message: 'duplicate key' };
@@ -169,7 +169,7 @@
       const S = [...alese].sort((a, b) => { for (const [c, sus] of this.o) { if (a[c] === b[c]) continue; return (a[c] > b[c] ? 1 : -1) * (sus ? 1 : -1); } return 0; });
       return ras(this.unul ? S[0] || null : this.r ? S.slice(this.r[0], this.r[1] + 1) : S);
     }
-    then(a, b) { return new Promise(gata => setTimeout(() => gata(this.face()), 60)).then(a, b); }
+    then(a, b) { return new Promise(gata => SLAB && this.op !== 'select' ? setTimeout(() => gata(ras(null, { message: 'Failed to fetch' })), 1500) : setTimeout(() => gata(this.face()), 60)).then(a, b); }
   }
   const OP = { eq: (a, b) => a === b, neq: (a, b) => a !== b, gte: (a, b) => a >= b, lte: (a, b) => a <= b, gt: (a, b) => a > b, lt: (a, b) => a < b, in: (a, b) => b.includes(a), is: (a, b) => (a === undefined ? null : a) === b };
   for (const [n, fn] of Object.entries(OP)) Q.prototype[n] = function (c, v) { this.f.push(x => fn(x[c], v)); return this; };
@@ -242,20 +242,21 @@
     client_inapoi: ({ p_client, p_zi }) => { if (rol !== 'CB2B') eroare('Nu ai acces.'); const u = CLI.inapoi.filter(x => x.c === p_client && x.z === p_zi).pop(); if (!u) eroare('Nu mai e nimic de dat înapoi.'); if (u.dupa !== JSON.stringify(clStarea(p_client, p_zi))) eroare('Comanda s-a schimbat între timp. Deschide-o și corectează.');
       const alt = x => !(x.client_id === p_client && x.zi === p_zi); COM = COM.filter(alt).concat(u.inainte.com).sort((a, b) => a.id - b.id); CLI.mesaje = CLI.mesaje.filter(alt).concat(u.inainte.mes); CLI.inapoi = CLI.inapoi.filter(x => x !== u); vtScrie('A dat înapoi o comandă'); return clDate(); },
     orarul_meu: () => ({ azi: zi(ziR()), ture: T.shifts.filter(t => t.user_id === eu()).map(t => ({ id: t.id, zi: t.day, loc: T.spaces.find(s => s.id === t.space_id).title, starts: t.starts.slice(0, 5), ends: t.ends.slice(0, 5), note: '', opens: t.opens, closes: t.closes, colegi: [], space_id: t.space_id })) }),
+    joc_eu: () => ({ contoare: { fise_terminate: 6, deschideri_la_timp: 4, clockin_la_timp: 12, fara_cusur: 3, probleme_rezolvate: 1, teste_trecute: 1 }, serie_max: 6, xp: 340, xp_azi: 12, xp_saptamana: 58, serie: 4, de_confirmat: 0, surse: { punctualitate: 40, fise: 18 }, luna: { castigat: 120, pierdut: 5, net: 115 } }), bonus_azi: () => null,
     puncte_noi: () => ({ acum: iso(acum()), evenimente: [] }),
   };
   const om = () => ({ id: eu(), email: 'demo@exemplu.invalid' });
   window.MM_CONFIG = { supabaseUrl: 'demo', supabaseAnonKey: 'demo' };
   window.supabase = { createClient: () => ({
     from: t => new Q(t),
-    rpc: (n, a) => new Promise(gata => setTimeout(() => { if (!RPC[n]) return gata(ras(null, { code: 'DEMO', message: 'Funcția nu este în previzualizare.' })); try { gata(ras(RPC[n](a || {}))); } catch (e) { gata(ras(null, { message: e.message })); } }, 60)),
+    rpc: (n, a) => new Promise(gata => SLAB && /^(pontaj_|cmd_(salveaza|raspunde|anuleaza)|agenda_bifeaza|vitrina_(scrie|salveaza)|liv_)/.test(n) && !/_zi(le)?$/.test(n) ? setTimeout(() => gata(ras(null, { message: 'Failed to fetch' })), 1500) : setTimeout(() => { if (!RPC[n]) return gata(ras(null, { code: 'DEMO', message: 'Funcția nu este în previzualizare.' })); try { gata(ras(RPC[n](a || {}))); } catch (e) { gata(ras(null, { message: e.message })); } }, 60)),
     removeChannel() {}, functions: { invoke: async () => ras(null, { message: 'Nu este în previzualizare.' }) },
     auth: { getSession: async () => ({ data: { session: { user: om() } } }), signInWithPassword: async () => ({ data: { user: om() }, error: null }), signOut: async () => ({}) },
     storage: { from: () => ({ upload: async cale => ras({ path: cale }), createSignedUrl: async () => ras(null), createSignedUrls: async () => ras([]), remove: async () => ras([]) }) },
   }) };
 
   // ----- Bara „Date inventate”, codul QR simulat, paginile din afara probei -----
-  const PAGINI = new Set(['acum', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'pl', 'comanda-agent', 'clienti', 'cifre']), stari = {};
+  const PAGINI = new Set(['acum', 'tura', 'pontaj', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'pl', 'comanda-agent', 'clienti', 'cifre']), stari = {};
   const D = window.DEMO = {
     // Legăturile se urmează prin hash: într-un iframe fără adresă proprie, replace și replaceState ar duce în altă parte.
     mergi(h) { if (location.hash !== h) location.hash = h; },
@@ -263,7 +264,7 @@
     pagina() {
       const a = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]; if (!a || PAGINI.has(a)) return false;
       acInchideFoaia(); 
-      document.getElementById('view').innerHTML = '<section class="ac"><article class="ac-card"><span class="ac-et">Previzualizare</span><h1 class="ac-titlu" tabindex="-1">Pagina aceasta este doar în portal</h1><p class="ac-text">Aici se pot încerca Acum, Calendarul, Academia și prima pagină, din logo.</p><a class="ac-btn" href="#/acum">Înapoi la Acum</a></article></section>';
+      document.getElementById('view').innerHTML = '<section class="ac"><article class="ac-card"><span class="ac-et">Previzualizare</span><h1 class="ac-titlu" tabindex="-1">Pagina aceasta este doar în portal</h1><p class="ac-text">Aici se pot încerca Acum, Azi, Comenzi, Calendarul, Academia și prima pagină, din logo.</p><a class="ac-btn" href="#/acum">Înapoi la Acum</a></article></section>';
       document.getElementById('baraJosLoc').innerHTML = baraJos(''); document.body.classList.add('are-bara-jos'); document.querySelectorAll('#nav a').forEach(x => x.classList.remove('on')); return true;
     },
     qr(ce) {
@@ -302,8 +303,8 @@
   let proba = [];
   document.addEventListener('DOMContentLoaded', () => {
     acTelefon = () => proba[0] || ''; acTelefonApasa = async () => { proba.shift(); acDeseneaza(true); };
-    document.getElementById('demoRol').innerHTML = Object.entries(ROLURI).map(([k, [, n]]) => `<option value="${k}">${k === 'V' ? n + ' (deschide)' : n}</option>`).join('') + '<option value="prima">Prima intrare</option><option value="reia">De la capăt</option>';
-    document.getElementById('demoRol').addEventListener('change', e => { const v = e.target.value; e.target.blur(); proba = v === 'prima' ? ['ios', 'push'] : []; if (v === 'prima') return D.schimba('V', true); D.schimba(v === 'reia' ? rol : v, v === 'reia'); });
+    document.getElementById('demoRol').innerHTML = Object.entries(ROLURI).map(([k, [, n]]) => `<option value="${k}">${k === 'V' ? n + ' (deschide)' : n}</option>`).join('') + '<option value="prima">Prima intrare</option><option value="slab">Semnal slab: pornește</option><option value="reia">De la capăt</option>';
+    document.getElementById('demoRol').addEventListener('change', e => { const v = e.target.value; e.target.blur(); if (v === 'slab') { SLAB = !SLAB; e.target.querySelector('[value=slab]').textContent = 'Semnal slab: ' + (SLAB ? 'oprește' : 'pornește'); e.target.value = rol; return toast(SLAB ? 'Semnal slab: salvările nu mai trec. Încearcă o bifă.' : 'Semnalul a revenit.'); } proba = v === 'prima' ? ['ios'] : []; if (v === 'prima') return D.schimba('V', true); D.schimba(v === 'reia' ? rol : v, v === 'reia'); });
     document.getElementById('demoOra').addEventListener('click', () => { const u = D.urmator(); if (!u) return; puneOra(u + 1000); AC.tine = null; AC.scris = 0; acDeseneaza(true); incarcaAcum(); D.bara(); });
     setInterval(D.bara, 300);
   });

@@ -9,13 +9,13 @@ const poza = (p, n) => p.screenshot({ path: path.join(POZE, n + '.png') });
 // Prezentarea rolului și felicitarea de nivel apar peste orice pagină, ca înainte: testul le închide, cum ar face omul.
 async function deschide(b, o) { const x = await deschideBanc(b, o); await x.p.addLocatorHandler(x.p.locator('.prez, .felicitare').first(), async l => { await l.locator('button').last().click(); }); return x; }
 const ok = t => console.log('  ok', t);
-async function asteapta(p, re, ce = '#acCorp .ac-card:not(.ac-iese) .ac-titlu') { try { await p.waitForFunction(([s, r]) => { const e = document.querySelector(s); return e && new RegExp(r).test(e.textContent); }, [ce, re.source], { timeout: 12000 }); } catch (e) { throw new Error(`aștept ${re}, pe ecran: ${(await p.locator('#view').innerText()).slice(0, 300)}`); } await p.waitForTimeout(420); }
+async function asteapta(p, re, ce = '#acCorp .ac-card:not(.ac-iese) .ac-titlu') { try { await p.waitForFunction(([s, r]) => { const e = document.querySelector(s); return e && !AC.opt.size && new RegExp(r).test(e.textContent); }, [ce, re.source], { timeout: 12000 }); } catch (e) { throw new Error(`aștept ${re}, pe ecran: ${(await p.locator('#view').innerText()).slice(0, 300)}`); } await p.waitForTimeout(420); }
 const pasi = p => p.locator('.ac-prog-t').innerText();
 const apasa = (p, ce = 'da') => p.click(`#acCorp [data-ac="${ce}"]`);
 const motiv = async (p, t) => { await p.fill('.qr-modal textarea', t); await p.click('.qr-modal [type=submit]'); };
 const reia = p => p.evaluate(() => incarcaAcum());
 async function ora(p, o) { await p.clock.setSystemTime(la(o)); await p.evaluate(() => { AC.scris = 0; AC.pus = 0; AC.tine = null; return incarcaAcum(); }); await p.waitForTimeout(300); }
-async function qr(p, s, ce) { await p.evaluate(h => { location.hash = h; }, `#/pontaj?s=${s}&k=${token(s)}`); await p.click(`[data-pontaj="${ce}"]`); await p.waitForFunction(() => location.hash === '#/acum');
+async function qr(p, s, ce) { await p.evaluate(h => { location.hash = h; }, `#/pontaj?s=${s}&k=${token(s)}`); const b = p.locator('[data-pontaj]'); await Promise.race([b.waitFor().then(() => b.click(), () => 0), p.waitForFunction(() => location.hash === '#/acum')]); await p.waitForFunction(() => PT && PT.stare === 'gata'); await p.waitForFunction(() => location.hash === '#/acum');
   // Baza a pontat la ora ei adevărată; o mutăm la ora din pagină, ca tura să arate ca într-o zi reală.
   const acum = await p.evaluate(() => new Date().toISOString());
   sqlAdmin(`set session_replication_role = replica; update public.clockings set ${ce === 'intrare' ? 'clock_in' : 'clock_out'} = '${acum}' where id = (select max(id) from public.clockings where space_id = '${s}')`);
