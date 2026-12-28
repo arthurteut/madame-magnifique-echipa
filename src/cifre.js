@@ -15,7 +15,8 @@ async function cfIncarca() {
   const inainte = document.getElementById('cfCorp'); if (!inainte) return; const l = inainte.dataset.l; if (CF && (!l || CF.luna === l) && CF.cerut === l) cfDeseneaza();
   let d = null; try { d = await clCheama('cifre_date', l ? { p_luna: l } : {}); } catch (e) { console.error('Rezultatele:', e); }
   const el = document.getElementById('cfCorp'); if (!el || el.dataset.l !== l) return;
-  if (!d) { if (!CF) el.innerHTML = '<article class="ac-card"><h2 class="ac-titlu" tabindex="-1">Cifrele nu s-au putut încărca</h2><p class="ac-text">Verifică internetul și încearcă din nou.</p><button class="ac-btn" type="button" data-cf="reia">Încearcă din nou</button></article>'; return; }
+  // Luna deja arătată rămâne pe ecran; orice altă cerere căzută se spune, cu o cale de reluare.
+  if (!d) { if (CF && CF.cerut === l) return; if (CF && CF.luni) cfAlegeLuna(l); el.innerHTML = '<article class="ac-card"><h2 class="ac-titlu" tabindex="-1">Cifrele nu s-au putut încărca</h2><p class="ac-text">Verifică internetul și încearcă din nou.</p><button class="ac-btn" type="button" data-cf="reia">Încearcă din nou</button></article>'; return; }
   CF = { ...d, cerut: l }; cfDeseneaza();
 }
 const cfTabel = R => R.length ? `<div class="cf-tabel">${R.map(r => `<div class="cf-rand ${r.total ? 'cf-total' : ''} ${r.gol ? 'cf-gol' : ''} ${r.rosu ? 'cf-rosu' : ''}"><span>${esc(r.ce)}</span><b>${esc(r.val)}</b></div>`).join('')}</div>` : '';
@@ -23,9 +24,10 @@ const cfGrup = (t, h) => h ? `<h2 class="ac-et vt-t">${t}</h2><div class="ac-lis
 const cfLipsa = (L, t = 'Ce lipsește') => L.length ? `<details class="ac-detalii cf-lipsa"><summary>${t} · ${L.length}</summary><ul>${L.map(l => `<li><b>${esc(l.ce)}</b> ${esc(l.stare)}${l.suma !== null ? ` · ${cfLei(l.suma)}` : ''}${l.text ? `<small>${esc(l.text)}</small>` : ''}</li>`).join('')}</ul></details>` : '';
 const cfNota = pl => pl && !pl.verificat ? '<p class="cf-nota">Calculat automat. Încă neverificat.</p>' : '';
 
+const cfAlegeLuna = aleasa => { document.getElementById('cfLuna').innerHTML = CF.drept === 'productie' ? '' : `<label class="cf-luna"><span class="sr-only">Luna</span><select id="cfAlege">${CF.luni.map(l => `<option value="${l}" ${l === (aleasa || CF.luni[0]) ? 'selected' : ''}>${esc(cfLuna(l))}</option>`).join('')}</select></label>`; };
 function cfDeseneaza() {
   const el = document.getElementById('cfCorp'); if (!el || !CF) return; const u = CF.drept === 'complet' && el.dataset.u ? CF.unitati.find(x => x.id === el.dataset.u) : null;
-  document.getElementById('cfLuna').innerHTML = CF.drept === 'productie' ? '' : `<label class="cf-luna"><span class="sr-only">Luna</span><select id="cfAlege">${CF.luni.map(l => `<option value="${l}" ${l === CF.luna ? 'selected' : ''}>${esc(cfLuna(l))}</option>`).join('')}</select></label>`;
+  cfAlegeLuna(CF.luna);
   el.innerHTML = CF.drept === 'control' ? cfContabila() : CF.drept === 'productie' ? cfLaborator() : u ? cfUnitate(u) : cfFirma();
 }
 // ----- Conducerea: firma, apoi fiecare unitate -----

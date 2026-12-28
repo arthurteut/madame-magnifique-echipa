@@ -1714,7 +1714,7 @@
     if (d === 'productie') return { drept: d, azi: zi(0), transferuri: [{ catre: 'Magazin Parc', zi: zi(0), produse: 12 }], laboratoare: [{ id: 'lab', nume: 'Laborator', rebut: [{ ce: 'Cremă exemplu', cat: 1.2, um: 'kg' }, { ce: 'Blat exemplu', cat: 2, um: 'buc' }], critic: [{ ce: 'Unt', cat: 18, um: 'kg', minim: 10, stare: 'bine' }, { ce: 'Smântână', cat: 0, um: 'l', minim: 15, stare: 'zero' }, { ce: 'Ouă', cat: 90, um: 'buc', minim: 180, stare: 'sub' }] }, { id: 'lab2', nume: 'Laborator nou', rebut: null, critic: null }] };
     if (d === 'control') return { drept: d, azi: zi(0), luna: l, luni: [l], linii: [{ unitate: 'Magazin Parc', ce: 'Utilități', stare: 'lipsa_sursa', comentariu: 'Factura nu are centru de cost' }, { unitate: 'Firma', ce: 'Cont 628', stare: 'de_stabilit', comentariu: 'Lipsește explicația' }], bonuri: [{ id: 1, unitate: 'Magazin Centru', sablon: 'NIR-uri', fisier: 'nir-exemplu.csv', de_la: l, pana_la: zi(0), randuri: ['Rândul 14: codul fiscal al furnizorului lipsește', 'Rândurile 20, 21: cantitate negativă pe o intrare; se marchează retur', 'Totalul fișierului nu este egal cu totalul de control'], inca: 2 }] };
     const L = [{ ce: 'Utilități', stare: 'lipsa_sursa', suma: null, comentariu: 'Factura nu are centru de cost' }];
-    return { drept: d, azi: zi(0), luna: l, luni: [l], semnale: [{ unitate: 'Magazin Gară', mesaj: 'Ritmul este sub prag de trei zile.', zi: zi(0) }], unitati: [{ id: 'firma', nume: 'Firma', nivel: 'consolidat', pl: { verificat: false, scurt: { venituri_nete: 100000, cogs: 40000, labor_cost: 35000, opex: 15000, cheltuieli_centrale: 4000, ebitda: 6000 } }, be: B(3100, null, null, 96, 3300), linii: L },
+    return { drept: d, azi: zi(0), luna: l, luni: [l], semnale: [{ unitate: 'Magazin Gară', mesaj: 'Ritmul este sub prag de trei zile.', zi: zi(0) }], unitati: [{ id: 'firma', nume: 'Firma', nivel: 'consolidat', pl: { verificat: false, scurt: { venituri_nete: 100000, cogs: 40000, labor_cost: 35000, opex: 15000, cheltuieli_centrale: 4000, ebitda: 6000 } }, be: B(3100, null, null, 96, 3300), linii: [...L, { categorie: 'Cheltuieli centrale', ce: 'Administrație', stare: 'ok', suma: 4000, comentariu: '' }] },
       { id: 'centru', nume: 'Magazin Centru', nivel: 'magazin', vandut: { lei: 50000, pana_la: zi(-1) }, pl: S(50000, 20000, 15000, 8000, 7000), be: { ...B(1500, 32.5, 47, 104, 1400), roi: { investitii: 1, status: 'activ', luni_ramase_amortizare: 14, procent_recuperat: 41.7 } }, linii: [] }, { id: 'parc', nume: 'Magazin Parc', nivel: 'magazin', vandut: { lei: 30000, pana_la: zi(-1) }, pl: null, be: null, linii: L }, { id: 'gara', nume: 'Magazin Gară', nivel: 'magazin', vandut: { lei: 20000, pana_la: zi(-1) }, pl: S(20000, 9000, 9000, 4000, -2000), be: B(900, 28, 33, 81, 1200), linii: [] },
       { id: 'b2b', nume: 'B2B & Evenimente', nivel: 'b2b_evenimente', vandut: null, pl: null, be: null, linii: L }, { id: 'lab', nume: 'Laborator', nivel: 'productie', vandut: null, pl: { verificat: false, scurt: { valoare_productie_livrata: 45000, materii_prime: 18000, rebuturi: 900, salarii_productie: 20000, alte_costuri_directe: null, ebitda: null } }, be: null, linii: L }] };
   };
@@ -10988,9 +10988,10 @@ function cfTitlu(u, vandut = u.vandut) {
   if (vandut) return { fel: 'vandut', et: 'Vândut', val: cfLei(vandut.lei) };
   const v = u.nivel === 'productie' ? null : cfNr(cfS(u).venituri_nete_confirmate); return v ? { fel: 'vandut', et: 'Venituri', val: cfLei(v) } : { fel: 'gol', et: '', val: 'De stabilit' };
 }
+// Balanța nu separă cheltuielile centrale: fără nicio linie a lor, rândul nu apare, pentru că o listă goală nu înseamnă zero.
 const cfRanduri = u => { const s = cfS(u); if (!u.pl) return []; return (u.nivel === 'productie'
   ? [['Producție livrată', s.valoare_productie_livrata], ['Materii prime', s.materii_prime], ['Rebuturi', s.rebuturi], ['Salarii', s.salarii_productie], ['Alte costuri', s.alte_costuri_directe], ['Rezultat', s.ebitda, 1]]
-  : [['Venituri nete', s.venituri_nete], ['Costul mărfii', s.cogs], ['Munca', s.labor_cost], ['Cheltuieli', s.opex], ...(u.nivel === 'consolidat' ? [['Cheltuieli centrale', s.cheltuieli_centrale]] : []), ['Rezultat operațional', s.ebitda, 1]])
+  : [['Venituri nete', s.venituri_nete], ['Costul mărfii', s.cogs], ['Munca', s.labor_cost], ['Cheltuieli', s.opex], ...(u.nivel === 'consolidat' && (u.linii || []).some(l => l.categorie === 'Cheltuieli centrale') ? [['Cheltuieli centrale', s.cheltuieli_centrale]] : []), ['Rezultat operațional', s.ebitda, 1]])
   .map(([ce, v, total]) => ({ ce, val: cfLei(v), gol: cfNr(v) === null, total: !!total })); };
 // Pragul zilei: cel complet dacă există, altfel cel minim, spus ca atare.
 function cfPrag(u) {
@@ -11028,7 +11029,8 @@ async function cfIncarca() {
   const inainte = document.getElementById('cfCorp'); if (!inainte) return; const l = inainte.dataset.l; if (CF && (!l || CF.luna === l) && CF.cerut === l) cfDeseneaza();
   let d = null; try { d = await clCheama('cifre_date', l ? { p_luna: l } : {}); } catch (e) { console.error('Rezultatele:', e); }
   const el = document.getElementById('cfCorp'); if (!el || el.dataset.l !== l) return;
-  if (!d) { if (!CF) el.innerHTML = '<article class="ac-card"><h2 class="ac-titlu" tabindex="-1">Cifrele nu s-au putut încărca</h2><p class="ac-text">Verifică internetul și încearcă din nou.</p><button class="ac-btn" type="button" data-cf="reia">Încearcă din nou</button></article>'; return; }
+  // Luna deja arătată rămâne pe ecran; orice altă cerere căzută se spune, cu o cale de reluare.
+  if (!d) { if (CF && CF.cerut === l) return; if (CF && CF.luni) cfAlegeLuna(l); el.innerHTML = '<article class="ac-card"><h2 class="ac-titlu" tabindex="-1">Cifrele nu s-au putut încărca</h2><p class="ac-text">Verifică internetul și încearcă din nou.</p><button class="ac-btn" type="button" data-cf="reia">Încearcă din nou</button></article>'; return; }
   CF = { ...d, cerut: l }; cfDeseneaza();
 }
 const cfTabel = R => R.length ? `<div class="cf-tabel">${R.map(r => `<div class="cf-rand ${r.total ? 'cf-total' : ''} ${r.gol ? 'cf-gol' : ''} ${r.rosu ? 'cf-rosu' : ''}"><span>${esc(r.ce)}</span><b>${esc(r.val)}</b></div>`).join('')}</div>` : '';
@@ -11036,9 +11038,10 @@ const cfGrup = (t, h) => h ? `<h2 class="ac-et vt-t">${t}</h2><div class="ac-lis
 const cfLipsa = (L, t = 'Ce lipsește') => L.length ? `<details class="ac-detalii cf-lipsa"><summary>${t} · ${L.length}</summary><ul>${L.map(l => `<li><b>${esc(l.ce)}</b> ${esc(l.stare)}${l.suma !== null ? ` · ${cfLei(l.suma)}` : ''}${l.text ? `<small>${esc(l.text)}</small>` : ''}</li>`).join('')}</ul></details>` : '';
 const cfNota = pl => pl && !pl.verificat ? '<p class="cf-nota">Calculat automat. Încă neverificat.</p>' : '';
 
+const cfAlegeLuna = aleasa => { document.getElementById('cfLuna').innerHTML = CF.drept === 'productie' ? '' : `<label class="cf-luna"><span class="sr-only">Luna</span><select id="cfAlege">${CF.luni.map(l => `<option value="${l}" ${l === (aleasa || CF.luni[0]) ? 'selected' : ''}>${esc(cfLuna(l))}</option>`).join('')}</select></label>`; };
 function cfDeseneaza() {
   const el = document.getElementById('cfCorp'); if (!el || !CF) return; const u = CF.drept === 'complet' && el.dataset.u ? CF.unitati.find(x => x.id === el.dataset.u) : null;
-  document.getElementById('cfLuna').innerHTML = CF.drept === 'productie' ? '' : `<label class="cf-luna"><span class="sr-only">Luna</span><select id="cfAlege">${CF.luni.map(l => `<option value="${l}" ${l === CF.luna ? 'selected' : ''}>${esc(cfLuna(l))}</option>`).join('')}</select></label>`;
+  cfAlegeLuna(CF.luna);
   el.innerHTML = CF.drept === 'control' ? cfContabila() : CF.drept === 'productie' ? cfLaborator() : u ? cfUnitate(u) : cfFirma();
 }
 // ----- Conducerea: firma, apoi fiecare unitate -----

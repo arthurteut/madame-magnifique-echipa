@@ -16,9 +16,10 @@ function cfTitlu(u, vandut = u.vandut) {
   if (vandut) return { fel: 'vandut', et: 'Vândut', val: cfLei(vandut.lei) };
   const v = u.nivel === 'productie' ? null : cfNr(cfS(u).venituri_nete_confirmate); return v ? { fel: 'vandut', et: 'Venituri', val: cfLei(v) } : { fel: 'gol', et: '', val: 'De stabilit' };
 }
+// Balanța nu separă cheltuielile centrale: fără nicio linie a lor, rândul nu apare, pentru că o listă goală nu înseamnă zero.
 const cfRanduri = u => { const s = cfS(u); if (!u.pl) return []; return (u.nivel === 'productie'
   ? [['Producție livrată', s.valoare_productie_livrata], ['Materii prime', s.materii_prime], ['Rebuturi', s.rebuturi], ['Salarii', s.salarii_productie], ['Alte costuri', s.alte_costuri_directe], ['Rezultat', s.ebitda, 1]]
-  : [['Venituri nete', s.venituri_nete], ['Costul mărfii', s.cogs], ['Munca', s.labor_cost], ['Cheltuieli', s.opex], ...(u.nivel === 'consolidat' ? [['Cheltuieli centrale', s.cheltuieli_centrale]] : []), ['Rezultat operațional', s.ebitda, 1]])
+  : [['Venituri nete', s.venituri_nete], ['Costul mărfii', s.cogs], ['Munca', s.labor_cost], ['Cheltuieli', s.opex], ...(u.nivel === 'consolidat' && (u.linii || []).some(l => l.categorie === 'Cheltuieli centrale') ? [['Cheltuieli centrale', s.cheltuieli_centrale]] : []), ['Rezultat operațional', s.ebitda, 1]])
   .map(([ce, v, total]) => ({ ce, val: cfLei(v), gol: cfNr(v) === null, total: !!total })); };
 // Pragul zilei: cel complet dacă există, altfel cel minim, spus ca atare.
 function cfPrag(u) {
