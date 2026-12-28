@@ -14,7 +14,9 @@ function cfVandut(d) { const M = d.unitati.filter(u => u.nivel === 'magazin'); r
 function cfTitlu(u, vandut = u.vandut) {
   const r = cfRezultat(u); if (r !== null) return { fel: r < 0 ? 'minus' : 'plus', et: r < 0 ? 'Pierdere' : 'Câștig', val: cfLei(Math.abs(r)) };
   if (vandut) return { fel: 'vandut', et: 'Vândut', val: cfLei(vandut.lei) };
-  const v = u.nivel === 'productie' ? null : cfNr(cfS(u).venituri_nete_confirmate); return v ? { fel: 'vandut', et: 'Venituri', val: cfLei(v) } : { fel: 'gol', et: '', val: 'De stabilit' };
+  // Suma confirmată fără venitul întreg este parțială: la firmă ar arăta magazinele drept toată firma, la o unitate se numește ca atare.
+  const s = cfS(u), intreg = cfNr(s.venituri_nete) !== null, v = u.nivel === 'productie' || (u.nivel === 'consolidat' && !intreg) ? null : cfNr(s.venituri_nete_confirmate);
+  return v ? { fel: 'venituri', et: intreg ? 'Venituri' : 'Venituri confirmate', val: cfLei(v) } : { fel: 'gol', et: '', val: 'De stabilit' };
 }
 // Balanța nu separă cheltuielile centrale: fără nicio linie a lor, rândul nu apare, pentru că o listă goală nu înseamnă zero.
 const cfRanduri = u => { const s = cfS(u); if (!u.pl) return []; return (u.nivel === 'productie'

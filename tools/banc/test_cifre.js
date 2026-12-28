@@ -5,6 +5,8 @@ let n = 0; const e = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
 e(M.cfLei(null), 'de stabilit'); e(M.cfLei(-1234), '−1.234 lei'); e(M.cfCant(null, 'kg'), 'necunoscut'); e(M.cfCant(1.25, 'kg'), '1,25 kg'); e(M.cfCant(0, 'l'), '0 l');
 const u = (ebitda, v = null) => ({ nivel: 'magazin', pl: { scurt: { ebitda } }, vandut: v });
 e(M.cfTitlu(u(-5)), { fel: 'minus', et: 'Pierdere', val: '5 lei' }); e(M.cfTitlu(u(0)).fel, 'plus'); e(M.cfTitlu(u(null)), { fel: 'gol', et: '', val: 'De stabilit' }); e(M.cfTitlu(u(null, { lei: 10 })).fel, 'vandut');
+const vn = (nivel, ven, conf) => M.cfTitlu({ nivel, pl: { scurt: { ebitda: null, venituri_nete: ven, venituri_nete_confirmate: conf } } });
+e(vn('consolidat', null, 120300), { fel: 'gol', et: '', val: 'De stabilit' }, 'suma parțială a magazinelor nu este cifra firmei'); e(vn('consolidat', 200500, 200500), { fel: 'venituri', et: 'Venituri', val: '200.500 lei' }); e(vn('magazin', null, 500).et, 'Venituri confirmate'); e(vn('magazin', 500, 500).et, 'Venituri');
 e(M.cfVandut({ unitati: [u(1, { lei: 1, pana_la: '2026-12-02' }), u(1)] }), null, 'un magazin fără vânzări: suma nu se arată'); e(M.cfVandut({ unitati: [u(1, { lei: 1, pana_la: '2026-12-02' }), u(1, { lei: 2, pana_la: '2026-12-01' })] }), { lei: 3, pana_la: '2026-12-01' });
 e(M.cfPrag({ be: null }), null); e(M.cfPrag({ be: { breakeven: { breakeven_minim_zilnic: 900 } } }).minim, true); e(M.cfPrag({ be: { breakeven: { breakeven_minim_zilnic: 900, breakeven_complet_zilnic: 1200 } } }).zi, 1200);
 e(M.cfRoi({ be: { roi: { investitii: 0 } } }), null); e(M.cfRoi({ be: { roi: { investitii: 1, status: 'nu_se_amortizeaza_la_ritmul_curent' } } }).nu, true);

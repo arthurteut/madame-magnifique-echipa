@@ -19,6 +19,13 @@ const H = fs.readFileSync(path.resolve(__dirname, '../../previzualizare/index.ht
     // O lună cerută fără răspuns: mesaj și reluare, nu „Se încarcă…” la nesfârșit.
     await p.evaluate(() => { window.__c = SB.rpc; SB.rpc = (n, a) => n === 'cifre_date' ? Promise.resolve({ data: null, error: { message: 'proba' } }) : window.__c.call(SB, n, a); location.hash = '#/cifre?l=2026-01-01'; }); await p.waitForSelector('[data-cf=reia]'); assert.match(await corp(), /nu s-au putut încărca/); assert.equal(await p.locator('#cfAlege').count(), 1); await bine();
     await p.evaluate(() => { SB.rpc = window.__c; }); await p.click('[data-cf=reia]'); await p.waitForFunction(() => /6\.000 lei/.test(document.querySelector('#cfCorp').innerText));
+    // Balanța oprită: firma nu are cifre întregi, chiar dacă magazinele au venituri confirmate și nu există vânzări la zi.
+    for (const [ven, titlu, text, fara] of [[null, /De stabilit/, /Luna nu are încă cifre întregi/, /120\.300|Rezultatul operațional/], [200500, /200\.500 lei/, /Rezultatul operațional: de stabilit/, /al firmei/]]) {
+      await p.evaluate(v => { SB.rpc = async (n, a) => { const r = await window.__c.call(SB, n, a); if (n !== 'cifre_date') return r; const d = JSON.parse(JSON.stringify(r.data)); d.unitati.forEach(u => { u.vandut = null; }); const f = d.unitati.find(u => u.nivel === 'consolidat'); Object.assign(f.pl.scurt, { ebitda: null, venituri_nete: v, venituri_nete_confirmate: v ?? 120300 }); return { ...r, data: d }; }; CF = null; location.hash = '#/cifre?l=' + (v ? '2026-03-01' : '2026-02-01'); }, ven);
+      await p.waitForFunction(() => CF && document.querySelector('#cfCorp .ac-card .cf-mare')); await p.waitForFunction(t => new RegExp(t).test(document.querySelector('#cfCorp .ac-card').innerText), text.source); const card = await p.evaluate(() => { const c = document.querySelector('#cfCorp .ac-card'); return [c.querySelector('.ac-et').innerText, c.querySelector('.cf-mare').innerText, c.querySelector('.ac-text').innerText].join(' / '); });
+      assert.match(card, titlu); assert.match(card, text); assert.doesNotMatch(card, fara); await bine(); await poza(ven ? '1c-firma-fara-rezultat' : '1b-firma-balanta-oprita');
+    }
+    await p.evaluate(() => { SB.rpc = window.__c; });
     // Contabila: bonuri și linii, nicio valoare.
     await p.selectOption('#demoRol', 'EC'); await cifre('control'); assert.match(await corp(), /Un bon de corecție/); assert.match(await corp(), /Rândul 14/); assert.doesNotMatch(await corp(), /\blei\b|EBITDA|Venituri|prag/i); await bine(); await poza('3-contabila');
     // Laboratorul: cantități, fără lei.

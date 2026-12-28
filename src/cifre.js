@@ -34,7 +34,7 @@ function cfDeseneaza() {
 function cfFirma() {
   const F = CF.unitati.find(u => u.nivel === 'consolidat'), v = cfVandut(CF), t = cfTitlu(F, v), p = cfPrag(F), rand = u => { const x = cfTitlu(u); return `<a class="ac-rand rc-f" href="${cfUrl(CF.luna, u.id)}"><b>${esc(u.nume)}${x.et ? `<small>${x.et}</small>` : ''}</b><span class="${x.fel === 'minus' ? 'cf-minus' : x.fel === 'gol' ? 'cf-stins' : ''}">${x.fel === 'minus' ? '−' : ''}${esc(x.val)}</span></a>`; };
   return `<article class="ac-card"><span class="ac-et">${t.fel === 'vandut' && v ? 'Vândut în magazine' : t.fel === 'gol' ? esc(F.nume) : t.et}</span><h2 class="ac-titlu cf-mare" tabindex="-1">${esc(t.val)}</h2>
-    <p class="ac-text">${t.fel === 'vandut' && v ? `Fără TVA, până pe ${cfZi(v.pana_la)}.` : t.fel === 'gol' ? 'Luna nu are încă cifre întregi.' : 'Rezultatul operațional al firmei.'}</p>${cfBara(p)}
+    <p class="ac-text">${t.fel === 'vandut' && v ? `Fără TVA, până pe ${cfZi(v.pana_la)}.` : t.fel === 'gol' ? 'Luna nu are încă cifre întregi.' : t.fel === 'venituri' ? 'Rezultatul operațional: de stabilit.' : 'Rezultatul operațional al firmei.'}</p>${cfBara(p)}
     ${cfTabel(cfRanduri(F))}${cfNota(F.pl)}${cfLipsa(cfLipsuri(F.linii))}</article>
     ${cfGrup('Magazine', CF.unitati.filter(u => u.nivel === 'magazin').map(rand).join(''))}${cfGrup('Clienți și evenimente', CF.unitati.filter(u => u.nivel === 'b2b_evenimente').map(rand).join(''))}
     ${cfGrup('Producție, cost intern', CF.unitati.filter(u => u.nivel === 'productie').map(rand).join(''))}
