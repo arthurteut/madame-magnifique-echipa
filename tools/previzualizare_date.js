@@ -12,7 +12,7 @@
 
   // ----- Rolurile din comutator -----
   const U = n => '00000000-0000-4000-8000-00000000000' + n;
-  const ROLURI = { V: [U(1), 'Vânzare', '07:20'], PPT: [U(2), 'Laborator', '05:45'], 'PP + B': [U(7), 'Artizan', '05:45'], GD: [U(8), 'Gestiune', '16:05', 2], LOG: [U(3), 'Șofer', '09:00', 2], RL: [U(4), 'Responsabil', '08:05'], GM: [U(5), 'Patron', '09:30'], AE: [U(6), 'Control', '10:00'], CB2B: [U(9), 'Coordonator B2B', '17:05'] };
+  const ROLURI = { V: [U(1), 'Vânzare', '07:20'], PPT: [U(2), 'Laborator', '05:45'], 'PP + B': [U(7), 'Artizan', '05:45'], GD: [U(8), 'Gestiune', '16:05', 2], LOG: [U(3), 'Șofer', '09:00', 2], RL: [U(4), 'Responsabil', '08:05'], GM: [U(5), 'Patron', '09:30'], AE: [U(6), 'Control', '10:00'], CB2B: [U(9), 'Coordonator B2B', '17:05'], EC: ['00000000-0000-4000-8000-000000000010', 'Contabilitate', '10:00'], DP: ['00000000-0000-4000-8000-000000000011', 'Coordonator producție', '13:20'] };
   let rol = 'V', T, F, VIT, COM, GATA, CLI;
   const ziR = () => ROLURI[rol][3] || 0;      // a câta zi e azi pentru rolul ales
 
@@ -103,13 +103,13 @@
     const eu = Object.entries(ROLURI).map(([role_code, [user_id, nume]]) => ({ user_id, username: 'demo.' + role_code.toLowerCase(), full_name: nume + ' Demo', role_code, active: true }));
     T = {
       profiles: eu, shifts: ture, clockings: [], checklist_runs: [], checklist_marks: [], notifications: [],
-      roles: [rolD('GM', 'Patron', 1, { is_admin: false, sees_all: true }), rolD('AE', 'Control', 6, { sees_all: true }), rolD('RL', 'Responsabil de locație', 2), rolD('V', 'Vânzare', 3), rolD('PPT', 'Laborator', 4), rolD('PP + B', 'Artizan', 7), rolD('GD', 'Gestiune', 8), rolD('CB2B', 'Coordonator B2B', 9, { responsibilities: 'Fiecare client primește exact ce a cerut, la ora lui.' }), rolD('LOG', 'Șofer', 5, { responsibilities: 'Marfa ajunge la timp, întreagă și cu semnătura celui care o primește.' })],
-      role_parents: [{ role_code: 'RL', parent_code: 'GM' }, { role_code: 'V', parent_code: 'RL' }, { role_code: 'PPT', parent_code: 'GM' }, { role_code: 'PP + B', parent_code: 'GM' }, { role_code: 'GD', parent_code: 'GM' }, { role_code: 'CB2B', parent_code: 'GM' }],
-      role_section_access: ['V', 'PPT', 'PP + B', 'GD', 'LOG', 'RL', 'GM', 'AE', 'CB2B'].map(role_code => ({ role_code, section: 'cursuri' })).concat([{ role_code: 'GM', section: 'pl' }]),
+      roles: [rolD('GM', 'Patron', 1, { is_admin: false, sees_all: true }), rolD('AE', 'Control', 6, { sees_all: true }), rolD('RL', 'Responsabil de locație', 2), rolD('V', 'Vânzare', 3), rolD('PPT', 'Laborator', 4), rolD('PP + B', 'Artizan', 7), rolD('GD', 'Gestiune', 8), rolD('EC', 'Contabilitate', 10), rolD('DP', 'Coordonator producție', 11), rolD('CB2B', 'Coordonator B2B', 9, { responsibilities: 'Fiecare client primește exact ce a cerut, la ora lui.' }), rolD('LOG', 'Șofer', 5, { responsibilities: 'Marfa ajunge la timp, întreagă și cu semnătura celui care o primește.' })],
+      role_parents: [{ role_code: 'RL', parent_code: 'GM' }, { role_code: 'V', parent_code: 'RL' }, { role_code: 'PPT', parent_code: 'GM' }, { role_code: 'PP + B', parent_code: 'GM' }, { role_code: 'GD', parent_code: 'GM' }, { role_code: 'EC', parent_code: 'GM' }, { role_code: 'DP', parent_code: 'GM' }, { role_code: 'CB2B', parent_code: 'GM' }],
+      role_section_access: ['V', 'PPT', 'PP + B', 'GD', 'LOG', 'RL', 'GM', 'AE', 'CB2B', 'EC', 'DP'].map(role_code => ({ role_code, section: 'cursuri' })).concat([{ role_code: 'GM', section: 'pl' }]),
       domains: [], processes: [{ code: 'DEMO', name: 'Demo', domain_code: 'D', stake: '', lead_role: '', wave: '', position: 1 }], subprocesses: [],
       spaces: [spatiu('centru', 'magazin', 'Magazin Centru', 1), spatiu('parc', 'magazin', 'Magazin Parc', 2), spatiu('gara', 'magazin', 'Magazin Gară', 3), spatiu('laborator', 'productie', 'Laborator', 4), spatiu('depozit', 'productie', 'Depozit', 5)],
       space_processes: ['centru', 'parc', 'gara', 'laborator', 'depozit'].map(space_id => ({ space_id, process_code: 'DEMO', is_specific: false, position: 1 })),
-      space_roles: [['centru', 'V'], ['centru', 'RL'], ['parc', 'V'], ['gara', 'V'], ['laborator', 'PPT'], ['laborator', 'PP + B'], ['depozit', 'GD']].map(([space_id, role_code]) => ({ space_id, role_code, position: 1 })),
+      space_roles: [['centru', 'V'], ['centru', 'RL'], ['parc', 'V'], ['gara', 'V'], ['laborator', 'PPT'], ['laborator', 'PP + B'], ['laborator', 'DP'], ['depozit', 'GD']].map(([space_id, role_code]) => ({ space_id, role_code, position: 1 })),
       space_hours: ['centru', 'parc', 'gara'].flatMap(space_id => [1, 2, 3, 4, 5, 6, 7].map(weekday => ({ space_id, weekday, opens: '08:00:00', closes: '19:00:00' }))),
       procedure_docs: [
         doc(1, 'centru', 'Procedura de deschidere', 'Demo_Deschidere', '## Deschidere\n1. Aprinde luminile\nTemperatura vitrinei: ____ °C\n2. Recepționează marfa de la laborator\n- 40 croissante\n- 12 pâini\nEtichetele de preț sunt la locul lor: ☐ DA ☐ NU\n3. Pornește muzica'),
@@ -175,6 +175,18 @@
   for (const [n, fn] of Object.entries(OP)) Q.prototype[n] = function (c, v) { this.f.push(x => fn(x[c], v)); return this; };
 
   // ----- Funcțiile bazei -----
+  // Regulile din teren și rezultatele: cifre inventate.
+  const RT = {}, rtSef = () => ['RL', 'DP', 'GM'].includes(rol), rtZi = sp => ({ space_id: sp, zi: zi(0), sef: rtSef(), stari: { ...(RT[sp] || {}) } }), cfRol = () => ({ GM: 'complet', EC: 'control', DP: 'productie' })[rol] || null;
+  const cfDate = () => {
+    const d = cfRol(), l = zi(0).slice(0, 8) + '01', S = (v, c, m, o, e) => ({ verificat: false, scurt: { venituri_nete: v, cogs: c, labor_cost: m, opex: o, ebitda: e } }), B = (zi, bon, n, p, nec) => ({ breakeven: { breakeven_complet_zilnic: zi, bonuri_necesare_zi: n, status_breakeven: 'complet' }, bon_mediu: { valoare: bon }, tracking: { progres_pct: p, necesar_zilnic_ajustat: nec, zile_ramase: 6 } });
+    if (!d) throw { message: 'Nu ai acces.' };
+    if (d === 'productie') return { drept: d, azi: zi(0), transferuri: [{ catre: 'Magazin Parc', zi: zi(0), produse: 12 }], laboratoare: [{ id: 'lab', nume: 'Laborator', rebut: [{ ce: 'Cremă exemplu', cat: 1.2, um: 'kg' }, { ce: 'Blat exemplu', cat: 2, um: 'buc' }], critic: [{ ce: 'Unt', cat: 18, um: 'kg', minim: 10, stare: 'bine' }, { ce: 'Smântână', cat: 0, um: 'l', minim: 15, stare: 'zero' }, { ce: 'Ouă', cat: 90, um: 'buc', minim: 180, stare: 'sub' }] }, { id: 'lab2', nume: 'Laborator nou', rebut: null, critic: null }] };
+    if (d === 'control') return { drept: d, azi: zi(0), luna: l, luni: [l], linii: [{ unitate: 'Magazin Parc', ce: 'Utilități', stare: 'lipsa_sursa', comentariu: 'Factura nu are centru de cost' }, { unitate: 'Firma', ce: 'Cont 628', stare: 'de_stabilit', comentariu: 'Lipsește explicația' }], bonuri: [{ id: 1, unitate: 'Magazin Centru', sablon: 'NIR-uri', fisier: 'nir-exemplu.csv', de_la: l, pana_la: zi(0), randuri: ['Rândul 14: codul fiscal al furnizorului lipsește', 'Rândurile 20, 21: cantitate negativă pe o intrare; se marchează retur', 'Totalul fișierului nu este egal cu totalul de control'], inca: 2 }] };
+    const L = [{ ce: 'Utilități', stare: 'lipsa_sursa', suma: null, comentariu: 'Factura nu are centru de cost' }];
+    return { drept: d, azi: zi(0), luna: l, luni: [l], semnale: [{ unitate: 'Magazin Gară', mesaj: 'Ritmul este sub prag de trei zile.', zi: zi(0) }], unitati: [{ id: 'firma', nume: 'Firma', nivel: 'consolidat', pl: { verificat: false, scurt: { venituri_nete: 100000, cogs: 40000, labor_cost: 35000, opex: 15000, cheltuieli_centrale: 4000, ebitda: 6000 } }, be: B(3100, null, null, 96, 3300), linii: L },
+      { id: 'centru', nume: 'Magazin Centru', nivel: 'magazin', vandut: { lei: 50000, pana_la: zi(-1) }, pl: S(50000, 20000, 15000, 8000, 7000), be: { ...B(1500, 32.5, 47, 104, 1400), roi: { investitii: 1, status: 'activ', luni_ramase_amortizare: 14, procent_recuperat: 41.7 } }, linii: [] }, { id: 'parc', nume: 'Magazin Parc', nivel: 'magazin', vandut: { lei: 30000, pana_la: zi(-1) }, pl: null, be: null, linii: L }, { id: 'gara', nume: 'Magazin Gară', nivel: 'magazin', vandut: { lei: 20000, pana_la: zi(-1) }, pl: S(20000, 9000, 9000, 4000, -2000), be: B(900, 28, 33, 81, 1200), linii: [] },
+      { id: 'b2b', nume: 'B2B & Evenimente', nivel: 'b2b_evenimente', vandut: null, pl: null, be: null, linii: L }, { id: 'lab', nume: 'Laborator', nivel: 'productie', vandut: null, pl: { verificat: false, scurt: { valoare_productie_livrata: 45000, materii_prime: 18000, rebuturi: 900, salarii_productie: 20000, alte_costuri_directe: null, ebitda: null } }, be: null, linii: L }] };
+  };
   const eu = () => ROLURI[rol][0], eroare = m => { throw { message: m }; }, sef = () => rol === 'GM' || rol === 'CB2B', vedeCom = () => !['V', 'LOG', 'GD'].includes(rol), istGata = [];
   const zile = (L, f) => [...new Set(L.map(x => x.zi))].sort().map(z => f(z, L.filter(x => x.zi === z)));
   const RPC = {
@@ -220,6 +232,8 @@
     comanda_agent_opreste: ({ p_space, p_opreste, p_motiv }) => { const m = VIT.magazine.find(x => x.space_id === p_space); m.oprita = p_opreste ? { de: 'Control Demo', motiv: p_motiv } : null; vtScrie(`${m.nume}: comanda ${p_opreste ? 'oprită' : 'pornită la loc'}`, p_motiv); return null; },
     decizii_de_luat: () => rol === 'AE' ? [] : [...vtDecizii(), ...F.decizii], decizie_ia: ({ p_sursa, p_id, p_decizie, p_date }) => {
       if (p_sursa === 'comanda') { const n = vtDif().reduce((s, m) => s + m.linii.length, 0); for (const m of VIT.magazine) for (const l of m.linii) l.aprobat = vtPropus(l); GATA.aproba = { vazut: (p_date || {}).productie || null }; vtScrie(!n ? 'A aprobat comanda de mâine' : n === 1 ? 'A aprobat o schimbare' : `A aprobat ${n} schimbări`); VIT.aprobare = { de: 'Patron Demo', la: iso(acum()) }; return { stare: 'salvat', decizie: p_decizie, anuntati: 0 }; } F.decizii = F.decizii.filter(d => d.id !== p_id); return { stare: 'salvat', decizie: p_decizie, anuntati: 1 }; },
+    cifre_drept: () => cfRol(), cifre_date: () => cfDate(),
+    reguli_teren: ({ p_space }) => rtZi(p_space), reguli_teren_bifa: ({ p_space, p_regula, p_stare }) => { if (!rtSef()) eroare('Regulile zilei le bifează șeful de tură.'); (RT[p_space] = RT[p_space] || {})[p_regula] = p_stare; return rtZi(p_space); },
     clienti_date: () => ['CB2B', 'GM', 'AE'].includes(rol) ? clDate() : eroare('Nu ai acces.'),
     client_comanda: ({ p_client, p_zi, p_linii, p_mesaj }) => { if (rol !== 'CB2B') eroare('Nu ai acces.'); const c = CLI.clienti.find(x => x.id === p_client), v = COM.find(x => x.client_id === c.id && x.zi === p_zi && x.stare === 'trimisa'), M = CLI.mesaje.filter(x => x.client_id === c.id && x.zi === p_zi && !x.rezolvat && (p_mesaj ? x.id === p_mesaj : true)), scris = M.filter(x => x.fel !== 'comanda').map(x => Real.parse(x.la)).sort().pop();
       const inainte = clStarea(c.id, p_zi); for (const x of M) x.rezolvat = { de: 'Coordonator B2B Demo' };
@@ -241,7 +255,7 @@
   }) };
 
   // ----- Bara „Date inventate”, codul QR simulat, paginile din afara probei -----
-  const PAGINI = new Set(['acum', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'pl', 'comanda-agent', 'clienti']), stari = {};
+  const PAGINI = new Set(['acum', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'pl', 'comanda-agent', 'clienti', 'cifre']), stari = {};
   const D = window.DEMO = {
     // Legăturile se urmează prin hash: într-un iframe fără adresă proprie, replace și replaceState ar duce în altă parte.
     mergi(h) { if (location.hash !== h) location.hash = h; },

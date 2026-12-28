@@ -55,6 +55,11 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
 
   let body: Record<string, string>;
   try { body = await req.json(); } catch { return eroare(400, "Cerere invalidă."); }
+  // Conturile care văd cifrele firmei (conducere, contabilă) le creează, le resetează și le șterge numai conducerea.
+  const CU_CIFRE = ["GM", "EC"];
+  // deno-lint-ignore no-explicit-any
+  const conducere = (prof as any).role_code === "GM";
+  const refuz = () => eroare(403, "Conturile conducerii și al contabilei le schimbă numai conducerea.");
   const parolaOk = (p?: string) => typeof p === "string" && p.length >= 8;
 
   // 3) Operația
@@ -67,6 +72,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     if (!parolaOk(body.password)) return eroare(400, "Parola trebuie să aibă minimum 8 caractere.");
     const { data: rol } = await deps.admin.from("roles").select("code").eq("code", role_code).maybeSingle();
     if (!rol) return eroare(400, "Rol necunoscut.");
+    if (!conducere && CU_CIFRE.includes(role_code)) return refuz();
     const { data: exista } = await deps.admin.from("profiles").select("user_id").eq("username", username).maybeSingle();
     if (exista) return eroare(409, `Utilizatorul „${username}” există deja.`);
 
@@ -91,8 +97,13 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     const tinta = body.user_id ?? "";
     if (!tinta) return eroare(400, "Lipsește contul.");
     if (tinta === apelant) return eroare(400, "Nu îți poți modifica propriul cont de aici.");
-    const { data: p } = await deps.admin.from("profiles").select("user_id").eq("user_id", tinta).maybeSingle();
+    const { data: p } = await deps.admin.from("profiles").select("user_id, role_code").eq("user_id", tinta).maybeSingle();
     if (!p) return eroare(404, "Contul nu există.");
+    if (!conducere) {
+      const { data: plus, error: er } = await deps.admin.from("profile_roles").select("role_code").eq("user_id", tinta);
+      if (er) return eroare(500, "Rolurile contului nu s-au putut citi.");
+      if ([p, ...(plus ?? [])].some((x: { role_code: string }) => CU_CIFRE.includes(x.role_code))) return refuz();
+    }
 
     if (body.action === "reset_password") {
       if (!parolaOk(body.password)) return eroare(400, "Parola trebuie să aibă minimum 8 caractere.");

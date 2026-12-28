@@ -30,6 +30,7 @@ function fals() {
         if (r && table === "profiles") return { data: { ...r, roles: db.roles.find((x) => x.code === r.role_code) }, error: null };
         return { data: r ?? null, error: null };
       },
+      then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: (db as any)[table] ? rows() : [], error: null }).then(ok),
       insert: async (row: Record<string, unknown>) => {
         if (db.failProfileInsert) return { error: { message: "fail" } };
         (db as any)[table].push({ active: true, ...row }); return { error: null };
@@ -104,4 +105,19 @@ Deno.test("resetare parolă și ștergere", async () => {
   assertEquals((await handle(cerere("tok-gm", { action: "delete", user_id: VT }), deps)).status, 200);
   assertEquals(db.profiles.some((p) => p.user_id === VT), false);
   assertEquals((await handle(cerere("tok-gm", { action: "delete", user_id: VT }), deps)).status, 404);
+});
+Deno.test("conturile cu cifre (GM, EC): numai conducerea", async () => {
+  const { db, deps } = fals();
+  db.roles.push({ code: "AE", is_admin: true }, { code: "EC", is_admin: false });
+  (db as any).profile_roles = [{ user_id: "u-plus", role_code: "EC" }];
+  for (const [id, r] of [["u-ae", "AE"], ["u-ec", "EC"], ["u-plus", "V"]]) { db.users.set(id, { id, email: id, password: "x" }); db.profiles.push({ user_id: id, username: id, full_name: id, role_code: r, active: true }); }
+  db.tokens["tok-ae"] = "u-ae";
+  const c = (tok: string, b: unknown) => handle(cerere(tok, b), deps).then((r) => r.status);
+  for (const role_code of ["GM", "EC"]) assertEquals(await c("tok-ae", { action: "create", username: "nou." + role_code.toLowerCase(), full_name: "N", role_code, password: "12345678" }), 403);
+  for (const user_id of [GM, "u-ec", "u-plus"]) for (const action of ["reset_password", "delete"]) assertEquals(await c("tok-ae", { action, user_id, password: "12345678" }), 403);
+  assertEquals([GM, "u-ec", "u-plus"].every((i) => db.users.get(i)?.password === "x"), true);
+  assertEquals(await c("tok-ae", { action: "reset_password", user_id: VT, password: "12345678" }), 200);
+  assertEquals(await c("tok-ae", { action: "create", username: "nou.v", full_name: "N", role_code: "V", password: "12345678" }), 200);
+  assertEquals(await c("tok-gm", { action: "reset_password", user_id: "u-ec", password: "12345678" }), 200);
+  assertEquals(await c("tok-gm", { action: "create", username: "nou.gm", full_name: "N", role_code: "GM", password: "12345678" }), 200);
 });
