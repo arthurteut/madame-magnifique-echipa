@@ -58,7 +58,7 @@ function prCitita(d) {
   if (!plan) plan = prPlan({});      // fără zilele de listă în setări
   if (PR_ROL === 'magazin') plan = { ...plan, local: plan.local.filter(c => c.dest === 'm:' + d.space_id) };
   const s = { d, plan, zi: inchisa || d.azi, listaAzi: inchisa === d.azi, responsabili: d.responsabili || [], rol: PR_ROL, stari: {} };
-  s.reia = () => { for (const k of ce) s.stari[k] = prStare(plan, k, prVazut(d, k, s.zi)); s.probleme = prAleMele(prProbleme(d.intrare, d.azi, d.gata), PR_ROL, d.space_id, d.azi); }; s.reia(); return s;
+  s.reia = () => { for (const k of ce) s.stari[k] = prStare(plan, k, prVazut(d, k, s.zi)); s.probleme = prDeFacut(d, PR_ROL); }; s.reia(); return s;
 }
 const prVazut = (d, ce, zi) => { const g = (d.gata || {})[ce]; return g && g.zi === zi ? g.vazut : null; };
 
@@ -79,7 +79,7 @@ const prLipsaRanduri = q => { const r = (et, v) => v ? `<div class="ac-rand vt-p
   return `<div class="ac-lista">${r('Pentru', q.produse.filter(x => x !== q.nume).join(', '))}${r('Unde', q.fel === 'netrimisa' ? '' : q.locuri.join(', '))}${r('Când', prPana(q.pana))}</div>`; };
 const prLipsaCard = p => { const q = p.problema; return acCap(p, PR_ET[q.fel] || 'Comandă neclară', q.nume, q.ce ? esc(prMare(q.ce)) + '.' : '') + prLipsaRanduri(q) + '<button class="ac-btn" type="button" data-ac="da">Done</button>'; };
 // Contul biroului B2B care are ecranul conducerii: aceleași probleme, în coada lui de hotărâri, cu Done și „Anulează”. În umbră, nimic.
-const prBirou = d => !d || !d.pornit ? [] : prAleMele(prProbleme(d.intrare, d.azi, d.gata), 'birou', null, d.azi).filter(q => !q.rezolvat).map(q => ({ org: 'productie', sursa: 'productie', id: 'lipsa|' + q.k, azi: d.azi, problema: q, eticheta: PR_ET[q.fel] || 'Comandă neclară', titlu: q.nume, text: q.ce ? prMare(q.ce) + '.' : '' }));
+const prBirou = d => !d || !d.pornit ? [] : prDeFacut(d, 'birou').filter(q => !q.rezolvat).map(q => ({ org: 'productie', sursa: 'productie', id: 'lipsa|' + q.k, azi: d.azi, problema: q, eticheta: PR_ET[q.fel] || 'Comandă neclară', titlu: q.nume, text: q.ce ? prMare(q.ce) + '.' : '' }));
 // Pentru patron și control: doar de citit, cine se ocupă și dacă s-a rezolvat.
 const prProblemeRanduri = L => L.map(p => prRand(p.nume, `${p.ce ? p.ce + ' · ' : ''}${p.rezolvat ? p.rezolvat.de || prCui(p) : `${prCui(p)} · ${prPana(p.pana)}`}`, p.rezolvat ? 'rezolvat' : 'deschis', p.rezolvat ? 'vt-ok' : '')).join('');
 const prDeRezolvat = n => n === 1 ? 'Un lucru de rezolvat' : `${n}${prDe(n)} lucruri de rezolvat`;
@@ -87,8 +87,8 @@ function prProblemeHtml(L) {
   const n = L.filter(p => !p.rezolvat).length; if (!L.length) return '';
   return `<details class="vt-tabel vt-lant vt-info" data-d="pr-probleme"><summary>${prRand(n ? prDeRezolvat(n) : 'Totul e rezolvat', '', '')}</summary>${prProblemeRanduri(L)}</details>`;
 }
-// Alarma de seară nu cuprinde ce rezolvă biroul: acelea rămân în coada lui, până la Done. În lista de mai sus se văd și ele.
-const prAlarmaHtml = L => { const N = prNerezolvate(L, Date.now() >= Date.parse(laOra(ziLocala(), AC_SEARA))).filter(p => !p.cui.includes('birou')); return N.length ? `<section class="vt-alarma"><h2 class="ac-et">Nerezolvat până seara</h2><div class="ac-lista">${prProblemeRanduri(N)}</div></section>` : ''; };
+// Alarma de seară nu cuprinde ce rezolvă numai biroul: acelea rămân în coada lui, până la Done. În lista de mai sus se văd și ele.
+const prAlarmaHtml = L => { const N = prNerezolvate(L, Date.now() >= Date.parse(laOra(ziLocala(), AC_SEARA))).filter(p => p.cui.some(c => c !== 'birou')); return N.length ? `<section class="vt-alarma"><h2 class="ac-et">Nerezolvat până seara</h2><div class="ac-lista">${prProblemeRanduri(N)}</div></section>` : ''; };
 
 function prCard(p) {
   if (p.ce === 'lipsa') return prLipsaCard(p);
@@ -102,7 +102,21 @@ function prCard(p) {
   return acCap(p, lista && s.listaAzi ? 'Diseară' : 'Lista de ' + prNumeZi(s.zi), p.titlu, `Pentru ce se produce de ${esc(prNumeZi(P.lista.de))} până ${esc(prNumeZi(P.lista.pana))}. Ce e în stoc nu mai apare.`)
     + `<div class="ac-lista">${P[ce].map(i => prRand(i.nume, '', prCat(i.n, i.fel))).join('')}</div>` + done;
 }
+// Done pe o comandă neclară trimite înapoi liniile de pe card; baza le închide numai pe acelea. PN001: comenzile s-au schimbat, deci ecranul se citește din nou.
+const prSchimbat = e => e && e.code === 'PN001';
+async function prLinieGata(q, space) {
+  if (!Array.isArray(q.chei)) throw Object.assign(new Error('Comenzile neclare nu s-au putut citi. Încearcă din nou.'), { code: 'PN001' });
+  const { data, error } = await SB.rpc('productie_neclar_gata', { p_ce: 'lipsa|' + q.k, p_space: space || null, p_chei: q.chei }); if (error) throw error; return data;
+}
+function prGataLinie(p) {
+  const d = AC.s.productie.d, q = p.problema, pune = (s, x) => { if (Array.isArray(s.d.neclare)) { s.d.neclare = s.d.neclare.map(y => y.k === q.k && y.cui.includes(PR_ROL) ? { ...y, rezolvat: x } : y); s.reia(); } };
+  return acSalveaza(async () => { try { return await prLinieGata(q, d.space_id); } catch (e) { if (prSchimbat(e)) { AC.ocupat = false; AC.scris = 0; await incarcaAcum(); } throw e; } }, nr => {
+    pune(AC.s.productie, true); acSpune('Salvat.');
+    if (nr) acInapoi({ et: 'Salvat', fa: async () => { await acRpc('productie_neclar_anuleaza', { p_id: nr }); pune(AC.s.productie, false); AC.fortat = p.id; } });
+  });
+}
 function prGata(p) {
+  if (p.problema && PR_LINII.includes(p.problema.fel)) return prGataLinie(p);
   const s = AC.s.productie, q = p.problema, ce = q ? 'lipsa|' + q.k : p.ce, zi = q ? s.d.azi : s.zi, vechi = s.d.gata[ce], vazut = q ? { nume: q.nume, ce: q.ce } : prAmprenta(s.plan, ce, prVazut(s.d, ce, s.zi)), a = { p_zi: zi, p_ce: ce, p_space: s.d.space_id || null };
   return acSalveaza(() => acRpc('productie_gata', { ...a, p_vazut: vazut }), () => {
     s.d.gata[ce] = { zi, vazut }; s.reia(); acSpune('Salvat.');

@@ -16,9 +16,9 @@ const ruleaza = f => { const a = ['-d', BAZA, '-At', '-q', '-v', 'ON_ERROR_STOP=
 let nr = 0;
 function psql(uid, sql) {
   const f = path.join(TMP, `q_${process.pid}_${nr++ % 50}.sql`);
-  fs.writeFileSync(f, `begin;\nset local role authenticated;\nselect set_config('request.jwt.claim.sub', '${uid}', true) \\g /dev/null\n${sql};\ncommit;\n`, { mode: 0o644 });
+  fs.writeFileSync(f, `\\set VERBOSITY verbose\nbegin;\nset local role authenticated;\nselect set_config('request.jwt.claim.sub', '${uid}', true) \\g /dev/null\n${sql};\ncommit;\n`, { mode: 0o644 });
   try { return { out: ruleaza(f) }; }
-  catch (e) { const m = String(e.stderr || e.message).match(/ERROR:\s+(.*)/); return { err: m ? m[1].trim() : String(e.stderr || e.message) }; }
+  catch (e) { const m = String(e.stderr || e.message).match(/ERROR:\s+(?:([0-9A-Z]{5}): )?(.*)/); return { cod: m && m[1], err: m ? m[2].trim() : String(e.stderr || e.message) }; }
 }
 function db(uid, s, log) {
   let sql;
@@ -27,7 +27,7 @@ function db(uid, s, log) {
     sql = SETOF.has(s.rpc) ? `select coalesce(json_agg(x), '[]'::json) from public.${ident(s.rpc)}(${args}) x`
       : `select row_to_json(t) from (select public.${ident(s.rpc)}(${args}) as r) t`;
     const r = psql(uid, sql); log.push(['rpc', s.rpc, r.err || 'ok']);
-    if (r.err) return { data: null, error: { message: r.err } };
+    if (r.err) return { data: null, error: { message: r.err, code: r.cod } };
     const j = r.out ? JSON.parse(r.out) : null;
     return { data: SETOF.has(s.rpc) ? j : (j && j.r !== '' ? j.r : null), error: null };
   }

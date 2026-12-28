@@ -82,14 +82,18 @@ function prLipsesc(x, zi, azi) {
 // Fiecare problemă ajunge la omul care o poate rezolva; patronul o vede doar ca informație. Pleacă de la toți când unul apasă Done sau când datele sunt bune.
 // Rezultat: [{ k, fel, nume, ce, produse, locuri, spatii, cui: ['artizan', 'gestiune', 'magazin', 'birou'], pana: { zi, parte }, rezolvat: { de, la } | null }]
 const PR_CUI = { crema: ['artizan', 'magazin'], reteta: ['artizan'], gramaj: ['artizan'], baza: ['artizan'], setare: ['artizan'], stoc: ['artizan'], sursa: ['gestiune'], stocIng: ['gestiune'], netrimisa: ['magazin'], comanda: ['magazin'] };
+// Problemele unei linii de comandă: fiecare linie e a magazinului ei sau, dacă e a unui client, a biroului. Starea lor o ține baza, pe linie (productie_date.neclare).
+const PR_LINII = ['produs', 'unitate', 'varianta', 'client', 'cantitate'];
 function prProbleme(x, azi, gata) {
   const maine = prZi(azi, 1), M = new Map(), G = gata || {}, u = prUltimaLista(x, azi), L1 = prLista(x, u), planMaine = prPlanMaine(x, maine);
   const adauga = (p, pana) => {
     const v = M.get(p.k); if (!v) return M.set(p.k, { ...p, produse: [...p.produse], locuri: [...p.locuri], spatii: [...p.spatii], pana });
     for (const c of ['produse', 'locuri', 'spatii']) v[c] = [...new Set([...v[c], ...p[c]])];
+    v.clienti = v.clienti || p.clienti;
     if (pana.zi + (pana.parte === 'seara') < v.pana.zi + (v.pana.parte === 'seara')) v.pana = pana;
   };
   const dinPlan = (P, lista) => { for (const l of P.lipsuri) {
+    if (PR_LINII.includes(l.fel) && l.zile.length && !l.zile.some(z => z >= azi)) continue;      // livrată deja
     const face = P.creme.filter(c => c.id === l.semi && c.face >= azi).map(c => c.face).sort()[0], zi = l.zile.filter(z => z >= azi).sort()[0] || azi;
     adauga(l, l.fel === 'sursa' || l.fel === 'stocIng' ? { zi: lista && lista > azi ? lista : azi, parte: 'seara' } : l.fel === 'comanda' ? { zi: azi, parte: 'seara' } : { zi: l.semi ? face || azi : zi, parte: 'dimineața' });
   } };
@@ -99,12 +103,16 @@ function prProbleme(x, azi, gata) {
   return [...M.values()].map(p => {
     const g = G['lipsa|' + p.k], facut = p.fel === 'crema' && p.zi === azi && G.urgent && G.urgent.zi === azi ? G.urgent : null;
     // Un Done pe ceva legat de o zi rămâne; pe o rețetă sau o sursă ține numai ziua aceea: dacă datele tot lipsesc, a doua zi apare din nou.
-    const r = facut || (g && (p.zi || g.zi === azi) ? g : null), cui = (PR_CUI[p.fel] || (p.spatii.length ? ['magazin'] : ['birou'])).filter(c => c !== 'magazin' || p.spatii.length);
+    const r = facut || (g && (p.zi || g.zi === azi) ? g : null), cui = (PR_CUI[p.fel] || ['magazin', ...(p.clienti || !p.spatii.length ? ['birou'] : [])]).filter(c => c !== 'magazin' || p.spatii.length);
     return { ...p, cui, rezolvat: r ? { de: r.de || '', la: r.la || '' } : null };
-  }).sort((a, b) => a.pana.zi.localeCompare(b.pana.zi) || (a.pana.parte === 'seara') - (b.pana.parte === 'seara'));
+  }).sort(prDupaTermen);
 }
+const prDupaTermen = (a, b) => a.pana.zi.localeCompare(b.pana.zi) || (a.pana.parte === 'seara') - (b.pana.parte === 'seara');
 // Ce are de rezolvat un om. Pe artizan, crema care lipsește chiar azi îl așteaptă deja ca primă sarcină.
 const prAleMele = (L, rol, space, azi) => L.filter(p => p.cui.includes(rol) && (rol !== 'magazin' || p.spatii.includes(space)) && !(rol === 'artizan' && p.fel === 'crema' && p.zi === azi));
+// Pentru un om, din productie_date: cardurile de comenzi vin din bază, cu lista liniilor lor (chei), numai cele încă deschise. Dacă baza nu le-a putut citi, se văd cele calculate aici, fără listă: Done pe ele cere încă o citire.
+const prDeFacut = (d, rol) => { const L = prAleMele(prProbleme(d.intrare, d.azi, d.gata), rol, d.space_id, d.azi); if (!Array.isArray(d.neclare)) return L;
+  return [...L.filter(p => !PR_LINII.includes(p.fel)), ...d.neclare.filter(p => p.cui.includes(rol)).map(p => ({ ...p, rezolvat: p.rezolvat ? { de: '', la: '' } : null }))].sort(prDupaTermen); };
 // Ajunge la patron ca alarmă numai ce nu a rezolvat nimeni până seara.
 const prNerezolvate = (L, eSeara) => eSeara ? L.filter(p => !p.rezolvat) : [];
 
@@ -115,6 +123,7 @@ function prPlan(x) {
   // Fiecare lipsă știe pentru ce produse și ce locuri contează; k o ține aceeași de la un calcul la altul.
   const lipsa = (fel, text, d = {}) => { let l = lipsuri.find(y => y.text === text); const i = text.indexOf(': ');
     if (!l) lipsuri.push(l = { fel, text, k: fel + '|' + text, nume: i < 0 ? text : text.slice(0, i), ce: i < 0 ? '' : text.slice(i + 2), semi: typeof d.semi === 'string' ? d.semi : '', produse: [], locuri: [], spatii: [], zile: [] });
+    if (d.dest && !d.dest.startsWith('m:')) l.clienti = true;
     for (const r of d.randuri || (d.unde ? [d] : [])) for (const [c, v] of [['produse', r.nume], ['locuri', r.unde], ['spatii', r.dest && r.dest.startsWith('m:') ? r.dest.slice(2) : ''], ['zile', r.zi]]) if (v && !l[c].includes(v)) l[c].push(v); };
   const cuSemi = ids => randuri.filter(r => (r.semi || []).some(s => ids.includes(s)));
   const dupaId = new Map((x.produse || []).map(p => [String(p.id), p])), dupaNume = new Map((x.produse || []).map(p => [prNorm(p.nume), p]));
@@ -233,4 +242,4 @@ function prStare(plan, ce, vazut) {
 }
 // Cât se cântărește pentru ce s-a adăugat după Done, cu aceeași rețetă.
 const prParte = (x, id, n) => { const R = prReteta((x.semifabricate || []).find(s => String(s.id) === String(id))); return R.lipsa ? [] : prCantareste(R, n); };
-if (typeof module !== 'undefined') module.exports = { prNorm, prSus, prMasura, prVarianta, prReteta, prSarje, prLista, prUltimaLista, prPlan, prPlanAzi, prPlanMaine, prPlanLista, prAmprenta, prSchimbari, prStare, prParte, prLipsesc, prProbleme, prAleMele, prNerezolvate };
+if (typeof module !== 'undefined') module.exports = { prNorm, prSus, prMasura, prVarianta, prReteta, prSarje, prLista, prUltimaLista, prPlan, prPlanAzi, prPlanMaine, prPlanLista, prAmprenta, prSchimbari, prStare, prParte, prLipsesc, prDeFacut, PR_LINII, prProbleme, prAleMele, prNerezolvate };

@@ -56,7 +56,7 @@ function cdCifreHtml() {
 }
 
 // ----- Coada -----
-async function cdIncarca() {
+async function cdIncarca(facute = 0) {
   const uid = SB_USER_ID, birou = PR_ROL && areRol('CB2B') ? SB.rpc('productie_date', { p_space: null }).then(y => y, e => ({ error: e })) : null; let r, b = null; try { r = await SB.rpc('decizii_de_luat', {}); } catch (e) { r = { error: e }; }
   if (birou) { b = await birou; if (b.error) console.error('Producția:', b.error); }
   if (uid !== SB_USER_ID || CD.uid !== uid) return;
@@ -64,7 +64,7 @@ async function cdIncarca() {
   if (r.error) { if (!CD.faraMigrare) console.error('Deciziile:', r.error); CD.lista = CD.lista || []; }
   else { const pr = (r.data.find(x => x.sursa === 'comanda' && x.productie) || {}).productie; CD.probleme = pr ? prProbleme(pr.intrare, pr.azi, pr.gata) : [];
     for (const [id, h] of [['cdAlarma', prAlarmaHtml], ['cdProbleme', prProblemeHtml]]) { const el = document.getElementById(id); if (el) el.innerHTML = h(CD.probleme); }
-    CD.erori = [...r.data.filter(x => x.sursa === 'eroare').map(x => x.titlu), ...(b && b.error ? ['Comenzile neclare de la producție nu s-au putut citi.'] : [])]; CD.lista = [...prBirou(b && b.data), ...r.data].filter(x => x.sursa !== 'eroare' && prDecizie(x) && !CD.asteapta.has(cdCheie(x))); CD.facute = 0; }
+    CD.erori = [...r.data.filter(x => x.sursa === 'eroare').map(x => x.titlu), ...(b && b.error ? ['Comenzile neclare de la producție nu s-au putut citi.'] : [])]; CD.lista = [...prBirou(b && b.data), ...r.data].filter(x => x.sursa !== 'eroare' && prDecizie(x) && !CD.asteapta.has(cdCheie(x))); CD.facute = facute; }
   cdDeseneaza();
 }
 function cdDeseneaza(iese) {
@@ -120,8 +120,10 @@ function cdHotaraste(x, decizie, nota = '', date = null, spre = 'dreapta') {
 async function cdTrimite(a) {
   if (a.pleaca || a.uid !== SB_USER_ID) return; a.pleaca = true; clearTimeout(a.h);
   const de = CD, k = cdCheie(a.x), u = document.getElementById('cdUndo'); if (u) u.innerHTML = cdUndoHtml();
-  let r; try { r = a.x.problema ? await SB.rpc('productie_gata', { p_zi: a.x.azi, p_ce: a.x.id, p_space: null, p_vazut: { nume: a.x.problema.nume, ce: a.x.problema.ce } }) : await SB.rpc('decizie_ia', { p_org: a.x.org, p_sursa: a.x.sursa, p_id: String(a.x.id), p_decizie: a.decizie, p_nota: a.nota, p_date: a.date }); } catch (e) { r = { error: e }; }
+  let r; try { r = a.x.problema && PR_LINII.includes(a.x.problema.fel) ? { data: await prLinieGata(a.x.problema, null) } : a.x.problema ? await SB.rpc('productie_gata', { p_zi: a.x.azi, p_ce: a.x.id, p_space: null, p_vazut: { nume: a.x.problema.nume, ce: a.x.problema.ce } }) : await SB.rpc('decizie_ia', { p_org: a.x.org, p_sursa: a.x.sursa, p_id: String(a.x.id), p_decizie: a.decizie, p_nota: a.nota, p_date: a.date }); } catch (e) { r = { error: e }; }
   de.asteapta.delete(k); if (de !== CD) return;
+  // O comandă neclară: după Done, sau dacă s-a schimbat între timp, lista se citește din nou, ca să apară ce a intrat după ea.
+  if (a.x.problema && (!r.error || prSchimbat(r.error))) { if (r.error) toast(acEroare(r.error), true); return cdIncarca(Math.max(0, CD.facute - (r.error ? 1 : 0))); }
   if (r.error) { console.error('Decizia:', r.error);   // cardul se întoarce în față, cu motivul
     a.x.eroare = /fetch|network|timeout|load failed/i.test(r.error.message || '') ? 'Nu s-a salvat: verifică internetul și apasă din nou.' : 'Nu s-a salvat. ' + (r.error.message || '');
     cdInapoi(a.x); if (!document.getElementById('cdCoada')) toast('O decizie nu s-a salvat. Deschide „Acum”.', true); return; }

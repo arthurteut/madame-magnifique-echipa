@@ -766,7 +766,7 @@
   .azi-loc span { font-size: .8rem; padding: 3px 8px; background: #f1efea; color: var(--ink); } .azi-loc span.da { background: #e3efe4; color: #2f6a40; } .azi-loc span.nu { background: #f6e4e4; color: #a3262a; }
   .azi-fisa i.nr { border-color: var(--ink); color: var(--ink); font: 600 .8rem 'Montserrat', sans-serif; font-style: normal; }
   .azi-fisa.atent i { background: #a3262a; border-color: #a3262a; font: 600 .8rem 'Montserrat', sans-serif; font-style: normal; }
-  .azi-oameni { display: block; background: #fff; border: 1px solid var(--line); padding: 4px 16px; text-decoration: none; color: var(--ink); } .azi-oameni > div { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); } .azi-oameni > div:last-child { border-bottom: 0; } .azi-oameni span { color: var(--muted); font-size: .9rem; } .azi-oameni b { font-weight: 500; } .azi-oameni .rosu b, .azi-oameni .rosu span { color: #a3262a; }
+  .azi-oameni { display: block; background: #fff; border: 1px solid var(--line); padding: 4px 16px; text-decoration: none; color: var(--ink); } .azi-oameni > div { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); } .azi-oameni > .tot { display: block; } .azi-oameni > div:last-child { border-bottom: 0; } .azi-oameni span { color: var(--muted); font-size: .9rem; } .azi-oameni b { font-weight: 500; } .azi-oameni .rosu b, .azi-oameni .rosu span { color: #a3262a; }
   .azi #aziComenzi, .azi #aziMagazin { display: grid; gap: 14px; }
   .azi #aziComenzi:empty, .azi #turaAgenda:empty, .azi #aziMagazin:empty, .azi #aziStandard:empty { display: none; }
   .azi-puncte { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 14px 16px; background: #fff; border: 1px solid var(--line); text-decoration: none; color: var(--ink); } .azi-puncte span { grid-column: 1; font: 600 .66rem 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); } .azi-puncte b { grid-column: 1; font-weight: 500; } .azi-puncte i { grid-column: 2; grid-row: 1 / 3; font-style: normal; font-size: 1.2rem; }
@@ -5793,14 +5793,14 @@ async function aziComenzi() {
 async function aziMagazin(loc) {
   const [tb, cp] = await Promise.all([SB.rpc('tablou_bord', { p_space: loc || null }).then(r => (r.error ? null : r.data), () => null), SB.rpc('cupa', { p_luni: null }).then(r => (r.error ? null : r.data), () => null)]);
   const box = document.getElementById('aziMagazin'), st = document.getElementById('aziStandard');
-  if (box && tb) { const L = tb.locatii || [], toti = k => L.flatMap(l => l[k] || []), inT = toti('in_tura'), lip = toti('lipsesc'), urm = toti('urmeaza');
+  if (box && tb) { const L = tb.locatii || [], toti = k => L.flatMap(l => l[k] || []), inT = toti('in_tura'), lip = toti('lipsesc'), urm = toti('urmeaza'), tr = toti('fara_pontaj').map(fpText);
     const semn = L.reduce((n, l) => n + ((l.semnalari || {}).deschise || 0), 0), conf = L.reduce((n, l) => n + ((l.comenzi || {}).de_confirmat || 0), 0);
     const rand = (cls, et, v) => v.length ? `<div class="${cls}"><span>${et}</span><b>${v.map(esc).join(', ')}</b></div>` : '';
     box.innerHTML = `${semn || conf ? `<h2 class="azi-h">De rezolvat</h2><div class="azi-fise">
         ${semn ? `<a class="azi-fisa atent" href="#/semnalari?s=${enc(loc)}"><i>${semn}</i><b>${semn === 1 ? 'Semnalare deschisă' : 'Semnalări deschise'}</b><span>vezi</span></a>` : ''}
         ${conf ? `<a class="azi-fisa atent" href="#/comenzi"><i>${conf}</i><b>${conf === 1 ? 'Comandă de confirmat' : 'Comenzi de confirmat'}</b><span>vezi</span></a>` : ''}</div>` : ''}
       <h2 class="azi-h">Oamenii de azi</h2><a class="azi-oameni" href="${ORAR_SEF ? '#/orar?acum=1' : '#/echipa?tab=azi'}">
-        ${rand('rosu', 'Lipsesc', lip)}${rand('', 'În tură', inT)}${rand('', 'Urmează', urm)}${!lip.length && !inT.length && !urm.length ? '<div><span>Nimeni în orar azi</span></div>' : ''}</a>`; }
+        ${rand('rosu', 'Lipsesc', lip)}${rand('', 'În tură', inT)}${rand('', 'Urmează', urm)}${tr.map(t => `<div class="tot"><span>${esc(t)}</span></div>`).join('')}${!lip.length && !inT.length && !urm.length && !tr.length ? '<div><span>Nimeni în orar azi</span></div>' : ''}</a>`; }
   if (st && cp && cp.clasament && cp.clasament.length) { const eu = cpOrdine(cp).find(x => x.id === cp.magazinul_meu);
     if (eu) st.innerHTML = `<a class="azi-puncte" href="#/standardul"><span>Standardul Madame · săptămâna asta</span><b>${esc(eu.nume)}: ${eu.scor == null ? 'încă fără scor' : eu.scor + ' din 100'}</b><i>→</i></a>`; }
 }
@@ -6484,6 +6484,9 @@ const panEroare = (e, implicit) => /PGRST20|42883|42P01|schema cache|does not ex
 const panLei = x => x === null || x === undefined ? '—' : Number(x).toLocaleString('ro-RO', { maximumFractionDigits: 0 }) + ' lei';
 const panFata = (a, b) => a == null || b == null || !Number(b) ? '' : (() => { const p = Math.round((a - b) / b * 100); return `<span class="pan-d ${p >= 0 ? 'sus' : 'jos'}">${p >= 0 ? '+' : ''}${p}%</span>`; })();
 let PAN_TIMER = null;
+// Turele fără pontaj (training), pe locație: „notă · program · câți oameni · nu se pontează”. Numărul vine din bază; fără el, ecranul rămâne ca înainte.
+const fpText = x => `${x.nota ? x.nota + ' · ' : ''}${x.program} · ${x.oameni} ${x.oameni === 1 ? 'om' : x.oameni > 19 ? 'de oameni' : 'oameni'} · nu se pontează`;
+const fpHtml = L => (L || []).map(x => `<p class="muted mic">${esc(fpText(x))}</p>`).join('');
 function panCard(x, tip, scor, std, ag) {
   const sz = std ? (std.azi || []).find(z => z.space_id === x.space_id) : null;
   const inTura = x.in_tura || [], prog = x.program || [], lipsa = prog.filter(p => p.lipseste), urmeaza = prog.filter(p => !p.venit_la && !p.lipseste);
@@ -6497,7 +6500,7 @@ function panCard(x, tip, scor, std, ag) {
     ${sectiune('Oameni', `${inTura.length ? `<ul class="pan-oameni">${inTura.map(o => `<li><b>${esc(o.nume)}</b> <small>${esc(o.rol)} · de la ${oraLocala(o.de_la)}</small></li>`).join('')}</ul>` : '<p class="muted mic">Nimeni nu e în tură acum.</p>'}
       ${lipsa.length ? `<p class="pan-rosu">Lipsește din program: ${lipsa.map(p => `${esc(p.nume)} (de la ${esc(p.de_la)})`).join(', ')}</p>` : ''}
       ${urmeaza.length ? `<p class="muted mic">Urmează: ${urmeaza.map(p => `${esc(p.nume)} ${esc(p.de_la)}`).join(', ')}</p>` : ''}
-      ${!prog.length ? '<p class="muted mic">Niciun program pus pentru azi.</p>' : ''}`)}
+      ${!prog.length && !(x.fara_pontaj || []).length ? '<p class="muted mic">Niciun program pus pentru azi.</p>' : ''}${fpHtml(x.fara_pontaj)}`)}
     ${sectiune('Fișele zilei', fise.length ? fise.map(f => { const pct = f.pasi ? Math.round((f.facuti + f.nefacuti) / f.pasi * 100) : 0; return `<div class="pan-fisa"><div><span>${esc(f.titlu)}</span><b>${f.gata_la ? `gata la ${oraLocala(f.gata_la)}` : `${f.facuti + f.nefacuti} din ${f.pasi}`}</b></div>
         <div class="obj-bara"><i style="width:${f.gata_la ? 100 : pct}%"></i></div>${f.nefacuti ? `<small class="pan-rosu">${f.nefacuti} ${f.nefacuti === 1 ? 'pas nefăcut' : 'pași nefăcuți'}</small>` : ''}${f.nota ? `<small>Observație: ${esc(f.nota)}</small>` : ''}</div>`; }).join('')
       : '<p class="muted mic">Nicio fișă începută azi.</p>')}
@@ -7089,7 +7092,7 @@ async function incarcaBilant(params) {
     return `<article class="pan-card ${rau ? 'atentie' : ''}"><header><div><span class="eyebrow">${l.tip === 'magazin' ? 'Magazin' : 'Laborator'}</span><h3>${esc(l.nume)}</h3></div>
         <span class="pill ${l.deschis_la ? 'st-rezolvata' : ''}">${l.deschis_la ? `Primul clock-in la ${l.deschis_la}` : l.prezenta.length ? 'Niciun clock-in' : (l.fara_pontaj || []).length ? 'Nu se pontează' : 'Nimeni în orar'}</span></header>
       ${s(`Prezența${pr.length ? ` · ${veniti} din ${pr.length}` : ''}`, `${l.prezenta.length ? `<ul class="or-l">${l.prezenta.map(p => `<li class="${p.stare === 'lipsa' ? 'rosu' : ''}"><b>${esc(p.nume)}</b> <small>${esc(p.rol)}${p.deschide ? ' · deschide' : ''}</small>
-          <span>program ${p.program}${p.venit ? ` · venit ${p.venit}${p.plecat ? `, plecat ${p.plecat}` : ''}` : ''} · ${p.intarziere > 5 ? `<em>întârziat ${p.intarziere} min</em>` : p.stare === 'lipsa' || p.stare === 'fara_clockout' ? `<em>${ST[p.stare]}</em>` : ST[p.stare]}</span></li>`).join('')}</ul>` : (l.fara_pontaj || []).length ? '' : '<p class="muted mic">Nimeni pus în orar.</p>'}${(l.fara_pontaj || []).map(x => `<p class="muted mic">${x.nota ? esc(x.nota) + ' · ' : ''}${x.program} · ${x.oameni} ${x.oameni === 1 ? 'om' : x.oameni > 19 ? 'de oameni' : 'oameni'} · nu se pontează</p>`).join('')}
+          <span>program ${p.program}${p.venit ? ` · venit ${p.venit}${p.plecat ? `, plecat ${p.plecat}` : ''}` : ''} · ${p.intarziere > 5 ? `<em>întârziat ${p.intarziere} min</em>` : p.stare === 'lipsa' || p.stare === 'fara_clockout' ? `<em>${ST[p.stare]}</em>` : ST[p.stare]}</span></li>`).join('')}</ul>` : (l.fara_pontaj || []).length ? '' : '<p class="muted mic">Nimeni pus în orar.</p>'}${fpHtml(l.fara_pontaj)}
         ${l.neprogramati.length ? `<p class="muted mic">Clock-in fără să fie în orar: ${l.neprogramati.map(esc).join(', ')}</p>` : ''}`)}
       ${s('Sarcinile zilei', `${l.fise.length ? l.fise.map(f => `<p class="${f.gata ? '' : 'pan-rosu'}">${esc(f.titlu)}: ${f.gata ? `gata la ${f.la}` : `${f.facuti + f.nefacuti} din ${f.pasi} pași`}${f.nefacuti ? ` · ${f.nefacuti} nefăcuți` : ''}</p>`).join('') : '<p class="muted mic">Nicio fișă începută.</p>'}
         ${ag && ag.toate ? `<p class="${ag.nefacute.length ? 'pan-rosu' : ''}">Agenda responsabilului: ${ag.gata} din ${ag.toate} zilnice${ag.nefacute.length ? ` · nefăcute: ${ag.nefacute.map(esc).join(' · ')}` : ''}</p>` : ''}
@@ -7228,7 +7231,7 @@ async function orarAcum() {
       ${l.lipsesc.length ? `<div class="pan-s"><span class="eyebrow">Lipsesc sau au întârziat</span><ul class="or-l">${l.lipsesc.map(x => li(x, `program ${x.program} · <em>fără clock-in de ${x.minute} min</em>`, 'rosu')).join('')}</ul></div>` : ''}
       ${l.urmeaza.length ? `<div class="pan-s"><span class="eyebrow">Urmează</span><ul class="or-l">${l.urmeaza.map(x => li(x, x.program)).join('')}</ul></div>` : ''}
       ${l.plecati.length ? `<div class="pan-s"><span class="eyebrow">Au plecat</span><ul class="or-l">${l.plecati.map(x => li(x, `${x.de_la}–${x.pana} · ${hm2(x.minute)}${x.program ? ` · program ${x.program}` : ''}`)).join('')}</ul></div>` : ''}
-      ${!l.in_tura.length && !l.lipsesc.length && !l.urmeaza.length && !l.plecati.length ? '<p class="muted mic">Nimeni în orar azi.</p>' : ''}</article>`).join('')}</div></div>`;
+      ${!l.in_tura.length && !l.lipsesc.length && !l.urmeaza.length && !l.plecati.length && !(l.fara_pontaj || []).length ? '<p class="muted mic">Nimeni în orar azi.</p>' : ''}${fpHtml(l.fara_pontaj)}</article>`).join('')}</div></div>`;
   document.body.appendChild(el); document.body.style.overflow = 'hidden';
   el.addEventListener('click', e => { if (e.target.closest('[data-inchide]')) { el.remove(); document.body.style.overflow = ''; } });
 }
