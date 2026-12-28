@@ -5083,7 +5083,7 @@ function viewTura() {
   return `<section class="band tura-band"><div class="wrap lat">
       <span class="eyebrow">${esc(ME.full_name)} · ${esc((ME.roluri || [ME.role_code]).join(' · '))}</span>
       <h1>Tura mea</h1>
-      <p class="sub">La sosire scanezi codul QR de la intrare, apoi bifezi fișele pas cu pas. La plecare scanezi din nou.</p>
+      <p class="sub" id="turaSub">La sosire scanezi codul QR de la intrare, apoi bifezi fișele pas cu pas. La plecare scanezi din nou.</p>
     </div></section>
     <section class="block"><div class="wrap tura lat">${tabsOm('tura')}<div id="turaBody"><p class="muted">Se încarcă…</p></div></div></section>`;
 }
@@ -5095,7 +5095,9 @@ async function incarcaTura() {
   catch (e) { console.error('Tura:', e); box.innerHTML = '<p class="err">Tura nu s-a putut încărca. Dacă e prima dată, rulează în Supabase migrarea 0016_tura.sql.</p>'; return; }
   if (!document.getElementById('turaBody')) return;
   const azi = t.azi, ture = t.ture.filter(s => s.day === azi), urmatoare = t.ture.filter(s => s.day > azi);
-  const loc = t.deschis ? t.deschis.space_id : (ture[0] || {}).space_id;
+  // Turele fără pontaj (training) se văd, dar nu cer clock-in. Tura e cea obișnuită; un pontaj deschis chiar la training se închide ca oricare.
+  const obisnuite = ture.filter(s => !s.fara_pontaj || (t.deschis && t.deschis.shift_id === s.id)), loc = t.deschis ? t.deschis.space_id : (obisnuite[0] || {}).space_id;
+  const training = t.deschis ? null : ture.find(s => s.fara_pontaj && (!obisnuite.length || Date.now() < Date.parse(laOra(s.day, hm(s.ends))))), tr = training && { ...faraPontaj(training), et: 'Tura ta de azi · ' + numeLoc(training.space_id) };
   let fise = [], runs = [], marks = [];
   if (loc) {
     fise = fiseleTuturorRolurilor(loc);
@@ -5103,13 +5105,13 @@ async function incarcaTura() {
     runs = r.data || [];
     if (runs.length) marks = (await SB.from('checklist_marks').select('run_id,idx,status').in('run_id', runs.map(x => x.id))).data || [];
   }
-  const tura = ture.find(s => s.space_id === loc) || ture[0];
+  const tura = obisnuite.find(s => s.space_id === loc) || obisnuite[0], sub = document.getElementById('turaSub'); if (sub) sub.hidden = !!tr && !tura;
   fise = fise.filter(f => !f.seara || (tura && tura.closes) || runs.some(r => r.cheie === f.cheie));   // task-urile de seară: doar la cine închide
   const stare = t.deschis
     ? `<div class="tura-card in"><span class="eyebrow">În tură</span><h2>${esc(numeLoc(t.deschis.space_id))}</h2>
         <p>Clock-in la <b>${oraLocala(t.deschis.clock_in)}</b>${tura ? ` · programat(ă) ${hm(tura.starts)}–${hm(tura.ends)}` : ''}</p>
         <button class="btn" type="button" data-scan="iesire">Încheie tura · scanează QR</button></div>`
-    : `<div class="tura-card"><span class="eyebrow">${tura ? 'Tura de azi' : 'Nu ești în tură'}</span>
+    : tr && !tura ? '' : `<div class="tura-card"><span class="eyebrow">${tura ? 'Tura de azi' : 'Nu ești în tură'}</span>
         <h2>${tura ? esc(numeLoc(tura.space_id)) + ` · ${hm(tura.starts)}–${hm(tura.ends)}` : 'Scanează codul de la intrare'}</h2>
         ${tura && (tura.opens || tura.closes) ? `<p>${tura.opens ? '<span class="pill star">Deschizi</span> ' : ''}${tura.closes ? '<span class="pill star">Închizi</span>' : ''}</p>` : ''}
         ${tura && tura.note ? `<p>${esc(tura.note)}</p>` : ''}
@@ -5126,17 +5128,17 @@ async function incarcaTura() {
   };
   if (eAzi()) {   // un singur ecran: unde sunt, ce am de făcut, ce urmează
     const rl = eSimpluRL();
-    const urm = urmatoare.slice(0, 2), liber = !t.deschis && !tura;
+    const urm = urmatoare.slice(0, 2), liber = !t.deschis && !tura && !tr;
     const sus = t.deschis
       ? `<div class="azi-card in"><span class="azi-stare">Ești în tură</span><h2>${esc(numeLoc(t.deschis.space_id))}</h2><p>de la <b>${oraLocala(t.deschis.clock_in)}</b>${tura ? ` · până la ${hm(tura.ends)}` : ''}</p>
           <button class="btn" type="button" data-scan="iesire">Încheie tura</button></div>`
-      : liber ? `<div class="azi-card"><span class="azi-stare">Azi ești liber${urm[0] ? '' : ', nicio tură pusă încă'}</span>${urm[0] ? `<h2>Următoarea tură: ${esc(ziUman(urm[0].day))}</h2><p>${hm(urm[0].starts)}–${hm(urm[0].ends)} · ${esc(numeLoc(urm[0].space_id))}</p>` : ''}
+      : tr && !tura ? '' : liber ? `<div class="azi-card"><span class="azi-stare">Azi ești liber${urm[0] ? '' : ', nicio tură pusă încă'}</span>${urm[0] ? `<h2>Următoarea tură: ${esc(ziUman(urm[0].day))}</h2><p>${hm(urm[0].starts)}–${hm(urm[0].ends)} · ${esc(numeLoc(urm[0].space_id))}</p>` : ''}
           <button class="btn ghost" type="button" data-scan="intrare">Clock-in</button></div>`
       : `<div class="azi-card"><span class="azi-stare">Tura ta de azi</span><h2>${hm(tura.starts)}–${hm(tura.ends)}</h2><p>${esc(numeLoc(tura.space_id))}${tura.opens ? ' · deschizi' : ''}${tura.closes ? ' · închizi' : ''}</p>${tura.note ? `<p>${esc(tura.note)}</p>` : ''}
           <button class="btn" type="button" data-scan="intrare">Clock-in</button></div>`;
     const randS = f => { const run = runs.find(r => r.cheie === f.cheie), total = run ? run.steps.length : 0, gata = run ? marks.filter(m => m.run_id === run.id).length : 0, fin = run && run.finished_at;
       return `<a class="azi-fisa ${fin ? 'gata' : ''}" href="#/fisa?s=${enc(loc)}&c=${enc(f.cheie)}"><i>${fin ? ICON.check : ''}</i><b>${esc(f.doc ? f.doc.title.replace(/\s*[—-]\s*Loca[țt]ia.*$/i, '') : f.titlu.replace(/ · [A-Z0-9]+$/, ''))}</b><span>${fin ? 'gata' : run ? `${gata} din ${total}` : 'de făcut'}</span></a>`; };
-    box.innerHTML = `${sus}
+    box.innerHTML = `${tr ? `<div class="azi-card"><span class="azi-stare">${esc(tr.et)}</span><h2>${esc(tr.titlu)}</h2><p>${esc(tr.text)}</p></div>` : ''}${sus}
       ${loc && fise.length ? `<h2 class="azi-h">Ce ai de făcut azi</h2><div class="azi-fise">${fise.map(randS).join('')}</div>` : ''}
       ${!rl && eProductie() ? '<div id="aziComenzi"></div>' : ''}
       ${rl ? '<div id="turaAgenda"></div><div id="aziMagazin"></div>' : ''}
@@ -5154,7 +5156,7 @@ async function incarcaTura() {
   }
   if (AGENDA_AM) setTimeout(() => turaAgenda(loc), 0);
   setTimeout(turaOrar, 0);
-  box.innerHTML = `${stare}<div id="turaOrar"></div>${AGENDA_AM ? '<div id="turaAgenda"></div>' : ''}${ba && ba.pot_nota ? notaCard(ba) : ''}${joc ? jocBanda(joc) : ''}
+  box.innerHTML = `${tr ? `<div class="tura-card"><span class="eyebrow">${esc(tr.et)}</span><h2>${esc(tr.titlu)}</h2><p>${esc(tr.text)}</p></div>` : ''}${stare}<div id="turaOrar"></div>${AGENDA_AM ? '<div id="turaAgenda"></div>' : ''}${ba && ba.pot_nota ? notaCard(ba) : ''}${joc ? jocBanda(joc) : ''}
     <div class="tura-scurt"><a class="btn ghost sm" href="#/zi${loc ? '?s=' + enc(loc) : ''}">${(SP[loc] || {}).tip === 'productie' ? 'Stocul de azi' : 'Încasările zilei'}</a><a class="btn ghost sm" href="#/semnalari?nou=1${loc ? '&s=' + enc(loc) : ''}">Semnalează o problemă</a>
       <a class="btn ghost sm" href="#/mesaje">Mesaje${joc && joc.de_confirmat ? ` · ${joc.de_confirmat} de confirmat` : ''}</a></div>
     ${loc ? `<h2 class="section-title" style="margin-top:36px">Fișele de azi · ${esc(numeLoc(loc))}</h2>
@@ -6631,6 +6633,7 @@ function ptObs(r) {
   if (r.stare === 'fara_pontaj') o.push(['rau', 'fără pontaj']);
   if (r.stare === 'fara_iesire') o.push(['rau', 'fără clock-out']);
   if (r.stare === 'in_tura') o.push(['bine', 'în tură acum']);
+  if (r.stare === 'nu_se_ponteaza') o.push(['', 'nu se pontează']);
   if (r.stare === 'neinceputa') o.push(['atent', 'nu a intrat încă']);
   if (r.stare === 'urmeaza') o.push(['', 'urmează']);
   if (r.stare === 'fara_tura') o.push(['atent', 'fără tură în orar']);
@@ -6703,8 +6706,8 @@ async function incarcaPontaje(params) {
     return;
   }
   // luna, pe om
-  const peOm = d.oameni.map(o => { const rs = R.filter(r => r.u === o.id), fac = rs.filter(r => r.intrare && r.iesire);
-    return { o, rs, ore: fac.reduce((t, r) => t + (+r.ore || 0), 0), prog: rs.filter(r => r.stare !== 'urmeaza' && r.ore_prog != null).reduce((t, r) => t + (+r.ore_prog || 0), 0),
+  const peOm = d.oameni.map(o => { const toate = R.filter(r => r.u === o.id), rs = toate.filter(r => !r.fara_pontaj), fac = rs.filter(r => r.intrare && r.iesire);   // turele care nu se pontează (training) se văd în listă, dar nu intră în cifre
+    return { o, toate, ore: fac.reduce((t, r) => t + (+r.ore || 0), 0), prog: rs.filter(r => r.stare !== 'urmeaza' && r.ore_prog != null).reduce((t, r) => t + (+r.ore_prog || 0), 0),
       ture: rs.filter(r => r.prog_de && r.stare !== 'urmeaza').length, intarz: rs.filter(r => r.intarziere > PT_TOL), devreme: rs.filter(r => r.devreme > PT_TOL),
       fara: rs.filter(r => r.stare === 'fara_pontaj').length, uitate: rs.filter(r => r.stare === 'fara_iesire').length }; });
   const ales = params.u || (unul && d.oameni[0] ? d.oameni[0].id : null), numeLuna = `${LUNI_LUNG[m - 1]} ${y}`;
@@ -6715,7 +6718,7 @@ async function incarcaPontaje(params) {
           <span class="${x.intarz.length ? 'atent' : ''}"><b>${x.intarz.length}</b><small>întârzieri${x.intarz.length ? `, ${x.intarz.reduce((t, r) => t + r.intarziere, 0)} min` : ''}</small></span>
           <span class="${x.devreme.length ? 'atent' : ''}"><b>${x.devreme.length}</b><small>plecări devreme</small></span>
           <span class="${x.fara ? 'rau' : ''}"><b>${x.fara}</b><small>fără pontaj</small></span><span class="${x.uitate ? 'rau' : ''}"><b>${x.uitate}</b><small>fără clock-out</small></span></div></a>
-      ${desch ? `<div class="pt-t"><table class="pt-tabel">${cap(false)}<tbody>${x.rs.map(r => randZi(r, false)).join('')}</tbody></table></div>` : ''}</article>`; };
+      ${desch ? `<div class="pt-t"><table class="pt-tabel">${cap(false)}<tbody>${x.toate.map(r => randZi(r, false)).join('')}</tbody></table></div>` : ''}</article>`; };
   box.innerHTML = `${tabs}<div class="act-sus"><a class="btn ghost sm" href="#/pontaje?luna=${ptLunaPlus(ym, -1)}${params.u ? '&u=' + enc(params.u) : ''}">← ${LUNI_LUNG[(m + 10) % 12]}</a><b>${numeLuna[0].toUpperCase() + numeLuna.slice(1)}</b>${ym < azi.slice(0, 7) ? `<a class="btn ghost sm" href="#/pontaje?luna=${ptLunaPlus(ym, 1)}${params.u ? '&u=' + enc(params.u) : ''}">${LUNI_LUNG[m % 12]} →</a>` : '<span></span>'}</div>
     ${peOm.length ? `${unul ? '' : '<p class="muted mic">Apasă pe un om ca să îi vezi fiecare zi. Întârzierile și plecările devreme se numără de la 5 minute în sus.</p>'}${peOm.map(card).join('')}` : '<p class="muted">Nicio tură și niciun pontaj în luna asta.</p>'}`;
   if (params.u) { const el = document.getElementById('pt-' + params.u); if (el) el.scrollIntoView({ block: 'start' }); }
@@ -7084,9 +7087,9 @@ async function incarcaBilant(params) {
   const card = l => { const pr = P(l), veniti = pr.filter(p => p.venit).length, i = l.incasari, w = l.incasari_sapt, ag = l.agenda, std = l.standarde, sm = l.semnalari || { noi: 0, deschise: 0, urgente: 0, lista: [] };
     const rau = l.prezenta.some(p => p.stare === 'lipsa') || sm.urgente || l.refuzate.length || l.livrari_probleme.length || (std && std.sub.length);
     return `<article class="pan-card ${rau ? 'atentie' : ''}"><header><div><span class="eyebrow">${l.tip === 'magazin' ? 'Magazin' : 'Laborator'}</span><h3>${esc(l.nume)}</h3></div>
-        <span class="pill ${l.deschis_la ? 'st-rezolvata' : ''}">${l.deschis_la ? `Primul clock-in la ${l.deschis_la}` : l.prezenta.length ? 'Niciun clock-in' : 'Nimeni în orar'}</span></header>
+        <span class="pill ${l.deschis_la ? 'st-rezolvata' : ''}">${l.deschis_la ? `Primul clock-in la ${l.deschis_la}` : l.prezenta.length ? 'Niciun clock-in' : (l.fara_pontaj || []).length ? 'Nu se pontează' : 'Nimeni în orar'}</span></header>
       ${s(`Prezența${pr.length ? ` · ${veniti} din ${pr.length}` : ''}`, `${l.prezenta.length ? `<ul class="or-l">${l.prezenta.map(p => `<li class="${p.stare === 'lipsa' ? 'rosu' : ''}"><b>${esc(p.nume)}</b> <small>${esc(p.rol)}${p.deschide ? ' · deschide' : ''}</small>
-          <span>program ${p.program}${p.venit ? ` · venit ${p.venit}${p.plecat ? `, plecat ${p.plecat}` : ''}` : ''} · ${p.intarziere > 5 ? `<em>întârziat ${p.intarziere} min</em>` : p.stare === 'lipsa' || p.stare === 'fara_clockout' ? `<em>${ST[p.stare]}</em>` : ST[p.stare]}</span></li>`).join('')}</ul>` : '<p class="muted mic">Nimeni pus în orar.</p>'}
+          <span>program ${p.program}${p.venit ? ` · venit ${p.venit}${p.plecat ? `, plecat ${p.plecat}` : ''}` : ''} · ${p.intarziere > 5 ? `<em>întârziat ${p.intarziere} min</em>` : p.stare === 'lipsa' || p.stare === 'fara_clockout' ? `<em>${ST[p.stare]}</em>` : ST[p.stare]}</span></li>`).join('')}</ul>` : (l.fara_pontaj || []).length ? '' : '<p class="muted mic">Nimeni pus în orar.</p>'}${(l.fara_pontaj || []).map(x => `<p class="muted mic">${x.nota ? esc(x.nota) + ' · ' : ''}${x.program} · ${x.oameni} ${x.oameni === 1 ? 'om' : x.oameni > 19 ? 'de oameni' : 'oameni'} · nu se pontează</p>`).join('')}
         ${l.neprogramati.length ? `<p class="muted mic">Clock-in fără să fie în orar: ${l.neprogramati.map(esc).join(', ')}</p>` : ''}`)}
       ${s('Sarcinile zilei', `${l.fise.length ? l.fise.map(f => `<p class="${f.gata ? '' : 'pan-rosu'}">${esc(f.titlu)}: ${f.gata ? `gata la ${f.la}` : `${f.facuti + f.nefacuti} din ${f.pasi} pași`}${f.nefacuti ? ` · ${f.nefacuti} nefăcuți` : ''}</p>`).join('') : '<p class="muted mic">Nicio fișă începută.</p>'}
         ${ag && ag.toate ? `<p class="${ag.nefacute.length ? 'pan-rosu' : ''}">Agenda responsabilului: ${ag.gata} din ${ag.toate} zilnice${ag.nefacute.length ? ` · nefăcute: ${ag.nefacute.map(esc).join(' · ')}` : ''}</p>` : ''}

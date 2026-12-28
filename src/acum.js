@@ -20,7 +20,7 @@ const numeScurt = () => `Bună, ${(ME.full_name || '').split(' ')[0]}`;
 const acBanda = (titlu, sub, foto, et = 'p') => `<section class="band ac-band ${foto ? '' : 'fara'}"><div class="wrap"><div><span class="eyebrow">${esc(ziUman(ziLocala()))}</span><${et} class="ac-salut">${esc(titlu)}</${et}>${sub}</div>${foto ? `<figure><img src="${IMG(foto)}" alt=""></figure>` : ''}</div></section>`;
 // Locația turei de azi: numele și poza ei.
 function acLocul() {
-  const T = acTura(acCtx(AC.s)), t = T.tura || T.reluata, loc = AC.s.loc || (t ? t.space_id : ''), img = document.querySelector('#acum .ac-band img'); $('#acLoc').textContent = loc ? numeLoc(loc) : '';
+  const T = acTura(acCtx(AC.s)), t = T.training || T.tura || T.reluata, loc = AC.s.loc || (t ? t.space_id : ''), img = document.querySelector('#acum .ac-band img'); $('#acLoc').textContent = loc ? numeLoc(loc) : '';
   if (img && loc && FOTO[loc] && img.getAttribute('src') !== IMG(FOTO[loc])) img.src = IMG(FOTO[loc]);
 }
 
@@ -265,6 +265,7 @@ function acCand(p) {
 }
 const acTuraText = t => `${t.day === plusZile(AC.s.azi, 1) ? 'mâine' : ziUman(t.day)}, ${hm(t.starts)}–${hm(t.ends)}, ${numeLoc(t.space_id)}`;
 function acLiniste(r) {
+  if (r.stare === 'training') return acTraining(r);
   const u = r.urmatorul, T = r.tura; let titlu, text = '', jos = '';
   if (r.stare === 'inainte') { titlu = `Tura ta începe la ${u.ora}`; text = `${numeLoc(u.space_id)} · până la ${hm(u.tura.ends)}`; jos = acPeste('acum', 'Încep acum'); }
   else if (r.stare === 'liber' || r.stare === 'incheiat') {
@@ -276,6 +277,12 @@ function acLiniste(r) {
     else if (r.iesire) jos = acPeste('pleaca', 'Încheie tura');
   }
   return `<article class="ac-card" data-stare="${r.stare}"><span class="ac-et">${r.stare === 'liber' || r.stare === 'inainte' || r.stare === 'incheiat' ? 'Tura ta' : 'Acum'}</span><h1 class="ac-titlu" tabindex="-1">${esc(titlu)}</h1><p class="ac-text">${esc(text)}</p>${jos}${AC.s.clienti ? '<a class="ac-btn2" href="#/clienti">Vezi comenzile clienților</a>' : ''}<a class="ac-btn2" href="#/calendar">Vezi calendarul</a>${r.stare === 'liber' || r.stare === 'incheiat' ? '' : acSfat()}</article>`;
+}
+// Tura care nu se pontează: ce e, când, și că nu e nimic de apăsat. Dacă omul mai are ceva azi (o livrare, o tură obișnuită), se vede dedesubt.
+const faraPontaj = t => ({ titlu: t.note || numeLoc(t.space_id), text: `${hm(t.starts)}–${hm(t.ends)} · Nu te pontezi.` });
+function acTraining(r) {
+  const x = faraPontaj(r.tura.training), u = r.urmatorul;
+  return `<article class="ac-card" data-stare="training"><span class="ac-et">Tura ta de azi</span><h1 class="ac-titlu" tabindex="-1">${esc(x.titlu)}</h1><p class="ac-text">${esc(x.text)}</p>${u ? `<p class="ac-text">Urmează: ${esc(u.titlu || livTitluPas(u))}${acCand(u) ? ' · ' + esc(acCand(u)) : ''}</p>${u.id === 'intrare' ? '' : acPeste('acum', 'Fac acum')}` : ''}${AC.s.clienti ? '<a class="ac-btn2" href="#/clienti">Vezi comenzile clienților</a>' : ''}<a class="ac-btn2" href="#/calendar">Vezi calendarul</a></article>`;
 }
 const livTitluPas = p => p.livrare ? livTitlu(p.livrare) : p.comanda ? cmdCine(p.comanda) : '';
 

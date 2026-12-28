@@ -31,7 +31,7 @@ function acMoment(text, ore) {
   return null;
 }
 
-// Tura omului: cea în care e (după pontaj) sau cea care urmează azi. O tură care trece de miezul nopții se termină a doua zi.
+// Tura omului: cea în care e (după pontaj) sau cea care urmează azi. O tură fără pontaj (training) stă separat, în „training”: se vede, dar nu cere nimic. O tură care trece de miezul nopții se termină a doua zi.
 function acTura(c) {
   const ture = (c.ture || []).map(t => { const a = String(t.starts).slice(0, 5), b = String(t.ends).slice(0, 5);
     return { ...t, inceput: c.moment(t.day, a), sfarsit: c.moment(b <= a ? acZi(t.day, 1) : t.day, b) }; }).sort((x, y) => x.inceput - y.inceput);
@@ -42,8 +42,8 @@ function acTura(c) {
     return { deschis, tura, uitata: c.now - la > AC_UITATA && !(tura && c.now < tura.sfarsit) };
   }
   const facuta = t => pontaj.some(p => p.clock_out && (p.shift_id ? p.shift_id === t.id : p.space_id === t.space_id && acMs(p.clock_in) >= t.inceput - 3 * AC_VENIRE && acMs(p.clock_in) < t.sfarsit));
-  const vii = ture.filter(t => t.sfarsit > c.now), azi = vii.filter(t => t.day <= c.azi);
-  return { deschis: null, tura: azi.find(t => !facuta(t)) || null, reluata: azi.find(facuta) || null,
+  const vii = ture.filter(t => t.sfarsit > c.now), azi = vii.filter(t => t.day <= c.azi && !t.fara_pontaj), tura = azi.find(t => !facuta(t)) || null;
+  return { deschis: null, tura, reluata: azi.find(facuta) || null, training: ture.filter(t => t.fara_pontaj && t.day === c.azi && !facuta(t) && (t.sfarsit > c.now || !tura))[0] || null,
     incheiat: pontaj.some(p => p.clock_out && c.now - acMs(p.clock_out) < 12 * 60 * AC_MIN), urmatoarea: vii.find(t => t.day > c.azi) || null };
 }
 
@@ -201,7 +201,7 @@ function acB2B(c, pune) {
   }
 }
 
-// Pasul de acum. stare: 'lucru', 'la_zi' (nimic scadent), 'inainte' (tura începe mai târziu), 'incheiat', 'liber'.
+// Pasul de acum. stare: 'lucru', 'la_zi' (nimic scadent), 'inainte' (tura începe mai târziu), 'training' (azi are numai o tură care nu se pontează), 'incheiat', 'liber'.
 // pas / total se numără în etapa pasului (marcajele colegilor contează); pas nu trece niciodată de total.
 function pasulCurent(c) {
   const P = pasiiZilei(c), T = acTura(c), ramase = P.filter(p => !p.gata), aFortat = c.fortat && ramase.find(p => p.id === c.fortat);
@@ -218,6 +218,7 @@ function pasulCurent(c) {
     r.urmatorul = ramase.find(p => p.activ && p !== curent) || viitor.find(p => p !== curent) || null;
     return r;
   }
+  if (T.training) return { ...r, stare: 'training', urmatorul: intrare || viitor[0] || null };
   if (intrare) return { ...r, stare: 'inainte', urmatorul: intrare };
   r.urmatorul = viitor[0] || null;
   r.stare = T.deschis || !c.eu.areTura || c.b2b || (c.livrari && c.livrari.sofer) ? 'la_zi' : T.incheiat ? 'incheiat' : 'liber';
