@@ -766,7 +766,7 @@
   .azi-loc span { font-size: .8rem; padding: 3px 8px; background: #f1efea; color: var(--ink); } .azi-loc span.da { background: #e3efe4; color: #2f6a40; } .azi-loc span.nu { background: #f6e4e4; color: #a3262a; }
   .azi-fisa i.nr { border-color: var(--ink); color: var(--ink); font: 600 .8rem 'Montserrat', sans-serif; font-style: normal; }
   .azi-fisa.atent i { background: #a3262a; border-color: #a3262a; font: 600 .8rem 'Montserrat', sans-serif; font-style: normal; }
-  .azi-oameni { display: block; background: #fff; border: 1px solid var(--line); padding: 4px 16px; text-decoration: none; color: var(--ink); } .azi-oameni > div { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); } .azi-oameni > div:last-child { border-bottom: 0; } .azi-oameni span { color: var(--muted); font-size: .9rem; } .azi-oameni b { font-weight: 500; } .azi-oameni .rosu b, .azi-oameni .rosu span { color: #a3262a; }
+  .azi-oameni { display: block; background: #fff; border: 1px solid var(--line); padding: 4px 16px; text-decoration: none; color: var(--ink); } .azi-oameni > div { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); } .azi-oameni > .tot { display: block; } .azi-oameni > div:last-child { border-bottom: 0; } .azi-oameni span { color: var(--muted); font-size: .9rem; } .azi-oameni b { font-weight: 500; } .azi-oameni .rosu b, .azi-oameni .rosu span { color: #a3262a; }
   .azi #aziComenzi, .azi #aziMagazin { display: grid; gap: 14px; }
   .azi #aziComenzi:empty, .azi #turaAgenda:empty, .azi #aziMagazin:empty, .azi #aziStandard:empty { display: none; }
   .azi-puncte { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 14px 16px; background: #fff; border: 1px solid var(--line); text-decoration: none; color: var(--ink); } .azi-puncte span { grid-column: 1; font: 600 .66rem 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); } .azi-puncte b { grid-column: 1; font-weight: 500; } .azi-puncte i { grid-column: 2; grid-row: 1 / 3; font-style: normal; font-size: 1.2rem; }
@@ -5915,14 +5915,14 @@ async function aziComenzi() {
 async function aziMagazin(loc) {
   const [tb, cp] = await Promise.all([SB.rpc('tablou_bord', { p_space: loc || null }).then(r => (r.error ? null : r.data), () => null), SB.rpc('cupa', { p_luni: null }).then(r => (r.error ? null : r.data), () => null)]);
   const box = document.getElementById('aziMagazin'), st = document.getElementById('aziStandard');
-  if (box && tb) { const L = tb.locatii || [], toti = k => L.flatMap(l => l[k] || []), inT = toti('in_tura'), lip = toti('lipsesc'), urm = toti('urmeaza');
+  if (box && tb) { const L = tb.locatii || [], toti = k => L.flatMap(l => l[k] || []), inT = toti('in_tura'), lip = toti('lipsesc'), urm = toti('urmeaza'), tr = toti('fara_pontaj').map(fpText);
     const semn = L.reduce((n, l) => n + ((l.semnalari || {}).deschise || 0), 0), conf = L.reduce((n, l) => n + ((l.comenzi || {}).de_confirmat || 0), 0);
     const rand = (cls, et, v) => v.length ? `<div class="${cls}"><span>${et}</span><b>${v.map(esc).join(', ')}</b></div>` : '';
     box.innerHTML = `${semn || conf ? `<h2 class="azi-h">De rezolvat</h2><div class="azi-fise">
         ${semn ? `<a class="azi-fisa atent" href="#/semnalari?s=${enc(loc)}"><i>${semn}</i><b>${semn === 1 ? 'Semnalare deschisă' : 'Semnalări deschise'}</b><span>vezi</span></a>` : ''}
         ${conf ? `<a class="azi-fisa atent" href="#/comenzi"><i>${conf}</i><b>${conf === 1 ? 'Comandă de confirmat' : 'Comenzi de confirmat'}</b><span>vezi</span></a>` : ''}</div>` : ''}
       <h2 class="azi-h">Oamenii de azi</h2><a class="azi-oameni" href="${ORAR_SEF ? '#/orar?acum=1' : '#/echipa?tab=azi'}">
-        ${rand('rosu', 'Lipsesc', lip)}${rand('', 'În tură', inT)}${rand('', 'Urmează', urm)}${!lip.length && !inT.length && !urm.length ? '<div><span>Nimeni în orar azi</span></div>' : ''}</a>`; }
+        ${rand('rosu', 'Lipsesc', lip)}${rand('', 'În tură', inT)}${rand('', 'Urmează', urm)}${tr.map(t => `<div class="tot"><span>${esc(t)}</span></div>`).join('')}${!lip.length && !inT.length && !urm.length && !tr.length ? '<div><span>Nimeni în orar azi</span></div>' : ''}</a>`; }
   if (st && cp && cp.clasament && cp.clasament.length) { const eu = cpOrdine(cp).find(x => x.id === cp.magazinul_meu);
     if (eu) st.innerHTML = `<a class="azi-puncte" href="#/standardul"><span>Standardul Madame · săptămâna asta</span><b>${esc(eu.nume)}: ${eu.scor == null ? 'încă fără scor' : eu.scor + ' din 100'}</b><i>→</i></a>`; }
 }
@@ -6606,6 +6606,9 @@ const panEroare = (e, implicit) => /PGRST20|42883|42P01|schema cache|does not ex
 const panLei = x => x === null || x === undefined ? '—' : Number(x).toLocaleString('ro-RO', { maximumFractionDigits: 0 }) + ' lei';
 const panFata = (a, b) => a == null || b == null || !Number(b) ? '' : (() => { const p = Math.round((a - b) / b * 100); return `<span class="pan-d ${p >= 0 ? 'sus' : 'jos'}">${p >= 0 ? '+' : ''}${p}%</span>`; })();
 let PAN_TIMER = null;
+// Turele fără pontaj (training), pe locație: „notă · program · câți oameni · nu se pontează”. Numărul vine din bază; fără el, ecranul rămâne ca înainte.
+const fpText = x => `${x.nota ? x.nota + ' · ' : ''}${x.program} · ${x.oameni} ${x.oameni === 1 ? 'om' : x.oameni > 19 ? 'de oameni' : 'oameni'} · nu se pontează`;
+const fpHtml = L => (L || []).map(x => `<p class="muted mic">${esc(fpText(x))}</p>`).join('');
 function panCard(x, tip, scor, std, ag) {
   const sz = std ? (std.azi || []).find(z => z.space_id === x.space_id) : null;
   const inTura = x.in_tura || [], prog = x.program || [], lipsa = prog.filter(p => p.lipseste), urmeaza = prog.filter(p => !p.venit_la && !p.lipseste);
@@ -6619,7 +6622,7 @@ function panCard(x, tip, scor, std, ag) {
     ${sectiune('Oameni', `${inTura.length ? `<ul class="pan-oameni">${inTura.map(o => `<li><b>${esc(o.nume)}</b> <small>${esc(o.rol)} · de la ${oraLocala(o.de_la)}</small></li>`).join('')}</ul>` : '<p class="muted mic">Nimeni nu e în tură acum.</p>'}
       ${lipsa.length ? `<p class="pan-rosu">Lipsește din program: ${lipsa.map(p => `${esc(p.nume)} (de la ${esc(p.de_la)})`).join(', ')}</p>` : ''}
       ${urmeaza.length ? `<p class="muted mic">Urmează: ${urmeaza.map(p => `${esc(p.nume)} ${esc(p.de_la)}`).join(', ')}</p>` : ''}
-      ${!prog.length ? '<p class="muted mic">Niciun program pus pentru azi.</p>' : ''}`)}
+      ${!prog.length && !(x.fara_pontaj || []).length ? '<p class="muted mic">Niciun program pus pentru azi.</p>' : ''}${fpHtml(x.fara_pontaj)}`)}
     ${sectiune('Fișele zilei', fise.length ? fise.map(f => { const pct = f.pasi ? Math.round((f.facuti + f.nefacuti) / f.pasi * 100) : 0; return `<div class="pan-fisa"><div><span>${esc(f.titlu)}</span><b>${f.gata_la ? `gata la ${oraLocala(f.gata_la)}` : `${f.facuti + f.nefacuti} din ${f.pasi}`}</b></div>
         <div class="obj-bara"><i style="width:${f.gata_la ? 100 : pct}%"></i></div>${f.nefacuti ? `<small class="pan-rosu">${f.nefacuti} ${f.nefacuti === 1 ? 'pas nefăcut' : 'pași nefăcuți'}</small>` : ''}${f.nota ? `<small>Observație: ${esc(f.nota)}</small>` : ''}</div>`; }).join('')
       : '<p class="muted mic">Nicio fișă începută azi.</p>')}
@@ -7211,7 +7214,7 @@ async function incarcaBilant(params) {
     return `<article class="pan-card ${rau ? 'atentie' : ''}"><header><div><span class="eyebrow">${l.tip === 'magazin' ? 'Magazin' : 'Laborator'}</span><h3>${esc(l.nume)}</h3></div>
         <span class="pill ${l.deschis_la ? 'st-rezolvata' : ''}">${l.deschis_la ? `Primul clock-in la ${l.deschis_la}` : l.prezenta.length ? 'Niciun clock-in' : (l.fara_pontaj || []).length ? 'Nu se pontează' : 'Nimeni în orar'}</span></header>
       ${s(`Prezența${pr.length ? ` · ${veniti} din ${pr.length}` : ''}`, `${l.prezenta.length ? `<ul class="or-l">${l.prezenta.map(p => `<li class="${p.stare === 'lipsa' ? 'rosu' : ''}"><b>${esc(p.nume)}</b> <small>${esc(p.rol)}${p.deschide ? ' · deschide' : ''}</small>
-          <span>program ${p.program}${p.venit ? ` · venit ${p.venit}${p.plecat ? `, plecat ${p.plecat}` : ''}` : ''} · ${p.intarziere > 5 ? `<em>întârziat ${p.intarziere} min</em>` : p.stare === 'lipsa' || p.stare === 'fara_clockout' ? `<em>${ST[p.stare]}</em>` : ST[p.stare]}</span></li>`).join('')}</ul>` : (l.fara_pontaj || []).length ? '' : '<p class="muted mic">Nimeni pus în orar.</p>'}${(l.fara_pontaj || []).map(x => `<p class="muted mic">${x.nota ? esc(x.nota) + ' · ' : ''}${x.program} · ${x.oameni} ${x.oameni === 1 ? 'om' : x.oameni > 19 ? 'de oameni' : 'oameni'} · nu se pontează</p>`).join('')}
+          <span>program ${p.program}${p.venit ? ` · venit ${p.venit}${p.plecat ? `, plecat ${p.plecat}` : ''}` : ''} · ${p.intarziere > 5 ? `<em>întârziat ${p.intarziere} min</em>` : p.stare === 'lipsa' || p.stare === 'fara_clockout' ? `<em>${ST[p.stare]}</em>` : ST[p.stare]}</span></li>`).join('')}</ul>` : (l.fara_pontaj || []).length ? '' : '<p class="muted mic">Nimeni pus în orar.</p>'}${fpHtml(l.fara_pontaj)}
         ${l.neprogramati.length ? `<p class="muted mic">Clock-in fără să fie în orar: ${l.neprogramati.map(esc).join(', ')}</p>` : ''}`)}
       ${s('Sarcinile zilei', `${l.fise.length ? l.fise.map(f => `<p class="${f.gata ? '' : 'pan-rosu'}">${esc(f.titlu)}: ${f.gata ? `gata la ${f.la}` : `${f.facuti + f.nefacuti} din ${f.pasi} pași`}${f.nefacuti ? ` · ${f.nefacuti} nefăcuți` : ''}</p>`).join('') : '<p class="muted mic">Nicio fișă începută.</p>'}
         ${ag && ag.toate ? `<p class="${ag.nefacute.length ? 'pan-rosu' : ''}">Agenda responsabilului: ${ag.gata} din ${ag.toate} zilnice${ag.nefacute.length ? ` · nefăcute: ${ag.nefacute.map(esc).join(' · ')}` : ''}</p>` : ''}
@@ -7350,7 +7353,7 @@ async function orarAcum() {
       ${l.lipsesc.length ? `<div class="pan-s"><span class="eyebrow">Lipsesc sau au întârziat</span><ul class="or-l">${l.lipsesc.map(x => li(x, `program ${x.program} · <em>fără clock-in de ${x.minute} min</em>`, 'rosu')).join('')}</ul></div>` : ''}
       ${l.urmeaza.length ? `<div class="pan-s"><span class="eyebrow">Urmează</span><ul class="or-l">${l.urmeaza.map(x => li(x, x.program)).join('')}</ul></div>` : ''}
       ${l.plecati.length ? `<div class="pan-s"><span class="eyebrow">Au plecat</span><ul class="or-l">${l.plecati.map(x => li(x, `${x.de_la}–${x.pana} · ${hm2(x.minute)}${x.program ? ` · program ${x.program}` : ''}`)).join('')}</ul></div>` : ''}
-      ${!l.in_tura.length && !l.lipsesc.length && !l.urmeaza.length && !l.plecati.length ? '<p class="muted mic">Nimeni în orar azi.</p>' : ''}</article>`).join('')}</div></div>`;
+      ${!l.in_tura.length && !l.lipsesc.length && !l.urmeaza.length && !l.plecati.length && !(l.fara_pontaj || []).length ? '<p class="muted mic">Nimeni în orar azi.</p>' : ''}${fpHtml(l.fara_pontaj)}</article>`).join('')}</div></div>`;
   document.body.appendChild(el); document.body.style.overflow = 'hidden';
   el.addEventListener('click', e => { if (e.target.closest('[data-inchide]')) { el.remove(); document.body.style.overflow = ''; } });
 }
@@ -9237,14 +9240,18 @@ function prLipsesc(x, zi, azi) {
 // Fiecare problemă ajunge la omul care o poate rezolva; patronul o vede doar ca informație. Pleacă de la toți când unul apasă Done sau când datele sunt bune.
 // Rezultat: [{ k, fel, nume, ce, produse, locuri, spatii, cui: ['artizan', 'gestiune', 'magazin', 'birou'], pana: { zi, parte }, rezolvat: { de, la } | null }]
 const PR_CUI = { crema: ['artizan', 'magazin'], reteta: ['artizan'], gramaj: ['artizan'], baza: ['artizan'], setare: ['artizan'], stoc: ['artizan'], sursa: ['gestiune'], stocIng: ['gestiune'], netrimisa: ['magazin'], comanda: ['magazin'] };
+// Problemele unei linii de comandă: fiecare linie e a magazinului ei sau, dacă e a unui client, a biroului. Starea lor o ține baza, pe linie (productie_date.neclare).
+const PR_LINII = ['produs', 'unitate', 'varianta', 'client', 'cantitate'];
 function prProbleme(x, azi, gata) {
   const maine = prZi(azi, 1), M = new Map(), G = gata || {}, u = prUltimaLista(x, azi), L1 = prLista(x, u), planMaine = prPlanMaine(x, maine);
   const adauga = (p, pana) => {
     const v = M.get(p.k); if (!v) return M.set(p.k, { ...p, produse: [...p.produse], locuri: [...p.locuri], spatii: [...p.spatii], pana });
     for (const c of ['produse', 'locuri', 'spatii']) v[c] = [...new Set([...v[c], ...p[c]])];
+    v.clienti = v.clienti || p.clienti;
     if (pana.zi + (pana.parte === 'seara') < v.pana.zi + (v.pana.parte === 'seara')) v.pana = pana;
   };
   const dinPlan = (P, lista) => { for (const l of P.lipsuri) {
+    if (PR_LINII.includes(l.fel) && l.zile.length && !l.zile.some(z => z >= azi)) continue;      // livrată deja
     const face = P.creme.filter(c => c.id === l.semi && c.face >= azi).map(c => c.face).sort()[0], zi = l.zile.filter(z => z >= azi).sort()[0] || azi;
     adauga(l, l.fel === 'sursa' || l.fel === 'stocIng' ? { zi: lista && lista > azi ? lista : azi, parte: 'seara' } : l.fel === 'comanda' ? { zi: azi, parte: 'seara' } : { zi: l.semi ? face || azi : zi, parte: 'dimineața' });
   } };
@@ -9254,12 +9261,16 @@ function prProbleme(x, azi, gata) {
   return [...M.values()].map(p => {
     const g = G['lipsa|' + p.k], facut = p.fel === 'crema' && p.zi === azi && G.urgent && G.urgent.zi === azi ? G.urgent : null;
     // Un Done pe ceva legat de o zi rămâne; pe o rețetă sau o sursă ține numai ziua aceea: dacă datele tot lipsesc, a doua zi apare din nou.
-    const r = facut || (g && (p.zi || g.zi === azi) ? g : null), cui = (PR_CUI[p.fel] || (p.spatii.length ? ['magazin'] : ['birou'])).filter(c => c !== 'magazin' || p.spatii.length);
+    const r = facut || (g && (p.zi || g.zi === azi) ? g : null), cui = (PR_CUI[p.fel] || ['magazin', ...(p.clienti || !p.spatii.length ? ['birou'] : [])]).filter(c => c !== 'magazin' || p.spatii.length);
     return { ...p, cui, rezolvat: r ? { de: r.de || '', la: r.la || '' } : null };
-  }).sort((a, b) => a.pana.zi.localeCompare(b.pana.zi) || (a.pana.parte === 'seara') - (b.pana.parte === 'seara'));
+  }).sort(prDupaTermen);
 }
+const prDupaTermen = (a, b) => a.pana.zi.localeCompare(b.pana.zi) || (a.pana.parte === 'seara') - (b.pana.parte === 'seara');
 // Ce are de rezolvat un om. Pe artizan, crema care lipsește chiar azi îl așteaptă deja ca primă sarcină.
 const prAleMele = (L, rol, space, azi) => L.filter(p => p.cui.includes(rol) && (rol !== 'magazin' || p.spatii.includes(space)) && !(rol === 'artizan' && p.fel === 'crema' && p.zi === azi));
+// Pentru un om, din productie_date: cardurile de comenzi vin din bază, cu lista liniilor lor (chei), numai cele încă deschise. Dacă baza nu le-a putut citi, se văd cele calculate aici, fără listă: Done pe ele cere încă o citire.
+const prDeFacut = (d, rol) => { const L = prAleMele(prProbleme(d.intrare, d.azi, d.gata), rol, d.space_id, d.azi); if (!Array.isArray(d.neclare)) return L;
+  return [...L.filter(p => !PR_LINII.includes(p.fel)), ...d.neclare.filter(p => p.cui.includes(rol)).map(p => ({ ...p, rezolvat: p.rezolvat ? { de: '', la: '' } : null }))].sort(prDupaTermen); };
 // Ajunge la patron ca alarmă numai ce nu a rezolvat nimeni până seara.
 const prNerezolvate = (L, eSeara) => eSeara ? L.filter(p => !p.rezolvat) : [];
 
@@ -9270,6 +9281,7 @@ function prPlan(x) {
   // Fiecare lipsă știe pentru ce produse și ce locuri contează; k o ține aceeași de la un calcul la altul.
   const lipsa = (fel, text, d = {}) => { let l = lipsuri.find(y => y.text === text); const i = text.indexOf(': ');
     if (!l) lipsuri.push(l = { fel, text, k: fel + '|' + text, nume: i < 0 ? text : text.slice(0, i), ce: i < 0 ? '' : text.slice(i + 2), semi: typeof d.semi === 'string' ? d.semi : '', produse: [], locuri: [], spatii: [], zile: [] });
+    if (d.dest && !d.dest.startsWith('m:')) l.clienti = true;
     for (const r of d.randuri || (d.unde ? [d] : [])) for (const [c, v] of [['produse', r.nume], ['locuri', r.unde], ['spatii', r.dest && r.dest.startsWith('m:') ? r.dest.slice(2) : ''], ['zile', r.zi]]) if (v && !l[c].includes(v)) l[c].push(v); };
   const cuSemi = ids => randuri.filter(r => (r.semi || []).some(s => ids.includes(s)));
   const dupaId = new Map((x.produse || []).map(p => [String(p.id), p])), dupaNume = new Map((x.produse || []).map(p => [prNorm(p.nume), p]));
@@ -9388,7 +9400,7 @@ function prStare(plan, ce, vazut) {
 }
 // Cât se cântărește pentru ce s-a adăugat după Done, cu aceeași rețetă.
 const prParte = (x, id, n) => { const R = prReteta((x.semifabricate || []).find(s => String(s.id) === String(id))); return R.lipsa ? [] : prCantareste(R, n); };
-if (typeof module !== 'undefined') module.exports = { prNorm, prSus, prMasura, prVarianta, prReteta, prSarje, prLista, prUltimaLista, prPlan, prPlanAzi, prPlanMaine, prPlanLista, prAmprenta, prSchimbari, prStare, prParte, prLipsesc, prProbleme, prAleMele, prNerezolvate };
+if (typeof module !== 'undefined') module.exports = { prNorm, prSus, prMasura, prVarianta, prReteta, prSarje, prLista, prUltimaLista, prPlan, prPlanAzi, prPlanMaine, prPlanLista, prAmprenta, prSchimbari, prStare, prParte, prLipsesc, prDeFacut, PR_LINII, prProbleme, prAleMele, prNerezolvate };
 
 // ---------- Ecranul „Acum” ----------
 // Un singur card și un singur buton. Ce apare pe card hotărăște motorul (acum-motor.js); aici se citesc datele, se desenează și se salvează.
@@ -9922,7 +9934,7 @@ function cdCifreHtml() {
 }
 
 // ----- Coada -----
-async function cdIncarca() {
+async function cdIncarca(facute = 0) {
   const uid = SB_USER_ID, birou = PR_ROL && areRol('CB2B') ? SB.rpc('productie_date', { p_space: null }).then(y => y, e => ({ error: e })) : null; let r, b = null; try { r = await SB.rpc('decizii_de_luat', {}); } catch (e) { r = { error: e }; }
   if (birou) { b = await birou; if (b.error) console.error('Producția:', b.error); }
   if (uid !== SB_USER_ID || CD.uid !== uid) return;
@@ -9930,7 +9942,7 @@ async function cdIncarca() {
   if (r.error) { if (!CD.faraMigrare) console.error('Deciziile:', r.error); CD.lista = CD.lista || []; }
   else { const pr = (r.data.find(x => x.sursa === 'comanda' && x.productie) || {}).productie; CD.probleme = pr ? prProbleme(pr.intrare, pr.azi, pr.gata) : [];
     for (const [id, h] of [['cdAlarma', prAlarmaHtml], ['cdProbleme', prProblemeHtml]]) { const el = document.getElementById(id); if (el) el.innerHTML = h(CD.probleme); }
-    CD.erori = [...r.data.filter(x => x.sursa === 'eroare').map(x => x.titlu), ...(b && b.error ? ['Comenzile neclare de la producție nu s-au putut citi.'] : [])]; CD.lista = [...prBirou(b && b.data), ...r.data].filter(x => x.sursa !== 'eroare' && prDecizie(x) && !CD.asteapta.has(cdCheie(x))); CD.facute = 0; }
+    CD.erori = [...r.data.filter(x => x.sursa === 'eroare').map(x => x.titlu), ...(b && b.error ? ['Comenzile neclare de la producție nu s-au putut citi.'] : [])]; CD.lista = [...prBirou(b && b.data), ...r.data].filter(x => x.sursa !== 'eroare' && prDecizie(x) && !CD.asteapta.has(cdCheie(x))); CD.facute = facute; }
   cdDeseneaza();
 }
 function cdDeseneaza(iese) {
@@ -9986,8 +9998,10 @@ function cdHotaraste(x, decizie, nota = '', date = null, spre = 'dreapta') {
 async function cdTrimite(a) {
   if (a.pleaca || a.uid !== SB_USER_ID) return; a.pleaca = true; clearTimeout(a.h);
   const de = CD, k = cdCheie(a.x), u = document.getElementById('cdUndo'); if (u) u.innerHTML = cdUndoHtml();
-  let r; try { r = a.x.problema ? await SB.rpc('productie_gata', { p_zi: a.x.azi, p_ce: a.x.id, p_space: null, p_vazut: { nume: a.x.problema.nume, ce: a.x.problema.ce } }) : await SB.rpc('decizie_ia', { p_org: a.x.org, p_sursa: a.x.sursa, p_id: String(a.x.id), p_decizie: a.decizie, p_nota: a.nota, p_date: a.date }); } catch (e) { r = { error: e }; }
+  let r; try { r = a.x.problema && PR_LINII.includes(a.x.problema.fel) ? { data: await prLinieGata(a.x.problema, null) } : a.x.problema ? await SB.rpc('productie_gata', { p_zi: a.x.azi, p_ce: a.x.id, p_space: null, p_vazut: { nume: a.x.problema.nume, ce: a.x.problema.ce } }) : await SB.rpc('decizie_ia', { p_org: a.x.org, p_sursa: a.x.sursa, p_id: String(a.x.id), p_decizie: a.decizie, p_nota: a.nota, p_date: a.date }); } catch (e) { r = { error: e }; }
   de.asteapta.delete(k); if (de !== CD) return;
+  // O comandă neclară: după Done, sau dacă s-a schimbat între timp, lista se citește din nou, ca să apară ce a intrat după ea.
+  if (a.x.problema && (!r.error || prSchimbat(r.error))) { if (r.error) toast(acEroare(r.error), true); return cdIncarca(Math.max(0, CD.facute - (r.error ? 1 : 0))); }
   if (r.error) { console.error('Decizia:', r.error);   // cardul se întoarce în față, cu motivul
     a.x.eroare = /fetch|network|timeout|load failed/i.test(r.error.message || '') ? 'Nu s-a salvat: verifică internetul și apasă din nou.' : 'Nu s-a salvat. ' + (r.error.message || '');
     cdInapoi(a.x); if (!document.getElementById('cdCoada')) toast('O decizie nu s-a salvat. Deschide „Acum”.', true); return; }
@@ -10168,7 +10182,7 @@ function prCitita(d) {
   if (!plan) plan = prPlan({});      // fără zilele de listă în setări
   if (PR_ROL === 'magazin') plan = { ...plan, local: plan.local.filter(c => c.dest === 'm:' + d.space_id) };
   const s = { d, plan, zi: inchisa || d.azi, listaAzi: inchisa === d.azi, responsabili: d.responsabili || [], rol: PR_ROL, stari: {} };
-  s.reia = () => { for (const k of ce) s.stari[k] = prStare(plan, k, prVazut(d, k, s.zi)); s.probleme = prAleMele(prProbleme(d.intrare, d.azi, d.gata), PR_ROL, d.space_id, d.azi); }; s.reia(); return s;
+  s.reia = () => { for (const k of ce) s.stari[k] = prStare(plan, k, prVazut(d, k, s.zi)); s.probleme = prDeFacut(d, PR_ROL); }; s.reia(); return s;
 }
 const prVazut = (d, ce, zi) => { const g = (d.gata || {})[ce]; return g && g.zi === zi ? g.vazut : null; };
 
@@ -10189,7 +10203,7 @@ const prLipsaRanduri = q => { const r = (et, v) => v ? `<div class="ac-rand vt-p
   return `<div class="ac-lista">${r('Pentru', q.produse.filter(x => x !== q.nume).join(', '))}${r('Unde', q.fel === 'netrimisa' ? '' : q.locuri.join(', '))}${r('Când', prPana(q.pana))}</div>`; };
 const prLipsaCard = p => { const q = p.problema; return acCap(p, PR_ET[q.fel] || 'Comandă neclară', q.nume, q.ce ? esc(prMare(q.ce)) + '.' : '') + prLipsaRanduri(q) + '<button class="ac-btn" type="button" data-ac="da">Done</button>'; };
 // Contul biroului B2B care are ecranul conducerii: aceleași probleme, în coada lui de hotărâri, cu Done și „Anulează”. În umbră, nimic.
-const prBirou = d => !d || !d.pornit ? [] : prAleMele(prProbleme(d.intrare, d.azi, d.gata), 'birou', null, d.azi).filter(q => !q.rezolvat).map(q => ({ org: 'productie', sursa: 'productie', id: 'lipsa|' + q.k, azi: d.azi, problema: q, eticheta: PR_ET[q.fel] || 'Comandă neclară', titlu: q.nume, text: q.ce ? prMare(q.ce) + '.' : '' }));
+const prBirou = d => !d || !d.pornit ? [] : prDeFacut(d, 'birou').filter(q => !q.rezolvat).map(q => ({ org: 'productie', sursa: 'productie', id: 'lipsa|' + q.k, azi: d.azi, problema: q, eticheta: PR_ET[q.fel] || 'Comandă neclară', titlu: q.nume, text: q.ce ? prMare(q.ce) + '.' : '' }));
 // Pentru patron și control: doar de citit, cine se ocupă și dacă s-a rezolvat.
 const prProblemeRanduri = L => L.map(p => prRand(p.nume, `${p.ce ? p.ce + ' · ' : ''}${p.rezolvat ? p.rezolvat.de || prCui(p) : `${prCui(p)} · ${prPana(p.pana)}`}`, p.rezolvat ? 'rezolvat' : 'deschis', p.rezolvat ? 'vt-ok' : '')).join('');
 const prDeRezolvat = n => n === 1 ? 'Un lucru de rezolvat' : `${n}${prDe(n)} lucruri de rezolvat`;
@@ -10197,8 +10211,8 @@ function prProblemeHtml(L) {
   const n = L.filter(p => !p.rezolvat).length; if (!L.length) return '';
   return `<details class="vt-tabel vt-lant vt-info" data-d="pr-probleme"><summary>${prRand(n ? prDeRezolvat(n) : 'Totul e rezolvat', '', '')}</summary>${prProblemeRanduri(L)}</details>`;
 }
-// Alarma de seară nu cuprinde ce rezolvă biroul: acelea rămân în coada lui, până la Done. În lista de mai sus se văd și ele.
-const prAlarmaHtml = L => { const N = prNerezolvate(L, Date.now() >= Date.parse(laOra(ziLocala(), AC_SEARA))).filter(p => !p.cui.includes('birou')); return N.length ? `<section class="vt-alarma"><h2 class="ac-et">Nerezolvat până seara</h2><div class="ac-lista">${prProblemeRanduri(N)}</div></section>` : ''; };
+// Alarma de seară nu cuprinde ce rezolvă numai biroul: acelea rămân în coada lui, până la Done. În lista de mai sus se văd și ele.
+const prAlarmaHtml = L => { const N = prNerezolvate(L, Date.now() >= Date.parse(laOra(ziLocala(), AC_SEARA))).filter(p => p.cui.some(c => c !== 'birou')); return N.length ? `<section class="vt-alarma"><h2 class="ac-et">Nerezolvat până seara</h2><div class="ac-lista">${prProblemeRanduri(N)}</div></section>` : ''; };
 
 function prCard(p) {
   if (p.ce === 'lipsa') return prLipsaCard(p);
@@ -10212,7 +10226,21 @@ function prCard(p) {
   return acCap(p, lista && s.listaAzi ? 'Diseară' : 'Lista de ' + prNumeZi(s.zi), p.titlu, `Pentru ce se produce de ${esc(prNumeZi(P.lista.de))} până ${esc(prNumeZi(P.lista.pana))}. Ce e în stoc nu mai apare.`)
     + `<div class="ac-lista">${P[ce].map(i => prRand(i.nume, '', prCat(i.n, i.fel))).join('')}</div>` + done;
 }
+// Done pe o comandă neclară trimite înapoi liniile de pe card; baza le închide numai pe acelea. PN001: comenzile s-au schimbat, deci ecranul se citește din nou.
+const prSchimbat = e => e && e.code === 'PN001';
+async function prLinieGata(q, space) {
+  if (!Array.isArray(q.chei)) throw Object.assign(new Error('Comenzile neclare nu s-au putut citi. Încearcă din nou.'), { code: 'PN001' });
+  const { data, error } = await SB.rpc('productie_neclar_gata', { p_ce: 'lipsa|' + q.k, p_space: space || null, p_chei: q.chei }); if (error) throw error; return data;
+}
+function prGataLinie(p) {
+  const d = AC.s.productie.d, q = p.problema, pune = (s, x) => { if (Array.isArray(s.d.neclare)) { s.d.neclare = s.d.neclare.map(y => y.k === q.k && y.cui.includes(PR_ROL) ? { ...y, rezolvat: x } : y); s.reia(); } };
+  return acSalveaza(async () => { try { return await prLinieGata(q, d.space_id); } catch (e) { if (prSchimbat(e)) { AC.ocupat = false; AC.scris = 0; await incarcaAcum(); } throw e; } }, nr => {
+    pune(AC.s.productie, true); acSpune('Salvat.');
+    if (nr) acInapoi({ et: 'Salvat', fa: async () => { await acRpc('productie_neclar_anuleaza', { p_id: nr }); pune(AC.s.productie, false); AC.fortat = p.id; } });
+  });
+}
 function prGata(p) {
+  if (p.problema && PR_LINII.includes(p.problema.fel)) return prGataLinie(p);
   const s = AC.s.productie, q = p.problema, ce = q ? 'lipsa|' + q.k : p.ce, zi = q ? s.d.azi : s.zi, vechi = s.d.gata[ce], vazut = q ? { nume: q.nume, ce: q.ce } : prAmprenta(s.plan, ce, prVazut(s.d, ce, s.zi)), a = { p_zi: zi, p_ce: ce, p_space: s.d.space_id || null };
   return acSalveaza(() => acRpc('productie_gata', { ...a, p_vazut: vazut }), () => {
     s.d.gata[ce] = { zi, vazut }; s.reia(); acSpune('Salvat.');
