@@ -5432,9 +5432,9 @@ async function incarcaAzi(params) {
     const randOm = (u, t) => {
       const c = pt.filter(x => x.user_id === u).sort((a, b) => b.clock_in.localeCompare(a.clock_in))[0];
       const start = t ? new Date(laOra(t.day, hm(t.starts))).getTime() : 0;
-      const intarziat = c && t && new Date(c.clock_in).getTime() > start + 5 * 60000;
+      const intarziat = c && t && !t.fara_pontaj && new Date(c.clock_in).getTime() > start + 5 * 60000;
       const stare = c ? (c.clock_out ? `<span class="st gri">a plecat ${oraLocala(c.clock_out)}</span>` : `<span class="st verde">în tură din ${oraLocala(c.clock_in)}${intarziat ? ` · +${Math.ceil((new Date(c.clock_in).getTime() - start) / 60000)} min` : ''}</span>`)
-        : t && eAzi && acum > start + 10 * 60000 ? '<span class="st rosu">nu a făcut clock-in</span>' : '<span class="st gri">urmează</span>';
+        : t && t.fara_pontaj ? '<span class="st gri">fără pontaj</span>' : t && eAzi && acum > start + 10 * 60000 ? '<span class="st rosu">nu a făcut clock-in</span>' : '<span class="st gri">urmează</span>';
       return `<div class="om"><span><b>${esc(om(u).full_name)}</b> <small>${esc(om(u).role_code)}</small></span>
         <span class="om-ora">${t ? `${hm(t.starts)}–${hm(t.ends)}${t.opens ? ' · D' : ''}${t.closes ? ' · Î' : ''}` : 'fără program'}</span>${stare}</div>`;
     };
@@ -7158,7 +7158,7 @@ async function incarcaOrar(params) {
   const tureOm = (u, z) => d.ture.filter(t => t.user_id === u && t.day === z), pont = (u, z) => d.pontaj.filter(c => c.user_id === u && c.day === z);
   // starea unei ture față de pontaj: doar pentru azi și zilele trecute
   const stare = t => { if (t.day > d.azi) return ''; const c = pont(t.user_id, t.day).find(x => x.space_id === t.space_id) || pont(t.user_id, t.day)[0];
-    if (c) return c.out ? 'plecat' : 'intura'; return t.day < d.azi || t.starts <= d.acum ? 'lipsa' : ''; };
+    if (c) return c.out ? 'plecat' : 'intura'; if (t.fara_pontaj) return ''; return t.day < d.azi || t.starts <= d.acum ? 'lipsa' : ''; };
   const ST = { intura: 'în tură', plecat: 'a plecat', lipsa: 'fără clock-in' };
   const oameni = d.oameni.filter(o => !filtru || o.acasa === filtru || d.ture.some(t => t.user_id === o.user_id && t.space_id === filtru));
   const grupe = [...new Set(oameni.map(o => o.acasa || ''))].sort((a, b) => (a ? L.findIndex(l => l.id === a) : 99) - (b ? L.findIndex(l => l.id === b) : 99));
