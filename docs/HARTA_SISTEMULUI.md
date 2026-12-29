@@ -190,11 +190,11 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/3epR3pryt
 |---|---|
 | Agenda cu activitățile din teren, bifă și memento | `[live]` |
 | Pontajul QR în magazine | `[live]` |
-| Ecranul „Azi, Săptămâna, Lună” și alarmele de weekend | `[în lucru]` construit în [PR 4](https://github.com/arthurteut/madame-magnifique-echipa/pull/4), cu migrarea 0072; neîmbinat, nepublicat |
+| Ecranul „Azi, Săptămâna, Lună” și alarmele de weekend | `[în lucru]` construit în [PR 4](https://github.com/arthurteut/madame-magnifique-echipa/pull/4), cu migrarea 0074; neîmbinat, nepublicat |
 | Comanda trimisă din portal bifează singură sarcina | `[în lucru]` PR 4 |
 | Comanda magazinului din aplicație | `[gata de pornire]` vezi 5 |
 | Recepția, în locul caietului cu produse primite | `[gata de pornire]` oprită |
-| Avize, inventar și stocul prăjiturilor din Gesto | `[urmează]` tabelele sunt în 0072; citirea nu este scrisă |
+| Avize, inventar și stocul prăjiturilor din Gesto | `[urmează]` tabelele sunt în 0074; citirea nu este scrisă |
 | SoftPro | `[legătură lipsă]`; rămâne `[azi: manual]`, cu Done |
 
 `de_stabilit`: listele cu minime pentru furnizori și consumabile; calea de citire din SoftPro; magazinul la care pornește întâi recepția; dacă programul se poate schimba numai pentru magazinul propriu.
@@ -303,7 +303,7 @@ Stare la 30 decembrie 2026.
 | Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR | verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Ordinea propusă a structurilor noi: 0071 (`GM`), apoi `RL` (0072), `CB2B` și fabrica, în orice ordine între ele, apoi `DEP` și `LOG`. Celelalte își iau numărul la aprobare.
+Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (`RL`), apoi fabrica, `DEP` și `LOG`. Celelalte își iau numărul la aprobare.
 
 <!-- sfârșit: module comune -->
 
