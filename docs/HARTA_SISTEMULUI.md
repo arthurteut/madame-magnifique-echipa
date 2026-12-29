@@ -54,10 +54,10 @@ Roluri care lucrează în ecranele de mai sus: `BRT`, `PBR`, `PPT`, `PCF` în se
 |---|---|---|---|
 | Înregistrare, inclusiv ce preia `GM` | `AE + CB2B` | modul `[live]`, nefolosit în decembrie; `[azi: manual]` în afara lui | toate comenzile prin `CB2B` |
 | Răspunsul de capacitate, înainte de promisiune | `SP`, apoi `GM` la depășire | răspunsul secției `[live]` | alertă de capacitate `[în lucru]`; maximele sunt `de_stabilit` |
-| Preț nou sau reducere | `GM` aprobă | `[azi: manual]` | valoarea calculată din prețuri aprobate `[în lucru]` |
-| Confirmarea scrisă a clientului | `AE + CB2B` | `[azi: manual]` | text scris de portal, trimis de om `[în lucru]` |
+| Preț nou sau reducere | `GM` aprobă | `[azi: manual]` | preț propus de `CB2B`, aprobat de `GM`; valoarea se calculează din prețuri aprobate `[în lucru]` |
+| Confirmarea scrisă a clientului | `AE + CB2B` | `[azi: manual]` | text scris de portal, copiat și trimis de om; o comandă schimbată se confirmă din nou `[în lucru]` |
 | Pregătit, pe secție | `SP`, artizani | `[azi: manual]` | Done pe secție `[în lucru]` |
-| Livrare, cu numele celui care primește | `LOG` | modul `[live]` | aceeași listă de opriri `[în lucru]` |
+| Livrare, cu numele celui care primește | `LOG` | modul `[live]` | aceeași listă de opriri, cu semnătură; după un eveniment, clientul este întrebat cum a fost `[în lucru]` |
 | Facturare și scadență | `ADM`, apoi `EC` | `[azi: manual]`, `[legătură lipsă]` | `[țintă: automatizat]` predare din comandă |
 
 ### 2.3 Producția
@@ -170,10 +170,10 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/K6ca5ytNP
 
 | Modul | Stare |
 |---|---|
-| Rolul `AE` fără drept de administrare | `[live]` |
+| Rolul `AE` fără drept de administrare și fără acces la cifre (migrarea 0072) | `[live]` |
 | Comanda B2B, răspunsul secțiilor, livrarea | `[live]`, nefolosite în decembrie |
 | Calendarul de evenimente | `[gata de pornire]`, gol |
-| Ecranul „Azi”, stările comenzii, confirmarea, Done pe secții, sarcinile de la GM | `[în lucru]` aprobat pentru construcție, fără publicare |
+| Ecranul „Azi”, stările comenzii, confirmarea, Done pe secții, sarcinile de la GM | `[în lucru]` construit în [PR 5](https://github.com/arthurteut/madame-magnifique-echipa/pull/5), cu migrarea 0073; neîmbinat, nepublicat |
 | Lista de prețuri, valoarea comenzii, capacitatea | `[în lucru]` structură propusă, fără valori |
 | Predarea la facturare | `[legătură lipsă]` |
 | Comanda din portal și avizul din Gesto | `[legătură lipsă]` |
