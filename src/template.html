@@ -1821,7 +1821,7 @@ function meniuLegaturi(a, params) {
 }
 const ghidLegaturi = () => [['Magazine', '#/'], ...(poate('roluri') ? [['Roluri', '#/roluri']] : []), ...(poatePL() ? [['P&L', '#/pl']] : []), ...(ME.admin ? [['Admin', '#/admin']] : [])];
 // Conducerea are sus numai ce deschide zilnic; restul, întreg, stă închis sub „Mai rar”. O intrare nouă ajunge singură acolo.
-const MENIU_ZILNIC = ['#/tablou', '#/comanda-agent', '#/tura', '#/echipa?tab=azi', '#/orar', '#/tablou?cifre=1', '#/scrie', '#/mesaje'];
+const MENIU_ZILNIC = ['#/firma', '#/tablou', '#/comanda-agent', '#/tura', '#/echipa?tab=azi', '#/orar', '#/tablou?cifre=1', '#/scrie', '#/mesaje'];
 function meniuConducere(G, a) {
   const toate = G.flatMap(g => g[1]).filter(x => !(ORAR_SEF && x[1].startsWith('#/acoperire'))), cheie = h => MENIU_ZILNIC.findIndex(k => h === k || h.startsWith(k + '&'));
   const orar = toate.find(x => x[1] === '#/orar'); if (orar && a === 'acoperire') orar[2] = true;      // acoperirea e o vedere a orarului
