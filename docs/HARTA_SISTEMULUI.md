@@ -262,11 +262,27 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/4FHt3Efkk
 | Modul | Stare |
 |---|---|
 | Lista de livrări existentă | `[live]`, folosită rar |
-| Opriri din bonuri, primire confirmată de magazin | `[în lucru]` specificație și structură probate local; construcția așteaptă aprobarea |
-| Diferență sau rebut la predare; semnalare pentru mașină | `[în lucru]`, la fel |
+| Ecranul șoferului, etapa 1: ridicare, predare, transfer, primire confirmată de magazin | `[în lucru]` construit în [PR 7](https://github.com/arthurteut/madame-magnifique-echipa/pull/7), cu migrarea 0075; neîmbinat, nepublicat |
+| Diferență sau rebut la predare; semnalare pentru mașină | `[în lucru]` PR 7 |
 | Cumpărături de teren | `[în lucru]` lista este definită la `DEP` |
-| Bonurile de transfer din Gesto către portal | `[legătură lipsă]` |
+| Bonurile de transfer din Gesto către portal | `[legătură lipsă]`; citirea este pregătită în 0075, oprită |
 | Lista mașinilor, cu ITP și revizie | `[legătură lipsă]`; nu există în sistem |
+
+Pașii, azi și după etapa 1:
+
+| Pas | Azi | După etapa 1 | Unde se scrie |
+|---|---|---|---|
+| Ridicare din laborator, depozit sau magazin | `[azi: manual]` | Șoferul bifează ce ia și scrie numărul bonului; fără bon baza refuză plecarea | `livrari`, `fabrica_predari` |
+| Predare la magazin | `[azi: manual]` | Un Done al șoferului | `livrari` |
+| Confirmarea primirii | `[azi: manual]` | Omul din magazin, pe „Acum” sau la `#/marfa`; „Ce ai primit” confirmă singur | `fabrica_predari.primit_la` |
+| Transfer între locuri | `[azi: manual]` | Pornit de magazin sau laborator, cu numărul bonului | `livrari` (fel transfer) |
+| Livrare la client B2B | `[azi: manual]` | Cine a primit, poză sau motiv; starea B2B devine „în livrare” | `livrari`, `cmd_comenzi` |
+| Diferență sau rebut | `[azi: manual]` | Se scrie din oprire; o văd locul, cine a trimis marfa și, la clienți, biroul | `log_diferente`, `rebut_linii` |
+| Semnal de la mașină | `[azi: manual]` | Problemă, ITP, revizie; îl închide biroul | `log_masina_semne` |
+| Numărul bonului din Gesto | `[azi: manual]` | `[țintă: automatizat]`, pregătit în bază, oprit | `horeca.gesto_documente` |
+| Lista de cumpărături | `[azi: manual]` | Vine cu ecranul depozitului | `de_stabilit` |
+
+Fără P&L, marje sau salarii.
 
 `de_stabilit`: lista mașinilor cu datele de ITP și revizie; după câte minute se reamintește confirmarea primirii; cu câte zile înainte se anunță ITP și revizia.
 <!-- sfârșit: LOG -->
@@ -330,11 +346,56 @@ Stare la 30 decembrie 2026.
 | Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR | verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (`RL`), apoi fabrica, `DEP` și `LOG`. Celelalte își iau numărul la aprobare.
+Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0078 (ghidul de rol). Fabrica și `DEP` iau următoarele numere libere.
 
 <!-- sfârșit: module comune -->
 
-## 6. Diferențe de lămurit
+## 6. Standardele Operaționale Madame Magnifique
+
+<!-- început: standarde operaționale -->
+
+Stare la 30 decembrie 2026. [Documentul complet](https://claude.ai/artifact/U5eJFsfwFNYq2ZC6eJNKP5). Propunere livrată conducerii, nimic pornit. „Da” este butonul **Done**. „Nu” este semnul discret „!”, care spune ce faci și anunță un singur rol. Standardul nu ține loc de training. Un prag are o singură sursă; ecranele îl citesc de acolo, iar fără valoare confirmată arată `de_stabilit`.
+
+| Standard | Verificare | Cine, când | Unde | La „Nu” anunță | Marcaj |
+|---|---|---|---|---|---|
+| 1. Produs | arată ca în poza-etalon | `RL`, dimineața | pagina Standarde | `SP` | `[azi: manual]` |
+| 1. Produs | gramaj între minim și maxim | `SP`, înainte de plecarea mărfii | ecranul fabricii, Predare | `GM` | `[azi: manual]` |
+| 2. Vitrină și experiență | vitrina plină, în ordinea expirării, cu etichetă | `V`, înainte de deschidere | Task-urile zilei | `RL` | `[azi: manual]` |
+| 2. Vitrină și experiență | zona de la casă curată și liberă | `V`, înainte de deschidere | Task-urile zilei | `RL` | `[azi: manual]` |
+| 2. Vitrină și experiență | prăjiturile ajung până la închidere | `RL`, 17:00 | Agenda | `LOG` | `[țintă: automatizat]` |
+| 3. Recepție și transfer | marfa are document, cantitate și temperatură bune | `V`, la sosire | fișa de deschidere | `RL` | `[azi: manual]` |
+| 3. Recepție și transfer | nota de transfer e completă | `LOG`, la încărcare | ecranul șoferului | `SP` | `[țintă: automatizat]` |
+| 3. Recepție și transfer | marfa de la furnizor corespunde facturii, are lot și termen | `DEP`, la livrare | ecranul depozitului | `EC` | `[azi: manual]` |
+| 3. Recepție și transfer | cumpărătura are bonul pozat | `LOG`, la cumpărare | lista de cumpărături | `DEP` | `[azi: manual]` |
+| 4. Depozitare | temperatura în limită, cu cifra scrisă, la magazin | `V`, la deschidere și închidere | fișele de deschidere și închidere | `RL` | `[azi: manual]` |
+| 4. Depozitare | temperatura în limită, cu cifra scrisă, la laborator | `SP`, început și sfârșit de tură | fișa laboratorului, de creat | `GM` | `[azi: manual]` |
+| 4. Depozitare | marfa nouă în spate, pe zona ei, etichetată | `V`, la depozitare | Task-urile zilei | `RL` | `[azi: manual]` |
+| 4. Depozitare | crud și finit separate, nimic pe podea, chimicale în dulapul lor | `SP`, la predarea turei | ecranul fabricii, Predare | `GM` | `[azi: manual]` |
+| 4. Depozitare | loc fix și stoc peste minim | `DEP`, la numărare | ecranul depozitului | `GM` | `[țintă: automatizat]` |
+| 5. Curățenie și ordine | chiuveta și mesele goale | `SP`, la predarea turei | ecranul fabricii, Predare | `GM` | `[azi: manual]` |
+| 5. Curățenie și ordine | curățenia zilnică | `V`, la închidere | Task-urile de seară | `RL` | `[azi: manual]` |
+| 5. Curățenie și ordine | curățenia săptămânală și lunară | `RL` | Agenda | `GM` | `[azi: manual]` |
+| 6. Ritm și praguri | nicio tură peste pragul roșu | `SP` | semnal automat | `GM` | `[țintă: automatizat]` |
+
+### Pragurile
+
+| Prag | Valoare | Hotărăște | Citește |
+|---|---|---|---|
+| Tură lungă, galben / roșu | 10 ore / 12 ore, hotărât | `GM` | `GM`, `SP`, `RL` |
+| Frigider, vitrina de cofetărie, congelator | `de_stabilit`; recomandat cel mult +4 °C, respectiv −18 °C | `GM` | `RL`, `SP`, `DEP`, `V`, `BAR` |
+| Vitrina de patiserie, frigiderul de băuturi | `de_stabilit` | `GM` | `RL`, `SP`, `V`, `BAR` |
+| Gramaj, termen la raft, poză-etalon | `de_stabilit` | `GM`, la propunerea `SP` | `RL`, `SP` |
+| Prăjituri la 17:00 | `de_stabilit` | `GM` | `RL`, `V`, `BAR` |
+| Pierdere pe zi | `de_stabilit` | `GM` | `GM` |
+| Locație închisă neanunțat | `de_stabilit` | `GM` | `GM`, `RL` |
+| Livrare neconfirmată | `de_stabilit` | `GM` | `LOG`, `RL`, `DEP` |
+| ITP și revizie | `de_stabilit` | `GM` | `LOG`, `DEP` |
+| Ingrediente critice, cu minim | `de_stabilit` | `GM`, la propunerea `DEP` | `GM`, `DEP`, `SP` |
+| Minime de semifabricate | `de_stabilit` | `SP` | `SP`, `GM` |
+
+<!-- sfârșit: standarde operaționale -->
+
+## 7. Diferențe de lămurit
 
 <!-- început: diferențe -->
 
@@ -349,7 +410,7 @@ Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (
 
 <!-- sfârșit: diferențe -->
 
-## 7. Cum se actualizează
+## 8. Cum se actualizează
 
 1. Declanșator: o specificație schimbată, o migrare SQL sau un PR nou.
 2. Modifică numai secțiunea ta dintre marcajele `început` și `sfârșit`, în același PR cu schimbarea, și data ei.

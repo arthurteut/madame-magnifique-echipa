@@ -76,6 +76,7 @@ footer{padding:0 var(--pad) 40px}.fold{display:flex;font:400 clamp(17px,3vw,38px
 @media(max-width:860px){#fisa .fr{grid-template-columns:1fr}.rol .cap{display:none}.rol button{grid-template-columns:1fr}.rol u{display:inline}.anunt ul{grid-template-columns:1fr}}@media(max-width:700px){.std{grid-template-columns:1fr}.n{font-size:14px;padding:5px 8px;gap:4px;letter-spacing:-.01em}.n .s{width:10px;height:10px;border-width:1.5px;position:absolute;right:5px;bottom:5px}.map h3{font-size:21px}.arm,.src{height:82px}.n.two{height:82px}.n small{font-size:13.5px}.full .cnt,.full .gap{grid-template-columns:1fr}.full .cnt li{grid-template-columns:62px 1fr}.sum{grid-template-columns:1fr 1fr}.rooms,.go,.sm{grid-template-columns:1fr}.sm .base{padding:14px 12px;gap:6px}.sm .base li{gap:6px;font-size:15px}
 .pick{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*var(--pad));padding:3px var(--pad)}.pick button{flex:none}}
 @media(prefers-reduced-motion:no-preference){.flow{animation:f 1.1s linear infinite}@keyframes f{to{stroke-dashoffset:-18}}.n{transition:background .25s,box-shadow .25s}}
+#stand section:last-child{grid-column:1/-1}#stand section:last-child ul{columns:3 280px;column-gap:clamp(24px,3vw,44px)}#stand section:last-child li{break-inside:avoid}
 </style>
 </head>
 <body>
@@ -90,6 +91,7 @@ footer{padding:0 var(--pad) 40px}.fold{display:flex;font:400 clamp(17px,3vw,38px
   <section class="all"><h2>Cine ce vede</h2><div class="rol" id="roluri"></div></section>
   <section class="all"><h2>Pe cine anunț</h2><div class="anunt" id="anunt"></div></section>
   <section class="all"><h2>Ce merge și ce nu</h2><ul class="std" id="std"></ul><div class="rooms" id="rooms"></div></section>
+  <section class="all"><h2>Standardele, propunere</h2><div class="rooms" id="stand"></div></section>
   <section class="all"><h2>De stabilit</h2><div class="rooms" id="nest"></div></section>
   <section class="all"><h2>Regula și realitatea</h2><div class="anunt" id="dif"></div></section>
 </div></main>
@@ -121,6 +123,7 @@ $('anunt').innerHTML=`<ul>${H.anunt.map(([d,a,c])=>`<li><strong>${d}</strong><em
 $('dif').innerHTML=`<ul>${H.diferente.map(([a,b])=>`<li><strong>${a}</strong>${zi(b)}</li>`).join('')}</ul>`;
 const ST4=Object.entries(R).flatMap(([id,r])=>r.stare);
 $('rooms').innerHTML=[...ST4.map(s=>[s.titlu,s.module]),['Module comune',H.comune]].map(([t,m])=>`<section><h3>${t}</h3><ul>${m.map(mod).join('')}</ul></section>`).join('');
+$('stand').innerHTML=H.standarde.map(([t,m])=>`<section><h3>${t}</h3><ul>${m.map(mod).join('')}</ul></section>`).join('');
 $('nest').innerHTML=ST4.filter(s=>s.nestabilit.length).map(s=>`<section><h3>${s.titlu}</h3><ul>${s.nestabilit.map(x=>`<li>${dot(6)}<span>${cap(x)}</span></li>`).join('')}</ul></section>`).join('');
 
 let cur='',hub='',back='toate',shown=0,tm=0,W=0;
