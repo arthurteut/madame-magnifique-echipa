@@ -77,23 +77,31 @@ function mjCard() {
 function mjCiteste(text, x = {}) {
   const r = msCiteste(text, MJ), locuri = locatiiOperative(), loc = MJ.loc && locuri.some(s => s.id === MJ.loc) ? MJ.loc : locuri.length === 1 ? locuri[0].id : null;
   const tin = mjTinut(), iar = !!tin && tin.text === text;
-  MJ.p = { cheie: iar ? tin.cheie : mjCheie(), incercat: iar, trimis: iar ? tin.trimis : null, text, propus: r.fel, fel: r.fel, variante: r.variante, linii: r.linii, scoase: r.scoase, motiv: r.motiv, catre: r.catre, rol: r.rol, dintre: r.alege, urgent: r.urgent, loc, ...x }; mjPropune(); document.getElementById('mjCard').focus({ preventScroll: true });
+  MJ.p = { cheie: iar ? tin.cheie : mjCheie(), incercat: iar, text, propus: r.fel, fel: r.fel, variante: r.variante, linii: r.linii, scoase: r.scoase, motiv: r.motiv, catre: r.catre, rol: r.rol, dintre: r.alege, urgent: r.urgent, loc, ...x }; mjPropune(); document.getElementById('mjCard').focus({ preventScroll: true });
 }
 const mjTimp = x => Promise.race([x, new Promise((_, nu) => setTimeout(() => nu(new Error('Nu a plecat încă. Încearcă din nou.')), 20000))]);
 // După o trimitere fără răspuns: întâi se citește dacă mesajul a ajuns, ca să nu plece de două ori.
 async function mjAjuns(p) { MJ.fir = (await mjTimp(clCheama('mesaj_start', {}))).fir; return MJ.fir.find(m => m.cheie === p.cheie); }
 // Firul se deschide la mesajul trimis; dacă era deja acolo, la cel existent.
 async function mjGataTrimis(p, id) { if (MJ.p === p) MJ.p = null; mjTine(null); mjSterge(p.text); await mjIncarca({ m: id }); if (MJ.p) return; mjCard(); const el = document.getElementById('mj-' + id); if (el) el.scrollIntoView({ block: 'center' }); }
+// Mesajul din bază spune același lucru ca și cardul?
+const mjLaFel = (m, p) => { const f = L => JSON.stringify(L.map(l => [String(l.cod || l.id || l.nume), l.cantitate ?? null])); return m.fel === p.fel && (p.fel === 'om' ? !p.catre || m.catre.includes(mjOm(p.catre)) : m.space_id === p.loc) && f(m.linii) === f(mjLinii(p)); };
+// Omul a corectat cardul după ce prima variantă ajunsese: cea veche se retrage. Numai un refuz al bazei închide cardul; o eroare de rețea îl lasă deschis.
+async function mjInlocuieste(p, a) {
+  try { await mjTimp(clCheama('mesaj_retrage', { p_id: a.id })); } catch (e) { if (e.code !== 'P0001') throw e; toast('A ajuns deja prima variantă. ' + acEroare(e), true); await mjGataTrimis(p, a.id); return false; }
+  p.cheie = mjCheie(); return true;
+}
 async function mjTrimite() {
   const p = MJ.p; if (!p || p.pleaca || !mjCompleta(p)) return; p.pleaca = true; const b = document.querySelector('#mjCard .ac-btn'); if (b) b.disabled = true;
   try {
-    const acum = JSON.stringify(mjP()), a = p.incercat && await mjAjuns(p);
-    if (a && (!p.trimis || p.trimis === acum)) return await mjGataTrimis(p, a.id);
-    // Prima variantă ajunsese, dar omul a corectat cardul: cea veche se retrage și pleacă cea de pe ecran. Dacă nu se mai poate retrage, află de ce.
-    if (a) { try { await mjTimp(clCheama('mesaj_retrage', { p_id: a.id })); } catch (e) { toast('A ajuns deja prima variantă. ' + acEroare(e), true); return await mjGataTrimis(p, a.id); } p.cheie = mjCheie(); }
-    p.trimis = acum; mjTine({ om: SB_USER_ID, text: p.text, cheie: p.cheie, trimis: acum });
+    const iar = p.incercat, a = iar && await mjAjuns(p);
+    if (a && mjLaFel(a, p)) return await mjGataTrimis(p, a.id);
+    if (a && !await mjInlocuieste(p, a)) return;
     // Pe rețea slabă nu rămâne agățat; aceeași cheie nu trimite de două ori.
-    const id = await mjTimp(clCheama('mesaj_trimite', { p: { ...mjP(), cheie: p.cheie, text: p.text, propus: p.propus, urgent: p.urgent, cuvinte: msCuvinte(p.text, MJ.oameni) } }));
+    const duce = () => { mjTine({ om: SB_USER_ID, text: p.text, cheie: p.cheie }); return mjTimp(clCheama('mesaj_trimite', { p: { ...mjP(), cheie: p.cheie, text: p.text, propus: p.propus, urgent: p.urgent, cuvinte: msCuvinte(p.text, MJ.oameni) } })); };
+    let id = await duce();
+    // La o reluare, prima trimitere poate ajunge abia acum: se compară ce e în bază cu ce e pe card.
+    const m = iar && await mjAjuns(p); if (m && !mjLaFel(m, p)) { if (!await mjInlocuieste(p, m)) return; id = await duce(); }
     vibreaza(); const card = document.querySelector('.mj-card'); await new Promise(g => setTimeout(g, bravo(card)));
     await mjGataTrimis(p, id);
   } catch (e) { console.error('Mesaj, trimitere:', e); p.pleaca = false; p.incercat = true; vibreaza([40, 60, 40]); p.er = ''; mjCard(); toast(acEroare(e), true); }

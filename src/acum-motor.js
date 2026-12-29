@@ -47,7 +47,7 @@ function acTura(c) {
     incheiat: pontaj.some(p => p.clock_out && c.now - acMs(p.clock_out) < 12 * 60 * AC_MIN), urmatoarea: vii.find(t => t.day > c.azi) || null };
 }
 
-// Pașii zilei, în ordinea în care se fac. rang: 0 pontaj, 1 în urmă, 2 deschiderea, 3 cu termen, 4 comenzi, 5 fără oră, 6 mai puțin grabnic, 9 plecarea.
+// Pașii zilei, în ordinea în care se fac. rang: 0 pontaj, .5 pericol în produs, 1 în urmă, 2 deschiderea, 3 cu termen, 4 comenzi, 5 fără oră, 6 mai puțin grabnic, 9 plecarea.
 function pasiiZilei(c) {
   const T = acTura(c), out = [], now = c.now, amanari = c.amanari || {};
   const pune = p => { out.push({ gata: false, rang: 5, deLa: null, termen: null, cat: 1, facut: p.gata ? 1 : 0, tip: 'pas', ...p, ord: out.length }); };
@@ -167,7 +167,7 @@ function acComenzi(c, pune) {
 function acMesaje(c, pune) {
   for (const m of (c.mesaje && c.mesaje.mie) || []) {
     const linii = ['vitrina', 'necesar'].includes(m.fel) ? m.scurt || '' : '';       // la rest contează ce a scris omul
-    pune({ id: 'msg:' + m.id, fel: 'mesaj', mesaj: m.id, om: m.fel === 'om', cap: m.fel === 'om' ? 'Mesaj' : m.eticheta, titlu: linii || m.text, text: [linii ? m.text : '', m.de_la, m.unde].filter(Boolean).join(' · '), etapa: 'Mesaje', rang: m.fel === 'neconform' ? 1 : m.urgent ? 2 : ['vitrina', 'defect'].includes(m.fel) ? 3 : 5 });
+    pune({ id: 'msg:' + m.id, fel: 'mesaj', mesaj: m.id, om: m.fel === 'om', cap: m.fel === 'om' ? 'Mesaj' : m.eticheta, titlu: linii || m.text, text: [linii ? m.text : '', m.de_la, m.unde].filter(Boolean).join(' · '), etapa: 'Mesaje', rang: m.fel === 'neconform' ? .5 : m.urgent ? 2 : ['vitrina', 'defect'].includes(m.fel) ? 3 : 5 });
   }
 }
 function acSemnalari(c, pune) {
