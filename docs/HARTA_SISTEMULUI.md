@@ -1,0 +1,329 @@
+# Harta sistemului Madame Magnifique
+
+Sursa unică pentru roluri, fluxuri și starea reală a modulelor. Prima versiune: 30 decembrie 2026, verificată în baza live (numai citire).
+
+Depozitul este public. Aici se scriu roluri, nu nume de oameni sau conturi. Nu se scriu cifre financiare, clienți, furnizori, chei sau probleme de acces încă deschise.
+
+## Cum se citește
+
+| Marcaj | Înseamnă |
+|---|---|
+| `[live]` | merge acum, verificat în baza live |
+| `[gata de pornire]` | construit și instalat, dar oprit, în probă sau fără date |
+| `[în lucru]` | se scrie specificația sau codul; nu este în live |
+| `[urmează]` | cerut, neînceput |
+| `[legătură lipsă]` | două părți există, dar nu comunică |
+| `[azi: manual]` | pasul îl face un om |
+| `[țintă: automatizat]` | același pas, după ce legătura este construită și aprobată |
+| `de_stabilit` | lipsește o decizie, o sursă sau o valoare; nu se ghicește |
+
+## 1. Roluri și drepturi
+
+Regula: P&L complet are numai `GM`. `EC` vede numai ce are de corectat, fără valori. Toate celelalte roluri au zero P&L.
+
+| Rol | Ce ține | P&L | Ce vede în plus | Starea ecranului propriu |
+|---|---|---|---|---|
+| `GM` | Conducere, decizii, aprobări | Complet, 4+1 și consolidat | Tot | `[în lucru]`, PR 2 |
+| `AE + CB2B` | Suport executiv, comenzi B2B, evenimente | Zero | Comenzi, clienți B2B, calendar, livrări, sarcinile primite de la GM | `[în lucru]` |
+| `RL` | Un magazin: echipă, comenzi, stoc, documente | Zero | Numai magazinul propriu | `[în lucru]` |
+| `SP` Brutărie | Producția secției, semifabricate, rebut, predare | Zero | Numai cantități | `[în lucru]` |
+| `SP` Patiserie | Producția secției, semifabricate, rebut, predare | Zero | Numai cantități | `[în lucru]` |
+| `SP` Cofetărie | Producția secției | Zero | Numai cantități | `[urmează]`, fără specificație |
+| `DEP` (în bază: `GD`) | Depozit, achiziții, documente primare | Zero | Stoc, recepții, necesare; totalul facturii, fără marje | `[în lucru]` |
+| `LOG` | Livrări, transferuri, cumpărături de teren | Zero | Numai opririle și cumpărăturile proprii | `[în lucru]` |
+| `EC` | Verificarea și corectarea datelor contabile | Zero valori | Numai `status_sursa ≠ ok`, `de_stabilit` și bonurile de corecție | `[urmează]`, fără specificație |
+
+Dreptul la P&L este verificat de baza de date, nu de pagină `[live]`: `GM` primește varianta completă, `EC` pe cea de control, coordonatorul de producție (`DP`) numai cantități, ceilalți nimic. Restul coloanei „Ce vede în plus” este ținta. Diferențele față de ea se urmăresc în specificația fiecărui rol, nu aici.
+
+Roluri care lucrează în ecranele de mai sus: `BRT`, `PBR`, `PPT`, `PCF` în secții, `PP + B` (artizani) în secții și magazine, `V` și `BAR` în magazine. `ADM` (administrativ, contabilitate internă) intră în fluxul facturilor; nu are ecran specificat.
+
+## 2. Fluxurile dintre roluri
+
+### 2.1 Comenzile magazinelor (`cmag`)
+
+| Pas | Cine | Azi | Țintă |
+|---|---|---|---|
+| Comanda magazinului | `RL` | `[azi: manual]` | `[țintă: automatizat]` pleacă singură la 19:00 din comanda fixă; `[gata de pornire]` |
+| Propunere din vânzări (`vanz` → `cmag`) | sistemul | în probă, păstrează comanda fixă | `[țintă: automatizat]` diferențe propuse; `[gata de pornire]`, lipsesc setările |
+| Aprobarea diferențelor | `GM`, până la 19:00 | nu este cazul cât timp e în probă | rămâne decizie de om |
+| Planul ajunge la secții | `SP` | `[azi: manual]` | `[țintă: automatizat]` |
+
+### 2.2 Comenzile B2B și evenimentele
+
+| Pas | Cine | Azi | Țintă |
+|---|---|---|---|
+| Înregistrare, inclusiv ce preia `GM` | `AE + CB2B` | modul `[live]`, nefolosit în decembrie; `[azi: manual]` în afara lui | toate comenzile prin `CB2B` |
+| Răspunsul de capacitate, înainte de promisiune | `SP`, apoi `GM` la depășire | răspunsul secției `[live]` | alertă de capacitate `[în lucru]`; maximele sunt `de_stabilit` |
+| Preț nou sau reducere | `GM` aprobă | `[azi: manual]` | valoarea calculată din prețuri aprobate `[în lucru]` |
+| Confirmarea scrisă a clientului | `AE + CB2B` | `[azi: manual]` | text scris de portal, trimis de om `[în lucru]` |
+| Pregătit, pe secție | `SP`, artizani | `[azi: manual]` | Done pe secție `[în lucru]` |
+| Livrare, cu numele celui care primește | `LOG` | modul `[live]` | aceeași listă de opriri `[în lucru]` |
+| Facturare și scadență | `ADM`, apoi `EC` | `[azi: manual]`, `[legătură lipsă]` | `[țintă: automatizat]` predare din comandă |
+
+### 2.3 Producția
+
+| Pas | Cine | Azi | Țintă |
+|---|---|---|---|
+| Planul zilei, magazine și clienți | `SP` | `[azi: manual]` | `[țintă: automatizat]` fără dublare `[în lucru]` |
+| Sarcinile secției, Done | oricine e în tură | `[azi: manual]` | `[în lucru]`; rămâne scris cine a apăsat |
+| Realizat față de plan | secția | nu se înregistrează | `[în lucru]`; până atunci apare gri |
+| Semifabricate și minime | secția | nu se înregistrează | `[în lucru]`; lista și minimele sunt `de_stabilit` |
+| Lista de creme, cumpărături și fișa artizanului | `SP`, `PP + B` | modul oprit `[gata de pornire]` | pornire cel devreme pe 11 ianuarie 2027 |
+| Rebut, pe loc | cine îl constată | modul `[live]`, nefolosit | cost în P&L: `[legătură lipsă]` `rebut` → `rez` |
+
+### 2.4 Transferurile interne
+
+| Pas | Cine | Azi | Țintă |
+|---|---|---|---|
+| Bonul de transfer | cine predă | `[azi: manual]` în Gesto | rămâne în Gesto; portalul îl citește `[țintă: automatizat]`, azi `[legătură lipsă]` |
+| Predarea, pe numărul bonului | `SP` sau `DEP` | `[azi: manual]` | un singur tabel de predări pentru fabrică, depozit și șoferi `[în lucru]` |
+| Preluarea | `LOG` | `[azi: manual]` | Done la ridicare `[în lucru]` |
+| Primirea | `RL` | `[azi: manual]` | Done al magazinului; cine aduce nu confirmă primirea `[în lucru]` |
+| Diferență sau deteriorare | `LOG` sau `RL` | `[azi: manual]` | semnal către cine a trimis marfa `[în lucru]` |
+
+Niciun produs nu pleacă fără bon. În consolidat, transferurile interne se elimină la ambele capete.
+
+### 2.5 Aprovizionarea: două fluxuri, fără dubluri
+
+| Pas | Furnizor cu livrare proprie | Cumpărături prin șofer |
+|---|---|---|
+| Cererea | `RL` și `SP` trimit necesarul la `DEP` | la fel, aceeași listă |
+| Alegerea căii | `DEP` | `DEP`; șoferul nu adaugă singur produse |
+| Comanda | `DEP` comandă la furnizor | `DEP` alocă șoferului: Cerut → Alocat → Cumpărat |
+| Primirea | `DEP` numără și apasă Done | `LOG` apasă Done pe produs |
+| Documentul | factura sau avizul | poza bonului, pentru `DEP` |
+| Azi | `[azi: manual]` | `[azi: manual]` |
+| Țintă | `[țintă: automatizat]` | `[țintă: automatizat]` |
+| Starea structurii comune | `[în lucru]` | `[în lucru]` |
+
+Același produs nu poate fi deschis pe ambele căi fără un motiv scris.
+
+### 2.6 De la documentul primar la P&L 4+1
+
+| Pas | Cine | Azi | Țintă |
+|---|---|---|---|
+| Documentele primare în SoftPro | `DEP` și `RL` | `[azi: manual]` | `de_stabilit`; nu există legătură cu SoftPro `[legătură lipsă]` |
+| Validarea lunară | `EC` și contabilitatea | `[azi: manual]` | `[țintă: automatizat]` numai semnalarea; validarea rămâne la om |
+| Facturile din SPV | `ADM` / `DEP` | `[azi: manual]` | propunere de import, validată de om `[urmează]` |
+| Recepția în portal | `DEP`, `RL` | modul oprit `[gata de pornire]` | poză, linii citite, cantitate numărată de om |
+| Vânzările din Gesto | sistemul | `[live]`, zile încheiate, numai citire | vânzările de azi pe oră `[urmează]` |
+| Verificatorul (gatekeeper) | sistemul, apoi `EC` | `[live]` la vânzări; fără surse de cost | bon de corecție de cel mult 3 rânduri |
+| P&L 4+1 | sistemul | motor instalat, nerulat `[gata de pornire]`; lipsesc costurile | patru unități și consolidatul |
+| Break-even și ROI | sistemul | zilele deschise `[live]`; investițiile lipsesc | `[urmează]` |
+
+Cele patru unități: (1) Porumbescu, (2) Fructus și Fructus Cafe, (3) Dumbrăvița și Perla, (4) B2B și Evenimente. Plus consolidatul.
+
+## 3. RACI rezumat și „Pe cine anunț”
+
+<!-- început: RACI · se modifică numai de cine lucrează la ghidul rolurilor -->
+
+`[în lucru]` Matricea vine din „Ghidul rolului meu și Pe cine anunț”. Până când este gata, rândurile rămân `de_stabilit`. Nu se face altă matrice.
+
+| Rol | Execută (R) | Răspunde (A) | Este întrebat (C) | Pe cine anunț (I) |
+|---|---|---|---|---|
+| `GM` | `de_stabilit` | `de_stabilit` | `de_stabilit` | `de_stabilit` |
+| `AE + CB2B` | `de_stabilit` | `de_stabilit` | `de_stabilit` | `de_stabilit` |
+| `RL` | `de_stabilit` | `de_stabilit` | `de_stabilit` | `de_stabilit` |
+| `SP` | `de_stabilit` | `de_stabilit` | `de_stabilit` | `de_stabilit` |
+| `DEP` | `de_stabilit` | `de_stabilit` | `de_stabilit` | `de_stabilit` |
+| `LOG` | `de_stabilit` | `de_stabilit` | `de_stabilit` | `de_stabilit` |
+| `EC` | `de_stabilit` | `de_stabilit` | `de_stabilit` | `de_stabilit` |
+
+Reguli de anunțare deja cerute sau hotărâte:
+
+| Dacă apare | Anunță | Cum |
+|---|---|---|
+| Comandă mare sau oră fără capacitate confirmată | `AE + CB2B` → `SP`, apoi `GM` | înainte de orice promisiune |
+| Preț nou sau reducere | `AE + CB2B` → `GM` | cere aprobare |
+| Client B2B nemulțumit | `AE + CB2B` → `GM` | imediat |
+| Tură peste 10 ore (galben) sau 12 ore (roșu) în fabrică | sistemul → `GM` | în digestul de la 18:00 `[în lucru]` |
+| Lipsă sau deteriorare la predare | `LOG` → `RL`, `SP` sau `GM` | la predare `[în lucru]` |
+| Linie contabilă neclară | verificatorul → `EC` | bon de corecție |
+
+<!-- sfârșit: RACI -->
+
+## 4. Starea pe rol
+
+Fiecare rol are secțiunea lui, cu data ei. Cine schimbă un ecran modifică numai secțiunea acelui rol.
+
+<!-- început: GM -->
+### 4.1 GM
+
+Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/Rjk12G2XxSzU6Q5k9FC784) · [PR 2](https://github.com/arthurteut/madame-magnifique-echipa/pull/2)
+
+| Modul | Stare |
+|---|---|
+| Ecranul „Firma azi”, etapa 1, migrarea 0071 | `[în lucru]` construit și probat local; neîmbinat, nepublicat |
+| Prezența în magazine, vânzările ultimei zile încheiate, zilele deschise | sursele `[live]` |
+| Digestul de la 18:00 | `[live]` |
+| Alertele critice, cel mult 3 pe zi | `[gata de pornire]` verificarea rulează, dar nu poate suna fără praguri |
+| Raportul de la 20:43 | `[urmează]`; azi pleacă un rezumat la 21:00 și un bilanț la 21:30 |
+| Vânzările de azi pe oră, scadențar, P&L, break-even, ROI, evaluări | `[urmează]`; pe ecran apar „Nu știm” |
+
+`de_stabilit`: ingredientele critice; pragul pierderii zilnice; minutele după care o locație este „închisă neanunțat”; cine introduce scadențele până pornește SPV; investițiile și costurile lunare; dacă raportul de la 20:43 le înlocuiește pe cele de la 21:00 și 21:30.
+<!-- sfârșit: GM -->
+
+<!-- început: AE + CB2B -->
+### 4.2 AE + CB2B
+
+Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/K6ca5ytNPf2NTP7RUehAQ1)
+
+| Modul | Stare |
+|---|---|
+| Rolul `AE` fără drept de administrare | `[live]` |
+| Comanda B2B, răspunsul secțiilor, livrarea | `[live]`, nefolosite în decembrie |
+| Calendarul de evenimente | `[gata de pornire]`, gol |
+| Ecranul „Azi”, stările comenzii, confirmarea, Done pe secții, sarcinile de la GM | `[în lucru]` aprobat pentru construcție, fără publicare |
+| Lista de prețuri, valoarea comenzii, capacitatea | `[în lucru]` structură propusă, fără valori |
+| Predarea la facturare | `[legătură lipsă]` |
+| Comanda din portal și avizul din Gesto | `[legătură lipsă]` |
+
+`de_stabilit`: lista de prețuri B2B; maximul pe zi al fiecărei secții; datele de facturare ale clienților; de când trec toate comenzile prin portal.
+<!-- sfârșit: AE + CB2B -->
+
+<!-- început: RL -->
+### 4.3 RL
+
+Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/3epR3pryt3KXXkTEwR5z6w)
+
+| Modul | Stare |
+|---|---|
+| Agenda cu activitățile din teren, bifă și memento | `[live]` |
+| Pontajul QR în magazine | `[live]` |
+| Ecranul „Azi, Săptămâna, Lună” și alarmele de weekend | `[în lucru]` aprobat pentru construcție, fără publicare |
+| Comanda magazinului din aplicație | `[gata de pornire]` vezi 5 |
+| Recepția, în locul caietului cu produse primite | `[gata de pornire]` oprită |
+| Avize, inventar și stocul prăjiturilor din Gesto | `[urmează]` |
+| SoftPro | `[legătură lipsă]`; rămâne `[azi: manual]`, cu Done |
+
+`de_stabilit`: listele cu minime pentru furnizori și consumabile; calea de citire din SoftPro; magazinul la care pornește întâi recepția.
+<!-- sfârșit: RL -->
+
+<!-- început: SP Brutărie și Patiserie -->
+### 4.4 SP: Brutărie și Patiserie
+
+Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/RZkbkZpbVU2MFhaUd2osEm)
+
+| Modul | Stare |
+|---|---|
+| Ecranul fabricii: Azi, Stoc, Plan, Rebut, Predare | `[în lucru]` specificație și structură probate local; așteaptă aprobarea |
+| Laminare și formare numai marți și vineri | `[în lucru]` regulă hotărâtă |
+| Semnalul de oboseală: galben de la 10 ore, roșu de la 12 | `[în lucru]` praguri hotărâte; gri fără pontaj |
+| Pontajul QR la laboratorul Peciu Nou | `[gata de pornire]` coduri existente, niciun pontaj |
+| Turele de la redeschidere, 7–10 ianuarie | lipsesc din orar, la toate locațiile |
+| Plan din comenzile magazinelor | `[gata de pornire]` în probă |
+
+`de_stabilit`: aprobarea structurii; zilele lucrătoare pe secție; lista și minimele pentru aluaturi, foi și baze; programul turei de patiserie în zilele fără laminare; dacă un șef vede numai secția lui.
+<!-- sfârșit: SP Brutărie și Patiserie -->
+
+<!-- început: SP Cofetărie -->
+### 4.5 SP: Cofetărie
+
+Stare la 30 decembrie 2026. Fără specificație.
+
+| Modul | Stare |
+|---|---|
+| Ecranul secției | `[urmează]`; structura fabricii este gândită să o primească prin date |
+| Pontajul QR la Laboratorul Fructus | `[live]`, fără tură planificată |
+| Planul de producție | `de_stabilit` |
+
+`de_stabilit`: realitatea din teren, sarcinile, zilele, semifabricatele și planul secției.
+<!-- sfârșit: SP Cofetărie -->
+
+<!-- început: DEP -->
+### 4.6 DEP
+
+Stare la 30 decembrie 2026. Specificația este `[în lucru]`.
+
+| Modul | Stare |
+|---|---|
+| Structura pentru cele două fluxuri de aprovizionare | `[în lucru]` scrisă și probată local; neaprobată |
+| Ecranul „Azi” al depozitului | `[în lucru]` se desenează |
+| Recepția mărfii în portal | `[gata de pornire]` oprită, fără facturi |
+| Stocul depozitului și minimele | `[urmează]`; nu există numărători |
+| Documentele primare în SoftPro | `[azi: manual]`; `[legătură lipsă]` |
+
+`de_stabilit`: lista de articole cu unități și minime; legătura cu SoftPro. Restul se completează când specificația este gata.
+<!-- sfârșit: DEP -->
+
+<!-- început: LOG -->
+### 4.7 LOG
+
+Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/4FHt3EfkkdeMS9Xrzsoyvn)
+
+| Modul | Stare |
+|---|---|
+| Lista de livrări existentă | `[live]`, folosită rar |
+| Opriri din bonuri, primire confirmată de magazin | `[în lucru]` specificație și structură probate local; construcția așteaptă aprobarea |
+| Diferență sau rebut la predare; semnalare pentru mașină | `[în lucru]`, la fel |
+| Cumpărături de teren | `[în lucru]` lista este definită la `DEP` |
+| Bonurile de transfer din Gesto către portal | `[legătură lipsă]` |
+| Lista mașinilor, cu ITP și revizie | `[legătură lipsă]`; nu există în sistem |
+
+`de_stabilit`: lista mașinilor cu datele de ITP și revizie; după câte minute se reamintește confirmarea primirii; cu câte zile înainte se anunță ITP și revizia.
+<!-- sfârșit: LOG -->
+
+<!-- început: EC -->
+### 4.8 EC
+
+Stare la 30 decembrie 2026. Fără specificație.
+
+| Modul | Stare |
+|---|---|
+| Dreptul de control, fără valori | `[live]` în baza de date |
+| Bonurile de corecție | `[gata de pornire]`; niciun bon emis, pentru că lipsesc sursele de cost |
+| Ecranul propriu | `[urmează]` |
+| SoftPro către portal | `[legătură lipsă]` |
+
+`de_stabilit`: ecranul și fluxul de validare; cum ajung datele din SoftPro; împărțirea muncii între `EC`, `ADM` și contabilitatea externă.
+<!-- sfârșit: EC -->
+
+## 5. Module comune
+
+<!-- început: module comune -->
+
+Stare la 30 decembrie 2026.
+
+| Modul | Stare | Ce urmează |
+|---|---|---|
+| Pontaj QR, orar, fișe, agendă, Academia, mesaje | `[live]` | pontaj și ture la toate locurile |
+| Comanda magazinelor | `[gata de pornire]` în probă | se confirmă cantitățile fixe, apoi `GM` pornește înainte de 6 ianuarie 2027, ora 19:00 |
+| Propunerea din vânzări (`vanz` → `cmag`) | `[gata de pornire]` în probă, oprită separat | `de_stabilit`: câte săptămâni se compară, minimele, vitrina plină |
+| Lanțul producției | `[gata de pornire]` oprit | după comenzi, cel devreme pe 11 ianuarie 2027 |
+| Pâinea clienților, introdusă de brutărie | `[gata de pornire]` oprită, amânată | contrazice regula „orice comandă prin `CB2B`” |
+| „Comenzile clienților” | `[în lucru]`, ascuns | lipsesc funcțiile din bază |
+| Vânzări din Gesto | `[live]`, numai citire | vânzările zilei în curs |
+| Rebut în cantități | `[live]`, fără înregistrări | folosire în teren |
+| Rebut în bani (`rebut` → `rez`) | `[legătură lipsă]` | cost pe produs |
+| SPV → recepție | `[urmează]` | propunere validată de om |
+| SoftPro | `[legătură lipsă]` | `de_stabilit` |
+| Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` pe ramură separată | verificare, apoi publicare cu acord |
+| Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
+
+Ordinea propusă a structurilor noi: 0071 (`GM`), apoi `CB2B`, `RL`, fabrica, `DEP`, `LOG`. Fiecare își ia numărul la aprobare.
+
+<!-- sfârșit: module comune -->
+
+## 6. Diferențe de lămurit
+
+<!-- început: diferențe -->
+
+| Ce spune regula sau cererea | Ce este în realitate |
+|---|---|
+| `vanz` → `cmag` lipsește | Este instalată și rulează în probă. Nu propune nimic până nu primește setările. |
+| Raport de seară la 20:43 | Nu există. Pleacă un rezumat la 21:00 și un bilanț la 21:30. |
+| `EC` este intern | O cerere ulterioară vorbește de contabilitate externă pentru validarea lunară. `de_stabilit`. |
+| `DEP` | În baza de date rolul se numește `GD`. Este același rol. |
+| Trei secții `SP` | Brutăria și Patiseria au specificație; Cofetăria nu. |
+
+<!-- sfârșit: diferențe -->
+
+## 7. Cum se actualizează
+
+1. Declanșator: o specificație schimbată, o migrare SQL sau un PR nou.
+2. Modifică numai secțiunea ta dintre marcajele `început` și `sfârșit`, în același PR cu schimbarea, și data ei.
+3. Dacă se schimbă un pas dintre două roluri, corectează și rândul lui din capitolul 2.
+4. Scrie `[live]` numai după ce ai verificat în baza live. O structură probată local rămâne `[în lucru]`.
+5. Verifică regula de la început: fără nume, conturi, cifre financiare, clienți, furnizori, chei sau probleme de acces deschise.
+6. Fă aceeași modificare în copia din Google Drive, `HARTA_SISTEMULUI_Madame_Magnifique`. Se editează același document, ca linkul să rămână valabil; nu se creează altul.
+7. Fără acces la Drive, spune o singură dată, la final, că documentul trebuie actualizat manual.
