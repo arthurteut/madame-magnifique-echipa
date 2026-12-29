@@ -6454,9 +6454,9 @@ function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
       <div class="calc-act"><button class="btn" type="submit">${edit ? 'Salvează schimbările' : 'Trimite comanda'}</button><button class="btn ghost" type="button" data-renunt>Renunț</button></div></form>`;
   const form = loc.querySelector('#cmdForm'), el = form.elements, randuri = form.querySelector('#cmdRanduri'), cauta = form.querySelector('#cmdCauta');
   // Locul vine din fișa clientului; se alege numai la un client fără loc sau când ziua e o excepție. „undefined” la o comandă schimbată din WhatsApp: propunerea nu știe locul, îl păstrează baza.
-  const clientul = () => cat.clienti.find(x => plNorm(x.nume) === plNorm(el.client_nume.value)), nestiut = edit && c.pregatit_la === undefined;
-  const loculPune = () => { if (!F.locAles) el.pregatit_la.value = (edit && c.pregatit_la) || (clientul() || {}).pregatit_la || (c && c.pregatit_la) || ''; };
-  const loculArata = () => { const da = F.fel === 'b2b' && !paine() && F.linii.some(l => l.sectie === CMD_LA_MAGAZIN); form.querySelector('#cmdPregatit').hidden = !da; el.pregatit_la.required = da && !nestiut; };
+  const clientul = () => cat.clienti.find(x => plNorm(x.nume) === plNorm(el.client_nume.value)), alt = () => edit && plNorm(el.client_nume.value) !== plNorm(c.client_nume || ''), nestiut = () => edit && c.pregatit_la === undefined && !alt();
+  const loculPune = () => { if (!F.locAles) el.pregatit_la.value = (edit && !alt() && c.pregatit_la) || (clientul() || {}).pregatit_la || (!alt() && c && c.pregatit_la) || ''; };
+  const loculArata = () => { const da = F.fel === 'b2b' && !paine() && F.linii.some(l => l.sectie === CMD_LA_MAGAZIN); form.querySelector('#cmdPregatit').hidden = !da; el.pregatit_la.required = da && !nestiut() && cmdMagazine(d).length > 0; };
   const arataFel = () => {
     loculArata();
     form.querySelectorAll('[data-pt]').forEach(x => { x.hidden = !x.dataset.pt.split(' ').includes(F.fel); });
@@ -6479,7 +6479,7 @@ function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
     const p = cat.produse.find(x => x.activ && plNorm(x.nume) === plNorm(nume)); if (!p) return false;
     citeste(); F.linii.push({ produs_id: p.id, produs: p.nume, sectie: p.sectie, unitate: p.unitate, cantitate: '', detalii: '' }); cauta.value = ''; deseneaza(F.linii.length - 1); return true;
   };
-  arataFel(); deseneaza(); limita(); if (!nestiut) loculPune();
+  arataFel(); deseneaza(); limita(); if (!nestiut()) loculPune();
   el.pregatit_la.addEventListener('change', () => { F.locAles = true; });
   randuri.addEventListener('change', e => { if (e.target.dataset.c === 'sectie') { citeste(); loculArata(); } });
   form.addEventListener('click', e => {
@@ -6504,7 +6504,7 @@ function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
   el.client_nume.addEventListener('change', () => {
     const k = F.fel === 'b2b' && cat.clienti.find(x => x.activ && plNorm(x.nume) === plNorm(el.client_nume.value));
     if (k) { if (!el.livrare.value) el.livrare.value = k.livrare; if (!el.ora.value) el.ora.value = k.ora; if (!el.aviz_pe.value) el.aviz_pe.value = k.aviz_pe; }
-    if (!edit) loculPune();
+    F.locAles = false; if (!nestiut()) loculPune(); loculArata();   // alt client, alt magazin
     adrese();
   });
   adrese();
@@ -9347,6 +9347,7 @@ function pasiiZilei(c) {
   for (const p of out) {
     p.amanat = amanari[p.id] > now ? amanari[p.id] : 0;
     if (p.amanat > now + 48 * 60 * AC_MIN) { p.gata = true; p.facut = p.cat; }   // „Am văzut” / „Nu o iau eu”: gata pentru azi, nu doar amânat
+    if (p.fel === 'gatit' && p.amanat) { p.gata = true; p.facut = p.cat; p.de = 'eu'; p.amanat = 0; }   // Done pe comanda clientului e lucru făcut
     p.activ = !p.gata && !p.amanat && (p.deLa === null || now >= p.deLa);
     p.intarziat = !p.gata && p.termen !== null && now > p.termen + (p.toleranta || 0);
     if (p.intarziat && p.rang > 1 && p.rang < 9) p.rang = 1;

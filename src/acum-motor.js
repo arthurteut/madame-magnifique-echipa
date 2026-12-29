@@ -67,6 +67,7 @@ function pasiiZilei(c) {
   for (const p of out) {
     p.amanat = amanari[p.id] > now ? amanari[p.id] : 0;
     if (p.amanat > now + 48 * 60 * AC_MIN) { p.gata = true; p.facut = p.cat; }   // „Am văzut” / „Nu o iau eu”: gata pentru azi, nu doar amânat
+    if (p.fel === 'gatit' && p.amanat) { p.gata = true; p.facut = p.cat; p.de = 'eu'; p.amanat = 0; }   // Done pe comanda clientului e lucru făcut
     p.activ = !p.gata && !p.amanat && (p.deLa === null || now >= p.deLa);
     p.intarziat = !p.gata && p.termen !== null && now > p.termen + (p.toleranta || 0);
     if (p.intarziat && p.rang > 1 && p.rang < 9) p.rang = 1;
