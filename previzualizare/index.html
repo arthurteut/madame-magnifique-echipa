@@ -1544,8 +1544,7 @@
   .mj-m { max-width: 86%; padding: 12px 16px; border-radius: 20px; background: #fff; box-shadow: var(--umbra); justify-self: start; border-bottom-left-radius: 6px; } .mj-m.eu { justify-self: end; margin-left: auto; width: fit-content; background: var(--negru); color: #fff; border-radius: 20px 20px 6px 20px; box-shadow: none; }
   .mj-m p { margin: 0; font-size: 1.05rem; line-height: 1.4; overflow-wrap: anywhere; } .mj-m > small { display: block; margin-bottom: 3px; font-size: .82rem; color: #6c6c72; } .mj-m.eu > small { color: #b4b4ba; } .mj-m > b { display: block; margin-top: 6px; font-weight: 500; } .mj-m q { display: block; margin-top: 6px; font-size: .95rem; }
   .mj-m .mj-p { display: flex; align-items: center; flex-wrap: wrap; gap: 0 14px; margin-top: 4px; font-size: .84rem; color: #6c6c72; } .mj-m.eu .mj-p { color: #b4b4ba; } .mj-m.eu.gata .mj-p > span::before { content: '✓ '; } .mj-m .mj-p button { min-height: 48px; padding: 0; border: 0; background: none; color: inherit; font: 500 .92rem 'Montserrat', sans-serif; text-decoration: underline; text-underline-offset: 3px; } .mj-m .mj-p .mj-gata { min-width: 108px; margin: 6px 0 2px; padding: 0 18px; border-radius: 14px; background: var(--negru); color: #fff; text-decoration: none; }
-  .mj-gol { display: grid; gap: 8px; } .mj-gol[hidden] { display: none; } .mj-gol p { margin: 6px 0 10px; font-size: 1.15rem; text-align: center; } .mj-gol button { min-height: 52px; padding: 10px 18px; border: 0; border-radius: var(--r); background: #fff; box-shadow: var(--umbra); color: #55555b; text-align: left; font: 400 1rem 'Roboto', sans-serif; }
-  .mj-jos { position: sticky; bottom: 16px; z-index: 5; display: flex; align-items: flex-end; gap: 8px; margin-top: 18px; padding: 6px; border-radius: 28px; background: #fff; box-shadow: 0 10px 30px -12px rgba(10, 10, 12, .35); } .mj-jos[hidden] { display: none; } .mj-jos textarea { flex: 1; min-width: 0; min-height: 48px; max-height: 150px; padding: 12px 8px 12px 16px; border: 0; background: none; resize: none; color: var(--ink); font: 400 1.05rem/1.4 'Roboto', sans-serif; outline: none; } .mj-jos:focus-within { box-shadow: 0 0 0 2px var(--ink), 0 10px 30px -12px rgba(10, 10, 12, .35); } .mj-jos button { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--negru); color: #fff; } .mj-jos svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+   .mj-jos { position: sticky; bottom: 16px; z-index: 5; display: flex; align-items: flex-end; gap: 8px; margin-top: 18px; padding: 6px; border-radius: 28px; background: #fff; box-shadow: 0 10px 30px -12px rgba(10, 10, 12, .35); } .mj-jos[hidden] { display: none; } .mj-jos textarea { flex: 1; min-width: 0; min-height: 48px; max-height: 150px; padding: 12px 8px 12px 16px; border: 0; background: none; resize: none; color: var(--ink); font: 400 1.05rem/1.4 'Roboto', sans-serif; outline: none; } .mj-jos:focus-within { box-shadow: 0 0 0 2px var(--ink), 0 10px 30px -12px rgba(10, 10, 12, .35); } .mj-jos button { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--negru); color: #fff; } .mj-jos svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   #mjCard { display: grid; gap: 12px; margin-top: 10px; } #mjCard:empty { display: none; } .mj-card { padding: 20px; } .mj-card h2 { margin: 6px 0 12px; font-size: 1.2rem; } .mj-card .ac-et { margin: 0 0 10px; } .mj-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; } .mj-chips button { min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: #f1f1f3; color: var(--ink); font: 500 .95rem 'Montserrat', sans-serif; } .mj-chips button[aria-pressed=true] { background: var(--negru); color: #fff; } .mj-oameni { max-height: 300px; overflow-y: auto; }
   .mj-l { display: flex; align-items: center; gap: 12px; min-height: 52px; font-size: 1.08rem; } .mj-l input { flex: none; width: 68px; height: 48px; padding: 0; border: 0; border-radius: 14px; background: #f1f1f3; color: var(--ink); text-align: center; font: 600 1.15rem 'Montserrat', sans-serif; } .mj-l input::placeholder { font-weight: 400; font-size: .95rem; color: #6c6c72; } .mj-merge { margin: 12px 0 14px; font-size: 1rem; color: #55555b; } .mj-merge b { color: var(--ink); font-weight: 500; }
   @media (max-width: 900px) { .mj-jos { bottom: calc(86px + env(safe-area-inset-bottom)); } }
@@ -10306,7 +10305,9 @@ function acZiua(r) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('#acum [data-ac-pas]'); if (!b || AC.ocupat) return; AC.fortat = b.dataset.acPas; b.closest('details').open = false; acDeseneaza(true); });
 function acStareNet() { const q = document.getElementById('acSalv'); if (q) q.hidden = !AC.opt.size; const n = document.getElementById('acNet'); if (n) { n.hidden = navigator.onLine; n.textContent = navigator.onLine ? '' : 'Internetul lipsește o clipă. Pasul te așteaptă aici.'; } }
-const acCap = (p, et, titlu, text = '') => `<span class="ac-et ${p.intarziat ? 'ac-atent' : ''}">${esc(p.intarziat ? 'În urmă' + (p.ora ? ' · era pentru ' + p.ora : '') : et)}</span><h1 class="ac-titlu ${titlu.length > 80 ? 'lung' : ''}" tabindex="-1">${esc(titlu)}</h1>${text ? `<p class="ac-text">${text}</p>` : ''}${p.id && AC.esec.has(p.id) ? `<p class="ac-esec" role="alert">${esc(AC.esec.get(p.id))}</p>` : ''}`;
+// Eticheta și textul apar numai când schimbă ce face omul: un avertisment, o notă, o cantitate. Ce se vede deja în antet nu se repetă.
+const acEt = (et, atent) => et ? `<span class="ac-et ${atent ? 'ac-atent' : ''}">${esc(et)}</span>` : '';
+const acCap = (p, et, titlu, text = '') => `${acEt(p.intarziat ? 'În urmă' + (p.ora ? ' · era pentru ' + p.ora : '') : et, p.intarziat)}<h1 class="ac-titlu ${titlu.length > 80 ? 'lung' : ''}" tabindex="-1">${esc(titlu)}</h1>${text ? `<p class="ac-text">${text}</p>` : ''}${p.id && AC.esec.has(p.id) ? `<p class="ac-esec" role="alert">${esc(AC.esec.get(p.id))}</p>` : ''}`;
 const acLista = l => l.length > 4 ? `<details class="ac-detalii"><summary>Detalii (${l.length})</summary><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></details>` : l.length ? `<ul class="ac-detalii">${l.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
 const acPeste = (id, et) => `<button class="ac-btn2" type="button" data-ac="${id}">${esc(et)}</button>`;
 function acCard(r) {
@@ -10314,11 +10315,11 @@ function acCard(r) {
   let h = '', jos = '';
   if (p.fel === 'pontaj') {
     const intra = p.ce === 'intrare', t = p.tura;
-    h = acCap({}, intra ? 'Tura ta de azi' : p.uitata ? 'Tura de dinainte a rămas deschisă' : 'Gata pentru azi', p.titlu,
-      esc(intra ? `${numeLoc(p.space_id)} · ${hm(t.starts)}–${hm(t.ends)}${t.opens ? ' · deschizi' : ''}${t.closes ? ' · închizi' : ''}` : p.uitata ? `Ești în tură la ${numeLoc(p.space_id)} de ${ziUman(ziLocala(new Date(AC.s.t.deschis.clock_in)))}, ${oraLocala(AC.s.t.deschis.clock_in)}.` : `${numeLoc(p.space_id)}${t ? ' · program până la ' + hm(t.ends) : ''}`))
-      + (intra && t.note ? `<p class="ac-text">${esc(t.note)}</p>` : '') + '<p class="ac-text">Scanezi codul QR de la intrare.</p>' + buton(intra ? 'Începe tura' : 'Încheie tura');
+    h = acCap({}, p.uitata ? 'Tura de dinainte a rămas deschisă' : '', p.titlu,
+      esc(p.uitata ? `Ești în tură la ${numeLoc(p.space_id)} de ${ziUman(ziLocala(new Date(AC.s.t.deschis.clock_in)))}, ${oraLocala(AC.s.t.deschis.clock_in)}.` : ''))
+      + (intra && t.note ? `<p class="ac-text">${esc(t.note)}</p>` : '') + buton('Scanează');
   } else if (p.fel === 'fisa') {
-    h = acCap(p, p.sec || (p.ora ? 'Ora ' + p.ora : p.fisa), p.titlu, esc(p.text)) + acLista(p.detalii.map(esc));
+    h = acCap(p, '', p.titlu, esc(p.text)) + acLista(p.detalii.map(esc));
     // La task-uri omul are o singură alegere: Done. Ce nu se poate face se anunță din meniu, la „Semnalează o problemă”.
     if (p.tip === 'valoare') h += `<form data-ac-form novalidate><div class="ac-cu-unit">${p.u === '°C' ? '<button class="ac-semn" type="button" data-ac="minus" aria-label="Schimbă semnul: plus sau minus">±</button>' : ''}<input class="ac-camp" id="acVal" type="text" inputmode="${p.u ? 'decimal' : 'text'}" autocomplete="off" enterkeyhint="done" value="${esc(AC.scrise[p.id] || '')}" aria-label="${esc(p.titlu)}${p.u ? ', în ' + esc(p.u) : ''}" placeholder="${p.u ? '0' : 'Scrie aici'}">${p.u ? `<span aria-hidden="true">${esc(p.u)}</span>` : ''}</div>
         <button class="ac-btn" type="submit" data-ac="da">Done</button></form>`;
@@ -10330,7 +10331,7 @@ function acCard(r) {
   else if (p.fel === 'mesaj') { h = acCap({}, p.cap, p.titlu, esc(p.text)) + buton(p.om ? 'Am citit' : 'Done'); jos = `<a class="ac-btn2" href="#/scrie?m=${p.mesaj}">Răspunde</a>`; }
   else if (p.fel === 'agenda' || p.auto) {
     const unde = p.unde.startsWith('#/') ? p.unde : p.auto ? '#/zi?s=' + enc(AC.s.loc) : '';
-    h = acCap(p, p.ora ? 'Agenda · ' + p.ora : 'Agenda', p.titlu, esc(p.text) + (p.unde && !unde ? ` <b>${esc(p.unde)}</b>` : '')) + (p.auto ? `<a class="ac-btn" href="${esc(unde)}">Completează acum</a>` : buton('Done'));
+    h = acCap(p, p.ora ? 'La ' + p.ora : '', p.titlu, esc(p.text) + (p.unde && !unde ? ` <b>${esc(p.unde)}</b>` : '')) + (p.auto ? `<a class="ac-btn" href="${esc(unde)}">Completează acum</a>` : buton('Done'));
   } else if (p.fel === 'comanda') {
     const o = p.comanda;
     h = acCap({}, `Comandă pentru ${cmdZiNume(o.zi)}${o.ora ? ' · ' + o.ora : ''}`, cmdCine(o), esc([o.nota ? 'Notă: ' + o.nota : '', p.linii.some(l => l.tarzie) ? 'Comandă târzie' : ''].filter(Boolean).join(' · ')))
@@ -10366,22 +10367,22 @@ const acFinal = () => AC_ZIUA && AC_ZIUA.om === SB_USER_ID && AC_ZIUA.zi === ziL
 function acLiniste(r) {
   if (r.stare === 'training') return acTraining(r);
   const u = r.urmatorul, T = r.tura, zi = r.stare === 'incheiat' ? acFinal() : null; let titlu, text = '', jos = '';
-  if (r.stare === 'inainte') { titlu = `Tura ta începe la ${u.ora}`; text = `${numeLoc(u.space_id)} · până la ${hm(u.tura.ends)}`; jos = acPeste('acum', 'Încep acum'); }
+  if (r.stare === 'inainte') { titlu = `Tura ta începe la ${u.ora}`; jos = acPeste('acum', 'Încep acum'); }
   else if (r.stare === 'liber' || r.stare === 'incheiat') {
-    titlu = r.stare === 'liber' ? 'Azi ești liber' : zi && zi.tot ? 'Ziua e întreagă' : 'Tura s-a încheiat'; text = T.urmatoarea ? 'Următoarea tură: ' + acTuraText(T.urmatoarea) : 'Nicio tură pusă încă în orar.';
+    titlu = r.stare === 'liber' ? 'Azi ești liber' : zi && zi.tot ? 'Ziua e întreagă' : 'Tura s-a încheiat'; text = T.urmatoarea ? 'Următoarea tură: ' + acTuraText(T.urmatoarea) : '';
     jos = acPeste('intra', r.stare === 'incheiat' && T.reluata ? 'Reiau tura' : 'Încep o tură');
   } else {
-    titlu = 'Ești la zi'; text = u ? `Urmează: ${u.titlu || livTitluPas(u)}${acCand(u) ? ' · ' + acCand(u) : ''}` : 'Nu ai nimic de făcut acum.';
+    titlu = 'Ești la zi'; text = u ? `Urmează: ${u.titlu || livTitluPas(u)}${acCand(u) ? ' · ' + acCand(u) : ''}` : '';
     if (u) jos = u.id === 'iesire' ? acPeste('pleaca', 'Încheie tura acum') : acPeste('acum', 'Fac acum');
     else if (r.iesire) jos = acPeste('pleaca', 'Încheie tura');
   }
-  return `<article class="ac-card" data-stare="${r.stare}"><span class="ac-et">${r.stare === 'liber' || r.stare === 'inainte' || r.stare === 'incheiat' ? 'Tura ta' : 'Acum'}</span><h1 class="ac-titlu" tabindex="-1">${esc(titlu)}</h1>${r.stare === 'incheiat' ? `<p class="ac-multumim">${esc([facuteText(zi), 'Mulțumim.'].filter(Boolean).join('. '))}</p>` : ''}<p class="ac-text">${esc(text)}</p>${jos}${AC.s.clienti ? '<a class="ac-btn2" href="#/clienti">Vezi comenzile clienților</a>' : ''}<a class="ac-btn2" href="#/calendar">Vezi calendarul</a></article>`;
+  return `<article class="ac-card" data-stare="${r.stare}"><h1 class="ac-titlu" tabindex="-1">${esc(titlu)}</h1>${r.stare === 'incheiat' ? `<p class="ac-multumim">${esc([facuteText(zi), 'Mulțumim.'].filter(Boolean).join('. '))}</p>` : ''}${text ? `<p class="ac-text">${esc(text)}</p>` : ''}${jos}${AC.s.clienti ? '<a class="ac-btn2" href="#/clienti">Vezi comenzile clienților</a>' : ''}<a class="ac-btn2" href="#/calendar">Vezi calendarul</a></article>`;
 }
 // Tura care nu se pontează: ce e, când, și că nu e nimic de apăsat. Dacă omul mai are ceva azi (o livrare, o tură obișnuită), se vede dedesubt.
 const faraPontaj = t => ({ titlu: t.note || numeLoc(t.space_id), text: `${hm(t.starts)}–${hm(t.ends)} · Nu te pontezi.` });
 function acTraining(r) {
   const x = faraPontaj(r.tura.training), u = r.urmatorul;
-  return `<article class="ac-card" data-stare="training"><span class="ac-et">Tura ta de azi</span><h1 class="ac-titlu" tabindex="-1">${esc(x.titlu)}</h1><p class="ac-text">${esc(x.text)}</p>${u ? `<p class="ac-text">Urmează: ${esc(u.titlu || livTitluPas(u))}${acCand(u) ? ' · ' + esc(acCand(u)) : ''}</p>${u.id === 'intrare' ? '' : acPeste('acum', 'Fac acum')}` : ''}${AC.s.clienti ? '<a class="ac-btn2" href="#/clienti">Vezi comenzile clienților</a>' : ''}<a class="ac-btn2" href="#/calendar">Vezi calendarul</a></article>`;
+  return `<article class="ac-card" data-stare="training"><h1 class="ac-titlu" tabindex="-1">${esc(x.titlu)}</h1><p class="ac-text">${esc(x.text)}</p>${u ? `<p class="ac-text">Urmează: ${esc(u.titlu || livTitluPas(u))}${acCand(u) ? ' · ' + esc(acCand(u)) : ''}</p>${u.id === 'intrare' ? '' : acPeste('acum', 'Fac acum')}` : ''}${AC.s.clienti ? '<a class="ac-btn2" href="#/clienti">Vezi comenzile clienților</a>' : ''}<a class="ac-btn2" href="#/calendar">Vezi calendarul</a></article>`;
 }
 const livTitluPas = p => p.livrare ? livTitlu(p.livrare) : p.comanda ? cmdCine(p.comanda) : '';
 
@@ -10859,7 +10860,7 @@ const vtSuma = (L, f) => L.reduce((s, x) => s + (+f(x) || 0), 0);
 function vtCard(p) {
   const primit = p.ce === 'primit', camp = l => { const v = primit ? l.cantitate : l.ramas;
     return `<label class="ac-rand vt-camp"><b>${esc(l.produs)}${primit ? '' : `<small>primit ${vtNr(l.cantitate)}</small>`}</b><input class="field vt-nr" data-id="${esc(l.id)}" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(l.produs)}, ${esc(l.unitate)}" value="${v === null || v === undefined ? '' : esc(vtNr(v))}"></label>`; };
-  return acCap(p, primit ? 'Marfa de azi' : 'Înainte de închidere', p.titlu, primit ? 'Schimbă doar ce nu se potrivește cu ce ai în față.' : 'Numără fiecare produs. Dacă nu a rămas nimic, scrie 0.')
+  return acCap(p, '', p.titlu, primit ? '' : 'Dacă nu a rămas nimic, scrie 0.')
     + `<form data-ac-form novalidate><div class="ac-lista">${p.linii.map(camp).join('')}</div><button class="ac-btn" type="submit" data-ac="da">Done</button></form>`;
 }
 function vtSalveaza(p) {
@@ -11430,15 +11431,14 @@ if (typeof module !== 'undefined') module.exports = { MS_FEL, msNorm, msProduse,
 // ---------- „Scrie”: un singur loc în care omul scrie orice, iar platforma duce mesajul la cine poate face ceva ----------
 // Motorul (mesaje-motor.js) citește mesajul pe telefon; baza hotărăște cine îl primește și îl duce. Nimic nu pleacă fără o apăsare a omului.
 let MJ = null, MJ_TEXT = '';                                                  // MJ: datele paginii; MJ_TEXT: ce scria, dacă iese și se întoarce
-const MJ_EX = ['Am scos 3 croissante cu unt, erau arse', 'Mai am nevoie de 6 croissante cu unt la vitrină', 'Nu mai merge espressorul'];
 const MJ_ROL = { 'PP + B': 'artizan', LOG: 'șofer', GD: 'gestiune', DP: 'laborator', EC: 'contabilitate', RL: 'responsabil' };
 // Cheia mesajului: merge și pe telefoanele fără crypto.randomUUID.
 const mjCheie = () => { const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; return [...b].map((x, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + x.toString(16).padStart(2, '0')).join(''); };
 const mjScurt = n => String(n || '').split(' ')[0], mjSi = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' și ' + a[a.length - 1];
 function viewScrie(params) {
   setTimeout(() => mjIncarca(params), 0);
-  return `${acBanda('Scrie', '', 'h1')}<div class="ac mj" id="mj"><div class="mj-fir" id="mjFir"><p class="ac-text">Se încarcă…</p></div><div id="mjCard" aria-live="polite"></div>
-    <form class="mj-jos" id="mjForm"><label class="sr-only" for="mjText">Mesajul tău</label><textarea id="mjText" rows="1" maxlength="2000" placeholder="Scrie cum vorbești" enterkeyhint="send">${esc(MJ_TEXT)}</textarea><button type="submit" aria-label="Mai departe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>`;
+  return `${acBanda('Mesaj', '', 'h1')}<div class="ac mj" id="mj"><div class="mj-fir" id="mjFir"><p class="ac-text">Se încarcă…</p></div><div id="mjCard" aria-live="polite"></div>
+    <form class="mj-jos" id="mjForm"><label class="sr-only" for="mjText">Mesajul tău</label><textarea id="mjText" rows="1" maxlength="2000" placeholder="Scrie" enterkeyhint="send">${esc(MJ_TEXT)}</textarea><button type="submit" aria-label="Mai departe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>`;
 }
 async function mjIncarca(params = {}) {
   let d = null; try { d = await clCheama('mesaj_start', {}); } catch (e) {
@@ -11461,7 +11461,7 @@ function mjRand(m) {
 function mjFir() {
   const el = document.getElementById('mjFir'); if (!el || !MJ) return; let zi = '';
   el.innerHTML = MJ.fir.length ? MJ.fir.map(m => { const z = ziLocala(new Date(m.la)), cap = z !== zi ? `<h2 class="mj-zi">${z === ziLocala() ? 'Azi' : esc(ziUman(z))}</h2>` : ''; zi = z; return cap + mjRand(m); }).join('')
-    : `<div class="mj-gol"><p>Scrie orice ai de anunțat. Ajunge la cine trebuie.</p>${MJ_EX.map(x => `<button type="button" data-mj="ex">${esc(x)}</button>`).join('')}</div>`;
+    : `<div class="mj-gol"></div>`;
 }
 // ----- Cardul de confirmare: ce am înțeles, unde merge, o apăsare -----
 const mjOm = id => (MJ.oameni.find(o => o.id === id) || {}).nume || '';
@@ -11472,7 +11472,7 @@ async function mjPropune() {
   try { const c = await clCheama('mesaj_catre_cine', { p: mjP() }); if (MJ.p !== p || p.ver !== ver) return; p.cine = c; if (!c.length) p.er = 'Nu am găsit pe nimeni acum. Alege un om.'; } catch (e) { if (MJ.p !== p || p.ver !== ver) return; p.er = acEroare(e); } mjCard();
 }
 function mjCard() {
-  const el = document.getElementById('mjCard'); if (!el) return; const p = MJ.p; document.getElementById('mjForm').hidden = !!p; if (!p) { el.innerHTML = ''; document.querySelectorAll('.mj-gol').forEach(x => { x.hidden = false; }); return; }
+  const el = document.getElementById('mjCard'); if (!el) return; const p = MJ.p; document.getElementById('mjForm').hidden = !!p; if (!p) { el.innerHTML = ''; return; }
   const locuri = locatiiOperative(), chip = (k, v, et, on) => `<button type="button" data-mj="${k}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(et)}</button>`, chips = x => `<div class="mj-chips">${x.join('')}</div>`;
   const intreb = !p.fel || p.alege ? `<h2>${p.fel || p.schimba ? 'Unde îl duc?' : 'Ce fel de mesaj e?'}</h2>${chips(Object.entries(MS_FEL).filter(([k]) => p.schimba || k !== 'altceva').sort((a, b) => p.variante.includes(b[0]) - p.variante.includes(a[0])).map(([k, et]) => chip('fel', k, k === 'om' ? 'Pentru un coleg' : et, p.fel === k)))}` : '';
   const om = p.fel === 'om' && !p.catre && !p.rol, oameni = p.dintre.length ? MJ.oameni.filter(o => p.dintre.includes(o.id)) : MJ.oameni;
@@ -11484,7 +11484,7 @@ function mjCard() {
   const gata = p.cine && p.cine.length && !p.linii.some(l => l.variante && l.variante.length && p.fel !== 'om');
   el.innerHTML = `<div class="mj-m eu"><p>${esc(p.text)}</p></div><div class="ac-card mj-card">${p.fel && !p.alege ? `<p class="ac-et">${esc([p.fel === 'om' ? '' : MS_FEL[p.fel], p.loc && p.fel !== 'om' ? numeLoc(p.loc) : '', p.urgent ? 'Urgent' : ''].filter(Boolean).join(' · ') || 'Mesaj')}</p>` : ''}${intreb}${cine}${loc}${linii}${merge}
     ${gata ? `<button class="ac-btn" type="button" data-mj="trimite" ${p.pleaca ? 'disabled' : ''}>Trimite</button>` : ''}<div class="ac-doi">${gata && !p.alege ? '<button class="ac-btn2" type="button" data-mj="schimba">Altundeva</button>' : ''}<button class="ac-btn2" type="button" data-mj="inapoi">Mai scriu</button></div></div>`;
-  document.querySelectorAll('.mj-gol').forEach(x => { x.hidden = true; }); mjLaCapat();
+ mjLaCapat();
 }
 function mjCiteste(text, x = {}) {
   const r = msCiteste(text, MJ), locuri = locatiiOperative(), loc = MJ.loc && locuri.some(s => s.id === MJ.loc) ? MJ.loc : locuri.length === 1 ? locuri[0].id : null;
@@ -11494,8 +11494,8 @@ async function mjTrimite() {
   const p = MJ.p; if (!p || p.pleaca) return; p.pleaca = true; const b = document.querySelector('#mjCard .ac-btn'); if (b) b.disabled = true;
   try {
     await clCheama('mesaj_trimite', { p: { ...mjP(), cheie: p.cheie, text: p.text, propus: p.propus, urgent: p.urgent, cuvinte: msCuvinte(p.text, MJ.oameni) } });
-    vibreaza(); const cine = mjSi(p.cine.map(x => mjScurt(x.nume))), card = document.querySelector('.mj-card'); await new Promise(g => setTimeout(g, bravo(card)));
-    MJ.p = null; MJ_TEXT = ''; const t = document.getElementById('mjText'); if (t) t.value = ''; await mjIncarca(); mjCard(); toast(p.fel === 'om' ? `A ajuns la ${cine}.` : `A ajuns la ${cine}. Bine că ai spus.`); mjLaCapat();
+    vibreaza(); const card = document.querySelector('.mj-card'); await new Promise(g => setTimeout(g, bravo(card)));
+    MJ.p = null; MJ_TEXT = ''; const t = document.getElementById('mjText'); if (t) { t.value = ''; t.placeholder = 'Scrie'; } await mjIncarca(); mjCard(); mjLaCapat();
   } catch (e) { console.error('Mesaj, trimitere:', e); p.pleaca = false; vibreaza([40, 60, 40]); p.er = ''; mjCard(); toast(acEroare(e), true); }
 }
 document.addEventListener('submit', e => { if (e.target.id !== 'mjForm') return; e.preventDefault(); const t = document.getElementById('mjText'), v = t.value.trim(); if (!v || !MJ) { t.focus(); return; } t.blur(); const r = MJ.raspund; MJ.raspund = null; mjCiteste(v, r ? { fel: 'om', propus: 'om', catre: r, dintre: [] } : {}); });
@@ -11504,7 +11504,6 @@ document.addEventListener('keydown', e => { if (e.target.id === 'mjText' && e.ke
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-mj]'); if (!b) return; const k = b.dataset.mj, v = b.dataset.v, p = MJ && MJ.p, id = +b.dataset.id;
   if (k === 'reia') return mjIncarca(); if (!MJ) return;
-  if (k === 'ex') { const t = document.getElementById('mjText'); t.value = MJ_TEXT = b.textContent; mjInalt(); t.focus(); return; }
   if (k === 'trimite') return mjTrimite();
   if (k === 'inapoi') { MJ.p = null; mjCard(); const t = document.getElementById('mjText'); t.focus(); mjInalt(); return; }
   if (k === 'schimba') { p.alege = p.schimba = true; mjCard(); return; }

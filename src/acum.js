@@ -230,7 +230,9 @@ function acZiua(r) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('#acum [data-ac-pas]'); if (!b || AC.ocupat) return; AC.fortat = b.dataset.acPas; b.closest('details').open = false; acDeseneaza(true); });
 function acStareNet() { const q = document.getElementById('acSalv'); if (q) q.hidden = !AC.opt.size; const n = document.getElementById('acNet'); if (n) { n.hidden = navigator.onLine; n.textContent = navigator.onLine ? '' : 'Internetul lipsește o clipă. Pasul te așteaptă aici.'; } }
-const acCap = (p, et, titlu, text = '') => `<span class="ac-et ${p.intarziat ? 'ac-atent' : ''}">${esc(p.intarziat ? 'În urmă' + (p.ora ? ' · era pentru ' + p.ora : '') : et)}</span><h1 class="ac-titlu ${titlu.length > 80 ? 'lung' : ''}" tabindex="-1">${esc(titlu)}</h1>${text ? `<p class="ac-text">${text}</p>` : ''}${p.id && AC.esec.has(p.id) ? `<p class="ac-esec" role="alert">${esc(AC.esec.get(p.id))}</p>` : ''}`;
+// Eticheta și textul apar numai când schimbă ce face omul: un avertisment, o notă, o cantitate. Ce se vede deja în antet nu se repetă.
+const acEt = (et, atent) => et ? `<span class="ac-et ${atent ? 'ac-atent' : ''}">${esc(et)}</span>` : '';
+const acCap = (p, et, titlu, text = '') => `${acEt(p.intarziat ? 'În urmă' + (p.ora ? ' · era pentru ' + p.ora : '') : et, p.intarziat)}<h1 class="ac-titlu ${titlu.length > 80 ? 'lung' : ''}" tabindex="-1">${esc(titlu)}</h1>${text ? `<p class="ac-text">${text}</p>` : ''}${p.id && AC.esec.has(p.id) ? `<p class="ac-esec" role="alert">${esc(AC.esec.get(p.id))}</p>` : ''}`;
 const acLista = l => l.length > 4 ? `<details class="ac-detalii"><summary>Detalii (${l.length})</summary><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></details>` : l.length ? `<ul class="ac-detalii">${l.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
 const acPeste = (id, et) => `<button class="ac-btn2" type="button" data-ac="${id}">${esc(et)}</button>`;
 function acCard(r) {
@@ -238,11 +240,11 @@ function acCard(r) {
   let h = '', jos = '';
   if (p.fel === 'pontaj') {
     const intra = p.ce === 'intrare', t = p.tura;
-    h = acCap({}, intra ? 'Tura ta de azi' : p.uitata ? 'Tura de dinainte a rămas deschisă' : 'Gata pentru azi', p.titlu,
-      esc(intra ? `${numeLoc(p.space_id)} · ${hm(t.starts)}–${hm(t.ends)}${t.opens ? ' · deschizi' : ''}${t.closes ? ' · închizi' : ''}` : p.uitata ? `Ești în tură la ${numeLoc(p.space_id)} de ${ziUman(ziLocala(new Date(AC.s.t.deschis.clock_in)))}, ${oraLocala(AC.s.t.deschis.clock_in)}.` : `${numeLoc(p.space_id)}${t ? ' · program până la ' + hm(t.ends) : ''}`))
-      + (intra && t.note ? `<p class="ac-text">${esc(t.note)}</p>` : '') + '<p class="ac-text">Scanezi codul QR de la intrare.</p>' + buton(intra ? 'Începe tura' : 'Încheie tura');
+    h = acCap({}, p.uitata ? 'Tura de dinainte a rămas deschisă' : '', p.titlu,
+      esc(p.uitata ? `Ești în tură la ${numeLoc(p.space_id)} de ${ziUman(ziLocala(new Date(AC.s.t.deschis.clock_in)))}, ${oraLocala(AC.s.t.deschis.clock_in)}.` : ''))
+      + (intra && t.note ? `<p class="ac-text">${esc(t.note)}</p>` : '') + buton('Scanează');
   } else if (p.fel === 'fisa') {
-    h = acCap(p, p.sec || (p.ora ? 'Ora ' + p.ora : p.fisa), p.titlu, esc(p.text)) + acLista(p.detalii.map(esc));
+    h = acCap(p, '', p.titlu, esc(p.text)) + acLista(p.detalii.map(esc));
     // La task-uri omul are o singură alegere: Done. Ce nu se poate face se anunță din meniu, la „Semnalează o problemă”.
     if (p.tip === 'valoare') h += `<form data-ac-form novalidate><div class="ac-cu-unit">${p.u === '°C' ? '<button class="ac-semn" type="button" data-ac="minus" aria-label="Schimbă semnul: plus sau minus">±</button>' : ''}<input class="ac-camp" id="acVal" type="text" inputmode="${p.u ? 'decimal' : 'text'}" autocomplete="off" enterkeyhint="done" value="${esc(AC.scrise[p.id] || '')}" aria-label="${esc(p.titlu)}${p.u ? ', în ' + esc(p.u) : ''}" placeholder="${p.u ? '0' : 'Scrie aici'}">${p.u ? `<span aria-hidden="true">${esc(p.u)}</span>` : ''}</div>
         <button class="ac-btn" type="submit" data-ac="da">Done</button></form>`;
@@ -254,7 +256,7 @@ function acCard(r) {
   else if (p.fel === 'mesaj') { h = acCap({}, p.cap, p.titlu, esc(p.text)) + buton(p.om ? 'Am citit' : 'Done'); jos = `<a class="ac-btn2" href="#/scrie?m=${p.mesaj}">Răspunde</a>`; }
   else if (p.fel === 'agenda' || p.auto) {
     const unde = p.unde.startsWith('#/') ? p.unde : p.auto ? '#/zi?s=' + enc(AC.s.loc) : '';
-    h = acCap(p, p.ora ? 'Agenda · ' + p.ora : 'Agenda', p.titlu, esc(p.text) + (p.unde && !unde ? ` <b>${esc(p.unde)}</b>` : '')) + (p.auto ? `<a class="ac-btn" href="${esc(unde)}">Completează acum</a>` : buton('Done'));
+    h = acCap(p, p.ora ? 'La ' + p.ora : '', p.titlu, esc(p.text) + (p.unde && !unde ? ` <b>${esc(p.unde)}</b>` : '')) + (p.auto ? `<a class="ac-btn" href="${esc(unde)}">Completează acum</a>` : buton('Done'));
   } else if (p.fel === 'comanda') {
     const o = p.comanda;
     h = acCap({}, `Comandă pentru ${cmdZiNume(o.zi)}${o.ora ? ' · ' + o.ora : ''}`, cmdCine(o), esc([o.nota ? 'Notă: ' + o.nota : '', p.linii.some(l => l.tarzie) ? 'Comandă târzie' : ''].filter(Boolean).join(' · ')))
@@ -290,22 +292,22 @@ const acFinal = () => AC_ZIUA && AC_ZIUA.om === SB_USER_ID && AC_ZIUA.zi === ziL
 function acLiniste(r) {
   if (r.stare === 'training') return acTraining(r);
   const u = r.urmatorul, T = r.tura, zi = r.stare === 'incheiat' ? acFinal() : null; let titlu, text = '', jos = '';
-  if (r.stare === 'inainte') { titlu = `Tura ta începe la ${u.ora}`; text = `${numeLoc(u.space_id)} · până la ${hm(u.tura.ends)}`; jos = acPeste('acum', 'Încep acum'); }
+  if (r.stare === 'inainte') { titlu = `Tura ta începe la ${u.ora}`; jos = acPeste('acum', 'Încep acum'); }
   else if (r.stare === 'liber' || r.stare === 'incheiat') {
-    titlu = r.stare === 'liber' ? 'Azi ești liber' : zi && zi.tot ? 'Ziua e întreagă' : 'Tura s-a încheiat'; text = T.urmatoarea ? 'Următoarea tură: ' + acTuraText(T.urmatoarea) : 'Nicio tură pusă încă în orar.';
+    titlu = r.stare === 'liber' ? 'Azi ești liber' : zi && zi.tot ? 'Ziua e întreagă' : 'Tura s-a încheiat'; text = T.urmatoarea ? 'Următoarea tură: ' + acTuraText(T.urmatoarea) : '';
     jos = acPeste('intra', r.stare === 'incheiat' && T.reluata ? 'Reiau tura' : 'Încep o tură');
   } else {
-    titlu = 'Ești la zi'; text = u ? `Urmează: ${u.titlu || livTitluPas(u)}${acCand(u) ? ' · ' + acCand(u) : ''}` : 'Nu ai nimic de făcut acum.';
+    titlu = 'Ești la zi'; text = u ? `Urmează: ${u.titlu || livTitluPas(u)}${acCand(u) ? ' · ' + acCand(u) : ''}` : '';
     if (u) jos = u.id === 'iesire' ? acPeste('pleaca', 'Încheie tura acum') : acPeste('acum', 'Fac acum');
     else if (r.iesire) jos = acPeste('pleaca', 'Încheie tura');
   }
-  return `<article class="ac-card" data-stare="${r.stare}"><span class="ac-et">${r.stare === 'liber' || r.stare === 'inainte' || r.stare === 'incheiat' ? 'Tura ta' : 'Acum'}</span><h1 class="ac-titlu" tabindex="-1">${esc(titlu)}</h1>${r.stare === 'incheiat' ? `<p class="ac-multumim">${esc([facuteText(zi), 'Mulțumim.'].filter(Boolean).join('. '))}</p>` : ''}<p class="ac-text">${esc(text)}</p>${jos}${AC.s.clienti ? '<a class="ac-btn2" href="#/clienti">Vezi comenzile clienților</a>' : ''}<a class="ac-btn2" href="#/calendar">Vezi calendarul</a></article>`;
+  return `<article class="ac-card" data-stare="${r.stare}"><h1 class="ac-titlu" tabindex="-1">${esc(titlu)}</h1>${r.stare === 'incheiat' ? `<p class="ac-multumim">${esc([facuteText(zi), 'Mulțumim.'].filter(Boolean).join('. '))}</p>` : ''}${text ? `<p class="ac-text">${esc(text)}</p>` : ''}${jos}${AC.s.clienti ? '<a class="ac-btn2" href="#/clienti">Vezi comenzile clienților</a>' : ''}<a class="ac-btn2" href="#/calendar">Vezi calendarul</a></article>`;
 }
 // Tura care nu se pontează: ce e, când, și că nu e nimic de apăsat. Dacă omul mai are ceva azi (o livrare, o tură obișnuită), se vede dedesubt.
 const faraPontaj = t => ({ titlu: t.note || numeLoc(t.space_id), text: `${hm(t.starts)}–${hm(t.ends)} · Nu te pontezi.` });
 function acTraining(r) {
   const x = faraPontaj(r.tura.training), u = r.urmatorul;
-  return `<article class="ac-card" data-stare="training"><span class="ac-et">Tura ta de azi</span><h1 class="ac-titlu" tabindex="-1">${esc(x.titlu)}</h1><p class="ac-text">${esc(x.text)}</p>${u ? `<p class="ac-text">Urmează: ${esc(u.titlu || livTitluPas(u))}${acCand(u) ? ' · ' + esc(acCand(u)) : ''}</p>${u.id === 'intrare' ? '' : acPeste('acum', 'Fac acum')}` : ''}${AC.s.clienti ? '<a class="ac-btn2" href="#/clienti">Vezi comenzile clienților</a>' : ''}<a class="ac-btn2" href="#/calendar">Vezi calendarul</a></article>`;
+  return `<article class="ac-card" data-stare="training"><h1 class="ac-titlu" tabindex="-1">${esc(x.titlu)}</h1><p class="ac-text">${esc(x.text)}</p>${u ? `<p class="ac-text">Urmează: ${esc(u.titlu || livTitluPas(u))}${acCand(u) ? ' · ' + esc(acCand(u)) : ''}</p>${u.id === 'intrare' ? '' : acPeste('acum', 'Fac acum')}` : ''}${AC.s.clienti ? '<a class="ac-btn2" href="#/clienti">Vezi comenzile clienților</a>' : ''}<a class="ac-btn2" href="#/calendar">Vezi calendarul</a></article>`;
 }
 const livTitluPas = p => p.livrare ? livTitlu(p.livrare) : p.comanda ? cmdCine(p.comanda) : '';
 

@@ -12,7 +12,7 @@ const vtSuma = (L, f) => L.reduce((s, x) => s + (+f(x) || 0), 0);
 function vtCard(p) {
   const primit = p.ce === 'primit', camp = l => { const v = primit ? l.cantitate : l.ramas;
     return `<label class="ac-rand vt-camp"><b>${esc(l.produs)}${primit ? '' : `<small>primit ${vtNr(l.cantitate)}</small>`}</b><input class="field vt-nr" data-id="${esc(l.id)}" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(l.produs)}, ${esc(l.unitate)}" value="${v === null || v === undefined ? '' : esc(vtNr(v))}"></label>`; };
-  return acCap(p, primit ? 'Marfa de azi' : 'Înainte de închidere', p.titlu, primit ? 'Schimbă doar ce nu se potrivește cu ce ai în față.' : 'Numără fiecare produs. Dacă nu a rămas nimic, scrie 0.')
+  return acCap(p, '', p.titlu, primit ? '' : 'Dacă nu a rămas nimic, scrie 0.')
     + `<form data-ac-form novalidate><div class="ac-lista">${p.linii.map(camp).join('')}</div><button class="ac-btn" type="submit" data-ac="da">Done</button></form>`;
 }
 function vtSalveaza(p) {
