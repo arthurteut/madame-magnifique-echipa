@@ -44,7 +44,7 @@
   function vitrina() {
     const L = (id, produs, fix, dorit, motiv, ramas7) => ({ id, produs, unitate: 'buc', fix, dorit, motiv, ramas7, schimbat: null, aprobat: null });
     const D = (...n) => n.map((x, i) => L(6 + i, CATALOG[5 + i].nume, x, x, '', x)); GATA = {};
-    const linie = (id, produs, cantitate, detalii = '') => { const p = CATALOG.find(x => x.nume === produs); return { id, a_mea: true, stare: 'noua', produs, sectie: p.sectie, tarzie: false, detalii, raspuns: '', unitate: 'buc', cantitate, produs_id: p.id, modificata: false, raspuns_de: null, raspuns_la: null }; };
+    const linie = (id, produs, cantitate, detalii = '') => { const p = CATALOG.find(x => x.nume === produs); return { id, a_mea: true, stare: 'noua', produs, sectie: p.sectie, tarzie: false, detalii, raspuns: '', unitate: 'buc', cantitate, produs_id: p.id, modificata: false, raspuns_de: null, raspuns_la: null, gata_la: null }; };
     const locul = (linii, id) => linii.some(l => l.sectie === 'patiserie') ? { pregatit_la: id, pregatit_loc: MAGAZINE.find(m => m.id === id).nume } : { pregatit_la: null, pregatit_loc: null };
     const comanda = (id, z, client_nume, ora, livrare, linii) => ({ id, zi: zi(z), fel: 'b2b', loc: null, ora, nota: '', tura: null, a_mea: false, autor: 'Birou demo', avans: null, linii, motiv: '', stare: 'trimisa', aviz_pe: '', livrare, telefon: '', space_id: null, ...locul(linii, client_nume === 'Hotel Imaginar' ? 'parc' : 'centru'), client_id: (CLI.clienti.find(c => c.nume === client_nume) || {}).id || null, created_at: iso(la('16:00', -1)), updated_at: iso(la('16:00', -1)), client_nume, pot_schimba: false });
     clientii();
@@ -248,6 +248,15 @@
     comanda_agent_opreste: ({ p_space, p_opreste, p_motiv }) => { const m = VIT.magazine.find(x => x.space_id === p_space); m.oprita = p_opreste ? { de: 'Control Demo', motiv: p_motiv } : null; vtScrie(`${m.nume}: comanda ${p_opreste ? 'oprită' : 'pornită la loc'}`, p_motiv); return null; },
     decizii_de_luat: () => rol === 'AE' ? [] : [...vtDecizii(), ...F.decizii], decizie_ia: ({ p_sursa, p_id, p_decizie, p_date }) => {
       if (p_sursa === 'comanda') { const n = vtDif().reduce((s, m) => s + m.linii.length, 0); for (const m of VIT.magazine) for (const l of m.linii) l.aprobat = vtPropus(l); GATA.aproba = { vazut: (p_date || {}).productie || null }; vtScrie(!n ? 'A aprobat comanda de mâine' : n === 1 ? 'A aprobat o schimbare' : `A aprobat ${n} schimbări`); VIT.aprobare = { de: 'Patron Demo', la: iso(acum()) }; return { stare: 'salvat', decizie: p_decizie, anuntati: 0 }; } F.decizii = F.decizii.filter(d => d.id !== p_id); return { stare: 'salvat', decizie: p_decizie, anuntati: 1 }; },
+    // Comenzile B2B: câte un exemplu pentru fiecare fel de pas. Un Done scoate pasul, ca în bază.
+    cb2b_ecran: () => rol === 'CB2B' || rol === 'GM' ? cbDateDemo() : eroare('Nu ai acces.'),
+    cmd_client_confirmat: ({ p_id, p_amprenta }) => { const c = cbC(p_id); if (p_amprenta !== c.amprenta) eroare('Comanda s-a schimbat între timp. Uită-te din nou.'); Object.assign(c, { pas: null, etapa: 'confirmat' }); return null; },
+    cmd_completeaza: ({ p_id, p }) => { const c = cbC(p_id); for (const k of ['ora', 'loc', 'telefon', 'ora_predare', 'contact', 'pentru_sofer']) if (p[k]) c[k] = p[k]; Object.assign(c, { lipsa: [], pas: 'confirma_clientul', amprenta: c.amprenta + 'x' }); return null; },
+    cmd_linii_gata: ({ p_linii, p_gata = true }) => { for (const c of COM) for (const l of c.linii) if (p_linii.includes(l.id)) l.gata_la = p_gata ? iso(acum()) : null; return p_linii.length; },
+    cmd_pret_propune: ({ p_produs, p_client, p_unitate, p_pret, p_cota, p_de_la, p_motiv }) => { const P = { id: ++nr, produs_id: p_produs, produs: CATALOG.find(x => x.id === p_produs).nume, client_id: p_client, client: p_client ? CLI.clienti.find(x => x.id === p_client).nume : null, unitate: p_unitate, pret: p_pret, cota: p_cota, de_la: p_de_la, motiv: p_motiv, propus_de: 'Coordonator B2B Demo' }; CBX.preturi.push(P); return P.id; },
+    cmd_pret_decide: ({ p_id, p_da }) => { const P = CBX.preturi.find(x => x.id === p_id); if (!P) eroare('Prețul are deja un răspuns.'); CBX.preturi = CBX.preturi.filter(x => x !== P); if (p_da) for (const c of CBX.comenzi) if (c.pas === 'cere_pret' && c.valoare.fara_pret.some(x => x.produs_id === P.produs_id)) Object.assign(c, { pas: 'confirma_clientul', valoare: { stare: 'ok', fara_tva: 100, cu_tva: 110 } }); return null; },
+    cmd_urmarire_pune: ({ p_comanda }) => { cbC(p_comanda).pas = null; return null; },
+    sarcina_da: ({ p }) => { CBX.sarcini.push({ id: ++nr, titlu: p.titlu, detaliu: '', termen: p.termen, de_la: 'Patron Demo' }); return nr; }, sarcina_gata: ({ p_id }) => { CBX.sarcini = CBX.sarcini.filter(x => x.id !== p_id); return null; },
     cifre_drept: () => cfRol(), cifre_date: () => cfDate(), gm_azi: () => rol === 'GM' ? gmDate() : eroare('Nu ai acces.'),
     reguli_teren: ({ p_space }) => rtZi(p_space), reguli_teren_bifa: ({ p_space, p_regula, p_stare }) => { if (!rtSef()) eroare('Regulile zilei le bifează șeful de tură.'); (RT[p_space] = RT[p_space] || {})[p_regula] = p_stare; return rtZi(p_space); },
     clienti_date: () => ['CB2B', 'GM', 'AE'].includes(rol) ? clDate() : eroare('Nu ai acces.'),
@@ -271,6 +280,21 @@
     storage: { from: () => ({ upload: async cale => ras({ path: cale }), createSignedUrl: async () => ras(null), createSignedUrls: async () => ras([]), remove: async () => ras([]) }) },
   }) };
 
+  let CBX = null; const cbC = id => cbStare().comenzi.find(c => c.id === id) || eroare('Comanda nu mai este activă.');
+  function cbStare() {
+    if (CBX) return CBX;
+    const l = (id, produs, cantitate, detalii = '', raspuns = '') => ({ id, produs, cantitate, unitate: 'buc', detalii, raspuns }), s = (sectie, raspuns, ...linii) => ({ sectie, raspuns, gata: false, linii }), ok = { stare: 'ok', fara_tva: 100, cu_tva: 110 };
+    const c = (id, client_id, z, ora, etapa, pas, sectii, x = {}) => ({ id, client: CLI.clienti.find(q => q.id === client_id).nume, zi: zi(z), ora, loc: 'Strada Exemplu ' + client_id, contact: 'Persoană Demo', telefon: '0700 000 00' + client_id, pentru_sofer: '', nota: '', preluata_de: 'Patron Demo', client_id, program_fix: false, ora_predare: '07:15', eveniment_id: null, etapa, pas, lipsa: [], valoare: ok, amprenta: 'a' + id, reconfirmare: false, livrare: { stare: 'de_facut', sofer: null, la: null, problema: '' }, termen_intrebare: null, sectii, ...x });
+    return CBX = { preturi: [], sarcini: [{ id: 1, titlu: 'Trimite oferta pentru nunta din februarie', detaliu: '80 de porții', termen: zi(0), de_la: 'Patron Demo' }],
+      comenzi: [c(1, 1, 0, '11:00', 'livrat', null, [s('artizani', 'confirmata', l(1, 'Croissant cu unt', 30), l(2, 'Tartă cu fructe', 12))], { livrare: { stare: 'livrat', sofer: 'Șofer Demo', la: iso(la('11:05')), problema: '' } }),
+        c(9, 6, -1, '09:30', 'problema', 'suna_clientul', [s('brutarie', 'confirmata', l(91, 'Pâine cu maia', 15))], { livrare: { stare: 'problema', sofer: 'Șofer Demo', la: null, problema: 'Clientul era închis la 09:30.' } }),
+        c(2, 2, 1, '08:00', 'de_confirmat_client', 'confirma_clientul', [s('artizani', 'confirmata', l(3, 'Croissant cu unt', 60))], { program_fix: true }), c(3, 3, 1, '08:00', 'refuzat', 'alege_altceva', [s('artizani', 'refuzata', l(5, 'Croissant cu cacao și vișine', 8, 'fără vișine'), l(6, 'Daneză cu vanilie', 10, '', 'Avem cremă numai pentru 6'))]),
+        c(5, 5, 1, '07:30', 'asteapta_productia', 'intreaba_sectia', [s('brutarie', 'noua', l(8, 'Pâine cu maia', 25))]), c(4, 4, 5, '09:00', 'de_confirmat_client', 'cere_pret', [s('artizani', 'confirmata', l(7, 'Croissant cu fistic', 20))], { valoare: { stare: 'de_stabilit', fara_pret: [{ produs_id: 2, produs: 'Croissant cu fistic', unitate: 'buc' }] } }),
+        c(6, 2, 4, '', 'de_confirmat_client', 'completeaza', [s('artizani', 'confirmata', l(9, 'Croissant cu unt', 110))], { contact: '', ora_predare: null, lipsa: ['contact', 'ora', 'ora_predare'], eveniment_id: 1 })] };
+  }
+  const cbDateDemo = () => { const X = cbStare(); return { citit_la: iso(acum()), azi: zi(0), drept: rol === 'GM' ? 'gm' : 'cb2b', ora_limita: '19:00', preturi: X.preturi, oameni: rol === 'GM' ? [{ id: U(9), nume: 'Coordonator B2B Demo' }] : [], comenzi: X.comenzi, sarcini: rol === 'GM' ? [] : X.sarcini,
+    calendar: X.comenzi.filter(c => c.zi >= zi(0)).map(c => ({ zi: c.zi, ora: c.ora, fel: c.eveniment_id ? 'eveniment' : 'comanda', titlu: c.eveniment_id ? 'Mic dejun pentru o conferință' : c.client, cine: c.preluata_de, unde: 'livrare, ' + c.loc, comanda_id: c.id, stare: c.etapa })).concat({ zi: zi(12), ora: null, fel: 'program', titlu: 'Sărbătoare demo', cine: '', unde: 'Magazin Gară', comanda_id: null, stare: null }),
+    incarcare: [{ zi: zi(1), sectie: 'brutarie', nume: 'Brutărie', unitate: 'buc', obisnuit: 180, zile_in_medie: 0, b2b: 25, maxim: null, stare: 'gri' }, { zi: zi(1), sectie: 'patiserie', nume: 'Patiserie', unitate: 'buc', obisnuit: 140, zile_in_medie: 0, b2b: 78, maxim: 240, stare: 'galben' }, { zi: zi(4), sectie: 'patiserie', nume: 'Patiserie', unitate: 'buc', obisnuit: 150, zile_in_medie: 4, b2b: 110, maxim: 240, stare: 'rosu' }] }; };
   // „Firma azi”: forma răspunsului gm_azi (migrarea 0071), cu un exemplu din fiecare stare.
   const gmDate = () => {
     const b = (bloc, nume, stare, x = {}) => ({ bloc, nume, magazin: false, in_orar: 0, in_tura: 0, primul: null, deschide: null, inchide: null, motiv: '', lipsesc: [], iesiri: [], stare, ...x }), m = (nume, lei, pct) => ({ nume, lei, pct, inchis: false });
@@ -288,7 +312,7 @@
   };
 
   // ----- Bara „Date inventate”, codul QR simulat, paginile din afara probei -----
-  const PAGINI = new Set(['acum', 'tura', 'pontaj', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'scrie', 'rebut', 'pl', 'comanda-agent', 'clienti', 'cifre', 'firma']), stari = {};
+  const PAGINI = new Set(['acum', 'tura', 'pontaj', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'scrie', 'rebut', 'pl', 'comanda-agent', 'clienti', 'cifre', 'firma', 'b2b']), stari = {};
   const D = window.DEMO = {
     // Legăturile se urmează prin hash: într-un iframe fără adresă proprie, replace și replaceState ar duce în altă parte.
     mergi(h) { if (location.hash !== h) location.hash = h; },
