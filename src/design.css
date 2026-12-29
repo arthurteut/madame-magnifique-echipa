@@ -73,7 +73,7 @@
   .ac-btn2, .q-b { transition: background-color .45s ease, color .45s ease; }
   .btn.ghost { border: 0; background: rgba(10, 10, 12, .055); color: var(--ink); } .btn.ghost:hover { background: rgba(10, 10, 12, .1); color: var(--ink); } .btn:disabled { opacity: .5; }
   .ac-btn2 { min-height: 48px; font-size: .95rem; letter-spacing: 0; color: var(--muted); border-radius: var(--r-m); } .rez-anul { min-height: 48px; padding: 0 8px; font-size: .88rem; text-decoration: none; }
-  .field, .form-row .field, .form-row select, .selects select, .ac-camp, .cf-luna select, .tbl select { border: 0; border-radius: var(--r-m); background-color: #f1f1f3; min-height: 48px; } .field:focus, .ac-camp:focus { outline: 2px solid var(--ink); outline-offset: 0; background-color: #fff; } .ac-camp { min-height: 80px; font-size: 2.4rem; } .ac-semn { border-right: 0; height: 80px; }
+  .field, .frm select.field, .form-row .field, .form-row select, .selects select, .ac-camp, .cf-luna select, .tbl select { border: 0; border-radius: var(--r-m); background-color: #f1f1f3; min-height: 48px; } .field:focus, .ac-camp:focus { outline: 2px solid var(--ink); outline-offset: 0; background-color: #fff; } .ac-camp { min-height: 80px; font-size: 2.4rem; } .ac-semn { border-right: 0; height: 80px; }
   .jr-filtru { border: 0; background: rgba(10, 10, 12, .055); border-radius: 14px; padding: 4px; gap: 4px; } .jr-filtru a { display: flex; align-items: center; min-height: 44px; border-radius: 11px; letter-spacing: 0; text-transform: none; font-size: .88rem; } .tabs a { letter-spacing: .02em; text-transform: none; font-size: .92rem; }
   .meniu-lat a { border-radius: 10px; }
 

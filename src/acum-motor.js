@@ -53,7 +53,7 @@ function pasiiZilei(c) {
   const pune = p => { out.push({ gata: false, rang: 5, deLa: null, termen: null, cat: 1, facut: p.gata ? 1 : 0, tip: 'pas', ...p, ord: out.length }); };
   if (T.deschis && T.uitata) pune({ id: 'iesire', fel: 'pontaj', ce: 'iesire', uitata: true, etapa: 'Tura', rang: 0, space_id: T.deschis.space_id, titlu: 'Încheie tura' });
   if (!T.deschis && T.tura) pune({ id: 'intrare', fel: 'pontaj', ce: 'intrare', etapa: 'Tura', rang: 0, space_id: T.tura.space_id, tura: T.tura, deLa: T.tura.inceput - AC_VENIRE, ora: String(T.tura.starts).slice(0, 5), titlu: 'Începe tura' });
-  if (T.deschis && !T.uitata) { acFise(c, T, pune); acVitrina(c, T, pune); acProductie(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acSemnalari(c, pune); acMesaje(c, pune); }
+  if (T.deschis && !T.uitata) { acFise(c, T, pune); acVitrina(c, T, pune); acProductie(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acDeGatit(c, pune); acSemnalari(c, pune); acMesaje(c, pune); }
   else if (c.b2b || (c.livrari && c.livrari.sofer)) acProductie(c, T, pune);   // șoferul și biroul lucrează și fără tură pusă
   acLivrari(c, pune); if (T.deschis || c.b2b) acB2B(c, pune);
   // Ce a dispărut din liste (o comandă confirmată, o livrare preluată de altul) rămâne numărat ca făcut, ca numerele să nu sară înapoi.
@@ -152,6 +152,13 @@ function acAgenda(c, pune) {
     const ora = (azi && azi.ora) || (t.plan && t.plan.ora) || t.ora || '', la = ora ? c.moment(c.azi, ora) : null;
     pune({ id: 'ag:' + t.id, fel: t.auto ? 'link' : 'agenda', auto: t.auto || '', sarcina: t.id, etapa: 'Agenda', titlu: t.titlu, text: t.detaliu || '', unde: t.unde || '', ora, rang: la !== null ? 3 : t.stare === 'intarziata' ? 4 : 5,
       termen: la, deLa: la === null ? null : la - AC_INAINTE, toleranta: AC_TOLERANTA, gata: !deFacut || !!t.bifat_azi });
+  }
+}
+// Artizanul: comanda unui client care se pregătește azi la el în magazin. O schimbare în comandă o aduce înapoi, cu lista nouă.
+function acDeGatit(c, pune) {
+  for (const o of c.deGatit || []) {
+    const linii = o.linii.filter(l => l.sectie === 'patiserie' && l.stare !== 'refuzata'), ora = acOraDin(o.ora); if (o.stare !== 'trimisa' || !linii.length) continue;
+    pune({ id: 'gatit:' + o.id + ':' + o.updated_at, fel: 'gatit', comanda: o, linii, etapa: 'Comenzi', titlu: o.client_nume, ora, rang: 3, termen: ora ? c.moment(o.zi, ora) : null, toleranta: Infinity });
   }
 }
 // Producția: un card pentru fiecare comandă cu linii ale secțiilor mele care așteaptă răspuns.
