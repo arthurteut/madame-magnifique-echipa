@@ -32,8 +32,8 @@ def data(cale, fel):
 
 
 def fonturi():
-    return "  /* Montserrat: Copyright 2011 The Montserrat Project Authors; Roboto: Copyright 2011 The Roboto Project Authors; Bebas Neue: Copyright 2010 Dharma Type; Nunito Sans: Copyright 2016 The Nunito Sans Project Authors. SIL Open Font License 1.1, https://openfontlicense.org; textul întreg: tools/fonturi/OFL-*.txt */\n" + "".join(f"  @font-face {{ font-family: '{f}'; font-weight: {g}; font-display: block; src: url({data(ROOT / 'tools' / 'fonturi' / f'{f.replace(" ", "")}-{s}.woff2', 'font/woff2')}) format('woff2'); unicode-range: {u}; }}\n"
-                   for f, g in (("Montserrat", "400 600"), ("Roboto", "300 500"), ("Bebas Neue", "400"), ("Nunito Sans", "400 700")) for s, u in LITERE.items())
+    return "  /* Montserrat: Copyright 2011 The Montserrat Project Authors; Roboto: Copyright 2011 The Roboto Project Authors. SIL Open Font License 1.1, https://openfontlicense.org; textul întreg: tools/fonturi/OFL-*.txt */\n" + "".join(f"  @font-face {{ font-family: '{f}'; font-weight: {g}; font-display: block; src: url({data(ROOT / 'tools' / 'fonturi' / f'{f}-{s}.woff2', 'font/woff2')}) format('woff2'); unicode-range: {u}; }}\n"
+                   for f, g in (("Montserrat", "400 600"), ("Roboto", "300 500")) for s, u in LITERE.items())
 
 
 BARA = '<div class="demo-bara" role="region" aria-label="Previzualizare"><b>Date inventate</b><button type="button" id="demoOra" disabled></button><select id="demoRol" aria-label="Rolul încercat"></select></div>'
