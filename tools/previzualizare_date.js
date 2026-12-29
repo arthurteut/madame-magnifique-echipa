@@ -81,8 +81,9 @@
     for (const l of COM.find(x => x.id === id).linii) { const w = vechi.find(x => k(x) === k(l)); if (w) Object.assign(l, w); else Object.assign(l, { tarzie, modificata: vechi.some(x => x.produs_id === l.produs_id && x.detalii === l.detalii) }); }
   }
   const vtPropus = l => { if (l.aprobat !== null) return l.aprobat; const { procent, bucati, la_inchidere } = VIT.limite, minim = (la_inchidere.find(x => x.id === l.id) || { bucati: 0 }).bucati, max = Math.max(Math.floor(l.fix * procent / 100), bucati), x = Math.min(l.fix + max, Math.max(l.fix - max, l.dorit)); return x < l.fix ? Math.min(l.fix, Math.max(x, minim)) : x; };
-  const MSJ = [], mjNume = u => T.profiles.find(o => o.user_id === u).full_name, mjV = m => ({ ...m, al_meu: m.de === eu(), de_la: mjNume(m.de), de_la_id: m.de, catre: m.cui.map(mjNume), raspuns: '', facut_de: m.facut && mjNume(m.facut), pentru_mine: m.cui.includes(eu()) });
-  const mjCui = p => { const d = { neconform: ['RL', 'DP'], vitrina: ['RL', 'PP + B'], necesar: ['RL', 'GD'] }[p.fel] || ['RL'], L = p.fel === 'om' ? T.profiles.filter(o => p.catre ? o.user_id === p.catre : o.role_code === p.rol) : T.profiles.filter(o => d.includes(o.role_code)), r = L.map(o => o.user_id).filter(u => u !== eu()); return r.length ? r : T.profiles.filter(o => o.role_code === 'GM').map(o => o.user_id); };
+  const GEST = [['901', 'CROISSANT UNT 65gr', 'buc'], ['903', 'CROISSANT CU CIOCOLATA 110gr', 'buc'], ['902', 'PAINE ALBA CU MAIA 100', 'kg'], ['914', 'DANEZA CU VANILIE', 'buc'], ['905', 'TARTA CU FRUCTE 90gr', 'buc']].map(([cod, nume, unitate]) => ({ cod, nume, unitate })), REB = [], BON = [];
+  const MSJ = [], mjNume = u => T.profiles.find(o => o.user_id === u).full_name, mjV = m => ({ ...m, bon: (BON.find(b => REB.some(l => l.mesaj === m.id && l.bon === b.id)) || {}).numar || null, al_meu: m.de === eu(), de_la: mjNume(m.de), de_la_id: m.de, catre: m.cui.map(mjNume), raspuns: '', facut_de: m.facut && mjNume(m.facut), pentru_mine: m.cui.includes(eu()) });
+  const mjCui = p => { if (p.fel === 'neconform') return []; const d = { vitrina: ['RL', 'PP + B'], necesar: ['RL', 'GD'] }[p.fel] || ['RL'], L = p.fel === 'om' ? T.profiles.filter(o => p.catre ? o.user_id === p.catre : o.role_code === p.rol) : T.profiles.filter(o => d.includes(o.role_code)), r = L.map(o => o.user_id).filter(u => u !== eu()); return r.length ? r : T.profiles.filter(o => o.role_code === 'GM').map(o => o.user_id); };
   const vtDif = () => !VIT.pornit || VIT.aprobare ? [] : VIT.magazine.filter(m => !m.oprita).map(m => ({ nume: m.nume, linii: m.linii.filter(l => !l.schimbat && vtPropus(l) !== l.fix).map(l => ({ produs: l.produs, fix: l.fix, propus: vtPropus(l), motiv: l.motiv })) })).filter(m => m.linii.length);
   const vtScrie = (ce, motiv = '') => VIT.istoric.unshift({ la: iso(acum()), cine: ROLURI[rol][1] + ' Demo', ce, motiv });
   const vtZi = s => VIT.zile[s] || (VIT.zile[s] = { primit_gata: false, ramas_gata: false, linii: VIT.magazine.find(m => m.space_id === s).linii.map(l => ({ id: l.id, produs: l.produs, unitate: l.unitate, comandat: l.fix, cantitate: l.fix, ramas: null })) });
@@ -217,12 +218,16 @@
     agenda_bifeaza: ({ p_sarcina, p_facut }) => { Object.assign(F.agenda.find(a => a.id === p_sarcina), { bifat_azi: p_facut, stare: p_facut ? 'gata' : 'azi', facute: p_facut ? 1 : 0 }); return null; },
     semnalarile: () => T.semnalari,
     // Mesajele cu drum: aceleași reguli ca în bază, pe oamenii inventați.
-    mesaj_start: () => ({ loc: (T.shifts.find(t => t.user_id === eu() && t.day === zi(ziR())) || {}).space_id || null, oameni: T.profiles.filter(o => o.user_id !== eu()).map(o => ({ id: o.user_id, nume: o.full_name, rol: '' })), produse: CATALOG.map(({ id, nume }) => ({ id, nume, unitate: 'buc' })), invatate: {}, fir: MSJ.filter(m => m.de === eu() || m.cui.includes(eu())).map(mjV) }),
+    mesaj_start: () => ({ loc: (T.shifts.find(t => t.user_id === eu() && t.day === zi(ziR())) || {}).space_id || null, oameni: T.profiles.filter(o => o.user_id !== eu()).map(o => ({ id: o.user_id, nume: o.full_name, rol: '' })), produse: CATALOG.map(({ id, nume }) => ({ id, nume, unitate: 'buc' })), gestiune: GEST, invatate: {}, fir: MSJ.filter(m => m.de === eu() || m.cui.includes(eu())).map(mjV) }),
     mesaj_catre_cine: ({ p }) => mjCui(p).map(id => ({ nume: T.profiles.find(o => o.user_id === id).full_name, rol: '' })),
-    mesaj_trimite: ({ p }) => { const v = MSJ.find(m => m.cheie === p.cheie); if (v) return v.id; const m = { id: ++nr, cheie: p.cheie, de: eu(), cui: mjCui(p), fel: p.fel, text: p.text, linii: p.linii.map(l => ({ unitate: 'buc', ...l })), space_id: p.space_id, la: iso(acum()), urgent: !!p.urgent, stare: 'nou', facut: null }; MSJ.push(m); return m.id; },
+    mesaj_trimite: ({ p }) => { const v = MSJ.find(m => m.cheie === p.cheie); if (v) return v.id; const m = { id: ++nr, cheie: p.cheie, de: eu(), cui: mjCui(p), fel: p.fel, text: p.text, linii: p.linii.map(l => ({ unitate: 'buc', ...l })), space_id: p.space_id, la: iso(acum()), urgent: !!p.urgent, stare: 'nou', facut: null }; MSJ.push(m);
+      if (p.fel === 'neconform') { m.linii = p.linii.map(l => { const g = GEST.find(x => x.cod === l.cod); return { cod: g ? g.cod : null, nume: g ? g.nume : l.nume, unitate: g ? g.unitate : l.unitate, cantitate: l.cantitate }; }); REB.push(...m.linii.map(l => ({ ...l, id: ++nr, mesaj: m.id, space_id: p.space_id, zi: zi(0), motiv: p.motiv || '', de: mjNume(eu()), bon: null }))); } return m.id; },
     mesaje_de_facut: () => ({ mie: MSJ.filter(m => m.cui.includes(eu()) && m.stare === 'nou').map(mjV), cu_drum: [] }),
     mesaj_gata: ({ p_id, p_gata = true }) => { const m = MSJ.find(x => x.id === p_id); m.stare = p_gata ? 'gata' : 'nou'; m.facut = p_gata ? eu() : null; return null; },
-    mesaj_retrage: ({ p_id }) => { MSJ.splice(MSJ.findIndex(m => m.id === p_id), 1); return null; },
+    rebut_anexa: () => { if (!['GM', 'GD', 'EC', 'RL'].includes(rol)) eroare('Nu ai acces.'); const f = (s, b) => REB.filter(l => l.space_id === s && l.bon === b); return [...new Set(REB.map(l => l.space_id))].map(s => ({ space_id: s, scoate: ['GM', 'GD'].includes(rol), linii: f(s, null), bonuri: BON.filter(b => b.space_id === s).map(b => ({ ...b, linii: f(s, b.id) })).reverse() })); },
+    rebut_pe_bon: ({ p_space, p_numar, p_linii }) => { const b = { id: ++nr, space_id: p_space, numar: p_numar, la: iso(acum()), de: mjNume(eu()) }; BON.push(b); REB.forEach(l => { if (p_linii.includes(l.id)) l.bon = b.id; }); return b.id; },
+    rebut_bon_anuleaza: ({ p_id }) => { REB.forEach(l => { if (l.bon === p_id) l.bon = null; }); BON.splice(BON.findIndex(b => b.id === p_id), 1); return null; },
+    mesaj_retrage: ({ p_id }) => { REB.splice(0, REB.length, ...REB.filter(l => l.mesaj !== p_id)); MSJ.splice(MSJ.findIndex(m => m.id === p_id), 1); return null; },
     tablou_bord: () => ({ azi: zi(0), acum: '09:30', zile: [], b2b_de_confirmat: 0, locatii: [{ lipsesc: [], semnalari: { deschise: T.semnalari.filter(s => s.status === 'deschisa').length, urgente: T.semnalari.filter(s => s.status === 'deschisa').length }, comenzi: { de_confirmat: 0 } }] }),
     productie_rol: () => RPC.vitrina_rol(),
     vitrina_rol: () => ({ V: 'magazin', RL: 'magazin', GM: 'aproba', AE: 'agent', 'PP + B': 'artizan', GD: 'gestiune', LOG: 'sofer', CB2B: 'birou' })[rol] || null,
@@ -265,7 +270,7 @@
   }) };
 
   // ----- Bara „Date inventate”, codul QR simulat, paginile din afara probei -----
-  const PAGINI = new Set(['acum', 'tura', 'pontaj', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'scrie', 'pl', 'comanda-agent', 'clienti', 'cifre']), stari = {};
+  const PAGINI = new Set(['acum', 'tura', 'pontaj', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'scrie', 'rebut', 'pl', 'comanda-agent', 'clienti', 'cifre']), stari = {};
   const D = window.DEMO = {
     // Legăturile se urmează prin hash: într-un iframe fără adresă proprie, replace și replaceState ar duce în altă parte.
     mergi(h) { if (location.hash !== h) location.hash = h; },
