@@ -220,17 +220,37 @@ create function public.rl_pentru_gm(p_acum timestamptz) returns jsonb language s
   from (select s.id, public.rl_ecran_la(s.id, p_acum) r from public.spaces s where s.type = 'magazin') e
 $f$;
 
--- ===== 9. Drepturi =====
+-- ===== 9. Programul: responsabilul schimbă numai turele din magazinul lui, inclusiv ale artizanilor de acolo =====
+-- Hotărât de conducere. Vederea rămâne pe toate locațiile. Șefii de producție și conducerea lucrează ca înainte.
+create function public.orar_al_meu(s text) returns boolean language sql stable security definer set search_path to '' as $f$
+  select public.is_member() and (public.sees_all() or public.my_role() is distinct from 'RL' or public.vede_locatia(auth.uid(), s))
+$f$;
+do $$ declare q text; w text; f text; r record; begin
+  select qual, with_check into strict q, w from pg_policies where schemaname = 'public' and tablename = 'shifts' and policyname = 'șefii fac programul';
+  execute format('alter policy %I on public.shifts using ((%s) and public.orar_al_meu(space_id)) with check ((%s) and public.orar_al_meu(space_id))', 'șefii fac programul', q, coalesce(w, q));
+  for r in select * from (values
+    ('public.orar_pune(jsonb)', $q$  if b <= a then raise exception$q$, $q$  if not public.orar_al_meu(s) or exists (select 1 from public.shifts t where t.id = v_id and not public.orar_al_meu(t.space_id)) then raise exception 'Schimbi numai turele din magazinul tău.' using errcode = '42501'; end if;
+  if b <= a then raise exception$q$),
+    ('public.orar_sterge(bigint)', $q$  delete from public.shifts where id = p_id;$q$, $q$  if exists (select 1 from public.shifts t where t.id = p_id and not public.orar_al_meu(t.space_id)) then raise exception 'Schimbi numai turele din magazinul tău.' using errcode = '42501'; end if;
+  delete from public.shifts where id = p_id;$q$),
+    ('public.orar_copiaza(date)', 'and public.orar_om(t.user_id)', 'and public.orar_om(t.user_id) and public.orar_al_meu(t.space_id)'),
+    ('public.orar_saptamana(date)', $q$'tip', s.type) order by s.type, s.position)$q$, $q$'tip', s.type, 'al_meu', public.orar_al_meu(s.id)) order by s.type, s.position)$q$)) v(fn, vechi, nou) loop
+    f := pg_get_functiondef(r.fn::regprocedure);
+    if (length(f) - length(replace(f, r.vechi, ''))) <> length(r.vechi) then raise exception '% s-a schimbat între timp. Se verifică înainte de rulare.', r.fn; end if;
+    execute replace(f, r.vechi, r.nou); end loop; end $$;
+
+-- ===== 10. Drepturi =====
 do $$ declare f regprocedure; begin
   foreach f in array array['public.agenda_zi_inchisa(text,date)','public.agenda_zi_deschisa(text,date,date)','public.agenda_ultima_zi_deschisa(text,date)','public.agenda_ora(public.agenda_sarcini,text,date)','public.agenda_fapte(public.agenda_sarcini,text,date,date)',
     'public.agenda_stare(public.agenda_sarcini,text,date)','public.rl_dovada(public.agenda_sarcini,text,date)','public.rl_ecran_la(text,timestamptz)','public.rl_pentru_gm(timestamptz)','public.rl_ecran(text)','public.rl_done(bigint,text,text)']::regprocedure[] loop
     execute format('revoke all on function %s from public, anon, authenticated', f); end loop;
-  grant execute on function public.rl_ecran(text), public.rl_done(bigint, text, text) to authenticated;
+  revoke all on function public.orar_al_meu(text) from public, anon;
+  grant execute on function public.rl_ecran(text), public.rl_done(bigint, text, text), public.orar_al_meu(text) to authenticated;
 end $$;
 -- Rândurile brute de vânzare au și o coloană de cost, goală azi. Dacă se umple, RL ar vedea marja. Portalul nu folosește accesul direct, deci se închide.
 drop policy if exists managerul_citeste on horeca.vanzari;
 
--- ===== 10. Lista lui Arthur, pusă pe sarcinile existente. Se caută după titlu și ritm, ca să nu depindă de numere. =====
+-- ===== 11. Lista de lucru, pusă pe sarcinile existente. Se caută după titlu și ritm, ca să nu depindă de numere. =====
 do $$ declare r record; n int; begin
   for r in select * from (values
     ('Avizele de donație%', 'avize_donatie', null::int, false, null::int), ('Avizele trimise din Vectron%', 'avize_vectron', null, false, null), ('Facturile primite%', 'facturi', null, false, null),

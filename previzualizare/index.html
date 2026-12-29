@@ -7856,6 +7856,7 @@ async function incarcaOrar(params) {
   if (!document.getElementById('orBody')) return;
   if (error) { box.innerHTML = `<p class="err">${esc(/PGRST20|42883|schema cache|does not exist/i.test((error.code || '') + ' ' + (error.message || '')) ? 'Orarul general se activează după ce rulezi în Supabase migrarea 0036_orar_general.sql.' : error.message || 'Orarul nu s-a putut încărca.')}</p>`; return; }
   const L = d.locatii, cul = Object.fromEntries(L.map((l, i) => [l.id, ORAR_CULORI[i % ORAR_CULORI.length]])), numeL = id => (L.find(l => l.id === id) || {}).nume || id;
+  const ALE = L.filter(l => l.al_meu !== false), doarAle = ALE.length < L.length;   // responsabilul schimbă numai magazinul lui (migrarea 0074)
   const zile = [...Array(7).keys()].map(i => actZi(d.luni, i)), filtru = L.some(l => l.id === params.s) ? params.s : '';
   const url = o => { const q = Object.assign({ luni: d.luni, s: filtru }, o); return '#/orar?' + Object.entries(q).filter(([, v]) => v).map(([k, v]) => `${k}=${enc(v)}`).join('&'); };
   const tureOm = (u, z) => d.ture.filter(t => t.user_id === u && t.day === z), pont = (u, z) => d.pontaj.filter(c => c.user_id === u && c.day === z);
@@ -7872,7 +7873,7 @@ async function incarcaOrar(params) {
         title="${esc(numeL(t.space_id))} · ${t.starts}–${t.ends}${st ? ' · ' + ST[st] : ''}${t.de ? ' · pusă de ' + esc(t.de) : ''}"><b>${t.starts}–${t.ends}</b><small>${esc(numeL(t.space_id))}${t.opens ? ' · D' : ''}${t.closes ? ' · Î' : ''}</small>${st ? `<i>${ST[st]}</i>` : ''}</button>`; }).join('')
         || (pont(o.user_id, z).length ? `<span class="or-neprog" title="A dat clock-in fără să fie în orar">clock-in ${pont(o.user_id, z)[0].in}</span>` : '<span class="or-plus">+</span>')}</td>`; }).join('')}</tr>`; };
   const total = z => L.map(l => { const n = new Set(d.ture.filter(t => t.day === z && t.space_id === l.id).map(t => t.user_id)).size; return n ? `<span style="--c:${cul[l.id]}">${n}</span>` : ''; }).join('');
-  box.innerHTML = `<div class="or-sus"><div class="sapt"><a class="btn ghost sm" href="${url({ luni: actZi(d.luni, -7) })}">←</a><b>${ziScurta(zile[0])} – ${ziScurta(zile[6])}</b><a class="btn ghost sm" href="${url({ luni: actZi(d.luni, 7) })}">→</a></div>
+  box.innerHTML = `${doarAle && ALE.length ? `<p class="muted mic">Vezi toate locațiile. Schimbi numai turele de la ${esc(ALE.map(l => l.nume).join(', '))}.</p>` : ''}<div class="or-sus"><div class="sapt"><a class="btn ghost sm" href="${url({ luni: actZi(d.luni, -7) })}">←</a><b>${ziScurta(zile[0])} – ${ziScurta(zile[6])}</b><a class="btn ghost sm" href="${url({ luni: actZi(d.luni, 7) })}">→</a></div>
       <button class="btn sm" type="button" data-or-acum>Acum · cine e în tură</button>
       <input class="field or-cauta" id="orCauta" type="search" placeholder="Caută un om" autocomplete="off">
       <button class="btn ghost sm" type="button" data-or-copiaza>Copiază săptămâna trecută</button></div>
@@ -7884,10 +7885,10 @@ async function incarcaOrar(params) {
   const reia = () => incarcaOrar(Object.assign({}, params, { luni: d.luni, s: filtru }));
   box.querySelector('#orCauta').oninput = e => { const q = plNorm(e.target.value.trim()); box.querySelectorAll('tr[data-q]').forEach(r => { r.hidden = !!q && !r.dataset.q.includes(q); }); };
   const formular = (o, zi, t) => {
-    const acasa = t ? t.space_id : (filtru || o.acasa || (L[0] || {}).id), el = document.createElement('div'); el.className = 'qr-modal or-modal';
+    const acasa = t ? t.space_id : (ALE.find(l => l.id === filtru) || ALE.find(l => l.id === o.acasa) || ALE[0] || {}).id, el = document.createElement('div'); el.className = 'qr-modal or-modal';
     el.innerHTML = `<form class="qr-card or-form frm" autocomplete="off"><span class="eyebrow">${t ? 'Schimbă tura' : 'Tură nouă'}</span><h3>${esc(o.nume)} <small class="muted">${esc(o.rol)}</small></h3>
       <p class="muted mic">${ziScurta(zi)}${t && t.de ? ` · pusă de ${esc(t.de)}` : ''}</p>
-      <div class="or-loc" role="radiogroup" aria-label="Locația">${L.map(l => `<label style="--c:${cul[l.id]}"><input type="radio" name="space_id" value="${esc(l.id)}" ${l.id === acasa ? 'checked' : ''}><span>${esc(l.nume)}</span></label>`).join('')}</div>
+      <div class="or-loc" role="radiogroup" aria-label="Locația">${ALE.map(l => `<label style="--c:${cul[l.id]}"><input type="radio" name="space_id" value="${esc(l.id)}" ${l.id === acasa ? 'checked' : ''}><span>${esc(l.nume)}</span></label>`).join('')}</div>
       <div class="frm-2"><label>De la<input class="field" type="time" name="starts" required value="${t ? t.starts : oraLocatie(acasa, zi, 'opens') || '07:30'}"></label><label>Până la<input class="field" type="time" name="ends" required value="${t ? t.ends : '15:30'}"></label></div>
       <div class="or-bife"><label><input type="checkbox" name="opens" ${t && t.opens ? 'checked' : ''}> Deschide</label><label><input type="checkbox" name="closes" ${t && t.closes ? 'checked' : ''}> Închide</label></div>
       ${t ? '' : `<div class="or-zile"><small class="muted">Aceeași tură și în:</small>${zile.map((z, i) => `<label class="${z < d.azi ? 'trecut' : ''}"><input type="checkbox" name="zi" value="${z}" ${z === zi ? 'checked disabled' : ''}><span>${ZI_SCURT[i]}</span></label>`).join('')}</div>`}
@@ -7906,11 +7907,13 @@ async function incarcaOrar(params) {
   };
   box.onclick = async e => {
     if (e.target.closest('[data-or-acum]')) return orarAcum();
-    if (e.target.closest('[data-or-copiaza]')) { if (!confirm(`Copiez turele din săptămâna trecută în ${ziScurta(zile[0])} – ${ziScurta(zile[6])}? Ce e deja pus rămâne.`)) return;
+    if (e.target.closest('[data-or-copiaza]')) { if (!confirm(`Copiez turele din săptămâna trecută${doarAle ? ', numai din magazinul tău,' : ''} în ${ziScurta(zile[0])} – ${ziScurta(zile[6])}? Ce e deja pus rămâne.`)) return;
       const { data, error } = await SB.rpc('orar_copiaza', { p_luni: d.luni }); if (error) return toast(error.message || 'Nu s-a copiat.', true); toast(data ? `${data} ture copiate.` : 'Nu era nimic de copiat.'); return reia(); }
     const b = e.target.closest('[data-or-tura]'), c = e.target.closest('[data-or-celula]'); if (!b && !c) return;
     const [u, zi] = (b ? b.closest('[data-or-celula]') : c).dataset.orCelula.split('|'), o = d.oameni.find(x => x.user_id === u);
-    formular(o, zi, b ? d.ture.find(t => String(t.id) === b.dataset.orTura) : null);
+    const t = b ? d.ture.find(t => String(t.id) === b.dataset.orTura) : null;
+    if (t && !ALE.some(l => l.id === t.space_id)) return toast(`Tura este la ${numeL(t.space_id)}. O schimbă cine face programul acolo.`);
+    if (ALE.length) formular(o, zi, t);
   };
   if (params.acum) orarAcum();
 }
