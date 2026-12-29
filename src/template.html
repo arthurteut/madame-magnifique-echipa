@@ -1596,7 +1596,7 @@ document.getElementById('lockForm').addEventListener('submit', async e => {
   btn.disabled = false; btn.textContent = 'Intră';
 });
 document.getElementById('logout').addEventListener('click', async () => {
-  MJ = null; MJ_TEXT = ''; RB = null; try { await SB.auth.signOut(); } catch (e) {}
+  MJ = null; MJ_TEXT = ''; RB = null; mjTine(null); try { await SB.auth.signOut(); } catch (e) {}
   location.hash = ''; showLock();
 });
 (async () => {

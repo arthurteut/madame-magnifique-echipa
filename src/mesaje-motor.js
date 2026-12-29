@@ -87,13 +87,18 @@ function msScoase(text, G) {
   }
   // Un număr urmat de un cuvânt necunoscut („4 brioșe”) e un produs de ales, nu se trece sub tăcere.
   for (let i = 0; i < w.length; i++) {
-    if (luat.has(i) || !numar(w[i]) || ['ora', 'la', 'din'].includes(w[i - 1])) continue;
+    if (luat.has(i) || !(numar(w[i]) || ['un', 'una', 'o'].includes(w[i]) && MS_STARE(w[i + 1])) || ['ora', 'la', 'din'].includes(w[i - 1])) continue;
     let j = i + 1, u = null; if (MS_UM[w[j]]) u = MS_UM[w[j++]]; if (w[j] === 'de') j++;
-    const x = w[j]; if (!x || x.length < 3 || luat.has(j) || cifra(x) || MS_NUMERE[x] || MS_UM[x] || MS_LEGATURA.includes(x) || MS_NUPRODUS.test(x) || msMotiv(x)) continue;
-    out.push({ cod: null, nume: x, unitate: u === 'kg' || u === 'g' ? 'kg' : 'buc', cantitate: null, q: { n: Number(cifra(w[i]) ? w[i].replace(',', '.') : MS_NUMERE[w[i]]), u: dubios(i) ? 'x' : u, j: i }, variante: [], poz: i });
+    const x = w[j]; if (!x || x.length < 3 || luat.has(j) || cifra(x) || MS_NUMERE[x] || MS_UM[x] || MS_LEGATURA.includes(x) || MS_NUPRODUS.test(x)) continue;
+    // „și 2 crude”: cantitatea are motiv, dar nu are produs; se întreabă. „2 crude croissante”: cantitatea e a produsului care urmează.
+    const motiv = MS_STARE(x), q = { n: Number(cifra(w[i]) ? w[i].replace(',', '.') : MS_NUMERE[w[i]]), u: dubios(i) ? 'x' : u, j: i }, al = motiv && out.find(l => l.poz === j + 1 && !l.q);
+    if (al) { al.q = q; if (!al.variante) al.cantitate = msCat(q, al.unitate); continue; }
+    if (motiv ? /^\d{1,2}\.\d{2}$/.test(w[i]) || ['pe', 'lot', 'lotul', 'termen', 'data'].includes(w[i - 1]) : msMotiv(x)) continue;          // „termen 27.12 expirat” e o dată
+    out.push({ cod: null, nume: x, unitate: u === 'kg' || u === 'g' ? 'kg' : 'buc', cantitate: null, q, variante: [], ...(motiv ? { fara: true } : {}), poz: i });
   }
   return out.sort((a, b) => a.poz - b.poz).map(({ poz, ...l }) => l);
 }
+const MS_STARE = x => /^(expirat[aei]?|perisat[aei]?|mucegait[aei]?|ars[aei]?|crud[aei]?|necopt[aei]?|necoapte|cazut[aei]?|scapat[aei]?|rupt[aei]?|turtit[aei]?|spart[aei]?|stricat[aei]?|alterat[aei]?|acre|acra|acru)$/.test(x || '');       // un motiv, nu un produs
 const MS_NUPRODUS = /^(ore|ora|minut\w*|zile|zi|grade|lei|ron|client\w*|oameni|persoane|colegi|ori|neconform\w*|rebut\w*|aruncat\w*|scos\w*|azi|ieri|produs\w*|feluri|mese)$/;
 const MS_INGREDIENT = /^(lapte|cafea|zahar|faina|pung|cutii|caserole|servetel|pahar|capac|manusi|detergent|hartie|ambalaj|smantana|unt|oua)/;
 function msCiteste(text, D) {
