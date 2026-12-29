@@ -116,9 +116,9 @@ def main(dosar):
         sys.exit('Un rol din capitolul 3 nu are loc pe hartă.')
     out['raciNota'] = curat(cap['3']['text'][0]).split('. ')[0] + '.'
 
-    out['fluxuri'] = {}
+    out['fluxuri'], atinse = {}, set()
     for k, (cheie, nume, loc, legaturi) in g['fluxuri'].items():
-        E, atinse = [], set()
+        E = []
         for a, b, ce, ref in legaturi:
             p = ref.split('|')
             c = p.pop(0) if re.match(r'\d', p[0]) else cheie
@@ -135,10 +135,13 @@ def main(dosar):
                 s = flux(r[j])
                 txt = [[h if h in ('Azi', 'Țintă') else '', curat(x)] for h, x in list(zip(t['cap'], r))[1:] if h != 'Cine']
             E.append([a, b, ce, s, curat(r[0]), txt])
-        lipsa = [r[0] for r in cap[cheie]['tabele'][0]['randuri'] if (cheie, r[0]) not in atinse and curat(r[0]) not in ('Azi', 'Țintă', 'Starea structurii comune')]
-        if lipsa:
-            sys.exit(f'{nume}: rânduri fără nicio legătură pe desen: {lipsa}')
         out['fluxuri'][k] = {'nume': nume, 'loc': loc, 'legaturi': E}
+
+    for cheie in {f[0] for f in g['fluxuri'].values()}:
+        lipsa = [r[0] for r in cap[cheie]['tabele'][0]['randuri']
+                 if (cheie, r[0]) not in atinse and curat(r[0]) not in ('Azi', 'Țintă', 'Starea structurii comune')]
+        if lipsa:
+            sys.exit(f'Capitolul {cheie}: rânduri fără nicio legătură pe desen: {lipsa}')
 
     out['anunt'] = [[curat(x) for x in r] for r in cap['3']['tabele'][1]['randuri']]
     out['comune'] = [modul('5', r) for r in cap['5']['tabele'][0]['randuri']]

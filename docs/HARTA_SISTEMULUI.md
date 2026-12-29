@@ -31,7 +31,7 @@ Regula: P&L complet are numai `GM`. `EC` vede numai ce are de corectat, fără v
 | `SP` Cofetărie | Producția secției | Zero | Numai cantități | `[urmează]`, fără specificație |
 | `DEP` (în bază: `GD`) | Depozit, achiziții, documente primare | Zero | Stoc, recepții, necesare; totalul facturii, fără marje | `[în lucru]` |
 | `LOG` | Livrări, transferuri, cumpărături de teren | Zero | Numai opririle și cumpărăturile proprii | `[în lucru]` |
-| `EC` | Verificarea și corectarea datelor contabile | Zero valori | Numai `status_sursa ≠ ok`, `de_stabilit` și bonurile de corecție | `[urmează]`, fără specificație |
+| `EC` | Verificarea și corectarea datelor contabile | Zero valori | Numai `status_sursa ≠ ok`, `de_stabilit` și bonurile de corecție; propus: și documentele contabile oficiale | `[în lucru]`, specificație livrată |
 
 Dreptul la P&L este verificat de baza de date, nu de pagină `[live]`: `GM` primește varianta completă, `EC` pe cea de control, coordonatorul de producție (`DP`) numai cantități, ceilalți nimic. Restul coloanei „Ce vede în plus” este ținta. Diferențele față de ea se urmăresc în specificația fiecărui rol, nu aici.
 
@@ -103,7 +103,11 @@ Același produs nu poate fi deschis pe ambele căi fără un motiv scris.
 | Pas | Cine | Azi | Țintă |
 |---|---|---|---|
 | Documentele primare în SoftPro | `DEP` și `RL` | `[azi: manual]` | `de_stabilit`; nu există legătură cu SoftPro `[legătură lipsă]` |
-| Validarea lunară | `EC` și contabilitatea | `[azi: manual]` | `[țintă: automatizat]` numai semnalarea; validarea rămâne la om |
+| Balanța, jurnalele de TVA, statele de plată, bilanțul anual | `EC`, din SoftPro | `[azi: manual]`, în afara portalului | întâi încărcare de mână `[în lucru]`, apoi folder de export sau API `[țintă: automatizat]` |
+| Extrasele de cont, pe fiecare cont | `EC`, de la bancă | `[azi: manual]`, în afara portalului | încărcare de mână `[în lucru]`, apoi import `[țintă: automatizat]` |
+| Declarațiile cu recipisa și dovezile de plată | `EC`, din SPV și bancă | `[azi: manual]`, în afara portalului | încărcare de mână `[în lucru]`, apoi preluare din SPV `[țintă: automatizat]` |
+| Fișa de inventar, recepțiile, transferurile | `EC`, din Gesto, lămurite cu `RL` / `SP` | `[azi: manual]` | încărcare de mână `[în lucru]`, apoi citire directă din Gesto `[țintă: automatizat]` |
+| Validarea și închiderea lunii | `EC`; redeschide numai `GM`, cu motiv | `[azi: manual]` | cinci pași, câte un Done `[în lucru]`; semnalarea este automată, validarea rămâne la om |
 | Facturile din SPV | `ADM` / `DEP` | `[azi: manual]` | propunere de import, validată de om `[urmează]` |
 | Recepția în portal | `DEP`, `RL` | modul oprit `[gata de pornire]` | poză, linii citite, cantitate numărată de om |
 | Vânzările din Gesto | sistemul | `[live]`, zile încheiate, numai citire | vânzările de azi pe oră `[urmează]` |
@@ -125,7 +129,7 @@ Propunere, neconfirmată încă de conducere. Rolul din dreapta săgeții află 
 | `AE + CB2B` | Duc la capăt sarcinile primite de la conducere; Trec în portal fiecare comandă, și pe cele luate de conducere; Confirm cu clientul, după răspunsul secției; Pregătesc clientul nou: date de facturare, preț, scadență; Întreb clientul cum a fost | Orice comandă de client are un singur drum și un singur răspuns | O sarcină nu se poate termina la timp → GM; Cineva îmi cere cifre, salarii sau bonusuri → GM; Clientul cere alt preț sau o reducere → GM; Secția nu poate face comanda → GM; Se confirmă un eveniment → DP + LOG; Clientul schimbă ora sau adresa → LOG; Un client întârzie cu plata → ADM | Nicio livrare promisă până nu spune „da” secția. |
 | `RL` | Trimit comanda magazinului; Număr stocul de prăjituri; Scriu rebutul pe loc și fac procesul-verbal; Fac turele săptămânii următoare; Trimit necesarul lunar | Magazinul se deschide și se închide la standard; Marfa primită e cea de pe bon; Igiena și temperaturile; Casa zilei e închisă corect; Inventarul și pierderile | URGENT: S-a stricat un utilaj și oprește lucrul → GM; Clientul cere mai mult decât pot oferi eu → GM; Nu am om pentru o tură → GM; Marfa lipsește sau nu e cea de pe bon → LOG + DEP; Produsul primit are o problemă de calitate → DP; Se termină consumabilele sau ambalajele → DEP; Un client vrea o comandă mare sau un eveniment → CB2B | Standardul pe care îl accept este standardul pe care îl primesc. |
 | `SP + DP` | Duc planul secției și scriu realizatul; Răspund la comenzile clienților: se poate sau nu; Scriu rebutul pe loc; Predau marfa numai cu bon de transfer; Număr semifabricatele; Țin la zi rețetele, gramajele și normele de pierdere; Fac degustarea de control | Ordinea și igiena secției; Producția secției mele: la timp și la standard | Se termină un ingredient → DEP; Marfa pleacă târziu sau incompletă → LOG + RL; Nu putem face o comandă de client → CB2B; URGENT: S-a stricat un cuptor sau alt utilaj → GM; Lipsește un om din tură → GM; Un lot nu e la standard și nu pleacă → RL + CB2B | Facem planul la standard și scriem ce a ieșit cu adevărat. |
-| `DEP` | Primesc marfa: cantitate, stare, aviz sau factură; Trec documentele primare pentru SoftPro; Comand la furnizori ce e sub minim; Fac o singură listă de cumpărături pentru șoferi; Eliberez marfa numai pe bon | Transferul Peciu Nou – Fructus ajunge întreg; Stocul de pe raft e cel din evidență; Stocul de siguranță și comenzile la furnizori | URGENT: Un ingredient critic ajunge la zero → GM + DP; Marfa nu se potrivește cu factura → ADM; Furnizorul nu livrează la timp → DP + ADM; Lipsește un aviz sau o factură → ADM; E nevoie de o cumpărătură azi → LOG | Nimic nu intră fără document și nimic nu iese fără bon. |
+| `DEP` | Primesc marfa: cantitate, stare, aviz sau factură; Trec documentele primare pentru SoftPro; Comand la furnizori ce e sub minim; Fac o singură listă de cumpărături pentru șoferi; Eliberez marfa numai pe bon | Transferul Peciu Nou – Fructus ajunge întreg; Stocul de pe raft e cel din evidență; Stocul de siguranță și comenzile la furnizori | URGENT: Un ingredient critic ajunge la zero → GM + DP; Marfa nu se potrivește cu factura → EC + ADM; Furnizorul nu livrează la timp → DP + ADM; Lipsește un aviz sau o factură → EC; E nevoie de o cumpărătură azi → LOG | Nimic nu intră fără document și nimic nu iese fără bon. |
 | `LOG` | Ridic marfa numai cu bon de transfer; Duc marfa la ora din listă; Cumpăr numai ce e pe listă; Fac poză la bonul de cumpărături, când îl am | Marfa din mașina mea, de la ridicare până la predare | URGENT: Mașina nu poate pleca → GM + DEP; Întârzii la un magazin → RL; Întârzii la un client → CB2B; Marfa e gata, dar nu are bon → DP + DEP; Lipsește marfă sau s-a stricat pe drum → RL + DP; Nu găsesc un produs de pe listă → DEP | Nu plec fără bon și nu las marfa fără confirmare. |
 | `EC` | Verific rândurile neclare și „de stabilit”; Trimit bonul de corecție; Reconciliez Gesto cu SoftPro; Verific plusurile și minusurile de inventar; Închid luna și depun declarațiile | Niciun rând neclar nu rămâne fără om și termen | URGENT: O declarație sau o închidere poate întârzia → GM; Lipsește un document sau o factură → ADM; O recepție din depozit nu se potrivește → DEP; Inventarul unui magazin nu se potrivește → RL | Nu ghicesc o cifră: o cer celui care are documentul. |
 
@@ -270,16 +274,37 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/4FHt3Efkk
 <!-- început: EC -->
 ### 4.8 EC
 
-Stare la 30 decembrie 2026. Fără specificație.
+Stare la 30 decembrie 2026. Specificația, wireframe-ul și structura sunt livrate și așteaptă aprobarea. Nimic nou nu este pornit.
 
 | Modul | Stare |
 |---|---|
-| Dreptul de control, fără valori | `[live]` în baza de date |
-| Bonurile de corecție | `[gata de pornire]`; niciun bon emis, pentru că lipsesc sursele de cost |
-| Ecranul propriu | `[urmează]` |
-| SoftPro către portal | `[legătură lipsă]` |
+| Dreptul de control, fără valori din P&L | `[live]` în baza de date |
+| Bonurile de corecție, cel mult 3 rânduri | `[gata de pornire]`; niciun bon emis, pentru că lipsesc sursele de cost |
+| Ecranul „Azi / Închidere / Documente” | `[în lucru]`, specificație și wireframe |
+| Registrul documentelor contabile și locul privat pentru fișiere | `[în lucru]`, structură propusă, probată numai local |
+| Jurnalul deschiderilor | `[în lucru]`, citit numai de `GM` |
+| Starea lunii în ecranul conducerii | `[în lucru]`: gri, galben, verde |
+| SoftPro, banca și SPV către portal | `[legătură lipsă]`; `[azi: manual]` → `[țintă: automatizat]` |
 
-`de_stabilit`: ecranul și fluxul de validare; cum ajung datele din SoftPro; împărțirea muncii între `EC`, `ADM` și contabilitatea externă.
+Pașii lunii, fiecare cu un singur Done:
+
+| Pas | Se poate bifa când | Azi | Țintă |
+|---|---|---|---|
+| 1. Balanța | balanța și jurnalele de TVA sunt validate | `[azi: manual]` | `[țintă: automatizat]` preluarea |
+| 2. Extrasele | fiecare cont activ are extrasul lunii | `[azi: manual]` | `[țintă: automatizat]` preluarea |
+| 3. Salarii și D112 | statul de plată, recipisa și dovada plății sunt validate | `[azi: manual]` | `[țintă: automatizat]` preluarea |
+| 4. Inventare | fiecare magazin are fișa lămurită cu `RL` / `SP` | `[azi: manual]` | `[țintă: automatizat]` preluarea |
+| 5. Lună închisă | pașii 1–4 sunt gata și verificatorul nu are nimic deschis | `[azi: manual]` | anunțul către `GM` este automat |
+
+Reguli propuse:
+
+- Stările unui document: Încărcat, În verificare, Validat. Versiunea înlocuită rămâne în istoric.
+- Documentele contabile le deschid numai `EC` și `GM`. Celelalte roluri au zero acces. `EC` nu vede ecranul P&L și marjele.
+- O lună închisă nu se schimbă pe tăcute. O lună la care P&L-ul nu a trecut prin verificator apare „nerulat”, nu curată.
+- „Luna închisă” din contabilitate este alt lucru decât luna închisă a punctelor din joc.
+- Raportarea semestrială nu se cere pentru 2026; bilanțul este anual.
+
+`de_stabilit`: aprobarea structurii; accesul `ADM`; perioada de TVA și lista declarațiilor, confirmate de `EC`; lista conturilor bancare; inventarul laboratoarelor; copia de siguranță a fișierelor; cum se face preluarea din SoftPro.
 <!-- sfârșit: EC -->
 
 ## 5. Module comune
@@ -291,7 +316,7 @@ Stare la 30 decembrie 2026.
 | Modul | Stare | Ce urmează |
 |---|---|---|
 | Pontaj QR, orar, fișe, agendă, Academia, mesaje | `[live]` | pontaj și ture la toate locurile |
-| „Ghidul rolului meu”, cu „Pe cine anunț” | `[urmează]` specificație și structură gata, pagina neconstruită | confirmarea matricei din capitolul 3 |
+| „Ghidul rolului meu”, cu „Pe cine anunț” | `[în lucru]` construit în [PR 6](https://github.com/arthurteut/madame-magnifique-echipa/pull/6), cu migrarea 0078; neîmbinat, nepublicat | confirmarea matricei din capitolul 3 |
 | Comanda magazinelor | `[gata de pornire]` în probă | se confirmă cantitățile fixe, apoi `GM` pornește înainte de 6 ianuarie 2027, ora 19:00 |
 | Propunerea din vânzări (`vanz` → `cmag`) | `[gata de pornire]` în probă, oprită separat | `de_stabilit`: câte săptămâni se compară, minimele, vitrina plină |
 | Lanțul producției | `[gata de pornire]` oprit | după comenzi, cel devreme pe 11 ianuarie 2027 |
@@ -318,6 +343,7 @@ Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (
 | `vanz` → `cmag` lipsește | Este instalată și rulează în probă. Nu propune nimic până nu primește setările. |
 | Raport de seară la 20:43 | Nu există. Pleacă un rezumat la 21:00 și un bilanț la 21:30. |
 | `EC` este intern | O cerere ulterioară vorbește de contabilitate externă pentru validarea lunară. `de_stabilit`. |
+| `EC` nu vede valori | Specificația propune să deschidă documentele contabile oficiale, care conțin sume, dar nu P&L-ul și marjele. Așteaptă aprobarea. |
 | `DEP` | În baza de date rolul se numește `GD`. Este același rol. |
 | Trei secții `SP` | Brutăria și Patiseria au specificație; Cofetăria nu. |
 
