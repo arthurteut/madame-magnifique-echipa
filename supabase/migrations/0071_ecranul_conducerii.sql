@@ -63,11 +63,11 @@ select jsonb_build_object('zi', u.zi, 'total', round(d.total, 2), 'pct', d.pct, 
   'magazine', (select coalesce(jsonb_agg(jsonb_build_object('nume', nume, 'lei', round(lei, 2), 'pct', case when lei is not null then round(100 * (lei / nullif(medie, 0) - 1), 1) end, 'inchis', program = 'inchis') order by nume), '[]') from m),
   'stare', case when d.total is null then 'gri' when p.prag is null or d.pct is null then 'info' when d.pct < -p.prag then 'galben' else 'verde' end) from p, u, d $f$;
 
--- Planul de azi pe secție. Patiseria coaptă la Porumbescu și Fructus ține de artizani. Realizatul se arată numai când e confirmat pe toate liniile.
+-- Planul de azi pe secție. Patiseria coaptă la Porumbescu și Fructus ține de artizani. Realizatul rămâne gol: nu se scrie încă nicăieri (cmag_linii.trimis este cantitatea comandată, nu cea făcută).
 create or replace function horeca.gm_productie(p_org uuid, p_acum timestamptz default now()) returns jsonb language sql stable security definer set search_path to '' as $f$
 with p as (select (p_acum at time zone 'Europe/Bucharest')::date zi),
-l as (select case when m.sectie = 'patiserie' and m.space_id in ('porumbescu','fructus') then 'artizani' else m.sectie end sectie, m.unitate, coalesce(m.schimbat, m.aprobat, m.fix) plan, m.trimis realizat from p join public.cmag_linii m on m.zi = p.zi
-  union all select k.sectie, k.unitate, k.cantitate, null from p join public.cmd_comenzi c on c.zi = p.zi and c.stare = 'trimisa' and c.fel <> 'magazin' join public.cmd_linii k on k.comanda_id = c.id and k.stare <> 'refuzata'),
+l as (select case when m.sectie = 'patiserie' and m.space_id in ('porumbescu','fructus') then 'artizani' else m.sectie end sectie, m.unitate, coalesce(m.schimbat, m.aprobat, m.fix) plan, null::numeric realizat from p join public.cmag_linii m on m.zi = p.zi
+  union all select k.sectie, k.unitate, k.cantitate, null::numeric from p join public.cmd_comenzi c on c.zi = p.zi and c.stare = 'trimisa' and c.fel <> 'magazin' join public.cmd_linii k on k.comanda_id = c.id and k.stare <> 'refuzata'),
 g as (select s.ord, s.nume, l.unitate, sum(l.plan) plan, count(l.plan) linii, count(l.realizat) confirmate, sum(l.realizat) realizat
   from (values (1,'brutarie','Brutărie'),(2,'patiserie','Patiserie'),(3,'cofetarie','Cofetărie'),(4,'artizani','Artizani, coacere')) s (ord, cod, nume) left join l on l.sectie = s.cod group by 1, 2, 3)
 select jsonb_agg(jsonb_build_object('nume', nume, 'unitate', unitate, 'plan', plan, 'realizat', case when linii > 0 and confirmate = linii then realizat end,

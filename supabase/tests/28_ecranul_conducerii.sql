@@ -53,6 +53,12 @@ insert into rez select 'Un magazin deschis fără vânzări: totalul nu se arat�
 insert into public.livrari (zi, fel, titlu, stare) values ('2027-01-10', 'sarcina', 'Livrare veche', 'de_facut'), ('2027-01-12', 'sarcina', 'Livrare de azi', 'livrat');
 insert into rez select 'Livrarea veche rămasă deschisă se vede separat', jsonb_array_length(x -> 'vechi') = 1 and (x ->> 'azi')::int = 1 and (x ->> 'livrate')::int = 1 from horeca.gm_livrari(pg_temp.o(), '2027-01-12 09:00+02') x;
 
+-- 4b. Producția: ce s-a trimis ca și comandă nu este ce s-a făcut
+insert into public.cmag_zile (zi) values ('2027-01-12') on conflict do nothing;
+insert into public.cmag_comenzi (zi, space_id) values ('2027-01-12', 'dumbravita') on conflict do nothing;
+insert into public.cmag_linii (zi, space_id, produs_nume, sectie, fix, propus, trimis) values ('2027-01-12', 'dumbravita', 'Produs de probă', 'brutarie', 10, 10, 10);
+insert into rez select 'Comanda trimisă nu trece drept realizat', (x ->> 'plan')::numeric = 10 and x ->> 'realizat' is null and x ->> 'stare' = 'gri' from jsonb_array_elements(horeca.gm_productie(pg_temp.o(), '2027-01-12 09:00+02')) x where x ->> 'nume' = 'Brutărie';
+
 -- 5. Accesul: numai conducerea
 set local role authenticated;
 select set_config('request.jwt.claim.sub', pg_temp.u(11)::text, true) \g /dev/null
