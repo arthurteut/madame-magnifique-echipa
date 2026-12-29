@@ -85,7 +85,7 @@ async function mjAjuns(p) { MJ.fir = (await mjTimp(clCheama('mesaj_start', {})))
 // Firul se deschide la mesajul trimis; dacă era deja acolo, la cel existent.
 async function mjGataTrimis(p, id) { if (MJ.p === p) MJ.p = null; mjTine(null); mjSterge(p.text); await mjIncarca({ m: id }); if (MJ.p) return; mjCard(); const el = document.getElementById('mj-' + id); if (el) el.scrollIntoView({ block: 'center' }); }
 // Mesajul din bază spune același lucru ca și cardul?
-const mjLaFel = (m, p) => { const f = L => JSON.stringify(L.map(l => [String(l.cod || l.id || l.nume), l.cantitate ?? null])); return m.fel === p.fel && (p.fel === 'om' ? !p.catre || m.catre.includes(mjOm(p.catre)) : m.space_id === p.loc) && f(m.linii) === f(mjLinii(p)); };
+const mjLaFel = (m, p) => { const f = L => JSON.stringify(L.map(l => [String(l.cod || l.id || l.nume).trim().slice(0, 60), l.cantitate ?? null, p.fel === 'neconform' ? l.unitate : null])); return m.fel === p.fel && (p.fel === 'om' ? !p.catre || m.catre.includes(mjOm(p.catre)) : m.space_id === p.loc) && f(m.linii) === f(mjLinii(p)); };
 // Omul a corectat cardul după ce prima variantă ajunsese: cea veche se retrage. Numai un refuz al bazei închide cardul; o eroare de rețea îl lasă deschis.
 async function mjInlocuieste(p, a) {
   try { await mjTimp(clCheama('mesaj_retrage', { p_id: a.id })); } catch (e) { if (e.code !== 'P0001') throw e; toast('A ajuns deja prima variantă. ' + acEroare(e), true); await mjGataTrimis(p, a.id); return false; }
