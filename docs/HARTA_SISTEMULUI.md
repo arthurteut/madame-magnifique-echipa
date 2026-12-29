@@ -192,12 +192,13 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/3epR3pryt
 | Pontajul QR în magazine | `[live]` |
 | Ecranul „Azi, Săptămâna, Lună” și alarmele de weekend | `[în lucru]` construit în [PR 4](https://github.com/arthurteut/madame-magnifique-echipa/pull/4), cu migrarea 0074; neîmbinat, nepublicat |
 | Comanda trimisă din portal bifează singură sarcina | `[în lucru]` PR 4 |
+| Programul: `RL` schimbă numai turele din magazinul lui, inclusiv ale artizanilor de acolo; turele din laboratoare le pun șefii de producție | `[în lucru]` regulă hotărâtă; PR 4, migrarea 0074, nepublicat |
 | Comanda magazinului din aplicație | `[gata de pornire]` vezi 5 |
 | Recepția, în locul caietului cu produse primite | `[gata de pornire]` oprită |
 | Avize, inventar și stocul prăjiturilor din Gesto | `[urmează]` tabelele sunt în 0074; citirea nu este scrisă |
 | SoftPro | `[legătură lipsă]`; rămâne `[azi: manual]`, cu Done |
 
-`de_stabilit`: listele cu minime pentru furnizori și consumabile; calea de citire din SoftPro; magazinul la care pornește întâi recepția; dacă programul se poate schimba numai pentru magazinul propriu.
+`de_stabilit`: listele cu minime pentru furnizori și consumabile; calea de citire din SoftPro; magazinul la care pornește întâi recepția.
 <!-- sfârșit: RL -->
 
 <!-- început: SP Brutărie și Patiserie -->
