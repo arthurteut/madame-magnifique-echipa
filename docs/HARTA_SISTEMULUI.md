@@ -354,24 +354,24 @@ Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (
 
 <!-- început: standarde operaționale -->
 
-Stare la 30 decembrie 2026. [Documentul complet](https://claude.ai/artifact/U5eJFsfwFNYq2ZC6eJNKP5). Propunere livrată conducerii, nimic pornit. „Da” este butonul **Done**. „Nu” este semnul discret „!”, care spune ce faci și anunță un singur rol. Standardul nu ține loc de training. Un prag are o singură sursă; ecranele îl citesc de acolo, iar fără valoare confirmată arată `de_stabilit`.
+Stare la 30 decembrie 2026. [Documentul complet](https://claude.ai/artifact/U5eJFsfwFNYq2ZC6eJNKP5). Propunere livrată conducerii, nimic pornit. „Da” este butonul **Done**. „Nu” este semnul discret „!”, care spune ce faci și anunță rolul potrivit. Standardul nu ține loc de training. Un prag are o singură sursă; ecranele îl citesc de acolo, iar fără valoare confirmată arată `de_stabilit`.
 
 | Standard | Verificare | Cine, când | Unde | La „Nu” anunță | Marcaj |
 |---|---|---|---|---|---|
-| 1. Produs | arată ca în poza-etalon | `RL`, dimineața | pagina Standarde | `SP` | `[azi: manual]` |
+| 1. Produs | arată ca în poza-etalon | `RL`, dimineața | pagina Standarde | `DP` | `[azi: manual]` |
 | 1. Produs | gramaj între minim și maxim | `SP`, înainte de plecarea mărfii | ecranul fabricii, Predare | `GM` | `[azi: manual]` |
-| 2. Vitrină și experiență | vitrina plină, în ordinea expirării, cu etichetă | `V`, înainte de deschidere | Task-urile zilei | `RL` | `[azi: manual]` |
+| 2. Vitrină și experiență | vitrina plină, în ordinea expirării, cu etichetă | `V`, înainte de deschidere | Task-urile zilei | `PP+B` din tură; altfel `RL` | `[azi: manual]` |
 | 2. Vitrină și experiență | zona de la casă curată și liberă | `V`, înainte de deschidere | Task-urile zilei | `RL` | `[azi: manual]` |
 | 2. Vitrină și experiență | prăjiturile ajung până la închidere | `RL`, 17:00 | Agenda | `LOG` | `[țintă: automatizat]` |
 | 3. Recepție și transfer | marfa are document, cantitate și temperatură bune | `V`, la sosire | fișa de deschidere | `RL` | `[azi: manual]` |
-| 3. Recepție și transfer | nota de transfer e completă | `LOG`, la încărcare | ecranul șoferului | `SP` | `[țintă: automatizat]` |
+| 3. Recepție și transfer | nota de transfer e completă | `LOG`, la încărcare | ecranul șoferului | `DP`, iar la depozit `DEP` | `[țintă: automatizat]` |
 | 3. Recepție și transfer | marfa de la furnizor corespunde facturii, are lot și termen | `DEP`, la livrare | ecranul depozitului | `EC` | `[azi: manual]` |
 | 3. Recepție și transfer | cumpărătura are bonul pozat | `LOG`, la cumpărare | lista de cumpărături | `DEP` | `[azi: manual]` |
 | 4. Depozitare | temperatura în limită, cu cifra scrisă, la magazin | `V`, la deschidere și închidere | fișele de deschidere și închidere | `RL` | `[azi: manual]` |
 | 4. Depozitare | temperatura în limită, cu cifra scrisă, la laborator | `SP`, început și sfârșit de tură | fișa laboratorului, de creat | `GM` | `[azi: manual]` |
 | 4. Depozitare | marfa nouă în spate, pe zona ei, etichetată | `V`, la depozitare | Task-urile zilei | `RL` | `[azi: manual]` |
 | 4. Depozitare | crud și finit separate, nimic pe podea, chimicale în dulapul lor | `SP`, la predarea turei | ecranul fabricii, Predare | `GM` | `[azi: manual]` |
-| 4. Depozitare | loc fix și stoc peste minim | `DEP`, la numărare | ecranul depozitului | `GM` | `[țintă: automatizat]` |
+| 4. Depozitare | loc fix și stoc peste minim | `DEP`, la numărare | ecranul depozitului | nimeni; intră pe lista de cumpărături | `[țintă: automatizat]` |
 | 5. Curățenie și ordine | chiuveta și mesele goale | `SP`, la predarea turei | ecranul fabricii, Predare | `GM` | `[azi: manual]` |
 | 5. Curățenie și ordine | curățenia zilnică | `V`, la închidere | Task-urile de seară | `RL` | `[azi: manual]` |
 | 5. Curățenie și ordine | curățenia săptămânală și lunară | `RL` | Agenda | `GM` | `[azi: manual]` |

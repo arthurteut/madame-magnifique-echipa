@@ -153,7 +153,8 @@ def main(dosar):
     grup = {}
     for std, ce, cine, unde, la, m in cap['6']['tabele'][0]['randuri']:
         # un pas care are numai țintă nu este construit: „urmează”
-        grup.setdefault(curat(std), []).append([(stari(m) or [4])[0], sus(curat(ce)), f'{curat(cine)}. {sus(curat(unde))}. La „Nu” anunță {curat(la)}'])
+        grup.setdefault(curat(std), []).append([(stari(m) or [4])[0], sus(curat(ce)), f'{curat(cine)}. {sus(curat(unde))}. ' +
+                                                 (f'La „Nu” anunță {curat(la)}' if '`' in la else f'La „Nu”: {curat(la)}')])
     praguri = [[6 if '`de_stabilit`' in v else None, curat(n), curat(v)] for n, v, *_ in cap['Pragurile']['tabele'][0]['randuri']]
     out['standarde'] = list(grup.items()) + [('Praguri', praguri)]
 
