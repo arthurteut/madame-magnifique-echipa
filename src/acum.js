@@ -13,7 +13,7 @@ function viewAcum(params) {
   if (!AC || AC.om !== SB_USER_ID || AC.zi !== ziLocala()) { AC = acNou(); AC.amanari = acCitesteAmanari(); }
   AC.html = ''; AC.tine = null; AC.ocupat = false;
   setTimeout(() => { if (AC && AC.s) acDeseneaza(); incarcaAcum(); }, 0);
-  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><div id="acUndo"></div><div id="acMarfa"></div><div id="acZi"></div><div id="acPush"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
+  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><div id="acUndo"></div><a class="ac-scrie" href="#/semnalari?nou=1">${picto('mesaje')}<span>Scrie un mesaj</span></a><div id="acMarfa"></div><div id="acZi"></div><div id="acPush"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
 }
 // Antetul negru al ecranelor de lucru: data, salutul la mijloc, fără poză. Pe „Acum” are deasupra un cadran din linii, care se aprinde cu pașii făcuți.
 const CADRAN = 45;

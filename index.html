@@ -1541,6 +1541,8 @@
   #acProg .ac-prog { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #acProg .ac-prog-t { justify-content: center; flex-wrap: wrap; gap: 2px 12px; margin: 10px 0 0; color: #fff; font-weight: 500; font-size: .88rem; letter-spacing: 0; } #acProg .ac-prog-t .salv { margin: 0; color: #c7c7cc; } #acProg .ac-atent { padding: 6px 0 0; color: #ff9d94; }
   /* Pe negru, conturul de tastatură este alb */
   :is(header.top, .band) :focus-visible { outline-color: #fff; } :is(header.top .meniu-lat, .band .profile) :focus-visible { outline-color: var(--ink); }
+  /* Un singur rând sub card: orice e de anunțat pleacă de aici */
+  .ac-scrie { display: flex; align-items: center; gap: 14px; min-height: 60px; margin: 16px 0 0; padding: 0 20px; border-radius: var(--r); background: #fff; box-shadow: var(--umbra); color: var(--ink); text-decoration: none; font: 500 1rem 'Montserrat', sans-serif; transition: background-color .45s ease; } .ac-scrie svg { width: 24px; height: 24px; flex: none; } .ac-scrie::after { content: '›'; margin-left: auto; font-size: 1.3rem; color: #8e8e93; } .ac-scrie:active { background: var(--apasat-fond); transition-duration: .06s; }
   .ac-multumim { margin: 0 0 8px; font-size: 1.1rem; font-weight: 500; color: var(--ink); }
   /* Cele trei cifre ale conducerii urcă în antet */
   #cdCifre .ac-cifre { background: #1d1d20; border-radius: var(--r); } .ac-band:has(+ .cd #cdCifre .ac-cifre) .wrap > div { padding-bottom: 66px; } .cd:has(#cdCifre .ac-cifre) { padding-top: 0; margin-top: -48px; position: relative; }
@@ -9733,7 +9735,7 @@ function viewAcum(params) {
   if (!AC || AC.om !== SB_USER_ID || AC.zi !== ziLocala()) { AC = acNou(); AC.amanari = acCitesteAmanari(); }
   AC.html = ''; AC.tine = null; AC.ocupat = false;
   setTimeout(() => { if (AC && AC.s) acDeseneaza(); incarcaAcum(); }, 0);
-  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><div id="acUndo"></div><div id="acMarfa"></div><div id="acZi"></div><div id="acPush"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
+  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><div id="acUndo"></div><a class="ac-scrie" href="#/semnalari?nou=1">${picto('mesaje')}<span>Scrie un mesaj</span></a><div id="acMarfa"></div><div id="acZi"></div><div id="acPush"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
 }
 // Antetul negru al ecranelor de lucru: data, salutul la mijloc, fără poză. Pe „Acum” are deasupra un cadran din linii, care se aprinde cu pașii făcuți.
 const CADRAN = 45;
@@ -10988,7 +10990,7 @@ const clReia = () => { const el = document.getElementById('clCorp'); if (el && d
 setInterval(clReia, 60000); document.addEventListener('visibilitychange', clReia);
 
 // ---------- Regulile din teren ----------
-// Aceleași trei reguli, la vedere, în fiecare zi, pentru magazin și laborator. La închidere, șeful de tură spune la fiecare: Făcut sau Lipsă.
+// Pe „Acum” nu mai stau toată ziua: încărcau pagina. Le vede numai șeful de tură, la închidere, când are ceva de spus. Atunci, șeful de tură spune la fiecare: Făcut sau Lipsă.
 // Baza hotărăște cine le vede și cine bifează (reguli_teren); fără funcția din bază nu apare nimic.
 const RT_REGULI = ['Niciun produs nu pleacă fără bon de transfer', 'Rebutul se operează pe loc', 'Butonul Done se apasă la finalul sarcinii'];
 // Bifarea apare cu o oră înainte de închidere sau de plecarea celui care bifează; ce s-a bifat rămâne la vedere și se poate schimba.
@@ -10996,10 +10998,8 @@ const rtSeara = (acum, inchide, pleaca, stari = {}) => Object.keys(stari).length
 let RT_OCUPAT = false;
 function rtRandAcum(s) {
   const r = s.teren; if (!r) return ''; const c = acCtx(s), t = acTura(c).tura, seara = r.sef && rtSeara(c.now, c.ore.closes ? c.moment(c.azi, c.ore.closes) : NaN, t ? t.sfarsit : NaN, r.stari);
-  const stare = n => ({ facut: 'Făcut', lipsa: 'Lipsă' })[r.stari[n]] || '';
-  return `<section class="rt" aria-labelledby="rtT"><h2 class="ac-et vt-t" id="rtT">Regulile noastre</h2><ol class="ac-lista rt-lista">${RT_REGULI.map((x, i) => { const n = i + 1; return `<li class="ac-rand"><b>${x}</b>${seara
-    ? `<span class="rt-alege" role="group" aria-label="${x}">${[['facut', 'Făcut'], ['lipsa', 'Lipsă']].map(([k, et]) => `<button type="button" data-rt="${n}" data-stare="${k}" aria-pressed="${r.stari[n] === k}">${et}</button>`).join('')}</span>`
-    : stare(n) ? `<span>${stare(n)}</span>` : ''}</li>`; }).join('')}</ol></section>`;
+  if (!seara) return '';
+  return `<section class="rt" aria-labelledby="rtT"><h2 class="ac-et vt-t" id="rtT">La închidere</h2><ol class="ac-lista rt-lista">${RT_REGULI.map((x, i) => { const n = i + 1; return `<li class="ac-rand"><b>${x}</b><span class="rt-alege" role="group" aria-label="${x}">${[['facut', 'Făcut'], ['lipsa', 'Lipsă']].map(([k, et]) => `<button type="button" data-rt="${n}" data-stare="${k}" aria-pressed="${r.stari[n] === k}">${et}</button>`).join('')}</span></li>`; }).join('')}</ol></section>`;
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-rt]'); if (!b || RT_OCUPAT || !AC || !AC.s || b.getAttribute('aria-pressed') === 'true') return; const s = AC.s, n = +b.dataset.rt, k = b.dataset.stare; RT_OCUPAT = true;
