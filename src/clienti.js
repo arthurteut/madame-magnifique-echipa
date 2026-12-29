@@ -46,7 +46,7 @@ async function clFoaie(c, zi, linii, gata, nimic) {
     if (d) l.detalii = d.value.trim(); if (!y) l.produs_id = null; else if (y.id !== l.produs_id) Object.assign(l, { produs_id: y.id, produs: y.nume, sectie: y.sectie, unitate: y.unitate, detalii: '' });
     l.brut = n; l.cantitate = clCantitate(n, l.unitate); } };
   // Foaia se închide numai după ce s-a salvat: altfel, fără internet, s-ar pierde ce a scris omul.
-  const trimite = async linii => { const B = [...f.el.querySelectorAll('form button')]; B.forEach(b => { b.disabled = true; }); er.textContent = ''; const ok = await gata(linii); if (ok) return f.inchide(); B.forEach(b => { b.disabled = false; }); er.textContent = 'Nu s-a salvat. Ce ai scris a rămas aici; apasă din nou.'; er.scrollIntoView({ block: 'nearest' }); };
+  const trimite = async linii => { const B = [...f.el.querySelectorAll('form button')]; B.forEach(b => { b.disabled = true; }); er.textContent = ''; const ok = await gata(linii); if (ok) return f.inchide(); B.forEach(b => { b.disabled = false; }); er.textContent = 'Încă nu s-a salvat. Ce ai scris a rămas aici; apasă din nou.'; er.scrollIntoView({ block: 'nearest' }); };
   pune();
   box.addEventListener('change', e => { if (e.target.matches('[data-c=produs]')) { citeste(); pune(); } });
   f.el.addEventListener('click', e => { const s = e.target.closest('[data-scoate]');

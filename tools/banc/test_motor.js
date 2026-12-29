@@ -1,7 +1,7 @@
 // Probele motorului „Următorul pas” (src/acum-motor.js), fără bază și fără browser: node tools/banc/test_motor.js
 // Textele fișelor sunt inventate.
 const assert = require('assert'), fs = require('fs'), path = require('path');
-const { acMoment, pasiiZilei, pasulCurent, acOraDin } = require('../../src/acum-motor.js');
+const { facuteAzi, facuteText, acMoment, pasiiZilei, pasulCurent, acOraDin } = require('../../src/acum-motor.js');
 // laOra se ia chiar din pagină, ca ora de vară și de iarnă să fie probate cu funcția adevărată.
 const sablon = fs.readFileSync(path.join(__dirname, '../../src/template.html'), 'utf8'), sursa = sablon.match(/function laOra\(zi, ora\) \{[\s\S]*?\n\}/)[0];
 const laOra = new Function(`const TZ = 'Europe/Bucharest'; ${sursa}; return laOra;`)();
@@ -18,6 +18,13 @@ const run = (f, id) => ({ id, cheie: f.cheie, steps: f.pasi });
 let nr = 0; const proba = (n, f) => { try { f(); nr++; } catch (e) { console.error('PICAT:', n, '\n', e.message); process.exitCode = 1; } };
 const deschid = { ture: [tura('07:30', '19:30', { opens: true, closes: true })], pontaj: intrat('07:25') };
 
+proba('ce s-a făcut se spune drept: al meu, al echipei, nefăcut', () => {
+  const t = o => facuteText(pasulCurent(ctx('07:40', { ...deschid, ...o })).facute), r = [run(DESCH, 5)];
+  assert.equal(facuteText(pasulCurent(ctx('07:20', { ture: deschid.ture })).facute), ''); assert.equal(t({}), 'Primul pas e făcut');
+  assert.equal(t({ runs: r, marks: bif('', 5, 2) }), 'Ai făcut 3'); assert.equal(t({ runs: r, marks: bif('', 5, 2, ALT) }), 'Împreună ați făcut 3');
+  assert.equal(t({ runs: r, marks: [...bif('', 5, 1), { run_id: 5, idx: 1, status: 'nefacut', marked_by: EU }] }), 'Ai făcut 2');
+  assert.equal(pasulCurent(ctx('07:40', { ...deschid, runs: r, marks: bif('', 5, 3) })).facute.tot, false);
+  const F = [DESCH, ZILNIC, INCH].map((f, i) => run(f, 5 + i)); assert.equal(pasulCurent(ctx('19:25', { ...deschid, runs: F, marks: F.flatMap(f => bif('', f.id, f.steps.length)) })).facute.tot, true); });
 proba('ora din text', () => { assert.equal(acOraDin('până la 9:30'), '09:30'); assert.equal(acOraDin('dimineața'), ''); assert.equal(acOraDin('27:80'), ''); });
 proba('ora de vară și de iarnă', () => { assert.equal(laOra('2026-07-01', '08:00'), '2026-07-01T05:00:00.000Z'); assert.equal(laOra('2026-12-22', '08:00'), '2026-12-22T06:00:00.000Z'); });
 proba('nepontat, tura e aproape: Începe tura', () => { const r = pasulCurent(ctx('07:20', { ture: deschid.ture })); assert.equal(r.curent.id, 'intrare'); assert.equal(r.stare, 'lucru'); });

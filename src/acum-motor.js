@@ -111,7 +111,7 @@ function acFise(c, T, pune) {
       if (la !== null && !m && (la < start - AC_INAINTE || (tura && la > tura.sfarsit))) return;
       if (la !== null && m && m.marked_by !== c.eu.id && (la < start - AC_INAINTE || (tura && la > tura.sfarsit))) return;
       pune({ ...baza, ...cand, id: `f:${f.cheie}:${i}`, fel: 'fisa', cheie: f.cheie, idx: i, run_id: run ? run.id : null,
-        space_id: T.deschis.space_id, etapa, tip: s.tip, titlu: s.t, u: s.u || '', sec: ora ? '' : s.sec || '', text: s.i || '', detalii: s.d || [], fisa: f.titlu, gata: !!m, inchidere: fel === 'inchidere' });
+        space_id: T.deschis.space_id, etapa, tip: s.tip, titlu: s.t, u: s.u || '', sec: ora ? '' : s.sec || '', text: s.i || '', detalii: s.d || [], fisa: f.titlu, gata: !!m, de: m ? (m.status === 'nefacut' ? 'nefacut' : m.marked_by === c.eu.id ? 'eu' : 'altul') : '', inchidere: fel === 'inchidere' });
     });
   }
 }
@@ -211,7 +211,7 @@ function pasulCurent(c) {
   let curent = aFortat || (intrare ? (intrare.activ ? intrare : null) : ramase.find(p => p.activ)) || null;
   const general = P.reduce((g, p) => ({ gata: g.gata + p.facut, total: g.total + p.cat }), { gata: 0, total: 0 });
   const iesire = ramase.find(p => p.id === 'iesire') || null;
-  const r = { curent, pas: 0, total: 0, etapa: '', urmatorul: null, stare: 'lucru', general, tura: T, iesire, poatePleca: !!(iesire && iesire !== curent && iesire.activ) };
+  const r = { curent, pas: 0, total: 0, etapa: '', urmatorul: null, stare: 'lucru', general, facute: facuteAzi(P, !!T.deschis), cadran: { gata: general.gata + (T.deschis ? 1 : 0), total: general.total + (T.deschis ? 1 : 0) }, tura: T, iesire, poatePleca: !!(iesire && iesire !== curent && iesire.activ) };
   if (curent) {
     const E = P.filter(p => p.etapa === curent.etapa), gata = E.reduce((n, p) => n + p.facut, 0);
     r.etapa = curent.etapa; r.total = E.reduce((n, p) => n + p.cat, 0); r.pas = Math.min(gata + 1, r.total);
@@ -224,4 +224,11 @@ function pasulCurent(c) {
   r.stare = T.deschis || !c.eu.areTura || c.b2b || (c.livrari && c.livrari.sofer) ? 'la_zi' : T.incheiat ? 'incheiat' : 'liber';
   return r;
 }
-if (typeof module !== 'undefined') module.exports = { acMoment, pasiiZilei, pasulCurent, acTura, acOraDin };
+// Ce s-a făcut azi, spus drept: 'eu' numără numai ce se știe sigur că a făcut omul; restul e al echipei. Un pas marcat „nefăcut” sau lăsat deoparte nu se numără.
+function facuteAzi(P, inTura) {
+  const L = P.filter(p => p.gata && p.fel !== 'disparut' && !p.amanat && p.de !== 'nefacut' && !(p.livrare && p.livrare.stare === 'problema'));
+  const eu = L.filter(p => p.fel === 'pontaj' || p.de === 'eu' || (p.fel === 'livrare' && p.livrare.al_meu)).length, start = inTura ? 1 : 0;      // intrarea în tură e primul lucru făcut
+  return { eu: eu + start, total: L.length + start, pontaj: L.filter(p => p.fel === 'pontaj').length + start, tot: P.every(p => p.gata || p.id === 'iesire') };
+}
+const facuteText = f => !f || !f.total ? '' : f.total === f.pontaj ? 'Primul pas e făcut' : f.eu === f.total ? `Ai făcut ${f.eu}` : `Împreună ați făcut ${f.total}`;
+if (typeof module !== 'undefined') module.exports = { facuteAzi, facuteText, acMoment, pasiiZilei, pasulCurent, acTura, acOraDin };

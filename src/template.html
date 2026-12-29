@@ -1590,7 +1590,7 @@ document.getElementById('lockForm').addEventListener('submit', async e => {
   } catch (x) {
     console.error('Logare eșuată:', x);
     const gresit = /invalid login credentials/i.test(x.message || '');
-    showErr(gresit ? 'Utilizator sau parolă greșită.' : 'Nu s-a putut deschide ghidul. Verifică internetul și încearcă din nou.');
+    showErr(gresit ? 'Utilizatorul și parola nu se potrivesc. Mai încearcă o dată.' : 'Nu s-a putut deschide ghidul. Verifică internetul și încearcă din nou.');
   }
   btn.disabled = false; btn.textContent = 'Intră';
 });
@@ -5355,7 +5355,7 @@ async function incarcaFisa(params) {
     if (er) {
       marks = marks.filter(m => m.idx !== i).concat(vechi || []);
       ESEC.set(i, { text: textEroare(er), status: rand ? rand.status : '', value: rand ? rand.value : '', note: rand ? rand.note : '' }); vibreaza([40, 60, 40]);
-      if (box.isConnected && document.getElementById('fisaBody') === box) improspateaza(i); else toast('Un pas din fișă nu s-a salvat: ' + pasi[i].t, true);
+      if (box.isConnected && document.getElementById('fisaBody') === box) improspateaza(i); else toast('Un pas din fișă nu s-a salvat încă: ' + pasi[i].t, true);
       return;
     }
     if (document.getElementById('fisaBody') !== box) return;

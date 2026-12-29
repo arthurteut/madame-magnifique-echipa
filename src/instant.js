@@ -11,7 +11,9 @@ const bravo = card => { const b = card && card.querySelector('.ac-btn.apasat:not
 // Pe semnal slab cererea poate atârna; după atât o socotim eșuată și spunem.
 const cuTimp = (p, ms = 15000) => { let h; return Promise.race([p, new Promise((_, nu) => { h = setTimeout(() => nu(new Error('timeout')), ms); })]).finally(() => clearTimeout(h)); };
 const faraSemnal = e => !navigator.onLine || /fetch|network|timeout|load failed/i.test((e && e.message) || '');
-const textEroare = (e, implicit = 'Nu s-a salvat. Încearcă din nou.') => faraSemnal(e) ? 'Nu s-a salvat: semnalul e slab.' : /row-level security/i.test((e && e.message) || '') ? 'Nu s-a salvat: trebuie să fii în tură la locația asta.' : (e && e.message) || implicit;
+// Mesajele spun ce s-a întâmplat și ce urmează, fără vină.
+const AC_IN_TURA = 'Se salvează numai din tură: începe tura la locația asta, apoi apasă din nou.';
+const textEroare = (e, implicit = 'Încă nu s-a salvat. Apasă din nou.') => faraSemnal(e) ? 'Încă nu s-a salvat, semnalul e slab. Apasă din nou.' : /row-level security/i.test((e && e.message) || '') ? AC_IN_TURA : (e && e.message) || implicit;
 
 // ----- Pontajul: scanezi și gata -----
 let PT = null;      // pontajul care se salvează acum: { s, k, ce, la, stare: 'salveaza' | 'gata' | 'eroare', text }
@@ -42,7 +44,7 @@ async function ptTrimite(a) {
     const deschis = !faraSemnal(e) ? undefined : await cuTimp(SB.from('clockings').select('*').eq('user_id', SB_USER_ID).order('clock_in', { ascending: false }).range(0, 1), 6000).then(x => x.error ? undefined : (x.data || []).find(c => !c.clock_out) || null, () => undefined);
     const intrat = deschis !== undefined && (a.ce === 'iesire' ? !deschis : !!deschis && deschis.space_id === a.s);
     a.stare = intrat ? 'gata' : 'eroare';
-    if (!intrat) { a.text = faraSemnal(e) ? 'Semnalul e slab și pontajul nu a ajuns. Încearcă din nou.' : e.message || 'Nu a mers. Încearcă din nou.'; vibreaza([40, 60, 40]); }
+    if (!intrat) { a.text = faraSemnal(e) ? 'Semnalul e slab și pontajul nu a ajuns încă. Încearcă din nou.' : e.message || 'Nu a mers. Încearcă din nou.'; vibreaza([40, 60, 40]); }
   }
   if (PT === a) { ptEcran(a); ptReincarca(); }
   if (a.stare === 'gata') puncteNoiCurand();
@@ -58,7 +60,7 @@ function ptEcran(a) {
   const rau = a.stare === 'eroare', iese = a.ce === 'iesire';
   el.innerHTML = `<div class="pt-box ${rau ? 'rau' : ''}"><span class="pt-semn">${rau ? '!' : ICON.check}</span>
     <h2>${rau ? (iese ? 'Tura nu s-a încheiat' : 'Tura nu a început') : iese ? 'Tura s-a încheiat' : 'Ești în tură'}</h2>
-    <p>${rau ? esc(a.text) : `${esc(numeLoc(a.s))} · <b>${oraLocala(a.la)}</b>`}</p>
+    <p>${rau ? esc(a.text) : `${iese ? 'Mulțumim. ' : ''}${esc(numeLoc(a.s))} · <b>${oraLocala(a.la)}</b>`}</p>
     ${rau ? '<button class="btn" type="button" data-pt-reia>Încearcă din nou</button><button class="btn ghost" type="button" data-pt-inchide>Închide</button>'
       : `<small class="salv ${a.stare === 'gata' ? 'gata' : ''}">${a.stare === 'gata' ? 'Salvat' : 'Se salvează'}</small><small>Poziția se citește o singură dată, la scanare, și nu se păstrează.</small>`}</div>`;
   clearTimeout(ptEcran.h);
@@ -120,7 +122,7 @@ async function cqTrimite(id) {
     console.error('Cantitate:', e); x.stare = 'eroare'; x.text = textEroare(e); vibreaza([40, 60, 40]);
     for (const [k, y] of x.linii) { const c = CMD.d && CMD.d.comenzi.find(o => o.id === id), l = c && c.linii.find(z => z.id === k); if (l) l.cantitate = y.vechi; const i = document.querySelector(`#cmd-${id} .q-n[data-l="${k}"]`); if (i) i.value = cmdNr(y.vechi); }
     cqStare(id);
-    if (!document.getElementById('cmd-' + id)) toast('O cantitate nu s-a salvat în comandă.', true, { et: 'Reîncearcă', fa: () => cqReia(id) });
+    if (!document.getElementById('cmd-' + id)) toast('O cantitate nu s-a salvat încă în comandă.', true, { et: 'Reîncearcă', fa: () => cqReia(id) });
   }
 }
 function cqReia(id) {

@@ -202,7 +202,7 @@ function acDeseneaza(mutat) {
   const box = document.getElementById('acCorp'); if (!box || !AC.s || (AC.ocupat && !mutat) || (!mutat && acScrie())) return;
   const r = AC.r = acCalculeaza(), tel = !r.curent || (r.curent.id === 'intrare' && !r.curent.intarziat) ? acTelefon() : '', pasul = tel ? 'telefon-' + tel : r.curent ? r.curent.id : r.stare, html = tel ? acTelefonCard(tel) : r.curent ? acCard(r) : acLiniste(r), nou = html !== AC.html, alt = pasul !== AC.pas;
   AC.tine = r.curent ? r.curent.id : null;
-  $('#acProg').innerHTML = tel ? '' : acProgres(r); acAprinde(tel || !r.general.total ? 0 : r.general.gata / r.general.total * 100); acStareNet(); acLocul(); $('#acMarfa').innerHTML = rtRandAcum(AC.s); acZiua(r); $('#acPush').innerHTML = !tel && (eIOS() || /android/i.test(navigator.userAgent)) ? pushCard() : '';
+  $('#acProg').innerHTML = tel ? '' : acProgres(r); if (r.tura.deschis) AC_ZIUA = { ...r.facute, om: SB_USER_ID, zi: ziLocala() }; acAprinde(r.stare === 'incheiat' && acFinal() && acFinal().tot ? 100 : tel || !r.cadran.total ? 0 : r.cadran.gata / r.cadran.total * 100); acStareNet(); acLocul(); $('#acMarfa').innerHTML = rtRandAcum(AC.s); acZiua(r); $('#acPush').innerHTML = !tel && (eIOS() || /android/i.test(navigator.userAgent)) ? pushCard() : '';
   if (!nou) return;
   AC.html = html; AC.pas = pasul;
   const pune = () => {
@@ -219,9 +219,10 @@ function acDeseneaza(mutat) {
   setTimeout(() => { if (!vechi.isConnected || AC.html !== html || !misca) return pune(); vechi.classList.remove('ac-intra'); vechi.classList.add('ac-iese'); setTimeout(pune, 200); }, stai);
 }
 function acProgres(r) {
-  const g = r.general, p = g.total ? Math.round(g.gata / g.total * 100) : 0;
-  const text = !r.curent ? '' : r.total > 1 ? `${r.etapa} · Pasul ${r.pas} din ${r.total}` : r.curent.id === 'intrare' ? 'Primul pas' : r.curent.id === 'iesire' ? 'Ultimul pas' : r.etapa;
-  return `${g.total > 1 ? `<div class="ac-prog" role="progressbar" aria-label="Pașii de azi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><i style="width:${p}%"></i></div>` : ''}
+  const g = r.cadran, p = g.total ? Math.round(g.gata / g.total * 100) : 0;
+  // Se spune ce e făcut, nu cât a rămas; cât a rămas arată cadranul.
+  const et = !r.curent ? '' : r.curent.id === 'intrare' ? 'Primul pas' : r.curent.id === 'iesire' ? 'Ultimul pas' : r.etapa, text = [et, r.stare === 'lucru' || r.stare === 'la_zi' ? facuteText(r.facute) : ''].filter(Boolean).join(' · ');
+  return `${g.total > 1 ? `<div class="ac-prog" role="progressbar" aria-label="Pașii de azi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" aria-valuetext="${g.gata} din ${g.total}"><i style="width:${p}%"></i></div>` : ''}
     <p class="ac-prog-t">${esc(text)}<small class="salv" id="acSalv" ${AC.opt.size ? '' : 'hidden'}>Se salvează</small></p><p class="ac-stare ac-atent" id="acNet" hidden></p>`;
 }
 // Restul zilei, la cerere: ce mai e de făcut (se deschide pe card la atingere), ce vine mai târziu, ce e gata.
@@ -235,7 +236,7 @@ function acZiua(r) {
   let d = box.querySelector('details'); if (!d) { box.innerHTML = '<details class="zi-toata"></details>'; d = box.firstElementChild; } d.innerHTML = html; box.dataset.h = html;
 }
 document.addEventListener('click', e => { const b = e.target.closest('#acum [data-ac-pas]'); if (!b || AC.ocupat) return; AC.fortat = b.dataset.acPas; b.closest('details').open = false; acDeseneaza(true); });
-function acStareNet() { const q = document.getElementById('acSalv'); if (q) q.hidden = !AC.opt.size; const n = document.getElementById('acNet'); if (n) { n.hidden = navigator.onLine; n.textContent = navigator.onLine ? '' : 'Fără internet. Pasul se salvează abia după ce revine.'; } }
+function acStareNet() { const q = document.getElementById('acSalv'); if (q) q.hidden = !AC.opt.size; const n = document.getElementById('acNet'); if (n) { n.hidden = navigator.onLine; n.textContent = navigator.onLine ? '' : 'Internetul lipsește o clipă. Pasul te așteaptă aici.'; } }
 const acCap = (p, et, titlu, text = '') => `<span class="ac-et ${p.intarziat ? 'ac-atent' : ''}">${esc(p.intarziat ? 'În urmă' + (p.ora ? ' · era pentru ' + p.ora : '') : et)}</span><h1 class="ac-titlu ${titlu.length > 80 ? 'lung' : ''}" tabindex="-1">${esc(titlu)}</h1>${text ? `<p class="ac-text">${text}</p>` : ''}${p.id && AC.esec.has(p.id) ? `<p class="ac-esec" role="alert">${esc(AC.esec.get(p.id))}</p>` : ''}`;
 const acLista = l => l.length > 4 ? `<details class="ac-detalii"><summary>Detalii (${l.length})</summary><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></details>` : l.length ? `<ul class="ac-detalii">${l.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
 const acPeste = (id, et) => `<button class="ac-btn2" type="button" data-ac="${id}">${esc(et)}</button>`;
@@ -290,19 +291,22 @@ function acCand(p) {
   return (zi !== AC.s.azi ? cmdZiNume(zi) + (ora ? ', ' : '') : ora ? 'la ' : '') + ora;
 }
 const acTuraText = t => `${t.day === plusZile(AC.s.azi, 1) ? 'mâine' : ziUman(t.day)}, ${hm(t.starts)}–${hm(t.ends)}, ${numeLoc(t.space_id)}`;
+// Finalul turei: după clock-out fișele nu se mai citesc, așa că ținem minte aici ce s-a făcut cât era omul în tură. După o reîncărcare rămâne numai „Mulțumim”.
+let AC_ZIUA = null;
+const acFinal = () => AC_ZIUA && AC_ZIUA.om === SB_USER_ID && AC_ZIUA.zi === ziLocala() ? AC_ZIUA : null;
 function acLiniste(r) {
   if (r.stare === 'training') return acTraining(r);
-  const u = r.urmatorul, T = r.tura; let titlu, text = '', jos = '';
+  const u = r.urmatorul, T = r.tura, zi = r.stare === 'incheiat' ? acFinal() : null; let titlu, text = '', jos = '';
   if (r.stare === 'inainte') { titlu = `Tura ta începe la ${u.ora}`; text = `${numeLoc(u.space_id)} · până la ${hm(u.tura.ends)}`; jos = acPeste('acum', 'Încep acum'); }
   else if (r.stare === 'liber' || r.stare === 'incheiat') {
-    titlu = r.stare === 'liber' ? 'Azi ești liber' : 'Tura s-a încheiat'; text = T.urmatoarea ? 'Următoarea tură: ' + acTuraText(T.urmatoarea) : 'Nicio tură pusă încă în orar.';
+    titlu = r.stare === 'liber' ? 'Azi ești liber' : zi && zi.tot ? 'Ziua e întreagă' : 'Tura s-a încheiat'; text = T.urmatoarea ? 'Următoarea tură: ' + acTuraText(T.urmatoarea) : 'Nicio tură pusă încă în orar.';
     jos = acPeste('intra', r.stare === 'incheiat' && T.reluata ? 'Reiau tura' : 'Încep o tură');
   } else {
     titlu = 'Ești la zi'; text = u ? `Urmează: ${u.titlu || livTitluPas(u)}${acCand(u) ? ' · ' + acCand(u) : ''}` : 'Nu ai nimic de făcut acum.';
     if (u) jos = u.id === 'iesire' ? acPeste('pleaca', 'Încheie tura acum') : acPeste('acum', 'Fac acum');
     else if (r.iesire) jos = acPeste('pleaca', 'Încheie tura');
   }
-  return `<article class="ac-card" data-stare="${r.stare}"><span class="ac-et">${r.stare === 'liber' || r.stare === 'inainte' || r.stare === 'incheiat' ? 'Tura ta' : 'Acum'}</span><h1 class="ac-titlu" tabindex="-1">${esc(titlu)}</h1><p class="ac-text">${esc(text)}</p>${jos}${AC.s.clienti ? '<a class="ac-btn2" href="#/clienti">Vezi comenzile clienților</a>' : ''}<a class="ac-btn2" href="#/calendar">Vezi calendarul</a>${r.stare === 'liber' || r.stare === 'incheiat' ? '' : acSfat()}</article>`;
+  return `<article class="ac-card" data-stare="${r.stare}"><span class="ac-et">${r.stare === 'liber' || r.stare === 'inainte' || r.stare === 'incheiat' ? 'Tura ta' : 'Acum'}</span><h1 class="ac-titlu" tabindex="-1">${esc(titlu)}</h1>${r.stare === 'incheiat' ? `<p class="ac-multumim">${esc([facuteText(zi), 'Mulțumim.'].filter(Boolean).join('. '))}</p>` : ''}<p class="ac-text">${esc(text)}</p>${jos}${AC.s.clienti ? '<a class="ac-btn2" href="#/clienti">Vezi comenzile clienților</a>' : ''}<a class="ac-btn2" href="#/calendar">Vezi calendarul</a>${r.stare === 'liber' || r.stare === 'incheiat' ? '' : acSfat()}</article>`;
 }
 // Tura care nu se pontează: ce e, când, și că nu e nimic de apăsat. Dacă omul mai are ceva azi (o livrare, o tură obișnuită), se vede dedesubt.
 const faraPontaj = t => ({ titlu: t.note || numeLoc(t.space_id), text: `${hm(t.starts)}–${hm(t.ends)} · Nu te pontezi.` });
@@ -317,7 +321,7 @@ const acDublura = e => /duplicate key|23505/i.test((e.code || '') + ' ' + (e.mes
 const acSpune = t => { const v = document.getElementById('acVoce'); if (v) v.textContent = t; };
 async function acSalveaza(lucru, gata) {
   if (AC.ocupat) return false;
-  if (!navigator.onLine) { toast('Nu e internet. Pasul rămâne aici; apasă din nou când revine.', true); return false; }
+  if (!navigator.onLine) { toast('Internetul lipsește o clipă. Nu ai pierdut nimic: pasul te așteaptă aici.', true); return false; }
   vibreaza();
   const a = AC, apasat = document.querySelector('#acCorp .ac-btn.apasat'), butoane = [...document.querySelectorAll('#acCorp button')]; AC.ocupat = true; butoane.forEach(b => { b.disabled = true; });
   $('#acCorp').setAttribute('aria-busy', 'true');
@@ -330,7 +334,7 @@ async function acSalveaza(lucru, gata) {
   if (ok) { if (apasat) apasat.classList.add('apasat'); AC.tine = null; AC.html = ''; acDeseneaza(true); acReincarca(); } else butoane.forEach(b => { b.disabled = false; });
   return ok;
 }
-const acEroare = e => /fetch|network|timeout|load failed/i.test(e.message || '') ? 'Nu s-a salvat: verifică internetul și apasă din nou.' : /row-level security/i.test(e.message || '') ? 'Nu s-a salvat: trebuie să fii în tură la locația asta.' : e.message || 'Nu s-a salvat. Încearcă din nou.';
+const acEroare = e => /fetch|network|timeout|load failed/i.test(e.message || '') ? 'Încă nu s-a salvat, semnalul e slab. Nu ai pierdut nimic: apasă din nou.' : /row-level security/i.test(e.message || '') ? AC_IN_TURA : e.message || 'Încă nu s-a salvat. Nu ai pierdut nimic: apasă din nou.';
 const acRpc = async (nume, args) => { const { error } = await SB.rpc(nume, args); if (error) throw error; };
 // Un pas din fișă. Se adaugă, nu se suprascrie: dacă un coleg l-a bifat între timp, bifa lui rămâne și se trece mai departe.
 async function acMarcheaza(p, status, value = '', note = '') {
@@ -356,7 +360,7 @@ async function acMarcheaza(p, status, value = '', note = '') {
 }
 // Salvare în spate, pe rând. Pasul pleacă de pe ecran la atingere; dacă nu se salvează, se întoarce cu motivul și cu valoarea scrisă.
 function acFundal(p, o, lucru, gata) {
-  if (!navigator.onLine) { vibreaza([40, 60, 40]); toast('Nu e internet. Pasul rămâne aici; apasă din nou când revine.', true); return; }
+  if (!navigator.onLine) { vibreaza([40, 60, 40]); toast('Internetul lipsește o clipă. Nu ai pierdut nimic: pasul te așteaptă aici.', true); return; }
   const a = AC, fortat = a.fortat === p.id; vibreaza();
   a.opt.set(p.id, { at: new Date().toISOString(), ...o }); a.esec.delete(p.id); delete a.scrise[p.id]; a.tine = null;
   a.fortat = fortat && p.inchidere ? `f:${p.cheie}:${p.idx + 1}` : null;      // „Fac acum” la o fișă care nu a ajuns la ora ei: se continuă cu pasul următor din aceeași fișă

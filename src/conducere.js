@@ -127,8 +127,8 @@ async function cdTrimite(a) {
   // O comandă neclară: după Done, sau dacă s-a schimbat între timp, lista se citește din nou, ca să apară ce a intrat după ea.
   if (a.x.problema && (!r.error || prSchimbat(r.error))) { if (r.error) toast(acEroare(r.error), true); return cdIncarca(Math.max(0, CD.facute - (r.error ? 1 : 0))); }
   if (r.error) { console.error('Decizia:', r.error);   // cardul se întoarce în față, cu motivul
-    a.x.eroare = /fetch|network|timeout|load failed/i.test(r.error.message || '') ? 'Nu s-a salvat: verifică internetul și apasă din nou.' : 'Nu s-a salvat. ' + (r.error.message || '');
-    cdInapoi(a.x); if (!document.getElementById('cdCoada')) toast('O decizie nu s-a salvat. Deschide „Acum”.', true); return; }
+    a.x.eroare = /fetch|network|timeout|load failed/i.test(r.error.message || '') ? 'Încă nu s-a salvat, semnalul e slab. Decizia te așteaptă aici: apasă din nou.' : 'Încă nu s-a salvat. ' + (r.error.message || '');
+    cdInapoi(a.x); if (!document.getElementById('cdCoada')) toast('O decizie nu s-a salvat încă. Te așteaptă în „Acum”.', true); return; }
   if (r.data && r.data.stare === 'deja' && !r.data.eu) toast(`Hotărât deja${r.data.de ? ' de ' + r.data.de : ''}: ${(CD_FACUT[r.data.decizie] || '').toLowerCase()}.`);
   else if (r.data && r.data.stare === 'salvat' && a.x.sursa === 'raport' && a.decizie !== 'respinge' && !r.data.anuntati) toast('Notat. Niciun coleg nu a primit mesaj.');
 }
