@@ -1543,6 +1543,16 @@
   :is(header.top, .band) :focus-visible { outline-color: #fff; } :is(header.top .meniu-lat, .band .profile) :focus-visible { outline-color: var(--ink); }
   /* Un singur rând sub card: orice e de anunțat pleacă de aici */
   .ac-scrie { display: flex; align-items: center; gap: 14px; min-height: 60px; margin: 16px 0 0; padding: 0 20px; border-radius: var(--r); background: #fff; box-shadow: var(--umbra); color: var(--ink); text-decoration: none; font: 500 1rem 'Montserrat', sans-serif; transition: background-color .45s ease; } .ac-scrie svg { width: 24px; height: 24px; flex: none; } .ac-scrie::after { content: '›'; margin-left: auto; font-size: 1.3rem; color: #8e8e93; } .ac-scrie:active { background: var(--apasat-fond); transition-duration: .06s; }
+  /* „Scrie”: firul mesajelor și locul de scris, deasupra barei de jos */
+  .mj { padding-bottom: 96px; } .mj-fir { display: grid; gap: 10px; } .mj-zi { margin: 14px 0 2px; text-align: center; font: 500 .82rem 'Montserrat', sans-serif; color: var(--muted); }
+  .mj-m { max-width: 86%; padding: 12px 16px; border-radius: 20px; background: #fff; box-shadow: var(--umbra); justify-self: start; border-bottom-left-radius: 6px; } .mj-m.eu { justify-self: end; margin-left: auto; width: fit-content; background: var(--negru); color: #fff; border-radius: 20px 20px 6px 20px; box-shadow: none; }
+  .mj-m p { margin: 0; font-size: 1.05rem; line-height: 1.4; overflow-wrap: anywhere; } .mj-m > small { display: block; margin-bottom: 3px; font-size: .82rem; color: #6c6c72; } .mj-m.eu > small { color: #b4b4ba; } .mj-m > b { display: block; margin-top: 6px; font-weight: 500; } .mj-m q { display: block; margin-top: 6px; font-size: .95rem; }
+  .mj-m .mj-p { display: flex; align-items: center; flex-wrap: wrap; gap: 0 14px; margin-top: 4px; font-size: .84rem; color: #6c6c72; } .mj-m.eu .mj-p { color: #b4b4ba; } .mj-m.eu.gata .mj-p > span::before { content: '✓ '; } .mj-m .mj-p button { min-height: 48px; padding: 0; border: 0; background: none; color: inherit; font: 500 .92rem 'Montserrat', sans-serif; text-decoration: underline; text-underline-offset: 3px; } .mj-m .mj-p .mj-gata { min-width: 108px; margin: 6px 0 2px; padding: 0 18px; border-radius: 14px; background: var(--negru); color: #fff; text-decoration: none; }
+  .mj-gol { display: grid; gap: 8px; } .mj-gol[hidden] { display: none; } .mj-gol p { margin: 6px 0 10px; font-size: 1.15rem; text-align: center; } .mj-gol button { min-height: 52px; padding: 10px 18px; border: 0; border-radius: var(--r); background: #fff; box-shadow: var(--umbra); color: #55555b; text-align: left; font: 400 1rem 'Roboto', sans-serif; }
+  .mj-jos { position: sticky; bottom: 16px; z-index: 5; display: flex; align-items: flex-end; gap: 8px; margin-top: 18px; padding: 6px; border-radius: 28px; background: #fff; box-shadow: 0 10px 30px -12px rgba(10, 10, 12, .35); } .mj-jos[hidden] { display: none; } .mj-jos textarea { flex: 1; min-width: 0; min-height: 48px; max-height: 150px; padding: 12px 8px 12px 16px; border: 0; background: none; resize: none; color: var(--ink); font: 400 1.05rem/1.4 'Roboto', sans-serif; outline: none; } .mj-jos:focus-within { box-shadow: 0 0 0 2px var(--ink), 0 10px 30px -12px rgba(10, 10, 12, .35); } .mj-jos button { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--negru); color: #fff; } .mj-jos svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #mjCard { display: grid; gap: 12px; margin-top: 10px; } #mjCard:empty { display: none; } .mj-card { padding: 20px; } .mj-card h2 { margin: 6px 0 12px; font-size: 1.2rem; } .mj-card .ac-et { margin: 0 0 10px; } .mj-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; } .mj-chips button { min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: #f1f1f3; color: var(--ink); font: 500 .95rem 'Montserrat', sans-serif; } .mj-chips button[aria-pressed=true] { background: var(--negru); color: #fff; } .mj-oameni { max-height: 300px; overflow-y: auto; }
+  .mj-l { display: flex; align-items: center; gap: 12px; min-height: 52px; font-size: 1.08rem; } .mj-l input { flex: none; width: 68px; height: 48px; padding: 0; border: 0; border-radius: 14px; background: #f1f1f3; color: var(--ink); text-align: center; font: 600 1.15rem 'Montserrat', sans-serif; } .mj-l input::placeholder { font-weight: 400; font-size: .95rem; color: #6c6c72; } .mj-merge { margin: 12px 0 14px; font-size: 1rem; color: #55555b; } .mj-merge b { color: var(--ink); font-weight: 500; }
+  @media (max-width: 900px) { .mj-jos { bottom: calc(86px + env(safe-area-inset-bottom)); } }
   .ac-multumim { margin: 0 0 8px; font-size: 1.1rem; font-weight: 500; color: var(--ink); }
   /* Cele trei cifre ale conducerii urcă în antet */
   #cdCifre .ac-cifre { background: #1d1d20; border-radius: var(--r); } .ac-band:has(+ .cd #cdCifre .ac-cifre) .wrap > div { padding-bottom: 66px; } .cd:has(#cdCifre .ac-cifre) { padding-top: 0; margin-top: -48px; position: relative; }
@@ -1971,6 +1981,7 @@ function route() {
   else if (a === 'fisa' && (params.r || (params.s && params.c))) { html = viewFisa(params); nav = params.r ? 'echipa' : 'tura'; }
   else if (a === 'echipa' && vedeEchipa()) { html = viewEchipa(params); nav = 'echipa'; }
   else if (a === 'mesaje') { html = viewMesaje(params); nav = areTura() ? 'tura' : 'echipa'; }
+  else if (a === 'scrie' && ME) { html = viewScrie(params); nav = areTura() ? 'acum' : 'echipa'; }
   else if (a === 'semnalari') { html = viewSemnalari(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'comenzi') { html = viewComenzi(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'comanda-agent' && VT_ROL === 'agent') { html = viewComandaAgent(); nav = 'acum'; }
@@ -2021,7 +2032,7 @@ function route() {
 // ---------- Meniul din stânga și locația în care lucrezi ----------
 // Navigarea are trei locuri: Acum, Calendar, Academia (sus pe calculator, bara de jos pe telefon). Restul stă sub „…”
 // (deschideToate): meniul întreg, Magazine, Roluri, P&L, Admin, căutarea. Pe calculator, paginile de lucru au și meniul din stânga.
-const MENIU_PAGINI = new Set(['cifre', 'comanda-agent', 'clienti', 'tablou', 'standardul', 'evenimente', 'pl-meu', 'pontaje', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
+const MENIU_PAGINI = new Set(['cifre', 'scrie', 'comanda-agent', 'clienti', 'tablou', 'standardul', 'evenimente', 'pl-meu', 'pontaje', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
 function locCurenta() {
   const L = locatiiOperative(); let ales = ''; try { ales = localStorage.getItem('mm-loc') || ''; } catch (e) {}
   return (L.find(x => x.id === ales) || L.find(x => x.tip === 'magazin') || L[0] || {}).id || '';
@@ -2050,13 +2061,13 @@ function meniuLegaturi(a, params) {
     const mag = []; if (loc) mag.push(['Reguli și proceduri', '#/s/' + enc(loc), a === 's']);
     mag.push(['Contacte', '#/contacte', a === 'contacte'], ['Evenimente', '#/evenimente', a === 'evenimente'], ['Standardul Madame', '#/standardul', a === 'standardul']);
     if (poateAcademia()) mag.push(['Academia', '#/cursuri', a === 'cursuri']);
-    return { loc, G: [['', [['Azi', '#/tura', a === 'tura' || a === 'fisa' || a === 'pontaj'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]],
-      ['Lucru', [['Semnalează o problemă', '#/semnalari?nou=1' + (loc ? '&s=' + enc(loc) : ''), a === 'semnalari'], ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ...cfMeniu(a), ['Standarde', '#/standarde', a === 'standarde']]],
+    return { loc, G: [['', [['Azi', '#/tura', a === 'tura' || a === 'fisa' || a === 'pontaj'], ['Scrie un mesaj', '#/scrie', a === 'scrie'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]],
+      ['Lucru', [['Semnalări', '#/semnalari' + (loc ? '?s=' + enc(loc) : ''), a === 'semnalari'], ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ...cfMeniu(a), ['Standarde', '#/standarde', a === 'standarde']]],
       ['Eu', eu], ['Magazinul', mag]] };
   }
   if (eSimpluLog()) { const aj = []; if (loc) aj.push(['Reguli și proceduri', '#/s/' + enc(loc), a === 's']); aj.push(['Contacte', '#/contacte', a === 'contacte'], ['Evenimente', '#/evenimente', a === 'evenimente']); if (poateAcademia()) aj.push(['Academia', '#/cursuri', a === 'cursuri']);
-    return { loc, G: [['', [['Livrările de azi', '#/livrari', a === 'livrari'], ['Comenzi', '#/comenzi', a === 'comenzi'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]],
-      ['Lucru', [['Semnalează o problemă', '#/semnalari?nou=1' + (loc ? '&s=' + enc(loc) : ''), a === 'semnalari'], ['Standarde', '#/standarde', a === 'standarde']]],
+    return { loc, G: [['', [['Livrările de azi', '#/livrari', a === 'livrari'], ['Comenzi', '#/comenzi', a === 'comenzi'], ['Scrie un mesaj', '#/scrie', a === 'scrie'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]],
+      ['Lucru', [['Semnalări', '#/semnalari' + (loc ? '?s=' + enc(loc) : ''), a === 'semnalari'], ['Standarde', '#/standarde', a === 'standarde']]],
       ['Eu', faraPuncte() ? [] : [['Punctele mele', '#/progres', a === 'progres'], ['Standardul Madame', '#/standardul', a === 'standardul']]], ['Ajutor', aj]].filter(g => g[1].length) };
   }
   if (eSimpluRL()) { const peAzi = a === 'tura' || a === 'fisa' || a === 'pontaj';
@@ -2064,7 +2075,7 @@ function meniuLegaturi(a, params) {
     const rar = [['Standarde', '#/standarde', a === 'standarde'], ['Evenimente', '#/evenimente', a === 'evenimente'], ['Acoperire pe ore', '#/acoperire' + q, a === 'acoperire'], ['Activitate', '#/activitate', a === 'activitate']];
     if (plMeuAm()) rar.push(['P&L-ul magazinului', '#/pl-meu', a === 'pl-meu']); rar.push(['Standardul Madame', '#/standardul', a === 'standardul']);
     const aj = []; if (loc) aj.push(['Reguli și proceduri', '#/s/' + enc(loc), a === 's']); aj.push(['Contacte', '#/contacte', a === 'contacte']); if (poateAcademia()) aj.push(['Academia', '#/cursuri', a === 'cursuri']);
-    return { loc, G: [['', [['Azi', '#/tura', peAzi], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]],
+    return { loc, G: [['', [['Azi', '#/tura', peAzi], ['Scrie un mesaj', '#/scrie', a === 'scrie'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]],
       [eProductie() ? 'Laboratorul, zi de zi' : 'Magazinul, zi de zi', [...(AGENDA_AM ? [['Agenda', '#/agenda' + q, a === 'agenda']] : []), ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ...cfMeniu(a), ['Semnalări', '#/semnalari' + q, a === 'semnalari'],
         [eProductie() ? 'Stocul de azi' : 'Încasări și nota zilei', '#/zi' + q, a === 'zi'], [eProductie() ? 'Cifrele zilei' : 'Cifrele magazinului', '#/tablou?cifre=1', a === 'tablou']]],
       ['Echipa', [['Echipa azi', '#/echipa?tab=azi' + (loc ? '&s=' + enc(loc) : ''), a === 'echipa' && tab !== 'oameni'], ORAR_SEF ? ['Orar general', '#/orar', a === 'orar'] : ['Program pe ture', '#/echipa?tab=program' + (loc ? '&s=' + enc(loc) : ''), false],
@@ -2078,7 +2089,7 @@ function meniuLegaturi(a, params) {
   if (areTura() && !vedeEchipa()) azi.push(['Pontajul meu', '#/pontaje?tab=luna', a === 'pontaje']);
   if (azi.length) G.push(['Azi', azi]);
   G.push(['Lucru', [...(VT_ROL === 'agent' ? [['Comanda magazinelor', '#/comanda-agent', a === 'comanda-agent']] : []), ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ...cfMeniu(a), ['Standarde', '#/standarde', a === 'standarde'], ['Evenimente', '#/evenimente', a === 'evenimente'],
-    ['Semnalări', '#/semnalari' + q, a === 'semnalari'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]]);
+    ['Semnalări', '#/semnalari' + q, a === 'semnalari'], ['Scrie un mesaj', '#/scrie', a === 'scrie'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]]);
   if (vedeEchipa()) { const e = [];
     if (multe) e.push(['Toate locațiile, acum', '#/echipa?tab=toate', a === 'echipa' && (tab === 'toate' || !tab)]);
     e.push(['Echipa azi', '#/echipa?tab=azi' + (loc ? '&s=' + enc(loc) : ''), a === 'echipa' && (tab === 'azi' || (!multe && !tab))]);
@@ -9244,7 +9255,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 // Fără DOM și fără rețea, ca să poată fi probate cu node (tools/banc/test_motor.js).
 //
 // ctx: { now, azi, moment(zi, ora) → ms, eu: { id, areTura }, pontaj, ture, colegi, ore: { opens, closes }, fise, runs, marks,
-//        comenzi, sectii, livrari: { sofer, birou, lista }, agenda, semnalari, evenimente, productie: { responsabili, stari }, clienti: din clHotarari, b2b, amanari, disparute, fortat }
+//        comenzi, sectii, livrari: { sofer, birou, lista }, agenda, semnalari, mesaje: { mie, cu_drum }, evenimente, productie: { responsabili, stari }, clienti: din clHotarari, b2b, amanari, disparute, fortat }
 const AC_MIN = 60000;
 const AC_INAINTE = 15 * AC_MIN;         // un pas cu oră devine curent cu 15 minute înainte
 const AC_TOLERANTA = 15 * AC_MIN;       // și e „în urmă” la 15 minute după ora lui
@@ -9294,7 +9305,7 @@ function pasiiZilei(c) {
   const pune = p => { out.push({ gata: false, rang: 5, deLa: null, termen: null, cat: 1, facut: p.gata ? 1 : 0, tip: 'pas', ...p, ord: out.length }); };
   if (T.deschis && T.uitata) pune({ id: 'iesire', fel: 'pontaj', ce: 'iesire', uitata: true, etapa: 'Tura', rang: 0, space_id: T.deschis.space_id, titlu: 'Încheie tura' });
   if (!T.deschis && T.tura) pune({ id: 'intrare', fel: 'pontaj', ce: 'intrare', etapa: 'Tura', rang: 0, space_id: T.tura.space_id, tura: T.tura, deLa: T.tura.inceput - AC_VENIRE, ora: String(T.tura.starts).slice(0, 5), titlu: 'Începe tura' });
-  if (T.deschis && !T.uitata) { acFise(c, T, pune); acVitrina(c, T, pune); acProductie(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acSemnalari(c, pune); }
+  if (T.deschis && !T.uitata) { acFise(c, T, pune); acVitrina(c, T, pune); acProductie(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acSemnalari(c, pune); acMesaje(c, pune); }
   else if (c.b2b || (c.livrari && c.livrari.sofer)) acProductie(c, T, pune);   // șoferul și biroul lucrează și fără tură pusă
   acLivrari(c, pune); if (T.deschis || c.b2b) acB2B(c, pune);
   // Ce a dispărut din liste (o comandă confirmată, o livrare preluată de altul) rămâne numărat ca făcut, ca numerele să nu sară înapoi.
@@ -9404,8 +9415,16 @@ function acComenzi(c, pune) {
     pune({ id: 'cmd:' + o.id, fel: 'comanda', comanda: o, linii: noi, etapa: 'Comenzi', titlu: '', rang: 4, termen: c.moment(o.zi, acOraDin(o.ora) || '00:00'), toleranta: Infinity, gata: !noi.length });
   }
 }
+// Mesajele care mă așteaptă pe mine: ce s-a cerut, cine a scris, Done.
+function acMesaje(c, pune) {
+  for (const m of (c.mesaje && c.mesaje.mie) || []) {
+    const linii = m.fel === 'om' ? '' : m.scurt || '';
+    pune({ id: 'msg:' + m.id, fel: 'mesaj', mesaj: m.id, om: m.fel === 'om', cap: m.fel === 'om' ? 'Mesaj' : m.eticheta, titlu: linii || m.text, text: [linii ? m.text : '', m.de_la, m.unde].filter(Boolean).join(' · '), etapa: 'Mesaje', rang: m.urgent ? 2 : ['vitrina', 'defect'].includes(m.fel) ? 3 : 5 });
+  }
+}
 function acSemnalari(c, pune) {
-  for (const s of c.semnalari || []) if (s.pot_decide && (s.status === 'deschisa' || (s.urgent && s.status === 'in_lucru')))
+  const cuDrum = new Set((c.mesaje && c.mesaje.cu_drum) || []);      // au deja destinatarii lor
+  for (const s of c.semnalari || []) if (s.pot_decide && !cuDrum.has(s.id) && (s.status === 'deschisa' || (s.urgent && s.status === 'in_lucru')))
     pune({ id: 'semn:' + s.id, fel: 'link', etapa: 'De rezolvat', titlu: s.text, text: (s.urgent ? 'Semnalare urgentă' : 'Semnalare') + (s.autor ? ' · ' + s.autor : ''), href: '#/semnalari?s=' + encodeURIComponent(s.space_id), buton: 'Deschide semnalarea', rang: s.urgent ? 2 : 6 });
 }
 // Șoferul: întâi ce e pe drum, apoi livrările lui după oră, apoi cele libere. Fiecare livrare are trei pași: preiau, am plecat, predau.
@@ -9452,7 +9471,7 @@ function pasulCurent(c) {
   let curent = aFortat || (intrare ? (intrare.activ ? intrare : null) : ramase.find(p => p.activ)) || null;
   const general = P.reduce((g, p) => ({ gata: g.gata + p.facut, total: g.total + p.cat }), { gata: 0, total: 0 });
   const iesire = ramase.find(p => p.id === 'iesire') || null;
-  const r = { curent, pas: 0, total: 0, etapa: '', urmatorul: null, stare: 'lucru', general, facute: facuteAzi(P, !!T.deschis), cadran: { gata: general.gata + (T.deschis ? 1 : 0), total: general.total + (T.deschis ? 1 : 0) }, tura: T, iesire, poatePleca: !!(iesire && iesire !== curent && iesire.activ) };
+  const r = { curent, pas: 0, total: 0, etapa: '', urmatorul: null, stare: 'lucru', general, facute: facuteAzi(P, !!T.deschis && !T.uitata), cadran: { gata: general.gata + (T.deschis ? 1 : 0), total: general.total + (T.deschis ? 1 : 0) }, tura: T, iesire, poatePleca: !!(iesire && iesire !== curent && iesire.activ) };
   if (curent) {
     const E = P.filter(p => p.etapa === curent.etapa), gata = E.reduce((n, p) => n + p.facut, 0);
     r.etapa = curent.etapa; r.total = E.reduce((n, p) => n + p.cat, 0); r.pas = Math.min(gata + 1, r.total);
@@ -9469,7 +9488,9 @@ function pasulCurent(c) {
 function facuteAzi(P, inTura) {
   const L = P.filter(p => p.gata && p.fel !== 'disparut' && !p.amanat && p.de !== 'nefacut' && !(p.livrare && p.livrare.stare === 'problema'));
   const eu = L.filter(p => p.fel === 'pontaj' || p.de === 'eu' || (p.fel === 'livrare' && p.livrare.al_meu)).length, start = inTura ? 1 : 0;      // intrarea în tură e primul lucru făcut
-  return { eu: eu + start, total: L.length + start, pontaj: L.filter(p => p.fel === 'pontaj').length + start, tot: P.every(p => p.gata || p.id === 'iesire') };
+  // Ziua e întreagă numai dacă fiecare pas e făcut cu adevărat, după aceeași măsură ca numărul de lângă ea.
+  const plan = P.filter(p => p.id !== 'iesire' && p.fel !== 'disparut');
+  return { eu: eu + start, total: L.length + start, pontaj: L.filter(p => p.fel === 'pontaj').length + start, din: plan.length + start, tot: plan.every(p => L.includes(p)) };
 }
 const facuteText = f => !f || !f.total ? '' : f.total === f.pontaj ? 'Primul pas e făcut' : f.eu === f.total ? `Ai făcut ${f.eu}` : `Împreună ați făcut ${f.total}`;
 if (typeof module !== 'undefined') module.exports = { facuteAzi, facuteText, acMoment, pasiiZilei, pasulCurent, acTura, acOraDin };
@@ -9735,7 +9756,7 @@ function viewAcum(params) {
   if (!AC || AC.om !== SB_USER_ID || AC.zi !== ziLocala()) { AC = acNou(); AC.amanari = acCitesteAmanari(); }
   AC.html = ''; AC.tine = null; AC.ocupat = false;
   setTimeout(() => { if (AC && AC.s) acDeseneaza(); incarcaAcum(); }, 0);
-  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><div id="acUndo"></div><a class="ac-scrie" href="#/semnalari?nou=1">${picto('mesaje')}<span>Scrie un mesaj</span></a><div id="acMarfa"></div><div id="acZi"></div><div id="acPush"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
+  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><div id="acUndo"></div><a class="ac-scrie" href="#/scrie">${picto('mesaje')}<span>Scrie un mesaj</span></a><div id="acMarfa"></div><div id="acZi"></div><div id="acPush"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
 }
 // Antetul negru al ecranelor de lucru: data, salutul la mijloc, fără poză. Pe „Acum” are deasupra un cadran din linii, care se aprinde cu pașii făcuți.
 const CADRAN = 45;
@@ -9748,7 +9769,7 @@ function acLocul() {
   const T = acTura(acCtx(AC.s)), t = T.training || T.tura || T.reluata, loc = AC.s.loc || (t ? t.space_id : ''); $('#acLoc').textContent = loc ? numeLoc(loc) : '';
 }
 
-// ----- Procedura pasului și sfatul zilei -----
+// ----- Procedura pasului -----
 // Totul vine din procedurile, sarcinile și rolurile existente; aici nu se scrie niciun conținut nou.
 const AC_CUVINTE = 70;                                                      // cam 30 de secunde de citit
 function acExtras(doc) {
@@ -9788,14 +9809,6 @@ function acProcedura(p) {
   const d = L.find(x => x.role_code === rol && x.space_id) || L.find(x => x.role_code === rol) || L[0], h = d && acText(d);
   return h ? `<section class="ac-proc" aria-label="Cum se face"><b>Cum se face</b>${h}</section>` : '';
 }
-// Un sfat pe zi, pe rând, din procedurile rolurilor omului. Fără proceduri pe rol: responsabilitatea rolului, din aceeași bază.
-function acSfat() {
-  const R = ME.roluri || [ME.role_code], loc = AC.s.loc || ((AC.s.t.ture || []).find(t => t.day === AC.s.azi) || {}).space_id, zi = Math.round(Date.parse(AC.s.azi + 'T00:00:00Z') / 864e5);
-  const L = D.docs.filter(d => d.procedure_code && R.includes(d.role_code) && (!d.space_id || d.space_id === loc) && acExtras(d)).sort((a, b) => a.procedure_code.localeCompare(b.procedure_code, 'ro', { numeric: true }) || a.id - b.id);
-  if (L.length) return `<section class="ac-proc" aria-label="Sfatul zilei"><b>Sfatul zilei · 30 de secunde</b>${acText(L[zi % L.length])}</section>`;
-  const r = D.roluri.find(x => x.cod === ME.role_code);
-  return r && r.raspunde ? `<section class="ac-proc" aria-label="Rolul tău"><b>Rolul tău</b><p>${esc(r.raspunde)}</p><small>${esc(r.nume)}</small></section>` : '';
-}
 
 // ----- La prima intrare: aplicația pe ecranul telefonului, apoi notificările -----
 let AC_INSTALEAZA = null;                                                   // fereastra de instalare oferită de Chrome
@@ -9832,7 +9845,7 @@ async function acDate() {
   const [t] = await Promise.all([dateTura(), oreLocatii()]), azi = t.azi, loc = t.deschis ? t.deschis.space_id : '';
   const b2b = areRol('CB2B'), sofer = areRol('LOG');
   if (!AC.sectii) AC.sectii = (await tacut(SB.rpc('cmd_sectiile_mele'))) || [];
-  const s = { azi, t, loc, b2b, fise: [], runs: [], marks: [], colegi: [], comenzi: [], livrari: null, agenda: [], semnalari: [], evenimente: [], vitrina: null, productie: null, clienti: null, teren: null };
+  const s = { azi, t, loc, b2b, fise: [], runs: [], marks: [], colegi: [], comenzi: [], livrari: null, agenda: [], semnalari: [], evenimente: [], vitrina: null, productie: null, clienti: null, teren: null, mesaje: null };
   const comenzi = async () => {
     const zile = (await tacut(SB.rpc('cmd_zile', { p_de: azi, p_pana: plusZile(azi, 7) }))) || [];
     const d = await Promise.all(zile.filter(z => z.de_confirmat || z.refuzate).slice(0, 4).map(z => tacut(SB.rpc('cmd_zi', { p_zi: z.zi }))));
@@ -9856,6 +9869,7 @@ async function acDate() {
     (['sofer', 'birou'].includes(PR_ROL) || (loc && (['artizan', 'gestiune'].includes(PR_ROL) || (PR_ROL === 'magazin' && (SP[loc] || {}).tip === 'magazin')))) && tacut(SB.rpc('productie_date', { p_space: loc || null })).then(d => { s.productie = d && prCitita(d); }),
     clVede() && VT_ROL === 'birou' && tacut(SB.rpc('clienti_date', {})).then(d => { s.clienti = d; }),
     loc && tacut(SB.rpc('reguli_teren', { p_space: loc })).then(d => { s.teren = d; }),
+    tacut(SB.rpc('mesaje_de_facut')).then(d => { s.mesaje = d && { ...d, mie: d.mie.map(m => ({ ...m, eticheta: MS_FEL[m.fel], scurt: m.linii.map(msLinie).join(', '), unde: m.space_id && m.space_id !== loc ? numeLoc(m.space_id) : '' })) }; }),
     loc && vedeEchipa() && tacut(SB.rpc('semnalarile', { p_space: loc })).then(d => { s.semnalari = d || []; }),
     b2b && tacut(SB.rpc('evenimente_lista', { p_de: azi, p_pana: plusZile(azi, 14) })).then(d => { s.evenimente = d ? d.evenimente : []; }),
   ]);
@@ -9870,11 +9884,11 @@ function acCuOptimist(s) {
     let r = runs.find(x => x.cheie === o.cheie); if (!r) { const f = s.fise.find(x => x.cheie === o.cheie); if (!f) continue; r = { id: 'nou:' + o.cheie, cheie: o.cheie, steps: f.pasi, space_id: s.loc }; runs.push(r); }
     if (!marks.some(m => m.run_id === r.id && m.idx === o.idx)) marks.push({ run_id: r.id, idx: o.idx, status: o.status, value: o.value, marked_by: SB_USER_ID, at: o.at });
   }
-  return { ...s, runs, marks, agenda: s.agenda.map(t => AC.opt.has('ag:' + t.id) ? { ...t, bifat_azi: true } : t) };
+  return { ...s, runs, marks, agenda: s.agenda.map(t => AC.opt.has('ag:' + t.id) ? { ...t, bifat_azi: true } : t), mesaje: s.mesaje && { ...s.mesaje, mie: s.mesaje.mie.filter(m => !AC.opt.has('msg:' + m.id)) } };
 }
 const acCtx = (s0, now = Date.now(), s = acCuOptimist(s0)) => ({ now, azi: s.azi, moment: (zi, ora) => Date.parse(laOra(zi, ora)), eu: { id: SB_USER_ID, areTura: areTura() }, pontaj: s.t.pontaj, ture: s.t.ture, colegi: s.colegi,
   ore: s.loc ? { opens: oraLocatie(s.loc, s.azi, 'opens'), closes: oraLocatie(s.loc, s.azi, 'closes') } : {}, fise: s.fise, runs: s.runs, marks: s.marks, comenzi: s.comenzi, sectii: s.loc ? AC.sectii : [], livrari: s.livrari,
-  agenda: s.agenda, semnalari: s.semnalari, evenimente: s.evenimente, vitrina: s.vitrina, productie: s.productie, clienti: s.clienti && clHotarari(s.clienti, clTimp()), b2b: s.b2b, amanari: AC.amanari });
+  agenda: s.agenda, semnalari: s.semnalari, mesaje: s.mesaje, evenimente: s.evenimente, vitrina: s.vitrina, productie: s.productie, clienti: s.clienti && clHotarari(s.clienti, clTimp()), b2b: s.b2b, amanari: AC.amanari });
 async function incarcaAcum() {
   if (!document.getElementById('acum') || AC.ocupat) return;
   if (AC.zi !== ziLocala()) { route(); return; }     // a trecut miezul nopții
@@ -9912,7 +9926,7 @@ for (const ev of ['online', 'offline']) window.addEventListener(ev, () => { if (
 const acScrie = () => { const e = document.activeElement; return !!document.querySelector('.ac-voal, .qr-modal') || !!(e && e.closest && e.closest('#acCorp') && /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && e.value); };
 function acCalculeaza() {
   const c = acCtx(AC.s);
-  for (const p of pasiiZilei(c)) if (['comanda', 'livrare', 'sofer', 'client'].includes(p.fel) || (p.fel === 'productie' && p.schimbari) || (p.fel === 'link' && !p.eveniment && !p.auto)) AC.vazute.set(p.id, { id: p.id, etapa: p.etapa, cat: p.cat });
+  for (const p of pasiiZilei(c)) if (['comanda', 'livrare', 'sofer', 'client', 'mesaj'].includes(p.fel) || (p.fel === 'productie' && p.schimbari) || (p.fel === 'link' && !p.eveniment && !p.auto)) AC.vazute.set(p.id, { id: p.id, etapa: p.etapa, cat: p.cat });
   c.disparute = [...AC.vazute.values()];
   // Pasul de pe ecran rămâne pe loc până îl termini, chiar dacă între timp a devenit scadent altul: altfel s-ar schimba sub deget.
   const f = AC.fortat && pasiiZilei(c).find(p => p.id === AC.fortat && !p.gata), t = !f && AC.tine && pasiiZilei(c).find(p => p.id === AC.tine && p.activ && p.fel !== 'pontaj');
@@ -9924,7 +9938,7 @@ function acDeseneaza(mutat) {
   const box = document.getElementById('acCorp'); if (!box || !AC.s || (AC.ocupat && !mutat) || (!mutat && acScrie())) return;
   const r = AC.r = acCalculeaza(), tel = !r.curent || (r.curent.id === 'intrare' && !r.curent.intarziat) ? acTelefon() : '', pasul = tel ? 'telefon-' + tel : r.curent ? r.curent.id : r.stare, html = tel ? acTelefonCard(tel) : r.curent ? acCard(r) : acLiniste(r), nou = html !== AC.html, alt = pasul !== AC.pas;
   AC.tine = r.curent ? r.curent.id : null;
-  $('#acProg').innerHTML = tel ? '' : acProgres(r); if (r.tura.deschis) AC_ZIUA = { ...r.facute, om: SB_USER_ID, zi: ziLocala() }; acAprinde(r.stare === 'incheiat' && acFinal() && acFinal().tot ? 100 : tel || !r.cadran.total ? 0 : r.cadran.gata / r.cadran.total * 100); acStareNet(); acLocul(); $('#acMarfa').innerHTML = rtRandAcum(AC.s); acZiua(r); $('#acPush').innerHTML = !tel && (eIOS() || /android/i.test(navigator.userAgent)) ? pushCard() : '';
+  $('#acProg').innerHTML = tel ? '' : acProgres(r); if (r.tura.deschis) AC_ZIUA = r.tura.uitata ? null : { ...r.facute, om: SB_USER_ID, zi: ziLocala() }; acAprinde(r.stare === 'incheiat' && acFinal() ? (acFinal().tot ? 100 : Math.min(96, acFinal().total / acFinal().din * 100)) : tel || !r.cadran.total ? 0 : r.cadran.gata / r.cadran.total * 100); acStareNet(); acLocul(); $('#acMarfa').innerHTML = rtRandAcum(AC.s); acZiua(r); $('#acPush').innerHTML = !tel && (eIOS() || /android/i.test(navigator.userAgent)) ? pushCard() : '';
   if (!nou) return;
   AC.html = html; AC.pas = pasul;
   const pune = () => {
@@ -9970,7 +9984,6 @@ function acCard(r) {
     h = acCap({}, intra ? 'Tura ta de azi' : p.uitata ? 'Tura de dinainte a rămas deschisă' : 'Gata pentru azi', p.titlu,
       esc(intra ? `${numeLoc(p.space_id)} · ${hm(t.starts)}–${hm(t.ends)}${t.opens ? ' · deschizi' : ''}${t.closes ? ' · închizi' : ''}` : p.uitata ? `Ești în tură la ${numeLoc(p.space_id)} de ${ziUman(ziLocala(new Date(AC.s.t.deschis.clock_in)))}, ${oraLocala(AC.s.t.deschis.clock_in)}.` : `${numeLoc(p.space_id)}${t ? ' · program până la ' + hm(t.ends) : ''}`))
       + (intra && t.note ? `<p class="ac-text">${esc(t.note)}</p>` : '') + '<p class="ac-text">Scanezi codul QR de la intrare.</p>' + buton(intra ? 'Începe tura' : 'Încheie tura');
-    if (intra) jos = acSfat();
   } else if (p.fel === 'fisa') {
     h = acCap(p, p.sec || (p.ora ? 'Ora ' + p.ora : p.fisa), p.titlu, esc(p.text)) + acLista(p.detalii.map(esc));
     // La task-uri omul are o singură alegere: Done. Ce nu se poate face se anunță din meniu, la „Semnalează o problemă”.
@@ -9981,6 +9994,7 @@ function acCard(r) {
   } else if (p.fel === 'vitrina') h = vtCard(p);
   else if (p.fel === 'productie') h = prCard(p);
   else if (p.fel === 'client') h = clCard(p);
+  else if (p.fel === 'mesaj') { h = acCap({}, p.cap, p.titlu, esc(p.text)) + buton(p.om ? 'Am citit' : 'Done'); jos = `<a class="ac-btn2" href="#/scrie?m=${p.mesaj}">Răspunde</a>`; }
   else if (p.fel === 'agenda' || p.auto) {
     const unde = p.unde.startsWith('#/') ? p.unde : p.auto ? '#/zi?s=' + enc(AC.s.loc) : '';
     h = acCap(p, p.ora ? 'Agenda · ' + p.ora : 'Agenda', p.titlu, esc(p.text) + (p.unde && !unde ? ` <b>${esc(p.unde)}</b>` : '')) + (p.auto ? `<a class="ac-btn" href="${esc(unde)}">Completează acum</a>` : buton('Done'));
@@ -10028,7 +10042,7 @@ function acLiniste(r) {
     if (u) jos = u.id === 'iesire' ? acPeste('pleaca', 'Încheie tura acum') : acPeste('acum', 'Fac acum');
     else if (r.iesire) jos = acPeste('pleaca', 'Încheie tura');
   }
-  return `<article class="ac-card" data-stare="${r.stare}"><span class="ac-et">${r.stare === 'liber' || r.stare === 'inainte' || r.stare === 'incheiat' ? 'Tura ta' : 'Acum'}</span><h1 class="ac-titlu" tabindex="-1">${esc(titlu)}</h1>${r.stare === 'incheiat' ? `<p class="ac-multumim">${esc([facuteText(zi), 'Mulțumim.'].filter(Boolean).join('. '))}</p>` : ''}<p class="ac-text">${esc(text)}</p>${jos}${AC.s.clienti ? '<a class="ac-btn2" href="#/clienti">Vezi comenzile clienților</a>' : ''}<a class="ac-btn2" href="#/calendar">Vezi calendarul</a>${r.stare === 'liber' || r.stare === 'incheiat' ? '' : acSfat()}</article>`;
+  return `<article class="ac-card" data-stare="${r.stare}"><span class="ac-et">${r.stare === 'liber' || r.stare === 'inainte' || r.stare === 'incheiat' ? 'Tura ta' : 'Acum'}</span><h1 class="ac-titlu" tabindex="-1">${esc(titlu)}</h1>${r.stare === 'incheiat' ? `<p class="ac-multumim">${esc([facuteText(zi), 'Mulțumim.'].filter(Boolean).join('. '))}</p>` : ''}<p class="ac-text">${esc(text)}</p>${jos}${AC.s.clienti ? '<a class="ac-btn2" href="#/clienti">Vezi comenzile clienților</a>' : ''}<a class="ac-btn2" href="#/calendar">Vezi calendarul</a></article>`;
 }
 // Tura care nu se pontează: ce e, când, și că nu e nimic de apăsat. Dacă omul mai are ceva azi (o livrare, o tură obișnuită), se vede dedesubt.
 const faraPontaj = t => ({ titlu: t.note || numeLoc(t.space_id), text: `${hm(t.starts)}–${hm(t.ends)} · Nu te pontezi.` });
@@ -10043,7 +10057,7 @@ const acDublura = e => /duplicate key|23505/i.test((e.code || '') + ' ' + (e.mes
 const acSpune = t => { const v = document.getElementById('acVoce'); if (v) v.textContent = t; };
 async function acSalveaza(lucru, gata) {
   if (AC.ocupat) return false;
-  if (!navigator.onLine) { toast('Internetul lipsește o clipă. Nu ai pierdut nimic: pasul te așteaptă aici.', true); return false; }
+  if (!navigator.onLine) { toast('Internetul lipsește o clipă. Încă nu s-a salvat: apasă din nou când revine.', true); return false; }
   vibreaza();
   const a = AC, apasat = document.querySelector('#acCorp .ac-btn.apasat'), butoane = [...document.querySelectorAll('#acCorp button')]; AC.ocupat = true; butoane.forEach(b => { b.disabled = true; });
   $('#acCorp').setAttribute('aria-busy', 'true');
@@ -10056,7 +10070,7 @@ async function acSalveaza(lucru, gata) {
   if (ok) { if (apasat) apasat.classList.add('apasat'); AC.tine = null; AC.html = ''; acDeseneaza(true); acReincarca(); } else butoane.forEach(b => { b.disabled = false; });
   return ok;
 }
-const acEroare = e => /fetch|network|timeout|load failed/i.test(e.message || '') ? 'Încă nu s-a salvat, semnalul e slab. Nu ai pierdut nimic: apasă din nou.' : /row-level security/i.test(e.message || '') ? AC_IN_TURA : e.message || 'Încă nu s-a salvat. Nu ai pierdut nimic: apasă din nou.';
+const acEroare = e => /fetch|network|timeout|load failed/i.test(e.message || '') ? 'Încă nu s-a salvat, semnalul e slab. Apasă din nou.' : /row-level security/i.test(e.message || '') ? AC_IN_TURA : e.message || 'Încă nu s-a salvat. Apasă din nou.';
 const acRpc = async (nume, args) => { const { error } = await SB.rpc(nume, args); if (error) throw error; };
 // Un pas din fișă. Se adaugă, nu se suprascrie: dacă un coleg l-a bifat între timp, bifa lui rămâne și se trece mai departe.
 async function acMarcheaza(p, status, value = '', note = '') {
@@ -10095,7 +10109,9 @@ function acFundal(p, o, lucru, gata) {
     if (er) {
       if (o.value) a.scrise[p.id] = o.value; a.esec.set(p.id, acEroare(er)); vibreaza([40, 60, 40]);
       const v = document.getElementById('acVal'); if (aici && v && v.value && AC.r && AC.r.curent) a.scrise[AC.r.curent.id] = v.value;      // ce scria la pasul următor rămâne
-      a.fortat = a.esec.keys().next().value; toast(`${acEroare(er)} „${p.titlu}”`, true);
+      // Tura s-a încheiat cât se salva: pasul nu mai e pe ecran, deci nu i se cere omului să apese, iar finalul zilei nu îl mai numără.
+      const incheiata = a.r && !a.r.tura.deschis; if (incheiata && AC_ZIUA) AC_ZIUA = { ...AC_ZIUA, tot: false, eu: Math.max(0, AC_ZIUA.eu - 1), total: Math.max(0, AC_ZIUA.total - 1) };
+      a.fortat = a.esec.keys().next().value; toast(incheiata ? `„${p.titlu}” nu s-a salvat, iar tura e încheiată. Reia tura sau spune-i responsabilului.` : `${acEroare(er)} „${p.titlu}”`, true);
       if (aici) { if (document.activeElement && document.activeElement.id === 'acVal') document.activeElement.blur(); acDeseneaza(true); }
       return;
     }
@@ -10165,6 +10181,8 @@ async function acApasa(ce) {
   if (p.fel === 'vitrina') return vtSalveaza(p);
   if (p.fel === 'productie') return prGata(p);
   if (p.fel === 'client') return clApasa(p, ce);
+  if (p.fel === 'mesaj') return acFundal(p, { mesaj: p.mesaj }, () => acRpc('mesaj_gata', { p_id: p.mesaj }), () => { const vechi = AC.s.mesaje.mie.find(m => m.id === p.mesaj); AC.s.mesaje.mie = AC.s.mesaje.mie.filter(m => m.id !== p.mesaj);
+    acInapoi({ et: p.om ? 'Citit' : 'Rezolvat', fa: async () => { await acRpc('mesaj_gata', { p_id: p.mesaj, p_gata: false }); if (vechi) AC.s.mesaje.mie.push(vechi); AC.vazute.delete(p.id); AC.fortat = p.id; } }); });
   if (p.fel === 'agenda') return acFundal(p, { agenda: p.sarcina }, () => acRpc('agenda_bifeaza', { p_sarcina: p.sarcina, p_space: AC.s.loc, p_facut: true, p_nota: '' }), () => { const t = AC.s.agenda.find(x => x.id === p.sarcina), vechi = { ...t }; Object.assign(t, { bifat_azi: true });
     acInapoi({ et: 'Bifat în agendă', fa: async () => { await acRpc('agenda_bifeaza', { p_sarcina: p.sarcina, p_space: AC.s.loc, p_facut: false, p_nota: '' }); const x = AC.s.agenda.find(y => y.id === p.sarcina); if (x) Object.assign(x, vechi); AC.fortat = p.id; } }); });
   if (p.fel === 'comanda') return ce === 'nu' ? acRefuz(p) : acRaspunde(p.linii, 'confirmata', '');
@@ -11006,6 +11024,166 @@ document.addEventListener('click', async e => {
   try { s.teren = await clCheama('reguli_teren_bifa', { p_space: s.loc, p_regula: n, p_stare: k }); AC.scris = Date.now(); acDeseneaza(); const x = document.querySelector(`[data-rt="${n}"][data-stare="${k}"]`); if (x) x.focus(); }
   catch (x) { console.error('Regulile:', x); toast('Nu s-a salvat. Încearcă din nou.'); }
   RT_OCUPAT = false;
+});
+
+// ---------- Motorul mesajelor: citește ce a scris omul și spune ce fel de mesaj e, ce produse are și cui îi e adresat ----------
+// Funcții pure, fără rețea și fără model de limbaj: reguli scrise plus cuvintele învățate din confirmările echipei. Ce nu e sigur se întreabă, nu se ghicește.
+// D = { produse: [{ id, nume, unitate }], oameni: [{ id, nume }], invatate: { cuvant: { fel: de câte ori } } }
+const MS_FEL = {
+  neconform: 'Scos de la vânzare', vitrina: 'Produse pentru vitrină', necesar: 'De cumpărat', defect: 'Ceva nu merge', client: 'Client', program: 'Program', om: 'Mesaj', altceva: 'Altceva' };
+const msNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9%.,@]+/g, ' ').replace(/[.,](?!\d)/g, ' ').replace(/\s+/g, ' ').trim();
+// [expresie pe textul fără diacritice, felul, greutatea]
+const MS_REGULI = [
+  [/\b(am |a |au )?(scos|scoase|retras\w*|dat jos) (\w+ ){0,6}(de la vanzare|din vitrina|de pe raft)\b/, 'neconform', 6], [/\b(neconform\w*|rebut\w*|stricat\w*|mucegai\w*|expirat\w*|ars[aei]?|cazut\w*|crude?|necop\w*|nu (e|sunt|arata|au) (bun\w*|bine|crescut|copt\w*))\b/, 'neconform', 3], [/\b(scos|scoase|aruncat\w*|rupt[ei]?|turtit\w*)\b/, 'neconform', 2],
+  [/\b(mai )?(am nevoie|ne trebui\w*|imi trebui\w*|trebuie|trimite\w*|aduce\w*|scoate\w*|coace\w*|vreau|vrem)\b.*\b(la |in |pentru |de )?vitrina\b/, 'vitrina', 6], [/\bvitrina (e |este |a ramas |arata )?(cam )?(goala|gol|saraca)\b/, 'vitrina', 6],
+  [/\b(s a|s au|am|au|a) (terminat|vandut|epuizat)\w*\b/, 'vitrina', 2], [/\b(nu mai (am|avem|e|sunt)|raman\w* fara|ramas fara)\b/, 'vitrina', 2], [/\b(am nevoie|ne trebui\w*|imi trebui\w*|mai trebui\w*|mai trimite\w*|mai aduce\w*|mai avem nevoie|inca)\b/, 'vitrina', 2],
+  [/\b(lapte\w*|cafea|zahar|faina|pung[ai]\w*|cutii\w*|servetel\w*|pahar\w*|capac\w*|manusi|detergent\w*|role|hartie|ambalaj\w*|smantana|unt|oua)\b/, 'necesar', 1], [/\b(de cumparat|cumparat\w*|comandat\w*|furnizor\w*|stoc\w*|depozit\w*)\b/, 'necesar', 3],
+  [/\b(nu (mai )?(merge|functioneaza|porneste|raceste|incalzeste|se inchide|se aprinde)|defect\w*|stricat\w* (masina|cuptor\w*|frigider\w*|casa|vitrina)|s a (stricat|oprit|blocat)|curge|scurgere|pana de curent|fara (curent|internet|apa))\b/, 'defect', 6], [/\b(espressor\w*|cuptor\w*|frigider\w*|congelator\w*|masina de|casa de marcat|dospitor\w*|steamer\w*|pos ul|imprimanta|aer conditionat)\b/, 'defect', 2],
+  [/\b(client\w*|reclamat\w*|reclam|nemultumit\w*|suparat\w*|oaspete\w*)\b/, 'client', 4], [/\b(tort\w*|avans|comanda speciala)\b/, 'client', 1],
+  [/\b(intarzii|intarziu|intarziere|nu pot (veni|ajunge)|nu (vin|ajung)|liber\w*|concediu|bolnav\w*|racit\w*|schimb\w* (de |cu )?tur\w*|schimb tura|tura mea|invoi\w*|plec mai devreme)\b/, 'program', 6],
+];
+const MS_ADRESARE = /\b(spune\w*|zi|zii|anunt\w*|transmite\w*|roaga|intreab\w*|mesaj (pentru|catre)|pentru|catre)\b/;
+// Cui i se poate scrie pe funcție, nu pe nume; codurile sunt rolurile din portal.
+const MS_ROLURI = [[/^artizan/, 'PP + B'], [/^(sofer|livrator)/, 'LOG'], [/^(gestiun|gestionar|depozit)/, 'GD'], [/^(laborator|productie|coordonator)/, 'DP'], [/^(contabil)/, 'EC'], [/^(responsabil|sef)/, 'RL']];
+const MS_NUMERE = { un: 1, o: 1, unu: 1, una: 1, doi: 2, doua: 2, trei: 3, patru: 4, cinci: 5, sase: 6, sapte: 7, opt: 8, noua: 9, zece: 10 };
+const MS_GOALE = new Set('am a au ai e este sunt de la din in pe cu si sau un o unu una mai nu ca sa se s imi ne le va vom vor fi fost cel cea cei cele pentru catre va rog te multumesc buna ziua azi maine ieri acum aici acolo asta astea acest aceasta tot toate dar daca cand cum ce cine unde care lui ei lor al ale mea meu nostru foarte doar inca iar fara prea'.split(' '));
+const msUrgent = t => /\b(urgent\w*|repede|imediat|acum acum)\b/.test(msNorm(t));
+// Rădăcina unui cuvânt: „croissante” și „croissantul” sunt „croissant”; „danezelor” este „daneză”.
+const msRad = c => { const s = c.replace(/(urilor|elor|ilor|urile|uri|ului|ele|ul|le|ii|ei|lor|e|i|a|u)$/, ''); return s.length >= 3 ? s : c; };
+const msAcelasi = (a, b) => { const x = msRad(a), y = msRad(b); return x === y || (Math.min(x.length, y.length) >= 5 && (x.startsWith(y) || y.startsWith(x))); };
+// Produsele: numele cel mai lung care se potrivește întreg. Un nume scris pe jumătate, care se potrivește la mai multe, rămâne cum l-a scris omul.
+function msProduse(text, produse) {
+  const w = msNorm(text).split(' ').filter(Boolean), P = produse.map(p => ({ p, c: msNorm(p.nume).split(' ').filter(x => x && !['cu', 'de', 'si', 'la', 'din', 'fara'].includes(x)) })).filter(x => x.c.length).sort((a, b) => b.c.length - a.c.length), luat = new Set(), out = [];
+  const nr = i => { for (let j = i - 1, pas = 0; j >= 0 && pas < 3; j--, pas++) { if (luat.has(j)) break; const x = w[j]; if (/^\d+([.,]\d+)?$/.test(x)) return { n: Number(x.replace(',', '.')), j }; if (MS_NUMERE[x] && w[j] !== 'o' || (x === 'o' && j === i - 1)) return { n: MS_NUMERE[x], j }; if (!['de', 'buc', 'bucati', 'kg', 'tavi', 'tava'].includes(x)) break; } return null; };
+  const pune = (i, idx, linie) => { const q = nr(i); idx.forEach(k => luat.add(k)); if (q) luat.add(q.j); out.push({ poz: i, ...linie, cantitate: q ? q.n : null }); };
+  for (let i = 0; i < w.length; i++) {
+    if (luat.has(i)) continue;
+    const incep = P.filter(x => msAcelasi(x.c[0], w[i])); if (!incep.length || w[i].length < 3) continue;
+    const intreg = x => { const idx = [i]; let j = i + 1; for (const c of x.c.slice(1)) { while (j < w.length && j <= i + x.c.length * 2 && !msAcelasi(c, w[j])) { if (/^\d/.test(w[j]) || w[j] === 'si' && !x.c.length) return null; j++; } if (j >= w.length || j > i + x.c.length * 2 || !msAcelasi(c, w[j])) return null; idx.push(j++); } return idx; };
+    const g = incep.map(x => ({ x, idx: intreg(x) })).filter(y => y.idx);
+    const lung = g.filter(y => y.x.c.length === (g[0] || { x: { c: [] } }).x.c.length);
+    if (lung.length === 1 && (lung[0].x.c.length > 1 || incep.length === 1)) pune(i, lung[0].idx, { id: lung[0].x.p.id, nume: lung[0].x.p.nume, unitate: lung[0].x.p.unitate || 'buc' });
+    else if (incep.length === 1 && incep[0].c.length > 1 && !g.length && msRad(w[i]).length >= 5) pune(i, [i], { id: incep[0].p.id, nume: incep[0].p.nume, unitate: incep[0].p.unitate || 'buc' });
+    else pune(i, [i], { id: null, nume: w[i], unitate: 'buc', variante: incep.map(x => ({ id: x.p.id, nume: x.p.nume, unitate: x.p.unitate || 'buc' })) });
+  }
+  return out.map(({ poz, ...x }) => x);
+}
+// Numele, și la dativ: „lui Andrei”, „Mariei”, „Andreei”.
+const msNume = (cuv, prenume) => { const p = msNorm(prenume); if (p.length < 3) return false; if (cuv === p) return true; return /a$/.test(p) && [p.slice(0, -1) + 'ei', p.slice(0, -1) + 'ii', p.slice(0, -1) + 'i', p.slice(0, -2) + 'cai'].includes(cuv); };
+function msCatre(text, oameni) {
+  const t = msNorm(text), w = t.replace(/@/g, ' @').split(/\s+/); let i = w.findIndex(x => /^@./.test(x)), cauta = null;
+  if (i >= 0) cauta = [w[i].slice(1)]; else { const m = t.match(MS_ADRESARE); if (!m) { const lui = t.match(/^(?:lui )?([a-z]{3,})\b/); cauta = lui && /^[^.!?\n]{2,30}[,:]/.test(String(text).trim()) ? [lui[1]] : null; } else cauta = t.slice(m.index + m[0].length).trim().split(' ').slice(0, 4); }
+  if (!cauta) return { oameni: [], rol: null };
+  for (const c of cauta) { const g = oameni.filter(o => String(o.nume).split(/\s+/).some(n => msNume(c, n))); if (g.length) return { oameni: g, rol: null }; }
+  for (const c of cauta) { const r = MS_ROLURI.find(([re]) => re.test(c)); if (r) return { oameni: [], rol: r[1] }; }
+  return { oameni: [], rol: null };
+}
+// Cuvintele din care se învață: fără cifre, fără nume de oameni, fără cuvinte de legătură.
+const msCuvinte = (text, oameni = []) => [...new Set(msNorm(text).replace(/[^a-z ]/g, ' ').split(' ').filter(c => c.length >= 3 && c.length <= 24 && !MS_GOALE.has(c) && !oameni.some(o => String(o.nume).split(/\s+/).some(n => msNume(c, n)))).map(msRad))].slice(0, 30);
+function msCiteste(text, D) {
+  const t = msNorm(text), linii = msProduse(text, D.produse || []), cui = msCatre(text, D.oameni || []), scor = Object.fromEntries(Object.keys(MS_FEL).map(k => [k, 0]));
+  for (const [re, fel, g] of MS_REGULI) if (re.test(t)) scor[fel] += g;
+  if (linii.length) { if (scor.vitrina) scor.vitrina += 2; if (scor.neconform) scor.neconform += 2; } else if (scor.necesar && scor.vitrina && !/\bvitrina\b/.test(t)) { scor.necesar += scor.vitrina + 1; }
+  if (cui.oameni.length || cui.rol) scor.om += cui.oameni.length ? 7 : 5;
+  // Învățarea: un cuvânt contează după cât de des și cât de curat a însemnat același lucru.
+  for (const c of msCuvinte(text, D.oameni)) { const v = (D.invatate || {})[c]; if (!v) continue; const tot = Object.values(v).reduce((s, n) => s + n, 0); for (const [f, n] of Object.entries(v)) if (f in scor && n >= 2) scor[f] += Math.min(4, Math.log2(1 + n) * 1.5) * (n / tot) ** 2; }
+  const ord = Object.entries(scor).filter(x => x[0] !== 'altceva').sort((a, b) => b[1] - a[1]), [prim, doi] = ord;
+  const sigur = prim[1] >= 3 && prim[1] - doi[1] >= 1.5;
+  return { fel: sigur ? prim[0] : null, variante: ord.filter(x => x[1] > 0).slice(0, 3).map(x => x[0]), linii, catre: cui.oameni.length === 1 ? cui.oameni[0].id : null, alege: cui.oameni.length > 1 ? cui.oameni.map(o => o.id) : [], rol: cui.rol, urgent: msUrgent(text) };
+}
+const msLinie = l => (l.cantitate === null || l.cantitate === undefined ? '' : String(l.cantitate).replace('.', ',') + (l.unitate && l.unitate !== 'buc' ? ' ' + l.unitate : '') + ' × ') + l.nume;
+if (typeof module !== 'undefined') module.exports = { MS_FEL, msNorm, msProduse, msCatre, msCuvinte, msCiteste, msLinie };
+
+// ---------- „Scrie”: un singur loc în care omul scrie orice, iar platforma duce mesajul la cine poate face ceva ----------
+// Motorul (mesaje-motor.js) citește mesajul pe telefon; baza hotărăște cine îl primește și îl duce. Nimic nu pleacă fără o apăsare a omului.
+let MJ = null, MJ_TEXT = '';                                                  // MJ: datele paginii; MJ_TEXT: ce scria, dacă iese și se întoarce
+const MJ_EX = ['Am scos 3 croissante cu unt, erau arse', 'Mai am nevoie de 6 croissante cu unt la vitrină', 'Nu mai merge espressorul'];
+const MJ_ROL = { 'PP + B': 'artizan', LOG: 'șofer', GD: 'gestiune', DP: 'laborator', EC: 'contabilitate', RL: 'responsabil' };
+// Cheia mesajului: merge și pe telefoanele fără crypto.randomUUID.
+const mjCheie = () => { const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; return [...b].map((x, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + x.toString(16).padStart(2, '0')).join(''); };
+const mjScurt = n => String(n || '').split(' ')[0], mjSi = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' și ' + a[a.length - 1];
+function viewScrie(params) {
+  setTimeout(() => mjIncarca(params), 0);
+  return `${acBanda('Scrie', '', 'h1')}<div class="ac mj" id="mj"><div class="mj-fir" id="mjFir"><p class="ac-text">Se încarcă…</p></div><div id="mjCard" aria-live="polite"></div>
+    <form class="mj-jos" id="mjForm"><label class="sr-only" for="mjText">Mesajul tău</label><textarea id="mjText" rows="1" maxlength="2000" placeholder="Scrie cum vorbești" enterkeyhint="send">${esc(MJ_TEXT)}</textarea><button type="submit" aria-label="Mai departe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>`;
+}
+async function mjIncarca(params = {}) {
+  let d = null; try { d = await clCheama('mesaj_start', {}); } catch (e) {
+    console.error('Mesaje:', e); if (!document.getElementById('mj')) return;
+    if (/PGRST202|could not find the function/i.test((e.code || '') + ' ' + (e.message || ''))) { location.replace('#/semnalari?nou=1' + (typeof AC !== 'undefined' && AC && AC.s && AC.s.loc ? '&s=' + enc(AC.s.loc) : '')); return; }      // baza nu are încă mesajele: rămâne formularul de semnalare
+    if (!MJ) { document.getElementById('mjFir').innerHTML = `<div class="ac-card"><div class="ac-stare">Mesajele încă nu s-au încărcat.</div><button class="ac-btn2" type="button" data-mj="reia">Încearcă din nou</button></div>`; return; }
+  }
+  if (!document.getElementById('mj')) return; if (d) MJ = { ...(MJ || {}), ...d };
+  mjFir(); mjInalt(); if (params.m) { const el = document.getElementById('mj-' + params.m); if (el) { el.scrollIntoView({ block: 'center' }); return; } } if (MJ.fir.length) mjLaCapat();
+}
+const mjLaCapat = () => requestAnimationFrame(() => scrollTo({ top: document.body.scrollHeight }));
+const mjInalt = () => { const t = document.getElementById('mjText'); if (t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 150) + 'px'; } };
+const mjStare = m => m.stare === 'gata' ? (m.fel === 'om' ? 'Citit' : `Rezolvat${m.facut_de ? ' de ' + mjScurt(m.facut_de) : ''}`) : m.stare === 'nu' ? 'Închis' : m.stare === 'lucru' ? 'Se ocupă cineva' : 'A ajuns la ' + mjSi(m.catre.map(mjScurt));
+function mjRand(m) {
+  const linii = m.linii.map(msLinie).join(', '), sus = [m.al_meu ? '' : m.de_la, m.fel === 'om' ? '' : MS_FEL[m.fel], m.urgent ? 'Urgent' : ''].filter(Boolean).join(' · ');
+  return `<article class="mj-m ${m.al_meu ? 'eu' : 'lor'} ${m.stare}" id="mj-${m.id}">${sus ? `<small>${esc(sus)}</small>` : ''}<p>${esc(m.text)}</p>${linii && m.fel !== 'om' ? `<b>${esc(linii)}</b>` : ''}${m.raspuns ? `<q>${esc(m.raspuns)}</q>` : ''}
+    <div class="mj-p">${m.al_meu ? `<span>${esc(mjStare(m))}</span>${m.stare === 'nou' ? `<button type="button" data-mj="retrage" data-id="${m.id}">Retrage</button>` : ''}`
+      : m.pentru_mine && ['nou', 'lucru'].includes(m.stare) ? `<button class="mj-gata" type="button" data-mj="gata" data-id="${m.id}">${m.fel === 'om' ? 'Am citit' : 'Done'}</button><button type="button" data-mj="raspunde" data-id="${m.id}">Răspunde</button>` : `<span>${esc(mjStare(m))}</span>`}</div></article>`;
+}
+function mjFir() {
+  const el = document.getElementById('mjFir'); if (!el || !MJ) return; let zi = '';
+  el.innerHTML = MJ.fir.length ? MJ.fir.map(m => { const z = ziLocala(new Date(m.la)), cap = z !== zi ? `<h2 class="mj-zi">${z === ziLocala() ? 'Azi' : esc(ziUman(z))}</h2>` : ''; zi = z; return cap + mjRand(m); }).join('')
+    : `<div class="mj-gol"><p>Scrie orice ai de anunțat. Ajunge la cine trebuie.</p>${MJ_EX.map(x => `<button type="button" data-mj="ex">${esc(x)}</button>`).join('')}</div>`;
+}
+// ----- Cardul de confirmare: ce am înțeles, unde merge, o apăsare -----
+const mjOm = id => (MJ.oameni.find(o => o.id === id) || {}).nume || '';
+const mjP = () => { const p = MJ.p; return { fel: p.fel, space_id: p.loc, catre: p.fel === 'om' ? p.catre : null, rol: p.fel === 'om' && !p.catre ? p.rol : null, linii: p.linii.map(l => ({ id: l.id, nume: l.nume, cantitate: l.cantitate })) }; };
+const mjGataDeDus = p => p.fel && (p.fel === 'om' ? p.catre || p.rol : p.loc);
+async function mjPropune() {
+  const p = MJ.p; p.cine = null; p.er = ''; mjCard(); if (!mjGataDeDus(p)) return; const ver = p.ver = (p.ver || 0) + 1;
+  try { const c = await clCheama('mesaj_catre_cine', { p: mjP() }); if (MJ.p !== p || p.ver !== ver) return; p.cine = c; if (!c.length) p.er = 'Nu am găsit pe nimeni acum. Alege un om.'; } catch (e) { if (MJ.p !== p || p.ver !== ver) return; p.er = acEroare(e); } mjCard();
+}
+function mjCard() {
+  const el = document.getElementById('mjCard'); if (!el) return; const p = MJ.p; document.getElementById('mjForm').hidden = !!p; if (!p) { el.innerHTML = ''; document.querySelectorAll('.mj-gol').forEach(x => { x.hidden = false; }); return; }
+  const locuri = locatiiOperative(), chip = (k, v, et, on) => `<button type="button" data-mj="${k}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(et)}</button>`, chips = x => `<div class="mj-chips">${x.join('')}</div>`;
+  const intreb = !p.fel || p.alege ? `<h2>${p.fel || p.schimba ? 'Unde îl duc?' : 'Ce fel de mesaj e?'}</h2>${chips(Object.entries(MS_FEL).filter(([k]) => p.schimba || k !== 'altceva').sort((a, b) => p.variante.includes(b[0]) - p.variante.includes(a[0])).map(([k, et]) => chip('fel', k, k === 'om' ? 'Pentru un coleg' : et, p.fel === k)))}` : '';
+  const om = p.fel === 'om' && !p.catre && !p.rol, oameni = p.dintre.length ? MJ.oameni.filter(o => p.dintre.includes(o.id)) : MJ.oameni;
+  const cine = om ? `<h2>Cui îi scrii?</h2><div class="mj-chips mj-oameni">${oameni.map(o => chip('om', o.id, o.nume, false)).join('')}</div>` : '';
+  const loc = p.fel && p.fel !== 'om' && !p.loc ? `<h2>Unde ești?</h2>${chips(locuri.map(s => chip('loc', s.id, numeLoc(s.id), false)))}` : '';
+  const linii = p.fel && p.fel !== 'om' ? p.linii.map((l, i) => l.variante && l.variante.length ? `<h2>Care ${esc(l.nume)}?</h2>${chips(l.variante.map(v => chip('prod', i + ':' + v.id, v.nume, false)))}`
+    : `<label class="mj-l"><input inputmode="decimal" value="${l.cantitate === null ? '' : String(l.cantitate).replace('.', ',')}" placeholder="câte" data-mj-nr="${i}" aria-label="Cantitatea: ${esc(l.nume)}"><span>${esc(l.nume)}</span></label>`).join('') : '';
+  const merge = p.cine && p.cine.length ? `<p class="mj-merge">Merge la <b>${esc(mjSi(p.cine.map(x => x.nume)))}</b></p>` : p.er ? `<p class="mj-merge">${esc(p.er)}</p>` : '';
+  const gata = p.cine && p.cine.length && !p.linii.some(l => l.variante && l.variante.length && p.fel !== 'om');
+  el.innerHTML = `<div class="mj-m eu"><p>${esc(p.text)}</p></div><div class="ac-card mj-card">${p.fel && !p.alege ? `<p class="ac-et">${esc([p.fel === 'om' ? '' : MS_FEL[p.fel], p.loc && p.fel !== 'om' ? numeLoc(p.loc) : '', p.urgent ? 'Urgent' : ''].filter(Boolean).join(' · ') || 'Mesaj')}</p>` : ''}${intreb}${cine}${loc}${linii}${merge}
+    ${gata ? `<button class="ac-btn" type="button" data-mj="trimite" ${p.pleaca ? 'disabled' : ''}>Trimite</button>` : ''}<div class="ac-doi">${gata && !p.alege ? '<button class="ac-btn2" type="button" data-mj="schimba">Altundeva</button>' : ''}<button class="ac-btn2" type="button" data-mj="inapoi">Mai scriu</button></div></div>`;
+  document.querySelectorAll('.mj-gol').forEach(x => { x.hidden = true; }); mjLaCapat();
+}
+function mjCiteste(text, x = {}) {
+  const r = msCiteste(text, MJ), locuri = locatiiOperative(), loc = MJ.loc && locuri.some(s => s.id === MJ.loc) ? MJ.loc : locuri.length === 1 ? locuri[0].id : null;
+  MJ.p = { cheie: mjCheie(), text, propus: r.fel, fel: r.fel, variante: r.variante, linii: r.linii, catre: r.catre, rol: r.rol, dintre: r.alege, urgent: r.urgent, loc, ...x }; mjPropune();
+}
+async function mjTrimite() {
+  const p = MJ.p; if (!p || p.pleaca) return; p.pleaca = true; const b = document.querySelector('#mjCard .ac-btn'); if (b) b.disabled = true;
+  try {
+    await clCheama('mesaj_trimite', { p: { ...mjP(), cheie: p.cheie, text: p.text, propus: p.propus, urgent: p.urgent, cuvinte: msCuvinte(p.text, MJ.oameni) } });
+    vibreaza(); const cine = mjSi(p.cine.map(x => mjScurt(x.nume))), card = document.querySelector('.mj-card'); await new Promise(g => setTimeout(g, bravo(card)));
+    MJ.p = null; MJ_TEXT = ''; const t = document.getElementById('mjText'); if (t) t.value = ''; await mjIncarca(); mjCard(); toast(p.fel === 'om' ? `A ajuns la ${cine}.` : `A ajuns la ${cine}. Bine că ai spus.`); mjLaCapat();
+  } catch (e) { console.error('Mesaj, trimitere:', e); p.pleaca = false; vibreaza([40, 60, 40]); p.er = ''; mjCard(); toast(acEroare(e), true); }
+}
+document.addEventListener('submit', e => { if (e.target.id !== 'mjForm') return; e.preventDefault(); const t = document.getElementById('mjText'), v = t.value.trim(); if (!v || !MJ) { t.focus(); return; } t.blur(); const r = MJ.raspund; MJ.raspund = null; mjCiteste(v, r ? { fel: 'om', propus: 'om', catre: r, dintre: [] } : {}); });
+document.addEventListener('input', e => { if (e.target.id === 'mjText') { MJ_TEXT = e.target.value; mjInalt(); } const i = e.target.dataset && e.target.dataset.mjNr; if (i !== undefined && MJ && MJ.p) { const v = e.target.value.trim().replace(',', '.'); MJ.p.linii[+i].cantitate = /^\d{1,4}(\.\d{1,3})?$/.test(v) && +v > 0 ? +v : null; } });
+document.addEventListener('keydown', e => { if (e.target.id === 'mjText' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.target.form.requestSubmit(); } });
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-mj]'); if (!b) return; const k = b.dataset.mj, v = b.dataset.v, p = MJ && MJ.p, id = +b.dataset.id;
+  if (k === 'reia') return mjIncarca(); if (!MJ) return;
+  if (k === 'ex') { const t = document.getElementById('mjText'); t.value = MJ_TEXT = b.textContent; mjInalt(); t.focus(); return; }
+  if (k === 'trimite') return mjTrimite();
+  if (k === 'inapoi') { MJ.p = null; mjCard(); const t = document.getElementById('mjText'); t.focus(); mjInalt(); return; }
+  if (k === 'schimba') { p.alege = p.schimba = true; mjCard(); return; }
+  if (k === 'fel') { p.fel = v; p.alege = false; if (v === 'om') { p.catre = null; p.rol = null; } mjPropune(); return; }
+  if (k === 'om') { p.catre = v; mjPropune(); return; }
+  if (k === 'loc') { p.loc = MJ.loc = v; mjPropune(); return; }
+  if (k === 'prod') { const [i, pid] = v.split(':'), l = p.linii[+i], ales = l.variante.find(x => String(x.id) === pid); p.linii[+i] = { ...ales, cantitate: l.cantitate }; mjPropune(); return; }
+  if (k === 'raspunde') { const m = MJ.fir.find(x => x.id === id); MJ.raspund = m.de_la_id; const t = document.getElementById('mjText'); t.placeholder = 'Răspunzi lui ' + mjScurt(m.de_la); t.focus(); return; }
+  if (k === 'gata' || k === 'retrage') {
+    if (b.disabled) return; b.disabled = true;
+    try { await clCheama(k === 'gata' ? 'mesaj_gata' : 'mesaj_retrage', { p_id: id }); vibreaza(); await mjIncarca({ m: id }); if (k === 'retrage') toast('Mesajul e retras.'); } catch (x) { console.error('Mesaj:', x); b.disabled = false; toast(acEroare(x), true); }
+  }
 });
 
 // ---------- Rezultatele: socoteala ecranului ----------

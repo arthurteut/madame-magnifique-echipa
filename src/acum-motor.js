@@ -3,7 +3,7 @@
 // Fără DOM și fără rețea, ca să poată fi probate cu node (tools/banc/test_motor.js).
 //
 // ctx: { now, azi, moment(zi, ora) → ms, eu: { id, areTura }, pontaj, ture, colegi, ore: { opens, closes }, fise, runs, marks,
-//        comenzi, sectii, livrari: { sofer, birou, lista }, agenda, semnalari, evenimente, productie: { responsabili, stari }, clienti: din clHotarari, b2b, amanari, disparute, fortat }
+//        comenzi, sectii, livrari: { sofer, birou, lista }, agenda, semnalari, mesaje: { mie, cu_drum }, evenimente, productie: { responsabili, stari }, clienti: din clHotarari, b2b, amanari, disparute, fortat }
 const AC_MIN = 60000;
 const AC_INAINTE = 15 * AC_MIN;         // un pas cu oră devine curent cu 15 minute înainte
 const AC_TOLERANTA = 15 * AC_MIN;       // și e „în urmă” la 15 minute după ora lui
@@ -53,7 +53,7 @@ function pasiiZilei(c) {
   const pune = p => { out.push({ gata: false, rang: 5, deLa: null, termen: null, cat: 1, facut: p.gata ? 1 : 0, tip: 'pas', ...p, ord: out.length }); };
   if (T.deschis && T.uitata) pune({ id: 'iesire', fel: 'pontaj', ce: 'iesire', uitata: true, etapa: 'Tura', rang: 0, space_id: T.deschis.space_id, titlu: 'Încheie tura' });
   if (!T.deschis && T.tura) pune({ id: 'intrare', fel: 'pontaj', ce: 'intrare', etapa: 'Tura', rang: 0, space_id: T.tura.space_id, tura: T.tura, deLa: T.tura.inceput - AC_VENIRE, ora: String(T.tura.starts).slice(0, 5), titlu: 'Începe tura' });
-  if (T.deschis && !T.uitata) { acFise(c, T, pune); acVitrina(c, T, pune); acProductie(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acSemnalari(c, pune); }
+  if (T.deschis && !T.uitata) { acFise(c, T, pune); acVitrina(c, T, pune); acProductie(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acSemnalari(c, pune); acMesaje(c, pune); }
   else if (c.b2b || (c.livrari && c.livrari.sofer)) acProductie(c, T, pune);   // șoferul și biroul lucrează și fără tură pusă
   acLivrari(c, pune); if (T.deschis || c.b2b) acB2B(c, pune);
   // Ce a dispărut din liste (o comandă confirmată, o livrare preluată de altul) rămâne numărat ca făcut, ca numerele să nu sară înapoi.
@@ -163,8 +163,16 @@ function acComenzi(c, pune) {
     pune({ id: 'cmd:' + o.id, fel: 'comanda', comanda: o, linii: noi, etapa: 'Comenzi', titlu: '', rang: 4, termen: c.moment(o.zi, acOraDin(o.ora) || '00:00'), toleranta: Infinity, gata: !noi.length });
   }
 }
+// Mesajele care mă așteaptă pe mine: ce s-a cerut, cine a scris, Done.
+function acMesaje(c, pune) {
+  for (const m of (c.mesaje && c.mesaje.mie) || []) {
+    const linii = m.fel === 'om' ? '' : m.scurt || '';
+    pune({ id: 'msg:' + m.id, fel: 'mesaj', mesaj: m.id, om: m.fel === 'om', cap: m.fel === 'om' ? 'Mesaj' : m.eticheta, titlu: linii || m.text, text: [linii ? m.text : '', m.de_la, m.unde].filter(Boolean).join(' · '), etapa: 'Mesaje', rang: m.urgent ? 2 : ['vitrina', 'defect'].includes(m.fel) ? 3 : 5 });
+  }
+}
 function acSemnalari(c, pune) {
-  for (const s of c.semnalari || []) if (s.pot_decide && (s.status === 'deschisa' || (s.urgent && s.status === 'in_lucru')))
+  const cuDrum = new Set((c.mesaje && c.mesaje.cu_drum) || []);      // au deja destinatarii lor
+  for (const s of c.semnalari || []) if (s.pot_decide && !cuDrum.has(s.id) && (s.status === 'deschisa' || (s.urgent && s.status === 'in_lucru')))
     pune({ id: 'semn:' + s.id, fel: 'link', etapa: 'De rezolvat', titlu: s.text, text: (s.urgent ? 'Semnalare urgentă' : 'Semnalare') + (s.autor ? ' · ' + s.autor : ''), href: '#/semnalari?s=' + encodeURIComponent(s.space_id), buton: 'Deschide semnalarea', rang: s.urgent ? 2 : 6 });
 }
 // Șoferul: întâi ce e pe drum, apoi livrările lui după oră, apoi cele libere. Fiecare livrare are trei pași: preiau, am plecat, predau.
@@ -211,7 +219,7 @@ function pasulCurent(c) {
   let curent = aFortat || (intrare ? (intrare.activ ? intrare : null) : ramase.find(p => p.activ)) || null;
   const general = P.reduce((g, p) => ({ gata: g.gata + p.facut, total: g.total + p.cat }), { gata: 0, total: 0 });
   const iesire = ramase.find(p => p.id === 'iesire') || null;
-  const r = { curent, pas: 0, total: 0, etapa: '', urmatorul: null, stare: 'lucru', general, facute: facuteAzi(P, !!T.deschis), cadran: { gata: general.gata + (T.deschis ? 1 : 0), total: general.total + (T.deschis ? 1 : 0) }, tura: T, iesire, poatePleca: !!(iesire && iesire !== curent && iesire.activ) };
+  const r = { curent, pas: 0, total: 0, etapa: '', urmatorul: null, stare: 'lucru', general, facute: facuteAzi(P, !!T.deschis && !T.uitata), cadran: { gata: general.gata + (T.deschis ? 1 : 0), total: general.total + (T.deschis ? 1 : 0) }, tura: T, iesire, poatePleca: !!(iesire && iesire !== curent && iesire.activ) };
   if (curent) {
     const E = P.filter(p => p.etapa === curent.etapa), gata = E.reduce((n, p) => n + p.facut, 0);
     r.etapa = curent.etapa; r.total = E.reduce((n, p) => n + p.cat, 0); r.pas = Math.min(gata + 1, r.total);
@@ -228,7 +236,9 @@ function pasulCurent(c) {
 function facuteAzi(P, inTura) {
   const L = P.filter(p => p.gata && p.fel !== 'disparut' && !p.amanat && p.de !== 'nefacut' && !(p.livrare && p.livrare.stare === 'problema'));
   const eu = L.filter(p => p.fel === 'pontaj' || p.de === 'eu' || (p.fel === 'livrare' && p.livrare.al_meu)).length, start = inTura ? 1 : 0;      // intrarea în tură e primul lucru făcut
-  return { eu: eu + start, total: L.length + start, pontaj: L.filter(p => p.fel === 'pontaj').length + start, tot: P.every(p => p.gata || p.id === 'iesire') };
+  // Ziua e întreagă numai dacă fiecare pas e făcut cu adevărat, după aceeași măsură ca numărul de lângă ea.
+  const plan = P.filter(p => p.id !== 'iesire' && p.fel !== 'disparut');
+  return { eu: eu + start, total: L.length + start, pontaj: L.filter(p => p.fel === 'pontaj').length + start, din: plan.length + start, tot: plan.every(p => L.includes(p)) };
 }
 const facuteText = f => !f || !f.total ? '' : f.total === f.pontaj ? 'Primul pas e făcut' : f.eu === f.total ? `Ai făcut ${f.eu}` : `Împreună ați făcut ${f.total}`;
 if (typeof module !== 'undefined') module.exports = { facuteAzi, facuteText, acMoment, pasiiZilei, pasulCurent, acTura, acOraDin };
