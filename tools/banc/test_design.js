@@ -22,6 +22,8 @@ async function telefon(b, W) {
   await Promise.all([360, 375, 390].map(async W => {
     const o = await telefon(b, W), { p, w } = o; const t = timpi[W] = {};
     await o.bun('Acum'); assert.equal(await p.locator('#acPush .push-b').count(), 1, 'notificările au un singur buton');
+    // O singură căsuță sub antet: rândurile ei au aceeași înălțime, aceeași margine și aceeași literă.
+    assert.equal(await p.locator('.ac > .ac-bloc').count(), 1); assert.deepEqual(await p.$$eval('.ac-bloc :is(.ac-scrie, #acZi summary, .push-b)', L => [...new Set(L.map(x => { const r = x.getBoundingClientRect(), s = getComputedStyle(x); return [r.left, r.width, Math.round(r.height), x.querySelector('svg').getBoundingClientRect().left, s.fontSize, s.fontWeight].join(); }))].length), 1, 'rânduri egale');
     t.azi = await o.mergi('#/tura', '.azi-card'); await o.bun('Azi');
     // Pontajul: scanarea e singurul pas
     if (W === 360) await o.rol('slab');

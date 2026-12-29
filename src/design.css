@@ -25,7 +25,15 @@
   /* Pe negru, conturul de tastatură este alb */
   :is(header.top, .band) :focus-visible { outline-color: #fff; } :is(header.top .meniu-lat, .band .profile) :focus-visible { outline-color: var(--ink); }
   /* Un singur rând sub card: orice e de anunțat pleacă de aici */
-  .ac-scrie { display: flex; align-items: center; gap: 14px; min-height: 60px; margin: 16px 0 0; padding: 0 20px; border-radius: var(--r); background: #fff; box-shadow: var(--umbra); color: var(--ink); text-decoration: none; font: 500 1rem 'Montserrat', sans-serif; transition: background-color .45s ease; } .ac-scrie svg { width: 24px; height: 24px; flex: none; } .ac-scrie::after { content: '›'; margin-left: auto; font-size: 1.3rem; color: #8e8e93; } .ac-scrie:active { background: var(--apasat-fond); transition-duration: .06s; }
+  /* „Acum”: o singură căsuță. Pasul sus, apoi rânduri egale, despărțite de o linie. */
+  .ac-bloc { overflow: hidden; border-radius: var(--r); background: #fff; box-shadow: var(--umbra); }
+  #acum .ac-bloc .ac-card { border: 0; border-radius: 0; box-shadow: none; }
+  :is(.ac-scrie, #acZi summary, #acPush .push-b) { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; min-height: 60px; margin: 0; padding: 0 22px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink); text-align: left; text-decoration: none; font: 500 1rem 'Montserrat', sans-serif; letter-spacing: 0; cursor: pointer; transition: background-color .45s ease; }
+  :is(.ac-scrie, #acZi summary, #acPush .push-b)::before { content: ''; position: absolute; top: 0; left: 22px; right: 22px; border-top: 1px solid #ececef; }
+  :is(.ac-scrie, #acZi summary, #acPush .push-b) svg { width: 24px; height: 24px; flex: none; color: var(--ink); }
+  :is(.ac-scrie, #acPush .push-b)::after { content: ''; flex: none; width: 8px; height: 8px; margin: 0 3px 0 auto; border: solid #8e8e93; border-width: 1.6px 1.6px 0 0; transform: rotate(45deg); }
+  :is(.ac-scrie, #acZi summary, #acPush .push-b):active { background: var(--apasat-fond); transition-duration: .06s; } :is(.ac-scrie, #acZi summary, #acPush .push-b):focus-visible { outline-offset: -4px; }
+  #acZi .zi-toata { margin: 0; } #acZi summary span { color: #8e8e93; font-weight: 400; } #acZi summary::after { margin: 0 3px 4px 0; border-color: #8e8e93; } #acZi .ac-lista { margin: 0; border: 0; border-radius: 0; box-shadow: none; background: var(--bg-soft); } #acZi .ac-rand { padding-left: 22px; padding-right: 22px; }
   /* „Scrie”: firul mesajelor și locul de scris, deasupra barei de jos */
   .mj { padding-bottom: 96px; } .mj-fir { display: grid; gap: 10px; } .mj-zi { margin: 14px 0 2px; text-align: center; font: 500 .82rem 'Montserrat', sans-serif; color: var(--muted); }
   .mj-m { max-width: 86%; padding: 12px 16px; border-radius: 20px; background: #fff; box-shadow: var(--umbra); justify-self: start; border-bottom-left-radius: 6px; } .mj-m.eu { justify-self: end; margin-left: auto; width: fit-content; background: var(--negru); color: #fff; border-radius: 20px 20px 6px 20px; box-shadow: none; }
@@ -153,6 +161,6 @@
     .cmd-l, .cmd-l.pot { grid-template-columns: 64px minmax(0, 1fr) auto; } .cmd-l em { grid-column: auto; } .cmd-l.pot { grid-template-columns: minmax(0, 1fr) 152px; } .cmd-l.pot > span:not(.cnt) { grid-column: 1; grid-row: 1; } .cmd-l.pot em { grid-column: 1; grid-row: 2; } .cmd-l.pot .cnt { grid-column: 2; grid-row: 1 / 3; }
     .cmd-rand, .cmd-prod .cmd-rand { grid-template-columns: minmax(0, 1fr) 92px 48px; } .cmd-rand .cmd-rp { grid-column: 1 / 3; } .cmd-rand .cnt { grid-column: 1; } .cmd-rand .cmd-unit { grid-column: 2 / 4; }
   }
-  @media (min-width: 901px) { #acum .ac-card { padding: 34px 34px 26px; } .ac-foaie { border-radius: 22px; } header.top nav a { color: #a1a1a8; } header.top nav a:is(.on, :hover) { color: #fff; } .fisa-sus { margin: 0 0 12px; padding: 12px 0; } }
+  @media (min-width: 901px) { #acum .ac-card { padding: 34px 34px 26px; } :is(.ac-scrie, #acZi summary, #acPush .push-b) { padding: 0 34px; } :is(.ac-scrie, #acZi summary, #acPush .push-b)::before { left: 34px; right: 34px; } .ac-foaie { border-radius: 22px; } header.top nav a { color: #a1a1a8; } header.top nav a:is(.on, :hover) { color: #fff; } .fisa-sus { margin: 0 0 12px; padding: 12px 0; } }
   @media (prefers-reduced-motion: reduce) { .salv::before, .pas-cine::after, .pt-voal, .pt-semn, .pas.facut .bifa svg { animation: none !important; } .btn, .ac-btn, .q-b, .pas, .bifa, .cadran line { transition: none !important; } .ac-btn.bravo::after { animation: none; } }
   @media print { .zb-banda, .act-jos, .cmd-alte, .push-b { display: none !important; } }

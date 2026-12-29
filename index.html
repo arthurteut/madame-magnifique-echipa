@@ -1542,7 +1542,15 @@
   /* Pe negru, conturul de tastatură este alb */
   :is(header.top, .band) :focus-visible { outline-color: #fff; } :is(header.top .meniu-lat, .band .profile) :focus-visible { outline-color: var(--ink); }
   /* Un singur rând sub card: orice e de anunțat pleacă de aici */
-  .ac-scrie { display: flex; align-items: center; gap: 14px; min-height: 60px; margin: 16px 0 0; padding: 0 20px; border-radius: var(--r); background: #fff; box-shadow: var(--umbra); color: var(--ink); text-decoration: none; font: 500 1rem 'Montserrat', sans-serif; transition: background-color .45s ease; } .ac-scrie svg { width: 24px; height: 24px; flex: none; } .ac-scrie::after { content: '›'; margin-left: auto; font-size: 1.3rem; color: #8e8e93; } .ac-scrie:active { background: var(--apasat-fond); transition-duration: .06s; }
+  /* „Acum”: o singură căsuță. Pasul sus, apoi rânduri egale, despărțite de o linie. */
+  .ac-bloc { overflow: hidden; border-radius: var(--r); background: #fff; box-shadow: var(--umbra); }
+  #acum .ac-bloc .ac-card { border: 0; border-radius: 0; box-shadow: none; }
+  :is(.ac-scrie, #acZi summary, #acPush .push-b) { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; min-height: 60px; margin: 0; padding: 0 22px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink); text-align: left; text-decoration: none; font: 500 1rem 'Montserrat', sans-serif; letter-spacing: 0; cursor: pointer; transition: background-color .45s ease; }
+  :is(.ac-scrie, #acZi summary, #acPush .push-b)::before { content: ''; position: absolute; top: 0; left: 22px; right: 22px; border-top: 1px solid #ececef; }
+  :is(.ac-scrie, #acZi summary, #acPush .push-b) svg { width: 24px; height: 24px; flex: none; color: var(--ink); }
+  :is(.ac-scrie, #acPush .push-b)::after { content: ''; flex: none; width: 8px; height: 8px; margin: 0 3px 0 auto; border: solid #8e8e93; border-width: 1.6px 1.6px 0 0; transform: rotate(45deg); }
+  :is(.ac-scrie, #acZi summary, #acPush .push-b):active { background: var(--apasat-fond); transition-duration: .06s; } :is(.ac-scrie, #acZi summary, #acPush .push-b):focus-visible { outline-offset: -4px; }
+  #acZi .zi-toata { margin: 0; } #acZi summary span { color: #8e8e93; font-weight: 400; } #acZi summary::after { margin: 0 3px 4px 0; border-color: #8e8e93; } #acZi .ac-lista { margin: 0; border: 0; border-radius: 0; box-shadow: none; background: var(--bg-soft); } #acZi .ac-rand { padding-left: 22px; padding-right: 22px; }
   /* „Scrie”: firul mesajelor și locul de scris, deasupra barei de jos */
   .mj { padding-bottom: 96px; } .mj-fir { display: grid; gap: 10px; } .mj-zi { margin: 14px 0 2px; text-align: center; font: 500 .82rem 'Montserrat', sans-serif; color: var(--muted); }
   .mj-m { max-width: 86%; padding: 12px 16px; border-radius: 20px; background: #fff; box-shadow: var(--umbra); justify-self: start; border-bottom-left-radius: 6px; } .mj-m.eu { justify-self: end; margin-left: auto; width: fit-content; background: var(--negru); color: #fff; border-radius: 20px 20px 6px 20px; box-shadow: none; }
@@ -1670,7 +1678,7 @@
     .cmd-l, .cmd-l.pot { grid-template-columns: 64px minmax(0, 1fr) auto; } .cmd-l em { grid-column: auto; } .cmd-l.pot { grid-template-columns: minmax(0, 1fr) 152px; } .cmd-l.pot > span:not(.cnt) { grid-column: 1; grid-row: 1; } .cmd-l.pot em { grid-column: 1; grid-row: 2; } .cmd-l.pot .cnt { grid-column: 2; grid-row: 1 / 3; }
     .cmd-rand, .cmd-prod .cmd-rand { grid-template-columns: minmax(0, 1fr) 92px 48px; } .cmd-rand .cmd-rp { grid-column: 1 / 3; } .cmd-rand .cnt { grid-column: 1; } .cmd-rand .cmd-unit { grid-column: 2 / 4; }
   }
-  @media (min-width: 901px) { #acum .ac-card { padding: 34px 34px 26px; } .ac-foaie { border-radius: 22px; } header.top nav a { color: #a1a1a8; } header.top nav a:is(.on, :hover) { color: #fff; } .fisa-sus { margin: 0 0 12px; padding: 12px 0; } }
+  @media (min-width: 901px) { #acum .ac-card { padding: 34px 34px 26px; } :is(.ac-scrie, #acZi summary, #acPush .push-b) { padding: 0 34px; } :is(.ac-scrie, #acZi summary, #acPush .push-b)::before { left: 34px; right: 34px; } .ac-foaie { border-radius: 22px; } header.top nav a { color: #a1a1a8; } header.top nav a:is(.on, :hover) { color: #fff; } .fisa-sus { margin: 0 0 12px; padding: 12px 0; } }
   @media (prefers-reduced-motion: reduce) { .salv::before, .pas-cine::after, .pt-voal, .pt-semn, .pas.facut .bifa svg { animation: none !important; } .btn, .ac-btn, .q-b, .pas, .bifa, .cadran line { transition: none !important; } .ac-btn.bravo::after { animation: none; } }
   @media print { .zb-banda, .act-jos, .cmd-alte, .push-b { display: none !important; } }
 
@@ -2111,6 +2119,7 @@ function meniuLat(a, b, params) {
     ${G.map(([t, l]) => `<div class="meniu-g">${t ? `<span class="eyebrow">${esc(t)}</span>` : ''}${l.map(([et, h, on, fel]) => `<a href="${h}" class="${on ? 'on' : ''}">${esc(et)}${fel === 'mesaje' ? '<i class="tab-nr" data-de-confirmat hidden></i>' : ''}</a>`).join('')}</div>`).join('')}</aside>`;
 }
 const PICTO = {
+  lista: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
   acum: '<circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.3 2.6 2.600 4.900-5.400"/>', calendar: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/>', cursuri: '<path d="M2.500 9 12 4.500 21.500 9 12 13.500z"/><path d="M6.500 11.200V16c0 1.200 2.500 2.500 5.500 2.500s5.500-1.300 5.500-2.500v-4.800"/>',
   acasa: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>', tura: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   echipa: '<circle cx="9" cy="9" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.700 6 6"/><circle cx="17" cy="8" r="2.4"/><path d="M16 14c2.800 0 5 2.200 5 5"/>',
@@ -9755,7 +9764,7 @@ function viewAcum(params) {
   if (!AC || AC.om !== SB_USER_ID || AC.zi !== ziLocala()) { AC = acNou(); AC.amanari = acCitesteAmanari(); }
   AC.html = ''; AC.tine = null; AC.ocupat = false;
   setTimeout(() => { if (AC && AC.s) acDeseneaza(); incarcaAcum(); }, 0);
-  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><div id="acUndo"></div><a class="ac-scrie" href="#/scrie">${picto('mesaje')}<span>Scrie un mesaj</span></a><div id="acMarfa"></div><div id="acZi"></div><div id="acPush"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
+  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div class="ac-bloc"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><a class="ac-scrie" href="#/scrie">${picto('mesaje')}<span>Scrie un mesaj</span></a><div id="acZi"></div><div id="acPush"></div></div><div id="acUndo"></div><div id="acMarfa"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
 }
 // Antetul negru al ecranelor de lucru: data, salutul la mijloc, fără poză. Pe „Acum” are deasupra un cadran din linii, care se aprinde cu pașii făcuți.
 const CADRAN = 45;
@@ -9966,7 +9975,7 @@ function acZiua(r) {
   if (!r.tura.deschis || !P.length) { box.innerHTML = ''; return; }
   const rand = p => { const t = `<b>${esc(titlu(p))}<small>${esc(p.gata ? 'gata' : [p.etapa, p.activ && !p.amanat ? '' : acCand(p)].filter(Boolean).join(' · '))}</small></b>`;
     return !p.gata && p.activ && p.fel !== 'pontaj' ? `<button type="button" class="ac-rand" data-ac-pas="${esc(p.id)}">${t}</button>` : `<div class="ac-rand ${p.gata ? 'zi-gata' : 'zi-apoi'}">${p.gata ? ICON.check : ''}${t}</div>`; };
-  const html = `<summary>Vezi toată ziua<span>${r.general.gata} din ${r.general.total}</span></summary><div class="ac-lista">${[...P.filter(p => !p.gata), ...P.filter(p => p.gata)].map(rand).join('')}</div>`;
+  const html = `<summary>${picto('lista')}Vezi toată ziua<span>${r.general.gata} din ${r.general.total}</span></summary><div class="ac-lista">${[...P.filter(p => !p.gata), ...P.filter(p => p.gata)].map(rand).join('')}</div>`;
   if (box.dataset.h === html && box.firstElementChild) return;
   let d = box.querySelector('details'); if (!d) { box.innerHTML = '<details class="zi-toata"></details>'; d = box.firstElementChild; } d.innerHTML = html; box.dataset.h = html;
 }

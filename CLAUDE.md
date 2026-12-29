@@ -35,3 +35,4 @@
 - Pe ecran rămâne numai ce schimbă ce face omul acum. Fiecare rând trece proba: „dacă îl scot, omul face altceva?”. Dacă nu, se scoate.
 - Nu se repetă ce se vede deja (locul, etapa, ora), nu se explică un buton, nu se adaugă sfaturi, exemple sau reguli lângă un pas. Rămân avertismentele, notele, cantitățile și motivul unei greșeli.
 - Un text nou se justifică; scoaterea lui, nu.
+- O singură căsuță pe „Acum” (`.ac-bloc`): pasul sus, apoi rânduri egale despărțite de o linie. Un lucru nou e un rând în ea, nu încă o căsuță.

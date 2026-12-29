@@ -13,7 +13,7 @@ function viewAcum(params) {
   if (!AC || AC.om !== SB_USER_ID || AC.zi !== ziLocala()) { AC = acNou(); AC.amanari = acCitesteAmanari(); }
   AC.html = ''; AC.tine = null; AC.ocupat = false;
   setTimeout(() => { if (AC && AC.s) acDeseneaza(); incarcaAcum(); }, 0);
-  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><div id="acUndo"></div><a class="ac-scrie" href="#/scrie">${picto('mesaje')}<span>Scrie un mesaj</span></a><div id="acMarfa"></div><div id="acZi"></div><div id="acPush"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
+  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div class="ac-bloc"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><a class="ac-scrie" href="#/scrie">${picto('mesaje')}<span>Scrie un mesaj</span></a><div id="acZi"></div><div id="acPush"></div></div><div id="acUndo"></div><div id="acMarfa"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
 }
 // Antetul negru al ecranelor de lucru: data, salutul la mijloc, fără poză. Pe „Acum” are deasupra un cadran din linii, care se aprinde cu pașii făcuți.
 const CADRAN = 45;
@@ -224,7 +224,7 @@ function acZiua(r) {
   if (!r.tura.deschis || !P.length) { box.innerHTML = ''; return; }
   const rand = p => { const t = `<b>${esc(titlu(p))}<small>${esc(p.gata ? 'gata' : [p.etapa, p.activ && !p.amanat ? '' : acCand(p)].filter(Boolean).join(' · '))}</small></b>`;
     return !p.gata && p.activ && p.fel !== 'pontaj' ? `<button type="button" class="ac-rand" data-ac-pas="${esc(p.id)}">${t}</button>` : `<div class="ac-rand ${p.gata ? 'zi-gata' : 'zi-apoi'}">${p.gata ? ICON.check : ''}${t}</div>`; };
-  const html = `<summary>Vezi toată ziua<span>${r.general.gata} din ${r.general.total}</span></summary><div class="ac-lista">${[...P.filter(p => !p.gata), ...P.filter(p => p.gata)].map(rand).join('')}</div>`;
+  const html = `<summary>${picto('lista')}Vezi toată ziua<span>${r.general.gata} din ${r.general.total}</span></summary><div class="ac-lista">${[...P.filter(p => !p.gata), ...P.filter(p => p.gata)].map(rand).join('')}</div>`;
   if (box.dataset.h === html && box.firstElementChild) return;
   let d = box.querySelector('details'); if (!d) { box.innerHTML = '<details class="zi-toata"></details>'; d = box.firstElementChild; } d.innerHTML = html; box.dataset.h = html;
 }
