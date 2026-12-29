@@ -243,6 +243,7 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/RvuaBprdM
 | Predarea cu bon către fabrică și magazine | `[în lucru]`, în tabelul comun de predări |
 | Recepția mărfii în portal | `[gata de pornire]` oprită, fără facturi |
 | Stocul depozitului și minimele | `[urmează]`; nu există numărători |
+| Validarea documentelor introduse de `DEP` | `[în lucru]` regulă hotărâtă: validează `EC`; `ADM` vede aceeași listă, fără drept de validare; cine a introdus un document nu îl validează |
 | SoftPro | `[legătură lipsă]`; numărul documentului se scrie de mână `[azi: manual]` |
 
 `de_stabilit`: aprobarea structurii; lista de articole cu unități și minime; accesul la SoftPro.
