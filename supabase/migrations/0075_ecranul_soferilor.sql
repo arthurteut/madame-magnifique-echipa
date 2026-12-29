@@ -45,8 +45,8 @@ create table public.log_masini (
 create table public.log_masina_semne (
   id bigint generated always as identity primary key, organization_id uuid not null references horeca.organizations(id), masina_id bigint references public.log_masini(id), fel text not null check (fel in ('problema','itp','revizie')),
   nu_pot_pleca boolean not null default false, text text not null default '', poza text not null default '', de uuid not null references public.profiles(user_id), la timestamptz not null, rezolvat_de uuid references public.profiles(user_id), rezolvat_la timestamptz);
--- Gol = de_stabilit: regula respectivă nu pornește până nu are valoare.
-create table public.log_setari (organization_id uuid primary key references horeca.organizations(id), confirmare_minute int check (confirmare_minute between 5 and 600), itp_zile_inainte int check (itp_zile_inainte between 1 and 120), bonuri_din_gesto boolean not null default false);
+-- Pragurile stau în horeca.parametri (livrare_confirmare_minute, itp_zile_inainte). Fără valoare = de_stabilit: regula respectivă nu pornește.
+create table public.log_setari (organization_id uuid primary key references horeca.organizations(id), bonuri_din_gesto boolean not null default false);
 insert into public.log_setari (organization_id) select public.cmag_org() where public.cmag_org() is not null;
 -- Fiecare Done pleacă de pe telefon cu o cheie. Fără semnal, telefonul retrimite aceeași cheie și nimic nu se face de două ori.
 create table public.log_apasari (cheie uuid primary key, organization_id uuid not null references horeca.organizations(id), user_id uuid not null references public.profiles(user_id), ce text not null, apasat_la timestamptz not null, ajuns_la timestamptz not null default now());
@@ -347,11 +347,10 @@ end $f$;
 
 -- ============ 13. Semnale: puține. Reamintirea merge la om, avertismentul în rezumatul de la 18:00. Nimic critic ============
 create function horeca.log_semnale(p_acum timestamptz default now()) returns int language plpgsql security definer set search_path to '' as $f$
-declare o uuid := public.cmag_org(); azi date := (p_acum at time zone 'Europe/Bucharest')::date; ora time := (p_acum at time zone 'Europe/Bucharest')::time; st public.log_setari; r record; n int := 0; lip text;
+declare o uuid := public.cmag_org(); azi date := (p_acum at time zone 'Europe/Bucharest')::date; ora time := (p_acum at time zone 'Europe/Bucharest')::time; confirmare int := horeca.parametru(o, 'livrare_confirmare_minute', azi, null); itp int := horeca.parametru(o, 'itp_zile_inainte', azi, null); r record; n int := 0; lip text;
 begin
-  select * into st from public.log_setari where organization_id = o;
   for r in select l.*, public.nume_loc(l.space_id) loc from public.livrari l where l.organization_id = o and l.stare = 'livrat' and l.space_id is not null and l.facut_la between p_acum - interval '3 days' and p_acum and exists (select 1 from public.fabrica_predari b where b.livrare_id = l.id and b.primit_la is null) loop
-    if st.confirmare_minute is not null and p_acum >= r.facut_la + make_interval(mins => st.confirmare_minute) and public.o_data('log-confirma:' || r.id) then perform horeca.log_anunta(array(select public.cmag_responsabili(r.space_id)), 'Confirmă ce ai primit', 'Marfa a ajuns la ' || to_char(r.facut_la at time zone 'Europe/Bucharest', 'HH24:MI'), r.space_id); n := n + 1; end if;
+    if confirmare is not null and p_acum >= r.facut_la + make_interval(mins => confirmare) and public.o_data('log-confirma:' || r.id) then perform horeca.log_anunta(array(select public.cmag_responsabili(r.space_id)), 'Confirmă ce ai primit', 'Marfa a ajuns la ' || to_char(r.facut_la at time zone 'Europe/Bucharest', 'HH24:MI'), r.space_id); n := n + 1; end if;
     if ora >= '17:30' or (r.facut_la at time zone 'Europe/Bucharest')::date < azi then perform horeca.semnal(o, 'warning', r.loc, 'primire_neconfirmata', 'primire_neconfirmata:' || r.id, 'Marfa predată la ' || to_char(r.facut_la at time zone 'Europe/Bucharest', 'DD.MM HH24:MI') || ' nu este confirmată', p_acum); n := n + 1; end if;
   end loop;
   -- Clientul: ora a trecut și marfa nu este predată → biroul, o dată. Datele lipsă pentru mâine → biroul, o dată, după ora-limită a comenzilor.
@@ -362,7 +361,7 @@ begin
   end loop;
   if ora >= '17:30' and exists (select 1 from public.livrari where organization_id = o and zi = azi + 1 and stare = 'de_facut') and not exists (select 1 from public.shifts t join public.profiles p on p.user_id = t.user_id where t.day = azi + 1 and not t.fara_pontaj and 'LOG' in (select public.rolurile_omului(p.user_id))) then
     perform horeca.semnal(o, 'warning', 'Logistică', 'fara_sofer', 'fara_sofer:' || (azi + 1), 'Mâine sunt livrări și niciun șofer nu are tură', p_acum); n := n + 1; end if;
-  for r in select m.nume, k.fel, k.zi from public.log_masini m cross join lateral (values ('ITP', m.itp_pana), ('Revizie', m.revizie_la)) k(fel, zi) where m.organization_id = o and m.activa and k.zi - azi <= st.itp_zile_inainte loop
+  for r in select m.nume, k.fel, k.zi from public.log_masini m cross join lateral (values ('ITP', m.itp_pana), ('Revizie', m.revizie_la)) k(fel, zi) where m.organization_id = o and m.activa and k.zi - azi <= itp loop
     perform horeca.semnal(o, 'warning', 'Logistică', 'masina_termen', 'masina_termen:' || r.nume || ':' || r.fel || ':' || r.zi, r.nume || ': ' || r.fel || ' până la ' || to_char(r.zi, 'DD.MM.YYYY'), p_acum); n := n + 1; end loop;
   return n;
 end $f$;

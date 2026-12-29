@@ -14,7 +14,7 @@ insert into horeca.locatii(organization_id,id,nume,tip,portal_space_id) values (
 insert into auth.users(id,email) select ('00000000-0000-0000-0000-0000000001' || lpad(n::text,2,'0'))::uuid, n || '@x' from generate_series(1,8) n;
 insert into public.profiles(user_id,username,full_name,role_code) select ('00000000-0000-0000-0000-0000000001' || lpad(n::text,2,'0'))::uuid, u, 'Om ' || n, r from (values (1,'sofer.unu','LOG'),(2,'sofer.doi','LOG'),(3,'rl.porumbescu','RL'),(4,'rl.dumbravita','RL'),(5,'sp.brutarie','SP'),(6,'birou.b2b','AE'),(7,'depozit','GD'),(8,'gm.proba','GM')) v(n,u,r);
 insert into public.profile_spaces(user_id,space_id) select user_id, substr(username,4) from public.profiles where username in ('rl.porumbescu','rl.dumbravita');
-insert into public.log_setari(organization_id, confirmare_minute, itp_zile_inainte) values ('10000000-0000-0000-0000-000000000001',30,30);
+insert into public.log_setari(organization_id) values ('10000000-0000-0000-0000-000000000001'); insert into horeca.parametri(organization_id,cod,valoare) values ('10000000-0000-0000-0000-000000000001','livrare_confirmare_minute',30),('10000000-0000-0000-0000-000000000001','itp_zile_inainte',30);
 set local session_replication_role = origin;
 create temp table o as select username, user_id, public.nume_om(user_id) om from public.profiles; grant select on o to authenticated;
 insert into public.clockings(user_id,space_id,clock_in) select user_id,'peciu-nou',now() - interval '2 hours' from o where username = 'sp.brutarie';
