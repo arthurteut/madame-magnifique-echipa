@@ -30,6 +30,8 @@
 - Cine primește hotărăște baza (`mesaj_catre_cine`, `mesaj_trimite`), nu telefonul. O problemă rămâne o semnalare (`semnalari`); mesajul de la om la om îl văd numai cei doi. Fără funcțiile din bază, pagina trimite la formularul de semnalare.
 - Ce s-a scos de la vânzare nu merge la oameni și nu e o semnalare: intră în anexa la bonul de consum (`rebut_linii`), pe loc, cu codul, unitatea și cantitatea din gestiune. Produsul și cantitatea sunt obligatorii; la un produs vândut la kilogram se cere greutatea, bucățile nu se socotesc în kilograme. O cantitate fără produs („și 2 crude”) se întreabă, cu numărul păstrat.
 - Același mesaj, trimis de același om în 90 de secunde, rămâne unul singur: baza întoarce mesajul existent, iar firul se deschide la el. Alt destinatar sau altă cantitate înseamnă alt mesaj. Cheia unei trimiteri neconfirmate se ține în `sessionStorage` (`mj-trimis`).
+- Excepția: dacă textul spune de sticlă, metal sau alergie, pe lângă anexă află și responsabilul locului. Cuvintele le hotărăște baza (`mesaj_pericol`); la îndoială anunță.
+- O corectură făcută pe card după un răspuns pierdut retrage varianta ajunsă și o trimite pe cea de pe ecran.
 - `#/rebut` (`src/rebut.js`): anexa deschisă a fiecărui loc, cu total pe produs. Cine ține gestiunea scoate un bon de consum, îi scrie numărul și apasă Done; pe bon trec numai rândurile văzute. Anexa se tipărește. Responsabilul o vede pe a locului lui.
 - Nimic nu pleacă fără o apăsare. „Altundeva” corectează drumul, iar din corecții se învață numai cuvinte, fără om și fără dată; din mesajele personale și de program nu se învață.
 

@@ -167,7 +167,7 @@ function acComenzi(c, pune) {
 function acMesaje(c, pune) {
   for (const m of (c.mesaje && c.mesaje.mie) || []) {
     const linii = ['vitrina', 'necesar'].includes(m.fel) ? m.scurt || '' : '';       // la rest contează ce a scris omul
-    pune({ id: 'msg:' + m.id, fel: 'mesaj', mesaj: m.id, om: m.fel === 'om', cap: m.fel === 'om' ? 'Mesaj' : m.eticheta, titlu: linii || m.text, text: [linii ? m.text : '', m.de_la, m.unde].filter(Boolean).join(' · '), etapa: 'Mesaje', rang: m.urgent ? 2 : ['vitrina', 'defect'].includes(m.fel) ? 3 : 5 });
+    pune({ id: 'msg:' + m.id, fel: 'mesaj', mesaj: m.id, om: m.fel === 'om', cap: m.fel === 'om' ? 'Mesaj' : m.eticheta, titlu: linii || m.text, text: [linii ? m.text : '', m.de_la, m.unde].filter(Boolean).join(' · '), etapa: 'Mesaje', rang: m.fel === 'neconform' ? 1 : m.urgent ? 2 : ['vitrina', 'defect'].includes(m.fel) ? 3 : 5 });
   }
 }
 function acSemnalari(c, pune) {

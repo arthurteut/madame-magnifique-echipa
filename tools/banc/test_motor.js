@@ -36,6 +36,7 @@ proba('mesajele: urcă pe Acum la cine le-a primit, iar semnalarea lor nu apare 
   const m = { id: 3, fel: 'vitrina', eticheta: 'Produse pentru vitrină', scurt: '6 × Croissant', text: 'mai trimite', de_la: 'Demo', unde: '', urgent: false }, s = { id: 8, pot_decide: true, status: 'deschisa', text: 'x', space_id: 'm' };
   const P = o => pasiiZilei(ctx('10:00', { ...deschid, semnalari: [s], ...o })).filter(p => /^(msg|semn):/.test(p.id)).map(p => p.id);
   assert.deepEqual(P({}), ['semn:8']); assert.deepEqual(P({ mesaje: { mie: [m], cu_drum: [8] } }), ['msg:3']); assert.deepEqual(P({ mesaje: { mie: [], cu_drum: [8] } }), []);
+  const pericol = { ...m, id: 4, fel: 'neconform', eticheta: 'Pericol în produs', scurt: '3 × Croissant', text: 'aveau cioburi' }; assert.deepEqual(P({ mesaje: { mie: [{ ...m, id: 5, urgent: true }, pericol], cu_drum: [8] } }), ['msg:4', 'msg:5'], 'pericolul în produs trece înaintea celorlalte');
 });
 proba('ora din text', () => { assert.equal(acOraDin('până la 9:30'), '09:30'); assert.equal(acOraDin('dimineața'), ''); assert.equal(acOraDin('27:80'), ''); });
 proba('ora de vară și de iarnă', () => { assert.equal(laOra('2026-07-01', '08:00'), '2026-07-01T05:00:00.000Z'); assert.equal(laOra('2026-12-22', '08:00'), '2026-12-22T06:00:00.000Z'); });
