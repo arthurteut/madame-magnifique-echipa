@@ -1,6 +1,11 @@
 // ---------- Răspuns pe loc: atingerea se vede imediat, salvarea merge în spate ----------
 // Orice acțiune de aici are trei stări: salvată, „se salvează” (un punct discret) și eroare (ecranul revine la ce era și oferă „Reîncearcă”). Nimic nu se pierde în tăcere.
 const vibreaza = (t = 30) => { try { if (navigator.vibrate) navigator.vibrate(t); } catch (e) {} };
+// Butonul apăsat rămâne verde o clipă, și la o atingere foarte scurtă; stilul stă în design.css.
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.btn, .ac-btn, .ac-btn2, .ac-undo button, .q-b'); if (!b || b.disabled) return; b.classList.add('apasat'); setTimeout(() => b.classList.remove('apasat'), 260); }, true);
+document.addEventListener('touchstart', () => {}, { passive: true });      // fără el, Safari pe iPhone nu arată starea „apăsat”
+// Clipa de „bravo”: după Done, butonul rămâne verde, cu bifă, și abia apoi vine pasul următor. Salvarea a plecat deja, omul nu așteaptă după ea.
+const bravo = card => { const b = card && card.querySelector('.ac-btn.apasat:not(.ac-nu):not(.cd-alt)'); if (!b) return 0; b.classList.add('bravo'); return 380; };
 // Pe semnal slab cererea poate atârna; după atât o socotim eșuată și spunem.
 const cuTimp = (p, ms = 15000) => { let h; return Promise.race([p, new Promise((_, nu) => { h = setTimeout(() => nu(new Error('timeout')), ms); })]).finally(() => clearTimeout(h)); };
 const faraSemnal = e => !navigator.onLine || /fetch|network|timeout|load failed/i.test((e && e.message) || '');

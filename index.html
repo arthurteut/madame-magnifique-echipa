@@ -1520,7 +1520,7 @@
      Culoarea apare numai când ceva cere atenție: roșu = nu e bine, galben = se așteaptă. Făcut înseamnă negru plin cu bifă.
      Fără poze decorative. Stratul stă ultimul în pagină; paginile noi folosesc clasele de aici. */
   :root { --ink: #0a0a0b; --ink-soft: #3a3a3f; --muted: #66666d; --greige: #e4e4e7; --sand: #e4e4e7; --stone: #a1a1a8; --gold: #8e8e93; --fond: #f5f5f6; --bg-soft: #f4f4f5; --line: #e4e4e7; --salvie: #0a0a0b; --salvie-fond: #ececef; --rosu: #b3261e; --rosu-fond: #fbeceb; --galben: #e39a1b;
-    --r: 20px; --r-m: 14px; --umbra: 0 0 0 1px rgba(10, 10, 12, .05), 0 14px 34px -20px rgba(10, 10, 12, .28); --sticla: rgba(255, 255, 255, .8); --negru: #0a0a0b; }
+    --r: 20px; --r-m: 14px; --umbra: 0 0 0 1px rgba(10, 10, 12, .05), 0 14px 34px -20px rgba(10, 10, 12, .28); --sticla: rgba(255, 255, 255, .8); --negru: #0a0a0b; --apasat: #3f6b50; --apasat-fond: #dcebe0; --apasat-text: #234532; }
   body { background: var(--fond); -webkit-tap-highlight-color: transparent; }
   button, a, label, summary, .apasa { touch-action: manipulation; }
 
@@ -1555,8 +1555,13 @@
   .tile, .band-photo, .calc-cta, .doc-tbl table { border-radius: var(--r); overflow: hidden; }
 
   /* Butoane și câmpuri */
-  .btn, .ac-btn { min-height: 48px; border-radius: 14px; font: 600 .95rem/1.2 'Montserrat', sans-serif; letter-spacing: .01em; text-transform: none; transition: transform .12s ease, background .2s, opacity .2s; }
+  .btn, .ac-btn { min-height: 48px; border-radius: 14px; font: 600 .95rem/1.2 'Montserrat', sans-serif; letter-spacing: .01em; text-transform: none; transition: transform .12s ease, background-color .45s ease, color .45s ease, opacity .2s; }
   .ac-btn { min-height: 58px; font-size: 1.05rem; } .btn.sm { min-height: 48px; padding: 0 16px; font-size: .88rem; } .btn:active, .ac-btn:active, .q-b:active { transform: scale(.975); }
+  /* La apăsare butonul devine verde discret, apoi se stinge (clasa „apasat” o pune src/instant.js, ca să se vadă și la o atingere scurtă). Ștergerea rămâne roșie, refuzul rămâne gri. */
+  :is(.btn:not(.danger), .ac-btn):not(:disabled):is(:active, .apasat, .bravo) { background: var(--apasat) !important; color: #fff !important; transition-duration: .12s, .06s, .06s, .2s; }
+  :is(.btn.ghost, .ac-btn2, .ac-undo button, .q-b):not(:disabled):is(:active, .apasat) { background: var(--apasat-fond) !important; color: var(--apasat-text) !important; } .ac-btn:is(.ac-nu, .cd-alt):is(:active, .apasat) { background: #dcdce0 !important; color: var(--ink) !important; }
+  .ac-btn.bravo::after { content: ''; display: inline-block; width: 7px; height: 14px; margin: -3px 0 0 14px; border: solid #fff; border-width: 0 2.4px 2.4px 0; transform: rotate(45deg); vertical-align: middle; animation: bravo .22s cubic-bezier(.2, .8, .3, 1.4); } @keyframes bravo { from { opacity: 0; transform: rotate(45deg) scale(.3); } }
+  .ac-btn2, .q-b { transition: background-color .45s ease, color .45s ease; }
   .btn.ghost { border: 0; background: rgba(10, 10, 12, .055); color: var(--ink); } .btn.ghost:hover { background: rgba(10, 10, 12, .1); color: var(--ink); } .btn:disabled { opacity: .5; }
   .ac-btn2 { min-height: 48px; font-size: .95rem; letter-spacing: 0; color: var(--muted); border-radius: var(--r-m); } .rez-anul { min-height: 48px; padding: 0 8px; font-size: .88rem; text-decoration: none; }
   .field, .form-row .field, .form-row select, .selects select, .ac-camp, .cf-luna select, .tbl select { border: 0; border-radius: var(--r-m); background-color: #f1f1f3; min-height: 48px; } .field:focus, .ac-camp:focus { outline: 2px solid var(--ink); outline-offset: 0; background-color: #fff; } .ac-camp { min-height: 80px; font-size: 2.4rem; } .ac-semn { border-right: 0; height: 80px; }
@@ -1573,7 +1578,7 @@
   .ac-card .ac-lista { box-shadow: none; border-radius: var(--r-m); } .ac-rand { min-height: 56px; } .ac-rand + .ac-rand { border-top-color: #ececef; } a.ac-rand::after, button.ac-rand::after { content: '›'; font-size: 1.3rem; } .ac-rand.on { box-shadow: none; background: var(--bg-soft); }
   .ac-foaie { border-radius: 22px 22px 0 0; background: var(--fond); } .ac-inchide { width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(10, 10, 12, .055); } .ac-voal, .qr-modal { background: rgba(10, 10, 12, .5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
   .ac-undo { border: 0; border-radius: 999px; min-height: 48px; background: rgba(36, 36, 36, .92); color: #fff; box-shadow: var(--umbra); } .ac-undo button { min-height: 48px; color: var(--sand); letter-spacing: 0; text-transform: none; font-size: .9rem; }
-  .ac-iese .ac-btn:first-of-type { background: var(--salvie) !important; } .ac-esec { margin: 0 0 14px; padding: 12px 14px; border-radius: var(--r-m); background: var(--rosu-fond); color: var(--rosu); font-size: .95rem; }
+  .ac-esec { margin: 0 0 14px; padding: 12px 14px; border-radius: var(--r-m); background: var(--rosu-fond); color: var(--rosu); font-size: .95rem; }
   .ac-cifre { border-radius: var(--r); overflow: hidden; } .cd-card .ac-doi { border-radius: var(--r-m); background: rgba(255, 255, 255, .8) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   .cd-card::after { border-radius: 999px; } .rt-alege button, .cd-motive button { min-height: 48px; border: 0; border-radius: var(--r-m); background: var(--bg-soft); } .cal-sus a { width: 48px; height: 48px; border-radius: 50%; } .cal-zile { margin-left: -4px; margin-right: -4px; } .cal-zile a + a { border-left: 0; } .cal-zile a.on { border-radius: var(--r-m); } .cal-zile a.are i { background: var(--salvie); }
 
@@ -1652,7 +1657,7 @@
     .cmd-rand, .cmd-prod .cmd-rand { grid-template-columns: minmax(0, 1fr) 92px 48px; } .cmd-rand .cmd-rp { grid-column: 1 / 3; } .cmd-rand .cnt { grid-column: 1; } .cmd-rand .cmd-unit { grid-column: 2 / 4; }
   }
   @media (min-width: 901px) { #acum .ac-card { padding: 34px 34px 26px; } .ac-foaie { border-radius: 22px; } header.top nav a { color: #a1a1a8; } header.top nav a:is(.on, :hover) { color: #fff; } .fisa-sus { margin: 0 0 12px; padding: 12px 0; } }
-  @media (prefers-reduced-motion: reduce) { .salv::before, .pas-cine::after, .pt-voal, .pt-semn, .pas.facut .bifa svg { animation: none !important; } .btn, .ac-btn, .q-b, .pas, .bifa, .cadran line { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .salv::before, .pas-cine::after, .pt-voal, .pt-semn, .pas.facut .bifa svg { animation: none !important; } .btn, .ac-btn, .q-b, .pas, .bifa, .cadran line { transition: none !important; } .ac-btn.bravo::after { animation: none; } }
   @media print { .zb-banda, .act-jos, .cmd-alte, .push-b { display: none !important; } }
 
 </style>
@@ -9097,6 +9102,11 @@ function wireView() {
 // ---------- Răspuns pe loc: atingerea se vede imediat, salvarea merge în spate ----------
 // Orice acțiune de aici are trei stări: salvată, „se salvează” (un punct discret) și eroare (ecranul revine la ce era și oferă „Reîncearcă”). Nimic nu se pierde în tăcere.
 const vibreaza = (t = 30) => { try { if (navigator.vibrate) navigator.vibrate(t); } catch (e) {} };
+// Butonul apăsat rămâne verde o clipă, și la o atingere foarte scurtă; stilul stă în design.css.
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.btn, .ac-btn, .ac-btn2, .ac-undo button, .q-b'); if (!b || b.disabled) return; b.classList.add('apasat'); setTimeout(() => b.classList.remove('apasat'), 260); }, true);
+document.addEventListener('touchstart', () => {}, { passive: true });      // fără el, Safari pe iPhone nu arată starea „apăsat”
+// Clipa de „bravo”: după Done, butonul rămâne verde, cu bifă, și abia apoi vine pasul următor. Salvarea a plecat deja, omul nu așteaptă după ea.
+const bravo = card => { const b = card && card.querySelector('.ac-btn.apasat:not(.ac-nu):not(.cd-alt)'); if (!b) return 0; b.classList.add('bravo'); return 380; };
 // Pe semnal slab cererea poate atârna; după atât o socotim eșuată și spunem.
 const cuTimp = (p, ms = 15000) => { let h; return Promise.race([p, new Promise((_, nu) => { h = setTimeout(() => nu(new Error('timeout')), ms); })]).finally(() => clearTimeout(h)); };
 const faraSemnal = e => !navigator.onLine || /fetch|network|timeout|load failed/i.test((e && e.message) || '');
@@ -9909,8 +9919,11 @@ function acDeseneaza(mutat) {
     if (mutat) { const h = box.querySelector('.ac-titlu'); if (h) h.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); }
   };
   const vechi = box.firstElementChild;
-  if (mutat && alt && vechi && vechi.classList.contains('ac-card') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { vechi.classList.remove('ac-intra'); vechi.classList.add('ac-iese'); vechi.inert = true; setTimeout(pune, 200); }
-  else pune();
+  if (!mutat || !alt || !vechi || !vechi.classList.contains('ac-card')) return pune();
+  const misca = !matchMedia('(prefers-reduced-motion: reduce)').matches, stai = bravo(vechi);
+  if (!misca && !stai) return pune();
+  vechi.inert = true;
+  setTimeout(() => { if (!vechi.isConnected || AC.html !== html || !misca) return pune(); vechi.classList.remove('ac-intra'); vechi.classList.add('ac-iese'); setTimeout(pune, 200); }, stai);
 }
 function acProgres(r) {
   const g = r.general, p = g.total ? Math.round(g.gata / g.total * 100) : 0;
@@ -10287,8 +10300,10 @@ function cdDeseneaza(iese) {
   const el = document.getElementById('cdCoada'); if (!el) return;
   const pune = () => { if (!el.isConnected) return; el.innerHTML = cdCoadaHtml(iese); CD.pus = Date.now(); const u = document.getElementById('cdUndo'); if (u) u.innerHTML = cdUndoHtml(); };
   const card = el.querySelector('.ac-card');
-  if (!iese || !card || !cdMiscare()) return pune();
-  CD.pus = Date.now(); card.style.setProperty('--cd-spre', iese === 'stanga' ? '-120%' : '120%'); card.classList.add('ac-iese'); setTimeout(pune, 200);
+  const stai = iese ? bravo(card) : 0;
+  if (!iese || !card || (!cdMiscare() && !stai)) return pune();
+  CD.pus = Date.now(); card.inert = true;
+  setTimeout(() => { if (!cdMiscare()) return pune(); card.style.setProperty('--cd-spre', iese === 'stanga' ? '-120%' : '120%'); card.classList.add('ac-iese'); setTimeout(pune, 200); }, stai);
 }
 function cdCoadaHtml(intra) {
   const L = CD.lista, reia = '<button class="ac-btn2" type="button" data-cd="reia">Încearcă din nou</button>';

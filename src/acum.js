@@ -212,8 +212,11 @@ function acDeseneaza(mutat) {
     if (mutat) { const h = box.querySelector('.ac-titlu'); if (h) h.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); }
   };
   const vechi = box.firstElementChild;
-  if (mutat && alt && vechi && vechi.classList.contains('ac-card') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { vechi.classList.remove('ac-intra'); vechi.classList.add('ac-iese'); vechi.inert = true; setTimeout(pune, 200); }
-  else pune();
+  if (!mutat || !alt || !vechi || !vechi.classList.contains('ac-card')) return pune();
+  const misca = !matchMedia('(prefers-reduced-motion: reduce)').matches, stai = bravo(vechi);
+  if (!misca && !stai) return pune();
+  vechi.inert = true;
+  setTimeout(() => { if (!vechi.isConnected || AC.html !== html || !misca) return pune(); vechi.classList.remove('ac-intra'); vechi.classList.add('ac-iese'); setTimeout(pune, 200); }, stai);
 }
 function acProgres(r) {
   const g = r.general, p = g.total ? Math.round(g.gata / g.total * 100) : 0;

@@ -71,8 +71,10 @@ function cdDeseneaza(iese) {
   const el = document.getElementById('cdCoada'); if (!el) return;
   const pune = () => { if (!el.isConnected) return; el.innerHTML = cdCoadaHtml(iese); CD.pus = Date.now(); const u = document.getElementById('cdUndo'); if (u) u.innerHTML = cdUndoHtml(); };
   const card = el.querySelector('.ac-card');
-  if (!iese || !card || !cdMiscare()) return pune();
-  CD.pus = Date.now(); card.style.setProperty('--cd-spre', iese === 'stanga' ? '-120%' : '120%'); card.classList.add('ac-iese'); setTimeout(pune, 200);
+  const stai = iese ? bravo(card) : 0;
+  if (!iese || !card || (!cdMiscare() && !stai)) return pune();
+  CD.pus = Date.now(); card.inert = true;
+  setTimeout(() => { if (!cdMiscare()) return pune(); card.style.setProperty('--cd-spre', iese === 'stanga' ? '-120%' : '120%'); card.classList.add('ac-iese'); setTimeout(pune, 200); }, stai);
 }
 function cdCoadaHtml(intra) {
   const L = CD.lista, reia = '<button class="ac-btn2" type="button" data-cd="reia">Încearcă din nou</button>';
