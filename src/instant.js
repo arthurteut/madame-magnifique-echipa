@@ -1,8 +1,10 @@
 // ---------- Răspuns pe loc: atingerea se vede imediat, salvarea merge în spate ----------
 // Orice acțiune de aici are trei stări: salvată, „se salvează” (un punct discret) și eroare (ecranul revine la ce era și oferă „Reîncearcă”). Nimic nu se pierde în tăcere.
 const vibreaza = (t = 30) => { try { if (navigator.vibrate) navigator.vibrate(t); } catch (e) {} };
+// Atingerea oprită de protecția la dublu-clic nu primește verde: confirmarea se vede numai când apăsarea a contat.
+const ignorata = b => b.dataset.ac !== undefined ? b.dataset.ac !== 'inapoi' && !!AC && !!AC.pus && Date.now() - AC.pus < 350 : b.dataset.cd !== undefined && !/^(reia|anuleaza|toate)$/.test(b.dataset.cd) && Date.now() - CD.pus < CD_SARIT;
 // Butonul apăsat rămâne verde o clipă, și la o atingere foarte scurtă; stilul stă în design.css.
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.btn, .ac-btn, .ac-btn2, .ac-undo button, .q-b'); if (!b || b.disabled) return; b.classList.add('apasat'); setTimeout(() => b.classList.remove('apasat'), 260); }, true);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.btn, .ac-btn, .ac-btn2, .ac-undo button, .q-b'); if (!b || b.disabled || ignorata(b)) return; b.classList.add('apasat'); setTimeout(() => b.classList.remove('apasat'), 260); }, true);
 document.addEventListener('touchstart', () => {}, { passive: true });      // fără el, Safari pe iPhone nu arată starea „apăsat”
 // Clipa de „bravo”: după Done, butonul rămâne verde, cu bifă, și abia apoi vine pasul următor. Salvarea a plecat deja, omul nu așteaptă după ea.
 const bravo = card => { const b = card && card.querySelector('.ac-btn.apasat:not(.ac-nu):not(.cd-alt)'); if (!b) return 0; b.classList.add('bravo'); return 380; };

@@ -319,7 +319,7 @@ async function acSalveaza(lucru, gata) {
   if (AC.ocupat) return false;
   if (!navigator.onLine) { toast('Nu e internet. Pasul rămâne aici; apasă din nou când revine.', true); return false; }
   vibreaza();
-  const a = AC, butoane = [...document.querySelectorAll('#acCorp button')]; AC.ocupat = true; butoane.forEach(b => { b.disabled = true; });
+  const a = AC, apasat = document.querySelector('#acCorp .ac-btn.apasat'), butoane = [...document.querySelectorAll('#acCorp button')]; AC.ocupat = true; butoane.forEach(b => { b.disabled = true; });
   $('#acCorp').setAttribute('aria-busy', 'true');
   let ok = false;
   try { const r = await lucru(); ok = r !== false; if (ok) { acInapoi(null); if (gata) gata(r); } }   // „Anulează” ține doar de ultimul pas
@@ -327,7 +327,7 @@ async function acSalveaza(lucru, gata) {
   a.ocupat = false; if (ok) a.scris = Date.now();
   if (a !== AC || !document.getElementById('acum')) return ok;
   $('#acCorp').removeAttribute('aria-busy');
-  if (ok) { AC.tine = null; AC.html = ''; acDeseneaza(true); acReincarca(); } else butoane.forEach(b => { b.disabled = false; });
+  if (ok) { if (apasat) apasat.classList.add('apasat'); AC.tine = null; AC.html = ''; acDeseneaza(true); acReincarca(); } else butoane.forEach(b => { b.disabled = false; });
   return ok;
 }
 const acEroare = e => /fetch|network|timeout|load failed/i.test(e.message || '') ? 'Nu s-a salvat: verifică internetul și apasă din nou.' : /row-level security/i.test(e.message || '') ? 'Nu s-a salvat: trebuie să fii în tură la locația asta.' : e.message || 'Nu s-a salvat. Încearcă din nou.';

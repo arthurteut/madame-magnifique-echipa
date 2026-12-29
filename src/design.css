@@ -22,6 +22,8 @@
   .cadran line { stroke: rgba(255, 255, 255, .2); stroke-width: 1.6; stroke-linecap: round; transition: stroke .35s ease calc(var(--i) * 14ms); } .cadran line.on { stroke: #fff; }
   .ac-band.cu-cadran .wrap > div { grid-area: 1 / 1; align-self: end; width: min(236px, 66vw); padding: 0; } .ac-band.cu-cadran .ac-salut { margin-top: 2px; overflow-wrap: anywhere; }
   #acProg .ac-prog { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #acProg .ac-prog-t { justify-content: center; flex-wrap: wrap; gap: 2px 12px; margin: 10px 0 0; color: #fff; font-weight: 500; font-size: .88rem; letter-spacing: 0; } #acProg .ac-prog-t .salv { margin: 0; color: #c7c7cc; } #acProg .ac-atent { padding: 6px 0 0; color: #ff9d94; }
+  /* Pe negru, conturul de tastatură este alb */
+  :is(header.top, .band) :focus-visible { outline-color: #fff; } :is(header.top .meniu-lat, .band .profile) :focus-visible { outline-color: var(--ink); }
   /* Cele trei cifre ale conducerii urcă în antet */
   #cdCifre .ac-cifre { background: #1d1d20; border-radius: var(--r); } .ac-band:has(+ .cd #cdCifre .ac-cifre) .wrap > div { padding-bottom: 66px; } .cd:has(#cdCifre .ac-cifre) { padding-top: 0; margin-top: -48px; position: relative; }
   #acum .ac { padding-top: 0; margin-top: -34px; position: relative; }
@@ -41,8 +43,8 @@
   .btn, .ac-btn { min-height: 48px; border-radius: 14px; font: 600 .95rem/1.2 'Montserrat', sans-serif; letter-spacing: .01em; text-transform: none; transition: transform .12s ease, background-color .45s ease, color .45s ease, opacity .2s; }
   .ac-btn { min-height: 58px; font-size: 1.05rem; } .btn.sm { min-height: 48px; padding: 0 16px; font-size: .88rem; } .btn:active, .ac-btn:active, .q-b:active { transform: scale(.975); }
   /* La apăsare butonul devine verde discret, apoi se stinge (clasa „apasat” o pune src/instant.js, ca să se vadă și la o atingere scurtă). Ștergerea rămâne roșie, refuzul rămâne gri. */
-  :is(.btn:not(.danger), .ac-btn):not(:disabled):is(:active, .apasat, .bravo) { background: var(--apasat) !important; color: #fff !important; transition-duration: .12s, .06s, .06s, .2s; }
-  :is(.btn.ghost, .ac-btn2, .ac-undo button, .q-b):not(:disabled):is(:active, .apasat) { background: var(--apasat-fond) !important; color: var(--apasat-text) !important; } .ac-btn:is(.ac-nu, .cd-alt):is(:active, .apasat) { background: #dcdce0 !important; color: var(--ink) !important; }
+  :is(.btn:not(.danger), .ac-btn:not(.ac-nu, .cd-alt)):is(:active:not(:disabled), .apasat, .bravo) { background: var(--apasat) !important; color: #fff !important; opacity: 1; transition-duration: .12s, .06s, .06s, .2s; }
+  :is(.btn.ghost, .ac-btn2, .ac-undo button, .q-b):is(:active:not(:disabled), .apasat) { background: var(--apasat-fond) !important; color: var(--apasat-text) !important; } :is(.ac-btn.ac-nu, .ac-btn.cd-alt, .ac-btn2.cd-nu, .ac-btn2[data-ac=nu], .ac-btn2[data-ac=sar], .ac-btn2[data-ac=tarziu], .ac-btn2[data-cd=tarziu]):is(:active:not(:disabled), .apasat) { background: #dcdce0 !important; color: var(--ink) !important; }
   .ac-btn.bravo::after { content: ''; display: inline-block; width: 7px; height: 14px; margin: -3px 0 0 14px; border: solid #fff; border-width: 0 2.4px 2.4px 0; transform: rotate(45deg); vertical-align: middle; animation: bravo .22s cubic-bezier(.2, .8, .3, 1.4); } @keyframes bravo { from { opacity: 0; transform: rotate(45deg) scale(.3); } }
   .ac-btn2, .q-b { transition: background-color .45s ease, color .45s ease; }
   .btn.ghost { border: 0; background: rgba(10, 10, 12, .055); color: var(--ink); } .btn.ghost:hover { background: rgba(10, 10, 12, .1); color: var(--ink); } .btn:disabled { opacity: .5; }
@@ -101,7 +103,7 @@
 
   /* Se salvează / Salvat */
   .salv { display: inline-flex; align-items: center; gap: 7px; font: 400 .84rem 'Roboto', sans-serif; letter-spacing: 0; text-transform: none; color: var(--muted); } .salv::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--galben); animation: puls 1s infinite alternate; } .salv.gata { color: var(--salvie); } .salv.gata::before { background: var(--salvie); animation: none; } @keyframes puls { to { opacity: .3; } }
-  #toast { display: flex; align-items: center; gap: 12px; border-radius: 14px; } #toast[hidden] { display: none; } #toast button { flex: none; min-height: 48px; margin: -8px -10px -8px 0; padding: 0 14px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .16); color: #fff; font: 600 .9rem 'Montserrat', sans-serif; }
+  #toast { display: flex; align-items: center; gap: 12px; border-radius: 14px; } #toast[hidden] { display: none; } #toast button { pointer-events: auto; } #toast button { flex: none; min-height: 48px; margin: -8px -10px -8px 0; padding: 0 14px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .16); color: #fff; font: 600 .9rem 'Montserrat', sans-serif; }
 
   /* Pontajul: răspunsul după scanare */
   .pt-voal { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 24px; background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); animation: pt .18s ease-out; } @keyframes pt { from { opacity: 0; } }

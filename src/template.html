@@ -862,7 +862,7 @@
   .pl-net span { font-size: .88rem; color: var(--ink-soft); }
   .pl-ind td small { display: block; font-size: .76rem; color: var(--muted); }
   .sg { display: inline-block; font: 600 .6rem/1 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; padding: 4px 6px; margin-right: 8px; vertical-align: 2px; }
-  .sg.ok { background: #ececef; color: #0a0a0b; } .sg.at { background: #fbefd5; color: #8a5a00; } .sg.al { background: #f7dede; color: #8a1f1f; }
+  .sg.ok { background: #e3efe6; color: #2f6a40; } .sg.at { background: #fbefd5; color: #8a5a00; } .sg.al { background: #f7dede; color: #8a1f1f; }
   .pl-be { margin: 0 0 12px; font-size: 1rem; }
   .pl-bara { position: relative; height: 12px; background: var(--line); }
   .pl-bara i { position: absolute; left: 0; top: 0; bottom: 0; background: #3d7a4f; } .pl-bara i.al { background: #9b2c2c; }
@@ -870,7 +870,7 @@
   .pl-intrebari { list-style: none; margin: 0; padding: 0; counter-reset: q; }
   .pl-intrebari li { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .pl-intrebari li b { font: 600 .74rem/1.6 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  .pl-intrebari li.ok b { color: #0a0a0b; } .pl-intrebari li.at b { color: #8a5a00; } .pl-intrebari li.al b { color: #8a1f1f; }
+  .pl-intrebari li.ok b { color: #2f6a40; } .pl-intrebari li.at b { color: #8a5a00; } .pl-intrebari li.al b { color: #8a1f1f; }
   .pl-intrebari li small { grid-column: 1 / -1; font-size: .78rem; color: var(--muted); }
   .pl-head { align-items: center; }
   .pl-tbl-wrap { border: 1px solid var(--line); background: #fff; }
@@ -888,7 +888,7 @@
   .pl-tbl tr.p td { font-style: italic; color: var(--ink-soft); }
   .pl-tbl:not(.pl-dash-tbl) td:nth-last-child(-n+2), .pl-tbl:not(.pl-dash-tbl) th:nth-last-child(-n+2), .pl-dash-tbl td:last-child, .pl-dash-tbl th:last-child { background: #f6f4f0; }
   .pl-dash-tbl td:last-child, .pl-dash-tbl th:last-child { font-weight: 500; }
-  .pl-tbl td.s-ok { background: #ececef !important; color: #0a0a0b; } .pl-tbl td.s-at { background: #fbefd5 !important; color: #8a5a00; } .pl-tbl td.s-al { background: #f7dede !important; color: #8a1f1f; }
+  .pl-tbl td.s-ok { background: #e3efe6 !important; color: #2f6a40; } .pl-tbl td.s-at { background: #fbefd5 !important; color: #8a5a00; } .pl-tbl td.s-al { background: #f7dede !important; color: #8a1f1f; }
   .pl-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 14px; }
   .pl-kpi strong { display: block; font: 500 1.6rem/1.2 'Montserrat', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
   .pl-kpi small { display: block; margin-top: 6px; font-size: .84rem; color: var(--muted); }
@@ -5377,7 +5377,6 @@ async function incarcaFisa(params) {
       const r = e.target.closest('.pas.apasa'); if (!r || !poateBifa() || e.target.closest('a, input, textarea, .pm, video, img')) return;
       const i = +r.dataset.i, m = marks.find(x => x.idx === i);
       if (!m) return marcheaza(i, 'facut');
-      if (m.marked_by !== SB_USER_ID) return toast(`Pasul e bifat de ${cine(m.marked_by)}.`);
       return scoate(i);
     }
     if (!poateBifa() && b.dataset.obsSalv === undefined) return;

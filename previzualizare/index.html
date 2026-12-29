@@ -858,7 +858,7 @@
   .pl-net span { font-size: .88rem; color: var(--ink-soft); }
   .pl-ind td small { display: block; font-size: .76rem; color: var(--muted); }
   .sg { display: inline-block; font: 600 .6rem/1 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; padding: 4px 6px; margin-right: 8px; vertical-align: 2px; }
-  .sg.ok { background: #ececef; color: #0a0a0b; } .sg.at { background: #fbefd5; color: #8a5a00; } .sg.al { background: #f7dede; color: #8a1f1f; }
+  .sg.ok { background: #e3efe6; color: #2f6a40; } .sg.at { background: #fbefd5; color: #8a5a00; } .sg.al { background: #f7dede; color: #8a1f1f; }
   .pl-be { margin: 0 0 12px; font-size: 1rem; }
   .pl-bara { position: relative; height: 12px; background: var(--line); }
   .pl-bara i { position: absolute; left: 0; top: 0; bottom: 0; background: #3d7a4f; } .pl-bara i.al { background: #9b2c2c; }
@@ -866,7 +866,7 @@
   .pl-intrebari { list-style: none; margin: 0; padding: 0; counter-reset: q; }
   .pl-intrebari li { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .pl-intrebari li b { font: 600 .74rem/1.6 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  .pl-intrebari li.ok b { color: #0a0a0b; } .pl-intrebari li.at b { color: #8a5a00; } .pl-intrebari li.al b { color: #8a1f1f; }
+  .pl-intrebari li.ok b { color: #2f6a40; } .pl-intrebari li.at b { color: #8a5a00; } .pl-intrebari li.al b { color: #8a1f1f; }
   .pl-intrebari li small { grid-column: 1 / -1; font-size: .78rem; color: var(--muted); }
   .pl-head { align-items: center; }
   .pl-tbl-wrap { border: 1px solid var(--line); background: #fff; }
@@ -884,7 +884,7 @@
   .pl-tbl tr.p td { font-style: italic; color: var(--ink-soft); }
   .pl-tbl:not(.pl-dash-tbl) td:nth-last-child(-n+2), .pl-tbl:not(.pl-dash-tbl) th:nth-last-child(-n+2), .pl-dash-tbl td:last-child, .pl-dash-tbl th:last-child { background: #f6f4f0; }
   .pl-dash-tbl td:last-child, .pl-dash-tbl th:last-child { font-weight: 500; }
-  .pl-tbl td.s-ok { background: #ececef !important; color: #0a0a0b; } .pl-tbl td.s-at { background: #fbefd5 !important; color: #8a5a00; } .pl-tbl td.s-al { background: #f7dede !important; color: #8a1f1f; }
+  .pl-tbl td.s-ok { background: #e3efe6 !important; color: #2f6a40; } .pl-tbl td.s-at { background: #fbefd5 !important; color: #8a5a00; } .pl-tbl td.s-al { background: #f7dede !important; color: #8a1f1f; }
   .pl-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 14px; }
   .pl-kpi strong { display: block; font: 500 1.6rem/1.2 'Montserrat', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
   .pl-kpi small { display: block; margin-top: 6px; font-size: .84rem; color: var(--muted); }
@@ -1535,6 +1535,8 @@
   .cadran line { stroke: rgba(255, 255, 255, .2); stroke-width: 1.6; stroke-linecap: round; transition: stroke .35s ease calc(var(--i) * 14ms); } .cadran line.on { stroke: #fff; }
   .ac-band.cu-cadran .wrap > div { grid-area: 1 / 1; align-self: end; width: min(236px, 66vw); padding: 0; } .ac-band.cu-cadran .ac-salut { margin-top: 2px; overflow-wrap: anywhere; }
   #acProg .ac-prog { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #acProg .ac-prog-t { justify-content: center; flex-wrap: wrap; gap: 2px 12px; margin: 10px 0 0; color: #fff; font-weight: 500; font-size: .88rem; letter-spacing: 0; } #acProg .ac-prog-t .salv { margin: 0; color: #c7c7cc; } #acProg .ac-atent { padding: 6px 0 0; color: #ff9d94; }
+  /* Pe negru, conturul de tastatură este alb */
+  :is(header.top, .band) :focus-visible { outline-color: #fff; } :is(header.top .meniu-lat, .band .profile) :focus-visible { outline-color: var(--ink); }
   /* Cele trei cifre ale conducerii urcă în antet */
   #cdCifre .ac-cifre { background: #1d1d20; border-radius: var(--r); } .ac-band:has(+ .cd #cdCifre .ac-cifre) .wrap > div { padding-bottom: 66px; } .cd:has(#cdCifre .ac-cifre) { padding-top: 0; margin-top: -48px; position: relative; }
   #acum .ac { padding-top: 0; margin-top: -34px; position: relative; }
@@ -1554,8 +1556,8 @@
   .btn, .ac-btn { min-height: 48px; border-radius: 14px; font: 600 .95rem/1.2 'Montserrat', sans-serif; letter-spacing: .01em; text-transform: none; transition: transform .12s ease, background-color .45s ease, color .45s ease, opacity .2s; }
   .ac-btn { min-height: 58px; font-size: 1.05rem; } .btn.sm { min-height: 48px; padding: 0 16px; font-size: .88rem; } .btn:active, .ac-btn:active, .q-b:active { transform: scale(.975); }
   /* La apăsare butonul devine verde discret, apoi se stinge (clasa „apasat” o pune src/instant.js, ca să se vadă și la o atingere scurtă). Ștergerea rămâne roșie, refuzul rămâne gri. */
-  :is(.btn:not(.danger), .ac-btn):not(:disabled):is(:active, .apasat, .bravo) { background: var(--apasat) !important; color: #fff !important; transition-duration: .12s, .06s, .06s, .2s; }
-  :is(.btn.ghost, .ac-btn2, .ac-undo button, .q-b):not(:disabled):is(:active, .apasat) { background: var(--apasat-fond) !important; color: var(--apasat-text) !important; } .ac-btn:is(.ac-nu, .cd-alt):is(:active, .apasat) { background: #dcdce0 !important; color: var(--ink) !important; }
+  :is(.btn:not(.danger), .ac-btn:not(.ac-nu, .cd-alt)):is(:active:not(:disabled), .apasat, .bravo) { background: var(--apasat) !important; color: #fff !important; opacity: 1; transition-duration: .12s, .06s, .06s, .2s; }
+  :is(.btn.ghost, .ac-btn2, .ac-undo button, .q-b):is(:active:not(:disabled), .apasat) { background: var(--apasat-fond) !important; color: var(--apasat-text) !important; } :is(.ac-btn.ac-nu, .ac-btn.cd-alt, .ac-btn2.cd-nu, .ac-btn2[data-ac=nu], .ac-btn2[data-ac=sar], .ac-btn2[data-ac=tarziu], .ac-btn2[data-cd=tarziu]):is(:active:not(:disabled), .apasat) { background: #dcdce0 !important; color: var(--ink) !important; }
   .ac-btn.bravo::after { content: ''; display: inline-block; width: 7px; height: 14px; margin: -3px 0 0 14px; border: solid #fff; border-width: 0 2.4px 2.4px 0; transform: rotate(45deg); vertical-align: middle; animation: bravo .22s cubic-bezier(.2, .8, .3, 1.4); } @keyframes bravo { from { opacity: 0; transform: rotate(45deg) scale(.3); } }
   .ac-btn2, .q-b { transition: background-color .45s ease, color .45s ease; }
   .btn.ghost { border: 0; background: rgba(10, 10, 12, .055); color: var(--ink); } .btn.ghost:hover { background: rgba(10, 10, 12, .1); color: var(--ink); } .btn:disabled { opacity: .5; }
@@ -1614,7 +1616,7 @@
 
   /* Se salvează / Salvat */
   .salv { display: inline-flex; align-items: center; gap: 7px; font: 400 .84rem 'Roboto', sans-serif; letter-spacing: 0; text-transform: none; color: var(--muted); } .salv::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--galben); animation: puls 1s infinite alternate; } .salv.gata { color: var(--salvie); } .salv.gata::before { background: var(--salvie); animation: none; } @keyframes puls { to { opacity: .3; } }
-  #toast { display: flex; align-items: center; gap: 12px; border-radius: 14px; } #toast[hidden] { display: none; } #toast button { flex: none; min-height: 48px; margin: -8px -10px -8px 0; padding: 0 14px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .16); color: #fff; font: 600 .9rem 'Montserrat', sans-serif; }
+  #toast { display: flex; align-items: center; gap: 12px; border-radius: 14px; } #toast[hidden] { display: none; } #toast button { pointer-events: auto; } #toast button { flex: none; min-height: 48px; margin: -8px -10px -8px 0; padding: 0 14px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .16); color: #fff; font: 600 .9rem 'Montserrat', sans-serif; }
 
   /* Pontajul: răspunsul după scanare */
   .pt-voal { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 24px; background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); animation: pt .18s ease-out; } @keyframes pt { from { opacity: 0; } }
@@ -5974,7 +5976,6 @@ async function incarcaFisa(params) {
       const r = e.target.closest('.pas.apasa'); if (!r || !poateBifa() || e.target.closest('a, input, textarea, .pm, video, img')) return;
       const i = +r.dataset.i, m = marks.find(x => x.idx === i);
       if (!m) return marcheaza(i, 'facut');
-      if (m.marked_by !== SB_USER_ID) return toast(`Pasul e bifat de ${cine(m.marked_by)}.`);
       return scoate(i);
     }
     if (!poateBifa() && b.dataset.obsSalv === undefined) return;
@@ -9426,8 +9427,10 @@ function wireView() {
 // ---------- Răspuns pe loc: atingerea se vede imediat, salvarea merge în spate ----------
 // Orice acțiune de aici are trei stări: salvată, „se salvează” (un punct discret) și eroare (ecranul revine la ce era și oferă „Reîncearcă”). Nimic nu se pierde în tăcere.
 const vibreaza = (t = 30) => { try { if (navigator.vibrate) navigator.vibrate(t); } catch (e) {} };
+// Atingerea oprită de protecția la dublu-clic nu primește verde: confirmarea se vede numai când apăsarea a contat.
+const ignorata = b => b.dataset.ac !== undefined ? b.dataset.ac !== 'inapoi' && !!AC && !!AC.pus && Date.now() - AC.pus < 350 : b.dataset.cd !== undefined && !/^(reia|anuleaza|toate)$/.test(b.dataset.cd) && Date.now() - CD.pus < CD_SARIT;
 // Butonul apăsat rămâne verde o clipă, și la o atingere foarte scurtă; stilul stă în design.css.
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.btn, .ac-btn, .ac-btn2, .ac-undo button, .q-b'); if (!b || b.disabled) return; b.classList.add('apasat'); setTimeout(() => b.classList.remove('apasat'), 260); }, true);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.btn, .ac-btn, .ac-btn2, .ac-undo button, .q-b'); if (!b || b.disabled || ignorata(b)) return; b.classList.add('apasat'); setTimeout(() => b.classList.remove('apasat'), 260); }, true);
 document.addEventListener('touchstart', () => {}, { passive: true });      // fără el, Safari pe iPhone nu arată starea „apăsat”
 // Clipa de „bravo”: după Done, butonul rămâne verde, cu bifă, și abia apoi vine pasul următor. Salvarea a plecat deja, omul nu așteaptă după ea.
 const bravo = card => { const b = card && card.querySelector('.ac-btn.apasat:not(.ac-nu):not(.cd-alt)'); if (!b) return 0; b.classList.add('bravo'); return 380; };
@@ -10350,7 +10353,7 @@ async function acSalveaza(lucru, gata) {
   if (AC.ocupat) return false;
   if (!navigator.onLine) { toast('Nu e internet. Pasul rămâne aici; apasă din nou când revine.', true); return false; }
   vibreaza();
-  const a = AC, butoane = [...document.querySelectorAll('#acCorp button')]; AC.ocupat = true; butoane.forEach(b => { b.disabled = true; });
+  const a = AC, apasat = document.querySelector('#acCorp .ac-btn.apasat'), butoane = [...document.querySelectorAll('#acCorp button')]; AC.ocupat = true; butoane.forEach(b => { b.disabled = true; });
   $('#acCorp').setAttribute('aria-busy', 'true');
   let ok = false;
   try { const r = await lucru(); ok = r !== false; if (ok) { acInapoi(null); if (gata) gata(r); } }   // „Anulează” ține doar de ultimul pas
@@ -10358,7 +10361,7 @@ async function acSalveaza(lucru, gata) {
   a.ocupat = false; if (ok) a.scris = Date.now();
   if (a !== AC || !document.getElementById('acum')) return ok;
   $('#acCorp').removeAttribute('aria-busy');
-  if (ok) { AC.tine = null; AC.html = ''; acDeseneaza(true); acReincarca(); } else butoane.forEach(b => { b.disabled = false; });
+  if (ok) { if (apasat) apasat.classList.add('apasat'); AC.tine = null; AC.html = ''; acDeseneaza(true); acReincarca(); } else butoane.forEach(b => { b.disabled = false; });
   return ok;
 }
 const acEroare = e => /fetch|network|timeout|load failed/i.test(e.message || '') ? 'Nu s-a salvat: verifică internetul și apasă din nou.' : /row-level security/i.test(e.message || '') ? 'Nu s-a salvat: trebuie să fii în tură la locația asta.' : e.message || 'Nu s-a salvat. Încearcă din nou.';
