@@ -67,8 +67,10 @@ const MS_MOTIVE = [[/\b(expirat\w*|perisa\w*|termen\w*)\b/, 'expirat'], [/\bmuce
 const msMotiv = t => { const g = MS_MOTIVE.find(([re]) => re.test(msNorm(t))); return g ? g[1] : ''; };
 function msScoase(text, G) {
   const w = msNorm(String(text).replace(/(\d)(kg|gr|g|buc)\b/gi, '$1 $2')).split(' ').filter(Boolean), luat = new Set(), out = [], are = (p, c) => p.t.some(x => msAcelasi(x, c)), cifra = x => /^\d+([.,]\d+)?$/.test(x || ''); let cap = null;
-  const inainte = i => { let u = null; for (let j = i - 1; j >= 0 && j >= i - 3 && !luat.has(j); j--) { const x = w[j]; if (cifra(x)) return { n: Number(x.replace(',', '.')), u, j }; if (MS_NUMERE[x] && (x !== 'o' || j === i - 1 || u)) return { n: MS_NUMERE[x], u, j }; if (MS_UM[x]) u = MS_UM[x]; else if (x !== 'de' && x !== 'le') return null; } return null; };
-  const dupa = i => { for (let j = i; j < w.length - 1 && j < i + 6; j++) { if (luat.has(j)) return null; if (cifra(w[j])) return MS_UM[w[j + 1]] ? { n: Number(w[j].replace(',', '.')), u: MS_UM[w[j + 1]], j } : null; } return null; };
+  // „5 din 20”, „2-3” sau „1.000”: nu se știe care e cantitatea, deci se întreabă.
+  const numar = x => cifra(x) || (MS_NUMERE[x] && !['o', 'un', 'una'].includes(x)), dubios = j => /^[1-9]\d*\.\d{3}$/.test(w[j]) || numar(w[j - 1]) || (['din', 'sau', 'spre', 'pana'].includes(w[j - 1]) && numar(w[j - 2]));
+  const inainte = i => { let u = null; for (let j = i - 1; j >= 0 && j >= i - 3 && !luat.has(j); j--) { const x = w[j]; if (cifra(x) || MS_NUMERE[x] && (x !== 'o' || j === i - 1 || u)) return { n: cifra(x) ? Number(x.replace(',', '.')) : MS_NUMERE[x], u: dubios(j) ? 'x' : u, j }; if (MS_UM[x]) u = MS_UM[x]; else if (x !== 'de' && x !== 'le') return null; } return null; };
+  const dupa = i => { for (let j = i; j < w.length - 1 && j < i + 6; j++) { if (luat.has(j)) return null; if (cifra(w[j])) return MS_UM[w[j + 1]] ? { n: Number(w[j].replace(',', '.')), u: dubios(j) ? 'x' : MS_UM[w[j + 1]], j } : null; } return null; };
   for (let i = 0; i < w.length; i++) {
     if (luat.has(i) || cifra(w[i]) || MS_UM[w[i]] === 'g') continue;
     // „și 2 cu ciocolată”: produsul e cel de dinainte.
@@ -81,9 +83,18 @@ function msScoase(text, G) {
     for (let k = i; k <= idx[idx.length - 1]; k++) luat.add(k); if (q) luat.add(q.j);
     const intreg = c.filter(p => p.t.length === n), p = c.length === 1 ? c[0] : intreg.length === 1 && intreg[0] === c[0] ? c[0] : null;
     out.push(p ? { cod: p.cod, nume: p.nume, unitate: p.unitate, cantitate: msCat(q, p.unitate), q } : { cod: null, nume: w[i], unitate: 'buc', cantitate: null, q, variante: c.slice(0, 8).map(({ cod, nume, unitate }) => ({ cod, nume, unitate })) });
+    out[out.length - 1].poz = i;
   }
-  return out;
+  // Un număr urmat de un cuvânt necunoscut („4 brioșe”) e un produs de ales, nu se trece sub tăcere.
+  for (let i = 0; i < w.length; i++) {
+    if (luat.has(i) || !numar(w[i]) || ['ora', 'la', 'din'].includes(w[i - 1])) continue;
+    let j = i + 1, u = null; if (MS_UM[w[j]]) u = MS_UM[w[j++]]; if (w[j] === 'de') j++;
+    const x = w[j]; if (!x || x.length < 3 || luat.has(j) || cifra(x) || MS_NUMERE[x] || MS_UM[x] || MS_LEGATURA.includes(x) || MS_NUPRODUS.test(x) || msMotiv(x)) continue;
+    out.push({ cod: null, nume: x, unitate: u === 'kg' || u === 'g' ? 'kg' : 'buc', cantitate: null, q: { n: Number(cifra(w[i]) ? w[i].replace(',', '.') : MS_NUMERE[w[i]]), u: dubios(i) ? 'x' : u, j: i }, variante: [], poz: i });
+  }
+  return out.sort((a, b) => a.poz - b.poz).map(({ poz, ...l }) => l);
 }
+const MS_NUPRODUS = /^(ore|ora|minut\w*|zile|zi|grade|lei|ron|client\w*|oameni|persoane|colegi|ori|neconform\w*|rebut\w*|aruncat\w*|scos\w*|azi|ieri|produs\w*|feluri|mese)$/;
 const MS_INGREDIENT = /^(lapte|cafea|zahar|faina|pung|cutii|caserole|servetel|pahar|capac|manusi|detergent|hartie|ambalaj|smantana|unt|oua)/;
 function msCiteste(text, D) {
   const t = msNorm(text), linii = msProduse(text, D.produse || []), scoase = msScoase(text, D.gestiune || []), cui = msCatre(text, D.oameni || []), scor = Object.fromEntries(Object.keys(MS_FEL).map(k => [k, 0]));
