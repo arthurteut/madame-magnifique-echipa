@@ -1,463 +1,161 @@
 #!/usr/bin/env python3
-"""Harta de operațiuni Madame Magnifique: citește Excel-ul și adaugă configurarea
-ghidului (spațiile, fișele, ajustările locale și actualizările de pe teren).
+"""Face datele hărții vizuale (harta.js) din docs/HARTA_SISTEMULUI.md.
 
-Nu se rulează direct: îl folosesc tools/import_supabase.py (încărcarea în
-Supabase). Excel-ul NU se pune în repo.
+Textul și desenul pleacă din același fișier: stările, pașii, RACI și listele se citesc din Markdown,
+iar tools/harta/legaturi.json spune numai unde stă fiecare casetă și ce rând citește fiecare legătură.
+Dacă un rând a fost redenumit, scriptul se oprește și spune care.
+
+    python3 tools/harta.py DOSAR     scrie DOSAR/harta.js și DOSAR/index.html
 """
-import sys
-from pathlib import Path
+import json, pathlib, re, sys
 
-import openpyxl
-
-ROOT = Path(__file__).resolve().parent.parent
-
-# ---------------------------------------------------------------------------
-# Dimineața în magazine. Echipa de vânzare (VT, V, BAR) vine cu 30–40 de minute
-# înainte de deschidere, oricare ar fi ora. Task-urile de dimineață din standard
-# (06:00–07:00) se fac în cele 30 de minute dinaintea deschiderii, în aceeași
-# ordine: (început task, minute înainte de deschidere, format oră).
-# ---------------------------------------------------------------------------
-DIMINEATA = [
-    ("Pornire și încălzire espressor", 30, "Zilnic, {}"),
-    ("Citire și înregistrare temperaturi", 30, "Zilnic, {}"),
-    ("Citirea și înregistrarea temperaturilor", 30, "Zilnic, {} și 17:00"),
-    ("Ștergere pult, vitrine", 30, "Zilnic, {}"),
-    ("Verificarea cantitativă a mărfii față de avizul", 30, "Zilnic, {}, la așezarea mărfii pe rafturi"),
-    ("Verificare calitativă: aspect", 30, "Zilnic, {}, la așezarea mărfii pe rafturi"),
-    ("Verificare funcționare echipamente critice", 25, "Zilnic, {}"),
-    ("Verificare stoc de lucru", 20, "Zilnic, {}"),
-    ("Calibrare râșniță", 20, "Zilnic {} și la schimbarea sacului"),
-    ("Aranjare vitrine pe departamente", 20, "Zilnic, {}"),
-    ("Verificare imagine exterioară", 20, "Zilnic, {}"),
-    ("Numărare fond de casă", 15, "Zilnic, {}"),
-    ("Deschidere tură în POS", 15, "Zilnic, {}"),
-    ("Expunerea vizibilă a minimum 6-8 SKU", 15, "Zilnic, {}"),
-    ("Amplasare tablă de ardezie", 10, "Zilnic, {}"),
-    ("Poziționarea produselor cu valoare mare", 10, "Zilnic, {}"),
-    ("Verificare etichete", 10, "Zilnic, {}"),
-    ("Verificare stoc lapte", 10, "Zilnic, {}"),
-    ("Pornire muzică ambientală", 5, "Zilnic, {}"),
-    ("Pregătire tavă de degustare", 5, "Zilnic, {}"),
-    ("Briefing 5 minute", 5, "Zilnic, {}"),
-    ("Expunere baguette caldă", 0, "Zilnic, {}"),
-]
+RAD = pathlib.Path(__file__).resolve().parent.parent
+STARI = {'live': 1, 'gata de pornire': 2, 'în lucru': 3, 'urmează': 4, 'legătură lipsă': 0, 'azi: manual': 5}
 
 
-def ora(hhmm, minus):
-    h, m = map(int, hhmm.split(":"))
-    t = h * 60 + m - minus
-    return f"{t // 60:02d}:{t % 60:02d}"
+def curat(t):
+    return re.sub(r'\[([^\]]+)\]\((https?:[^)]+)\)', r'\1', t.replace('`', '')).strip()
 
 
-def dimineata(deschide, deschidere):
-    """Ajustările de dimineață pentru un magazin care deschide la ora `deschide`.
-    `deschidere` = cine descuie și pornește echipamentele, și când."""
-    ajustari = list(deschidere)
-    for inceput, minute, fmt in DIMINEATA:
-        ajustari.append((inceput, fmt.format(ora(deschide, minute)), ""))
-    h, m = deschide.split(":")
-    ajustari = [a for a in ajustari if a[0] != "Amplasare tablă de ardezie"]
-    ajustari.append(("Amplasare tablă de ardezie", f"Zilnic, {ora(deschide, 10)}", "",
-                     f"Amplasare tablă de ardezie cu mesajul zilei („Baguette proaspătă de la {int(h)}:{m}”)"))
-    return ajustari
+def celule(rand):
+    return [c.strip() for c in rand.strip().strip('|').split('|')]
 
 
-def sosire_vanzare(deschide):
-    return [f"Sosire echipă de vânzare (VT, V, BAR)",
-            f"{ora(deschide, 40)} – {ora(deschide, 30)} (cu 30–40 min înainte de deschidere)"]
-
-
-# ---------------------------------------------------------------------------
-# Spațiile echipei. Aici se editează ce vede fiecare magazin / laborator.
-# "procese" = codurile din Harta Firma; "abateri" = numele locației din foaia
-# „Abateri per locatie”; "note" = particularități scrise de mână.
-# ---------------------------------------------------------------------------
-RETAIL = [f"P{n:02d}" for n in range(1, 15)]
-PRODUCTIE_COMUN = ["P15", "P16", "P17", "P22", "P23", "P24"]
-
-# ---------------------------------------------------------------------------
-# Actualizări confirmate pe teren, peste harta din Excel (valabile în toată
-# rețeaua). Se marchează în ghid „actualizat pe teren”; de mutat și în Excel.
-# ---------------------------------------------------------------------------
-SOFER_2 = ("06:30 când comandă toți clienții B2B (altfel orele de livrare se suprapun "
-           "la unii clienți); în zilele cu mai puține livrări, 08:30")
-B2B_SOFERI = "Ambii șoferi"
-COFETARIE_DUMBRAVITA = ("Dacă șoferul 1 trece întâi prin Fructus, vine în aceeași cursă. Dacă începe cu "
-                        "Dumbrăvița, o aduce mai târziu, când revine în zonă pentru clienții B2B "
-                        "care vor marfa mai târziu.")
-NOTA_LIVRARI = ("Șoferii au cheie: lasă marfa și dacă magazinul e încă închis. Marfa vine "
-                "mereu cu avizul de însoțire, preluat de șofer la încărcare (din Peciu Nou "
-                "sau din alt magazin).")
-
-ACTUALIZARI_TASKURI = [
-    # (începutul task-ului din Excel, câmpurile noi)
-    ("Preluare marfă de la curier", {
-        "t": "Verificarea cantitativă a mărfii față de avizul de însoțire, în momentul așezării pe rafturi",
-        "cand": "Zilnic, la așezarea mărfii pe rafturi",
-        "verif": "Aviz completat și semnat de VT; diferențele notate pe aviz",
-    }),
-    ("Verificare calitativă: aspect", {"cand": "Zilnic, la așezarea mărfii pe rafturi"}),
-    ("Depozitare imediată pe categorii", {"cand": "Zilnic, la așezarea mărfii pe rafturi"}),
-]
-TASKURI_NOI = [
-    # (se adaugă după task-ul care începe cu…, task-ul nou)
-    ("Verificarea cantitativă a mărfii față de avizul", {
-        "t": "Notarea diferențelor pe aviz și predarea avizului către contabilitate, pentru prelucrare",
-        "rol": "VT", "min": "5", "cand": "Zilnic, după verificarea avizului",
-        "verif": "Avizele cu diferențe ajung la contabilitate (ADM)", "proc": "PR-02.1",
-    }),
-]
-TASKURI_STERSE = [
-    # Diferențele de livrare merg doar pe aviz, la contabilitate.
-    "Raportare lipsuri și neconformități către producție",
-]
-PROCEDURI_STERSE = ["PR-02.3"]
-
-ACTUALIZARI_PROCEDURI = {
-    "PR-02.1": {
-        "titlu": "Recepția cantitativă a livrării pe baza avizului de însoțire",
-        "decl": "Așezarea pe rafturi a mărfii lăsate de șofer împreună cu avizul",
-    },
-}
-
-
-def aplica_actualizari(taskuri, proceduri):
-    for inceput in TASKURI_STERSE:
-        gasite = [t for t in taskuri if t["t"].startswith(inceput)]
-        if len(gasite) != 1:
-            sys.exit(f"Ștergerea „{inceput}” se potrivește cu {len(gasite)} task-uri (trebuie exact 1).")
-        taskuri.remove(gasite[0])
-    proceduri[:] = [p for p in proceduri if p["cod"] not in PROCEDURI_STERSE]
-    for inceput, nou in ACTUALIZARI_TASKURI:
-        gasite = [t for t in taskuri if t["t"].startswith(inceput)]
-        if len(gasite) != 1:
-            sys.exit(f"Actualizarea „{inceput}” se potrivește cu {len(gasite)} task-uri (trebuie exact 1).")
-        t = gasite[0]
-        t["initial"] = f"{t['t']} ({t['cand']})"
-        t.update(nou)
-        t["teren"] = True
-    for dupa, nou in TASKURI_NOI:
-        i = next((i for i, t in enumerate(taskuri) if t["t"].startswith(dupa)), None)
-        if i is None:
-            sys.exit(f"Task-ul nou nu are după ce să fie pus: „{dupa}”.")
-        taskuri.insert(i + 1, {**nou, "p": taskuri[i]["p"], "sub": taskuri[i]["sub"], "teren": True, "initial": ""})
-    for i, t in enumerate(taskuri):
-        t["id"] = i
-    for p in proceduri:
-        if p["cod"] in ACTUALIZARI_PROCEDURI:
-            p["initial"] = f"{p['titlu']} · declanșator: {p['decl']}"
-            p.update(ACTUALIZARI_PROCEDURI[p["cod"]])
-            p["teren"] = True
-
-
-# ---------------------------------------------------------------------------
-# Fișa fiecărui spațiu: program, livrări, contacte, echipamente.
-# Un câmp lăsat "" apare în ghid ca „de completat”.
-# ---------------------------------------------------------------------------
-def contact(rol, functie, nume="", telefon=""):
-    return {"rol": rol, "functie": functie, "nume": nume, "telefon": telefon}
-
-
-def echipament(nume, raportezi=""):
-    return {"nume": nume, "raportezi": raportezi}
-
-
-def fisa_magazin(coacere, program=None, livrare_peciu="", livrare_fructus="", adresa=""):
-    return {
-        "program": [["Adresă", adresa]] + (program or [["Luni – Vineri", ""], ["Sâmbătă", ""], ["Duminică", ""]]),
-        "nota_livrari": NOTA_LIVRARI,
-        "livrari": [["Pâine și patiserie (Laborator Peciu Nou)", livrare_peciu],
-                    ["Cofetărie și creme (Laborator Fructus)", livrare_fructus]],
-        "contacte": [
-            contact("RL", "Responsabil locație"),
-            contact("VT", "Vânzător de tură (senior)"),
-            contact("DP", "Coordonator producție (comenzi, lipsuri de marfă)"),
-            contact("CB2B", "Comenzi B2B, torturi și candybar", "Nicoleta"),
-            contact("", "Mentenanță și defecțiuni"),
-        ],
-        "echipamente": [
-            echipament("Espressor și râșniță"),
-            echipament("Vitrine și frigidere"),
-            echipament("Cuptor de regenerare"),
-            *([echipament("Cuptor și zona de coacere / umplere patiserie")] if coacere else []),
-            echipament("Casă de marcat (POS), imprimantă bon, POS bancar"),
-            echipament("Climatizare"),
-            echipament("Alarmă și camere"),
-        ],
-    }
-
-
-def fisa_laborator(sefi_sectie, echipamente, livrari=None, nota_livrari=""):
-    return {
-        "nota_livrari": nota_livrari,
-        "program": [["Schimburi de producție", ""], ["Recepție materii prime", ""]],
-        "livrari": livrari or [["Plecare către Porumbescu", ""], ["Plecare către Dumbrăvița", ""],
-                               ["Plecare către Fructus", ""], ["Livrări B2B și evenimente", ""]],
-        "contacte": [
-            contact("DP", "Coordonator producție"),
-            *[contact("SP", f) for f in sefi_sectie],
-            contact("GD", "Gestionar depozit și expediție"),
-            contact("LOG", "Logistică și distribuție"),
-            contact("", "Mentenanță și defecțiuni"),
-        ],
-        "echipamente": [echipament(e) for e in echipamente],
-        "nota_echipamente": "Listă orientativă, după procesele laboratorului. De confirmat pe teren.",
-    }
-
-SPATII = [
-    {
-        "id": "porumbescu", "tip": "magazin", "nume": "Porumbescu",
-        "titlu": "Magazinul Porumbescu",
-        "fisa": fisa_magazin(adresa="Ciprian Porumbescu 12, Timișoara", livrare_peciu="07:30", livrare_fructus="07:30, în aceeași cursă (preluată din Fructus)", coacere=True, program=[
-            ["Luni – Vineri", "08:00 – 19:30"],
-            ["Sâmbătă", "09:00 – 16:00"],
-            ["Duminică", "Închis"],
-            ["Sosire echipă coacere și umplere (PP + B)", "06:00, zilele cu program"],
-            ["Sosire echipă de vânzare (VT, V, BAR)", "07:10"],
-        ]),
-        # Dimineața la Porumbescu: PP + B deschide la 06:00, vânzarea vine la 07:10,
-        # magazinul deschide la 08:00.
-        "ajustari": dimineata("08:00", deschidere=[
-            ("Descuiere, dezarmare alarmă", "Zilnic, 06:00", "PP + B"),
-            ("Pornire echipamente: espressor", "Zilnic, 06:05", "PP + B"),
-        ]),
-        "abateri": "Porumbescu",
-        "procese": RETAIL,
-        "roluri": ["RL", "VT", "V", "BAR", "PP + B"],
-        "note": [
-            {"titlu": "Zonă de coacere și umplere patiserie",
-             "text": "Magazinul are zonă proprie de coacere și umplere: semipreparatele venite din producție se coc și se umplu aici, la comandă. Rol: Preparator patiserie și bucătar (PP + B)."},
-            {"titlu": "Dimineața la Porumbescu",
-             "text": "Echipa de coacere și umplere (PP + B) vine la 06:00: descuie, dezarmează alarma și pornește echipamentele. Echipa de vânzare (VT, V, BAR) vine la 07:10 și pregătește magazinul până la deschiderea de la 08:00. Task-urile de dimineață au orele de aici, marcate cu galben. Sâmbăta magazinul deschide la 09:00: aceeași ordine, cu echipa venită cu 30–40 de minute înainte."},
-        ],
-    },
-    {
-        "id": "dumbravita", "tip": "magazin", "nume": "Dumbrăvița",
-        "titlu": "Magazinul Dumbrăvița",
-        "fisa": fisa_magazin(livrare_peciu="≈ 06:30 când e prima oprire; altfel după Fructus (în funcție de trafic)", livrare_fructus=COFETARIE_DUMBRAVITA, coacere=True,
-            adresa="Strada Conac 14, Dumbrăvița",
-            program=[["Luni – Vineri", "08:30 – 20:00"], ["Sâmbătă", "09:00 – 18:00"], ["Duminică", "Închis"],
-                     ["Sosire echipă coacere și umplere (PP + B)", "06:00, zilele cu program"],
-                     sosire_vanzare("08:30")]),
-        # Ca la Porumbescu: PP + B deschide la 06:00; vânzarea vine cu 30–40 min
-        # înainte de deschiderea de la 08:30.
-        "ajustari": dimineata("08:30", deschidere=[
-            ("Descuiere, dezarmare alarmă", "Zilnic, 06:00", "PP + B"),
-            ("Pornire echipamente: espressor", "Zilnic, 06:05", "PP + B"),
-        ]),
-        "abateri": "Dumbrăvița",
-        "procese": RETAIL,
-        "roluri": ["RL", "VT", "V", "BAR", "PP + B"],
-        "note": [
-            {"titlu": "Dimineața la Dumbrăvița",
-             "text": "Echipa de coacere și umplere (PP + B) vine la 06:00: descuie, dezarmează alarma și pornește echipamentele. Echipa de vânzare (VT, V, BAR) vine cu 30–40 de minute înainte de deschiderea de la 08:30 și pregătește magazinul între 08:00 și 08:30. Marfa e deja lăsată de șofer. Task-urile de dimineață au orele de aici, marcate cu galben. Sâmbăta magazinul deschide la 09:00: aceeași ordine a task-urilor, cu echipa venită cu 30–40 de minute înainte."},
-            {"titlu": "Zonă de coacere și umplere patiserie",
-             "text": "Magazinul are zonă proprie de coacere și umplere: semipreparatele venite din producție se coc și se umplu aici, la comandă. Rol: Preparator patiserie și bucătar (PP + B)."},
-        ],
-    },
-    {
-        "id": "fructus", "tip": "magazin", "nume": "Fructus",
-        "titlu": "Magazinul Fructus",
-        "fisa": fisa_magazin(livrare_peciu="≈ 06:50; mai devreme când e prima oprire (în funcție de trafic)", livrare_fructus="Pe loc, din laborator", coacere=False,
-            adresa="Gheorghe Lazăr 26, Timișoara",
-            program=[["Luni – Vineri", "08:30 – 20:00"], ["Sâmbătă", "09:00 – 17:00"], ["Duminică", "Închis"],
-                     sosire_vanzare("08:30")]),
-        # Echipa de vânzare vine cu 30–40 min înainte de deschiderea de la 08:30.
-        "ajustari": dimineata("08:30", deschidere=[
-            ("Descuiere, dezarmare alarmă", "Zilnic, 08:00, la sosirea echipei", ""),
-            ("Pornire echipamente: espressor", "Zilnic, 08:00", ""),
-        ]),
-        "abateri": "Fructus",
-        "procese": RETAIL,
-        "roluri": ["RL", "VT", "V", "BAR", "PP + B"],
-        "note": [
-            {"titlu": "Dimineața la Fructus",
-             "text": "Echipa de vânzare (VT, V, BAR) vine cu 30–40 de minute înainte de deschiderea de la 08:30 și pregătește magazinul între 08:00 și 08:30. Marfa e deja lăsată de șofer. Task-urile de dimineață au orele de aici, marcate cu galben. Sâmbăta magazinul deschide la 09:00: aceeași ordine a task-urilor, cu echipa venită cu 30–40 de minute înainte."},
-            {"titlu": "Aceeași clădire cu laboratorul de cofetărie",
-             "text": "În Fructus funcționează și Laboratorul de cofetărie și creme. Pentru producție, vezi spațiul „Laborator Fructus”."},
-        ],
-    },
-    {
-        "id": "peciu-nou", "tip": "productie", "nume": "Peciu Nou",
-        "titlu": "Laboratorul Peciu Nou",
-        "fisa": fisa_laborator(
-            ["Brutar-șef", "Patiser-șef"],
-            ["Cuptoare de pâine", "Malaxoare (frământare)", "Camera de dospire",
-             "Laminor (patiserie)", "Frigidere și congelatoare", "Cântare"],
-            livrari=[["Șofer 1: program", "05:50 – 13:30"],
-                     ["Șofer 1 pleacă din Peciu Nou", "05:50 – 06:00"],
-                     ["Prima oprire", "Dumbrăvița sau Fructus, în funcție de trafic"],
-                     ["Sosire Dumbrăvița", "≈ 06:30 când e prima oprire"],
-                     ["Sosire Fructus (preia și marfa Laboratorului Fructus)", "≈ 06:50, mai devreme când e prima oprire"],
-                     ["Sosire Porumbescu", "07:30"],
-                     ["Cofetăria pentru Dumbrăvița", COFETARIE_DUMBRAVITA],
-                     ["Șofer 2: începe", SOFER_2],
-                     ["Livrări B2B și evenimente", B2B_SOFERI]],
-            nota_livrari=NOTA_LIVRARI),
-        "subtitlu": "Brutărie și patiserie",
-        "procese": ["P18", "P19"] + PRODUCTIE_COMUN,
-        "specifice": ["P18", "P19"],
-        "roluri": ["DP", "SP", "GD", "LOG", "PPT", "PBR", "PBP"],
-        "note": [
-            {"titlu": "Ce se face aici",
-             "text": "Brutăria (maia, frământare, dospire, coacere) și patiseria (laminare, formare, coacere, finisare). De aici pleacă pâinea și patiseria către cele trei magazine și către B2B."},
-            {"titlu": "Semipreparate pentru magazine",
-             "text": "Porumbescu și Dumbrăvița coc și umplu în magazin o parte din patiserie: semipreparatele pentru ele se dimensionează și se etichetează separat (P15, P22)."},
-        ],
-    },
-    {
-        "id": "laborator-fructus", "tip": "productie", "nume": "Fructus",
-        "titlu": "Laboratorul Fructus",
-        "fisa": fisa_laborator(
-            ["Cofetar-șef", "Patiser-șef"],
-            ["Cuptoare de patiserie și blaturi", "Mixere (creme, blaturi)",
-             "Echipamente Roboq (creme și dulcețuri)", "Frigidere și congelatoare",
-             "Cântare"],
-            livrari=[["Marfa e preluată de șoferul 1", "Când lasă marfa din Peciu Nou în Fructus (≈ 06:50)"],
-                     ["Sosire Porumbescu", "07:30, în aceeași cursă"],
-                     ["Sosire Dumbrăvița", COFETARIE_DUMBRAVITA],
-                     ["Magazinul Fructus", "Pe loc, din laborator"],
-                     ["Livrări B2B și evenimente", B2B_SOFERI]],
-            nota_livrari=NOTA_LIVRARI),
-        "subtitlu": "Cofetărie, creme și dulcețuri",
-        "procese": ["P20", "P21", "P19"] + PRODUCTIE_COMUN,
-        "specifice": ["P20", "P21", "P19"],
-        "roluri": ["DP", "SP", "GD", "LOG", "PPT", "PCF", "PBP"],
-        "abateri_filtru": {"Fructus": ["Interfață D1"]},
-        "note": [
-            {"titlu": "Ce se face aici",
-             "text": "Cofetăria (blaturi, creme, montaj, decor), laboratorul de creme și dulcețuri (Roboq) și o parte de coacere de patiserie."},
-            {"titlu": "Laborator la vedere",
-             "text": "Laboratorul e în aceeași locație cu magazinul Fructus și cu spațiul demo pentru B2B: ordinea și curățenia se văd din sală."},
-        ],
-    },
-    {
-        "id": "b2b", "tip": "b2b", "nume": "B2B",
-        "titlu": "B2B, evenimente și candybar",
-        "fisa": {
-            "program": [["Program birou B2B", ""], ["Termen de răspuns la o cerere de ofertă", ""]],
-            "livrari": [["Șofer 2: începe", SOFER_2],
-                        ["Livrări B2B recurente", B2B_SOFERI], ["Setup evenimente și candybar", ""]],
-            "contacte": [
-                contact("CB2B", "Coordonator B2B și evenimente", "Nicoleta"),
-                contact("DP", "Coordonator producție"),
-                contact("LOG", "Logistică și distribuție"),
-                contact("RL", "Responsabil locație Fructus (spațiul demo)"),
-            ],
-            "echipamente": [echipament("Materiale și recuzită candybar"),
-                            echipament("Spațiul demo de la Fructus")],
-        },
-        "procese": ["P25", "P26", "P27", "P28", "P29", "P30", "P08", "P07"],
-        "specifice": ["P25", "P26", "P27", "P28", "P29", "P30"],
-        "roluri": ["CB2B", "RL", "VT", "DP", "LOG"],
-        "abateri_filtru": {"Fructus": ["D3 B2B", "Proces nou"]},
-        "note": [
-            {"titlu": "Unde se întâlnesc clienții",
-             "text": "Prezentările de candybar și întâlnirile cu clienții corporativi se fac în spațiul demo de la Fructus."},
-            {"titlu": "În magazine",
-             "text": "Ridicările B2B și comenzile de torturi / candybar primite la pult urmează P08 și P07, în fiecare magazin."},
-        ],
-    },
-    {
-        "id": "birou", "tip": "birou", "nume": "Birou central",
-        "titlu": "Birou central",
-        "fisa": {
-            "program": [["Program birou", ""]],
-            "livrari": [],
-            "contacte": [
-                contact("GM", "Conducere / Board", "Ana Madame"),
-                contact("ADM", "Administrativ / Contabilitate internă"),
-                contact("EC", "Expert contabil"),
-                contact("MKT", "Marketing și comunicare"),
-            ],
-            "echipamente": [],
-        },
-        "subtitlu": "Aprovizionare, marketing, financiar, oameni",
-        "domenii": ["D4", "D5", "D6", "D7"],
-        "roluri": ["GM", "ADM", "EC", "MKT", "GD", "LOG"],
-        "note": [],
-    },
-]
-
-
-def curat(v):
-    if v is None:
-        return ""
-    if isinstance(v, float) and v.is_integer():
-        return str(int(v))
-    return str(v).strip()
-
-
-def randuri(ws, start):
-    for r in ws.iter_rows(min_row=start, values_only=True):
-        if any(c is not None and str(c).strip() for c in r):
-            yield [curat(c) for c in r]
-
-
-def citeste(xlsx):
-    wb = openpyxl.load_workbook(xlsx, data_only=True)
-
-    domenii = {}
-    for r in randuri(wb["Sinteza"], 1):
-        if len(r) > 6 and r[0].startswith("D") and r[0][1:].isdigit():
-            domenii[r[0]] = {"cod": r[0], "nume": r[1], "miza": r[6]}
-
-    procese = {}
-    for r in randuri(wb["Harta Firma"], 5):
-        dc, pc, pn, sub, _dom, rol, val, miza, nou = r[:9]
-        p = procese.setdefault(pc, {"cod": pc, "nume": pn, "domeniu": dc, "rol": rol,
-                                    "val": val, "miza": miza, "sub": []})
-        p["sub"].append(sub)
-    for p in procese.values():
-        domenii[p["domeniu"]].setdefault("procese", []).append(p["cod"])
-
-    taskuri = []
-    for r in randuri(wb["Retail nivel 4"], 5):
-        pc, _pn, sub, task, rol, minute, cand, verif, proc = r[:9]
-        taskuri.append({"id": len(taskuri), "p": pc, "sub": sub, "t": task, "rol": rol, "min": minute,
-                        "cand": cand, "verif": verif, "proc": proc})
-
-    proceduri = []
-    for r in randuri(wb["Registru Proceduri"], 5):
-        cod, titlu, pc, rol, decl, tip, prio, val, pasi = r[:9]
-        proceduri.append({"cod": cod, "titlu": titlu, "p": pc, "rol": rol, "decl": decl,
-                          "tip": tip, "prio": prio, "val": val, "pasi": pasi})
-
-    abateri = []
-    for r in randuri(wb["Abateri per locatie"], 5):
-        abateri.append({"loc": r[0], "zona": r[1], "text": r[2], "dece": r[3]})
-
-    roluri = []
-    for r in randuri(wb["Roluri"], 5):
-        procs = [x.strip() for x in r[3].split("·") if x.strip()] if len(r) > 3 else []
-        roluri.append({"cod": r[0], "nume": r[1], "raspunde": r[2], "procese": procs})
-
-    legenda, sectiune = [], None
-    for r in randuri(wb["Legenda"], 4):
-        t = r[0] or next((x for x in r if x), "")
-        if t.startswith("—"):
-            sectiune["linii"].append(t.lstrip("— ").strip())
-        else:
-            sectiune = {"titlu": t, "linii": []}
-            legenda.append(sectiune)
-
-    aplica_actualizari(taskuri, proceduri)
-
-    spatii = [dict(sp) for sp in SPATII]
-    for sp in spatii:
-        if "ajustari" not in sp:
+def citeste(text):
+    """{cheia capitolului: {titlu, text, tabele: [{cap, randuri}]}}"""
+    cap, acum = {}, None
+    linii = re.sub(r'<!--.*?-->\n?', '', text).splitlines()
+    i = 0
+    while i < len(linii):
+        l = linii[i]
+        m = re.match(r'#{2,3} (?:(\d(?:\.\d)?)\.? )?(.+)', l)
+        if m:
+            acum = cap[m[1] or m[2]] = {'titlu': curat(m[2]), 'text': [], 'tabele': []}
+        elif l.startswith('|'):
+            bloc = []
+            while i < len(linii) and linii[i].startswith('|'):
+                bloc.append(celule(linii[i]))
+                i += 1
+            for r in bloc:
+                if len(r) != len(bloc[0]):
+                    sys.exit(f'Rând cu alt număr de coloane: {r}')
+            acum['tabele'].append({'cap': [curat(c) for c in bloc[0]], 'randuri': bloc[2:]})
             continue
-        rezolvate = {}
-        for inceput, cand, rol, *text in sp["ajustari"]:
-            gasite = [t for t in taskuri if t["t"].startswith(inceput)]
-            if len(gasite) != 1:
-                sys.exit(f"{sp['id']}: ajustarea „{inceput}” se potrivește cu {len(gasite)} task-uri (trebuie exact 1).")
-            rezolvate[gasite[0]["id"]] = {"cand": cand, "rol": rol, "t": text[0] if text else ""}
-        sp["ajustari"] = rezolvate
+        elif l.strip() and acum:
+            acum['text'].append(l)
+        i += 1
+    return cap
 
-    return {
-        "domenii": domenii, "procese": procese, "taskuri": taskuri,
-        "proceduri": proceduri, "abateri": abateri, "roluri": roluri,
-        "legenda": legenda, "spatii": spatii,
-    }
+
+def stari(celula):
+    return [STARI[x] for x in re.findall(r'`\[([^\]]+)\]`', celula) if x in STARI]
+
+
+def flux(celula):
+    """Starea unei legături: 0 lipsește, 3 o face un om, 1 curge acum, 2 așteaptă."""
+    s = stari(celula)
+    return 0 if 0 in s else 3 if 5 in s else 1 if 1 in s else 2
+
+
+def main(dosar):
+    text = (RAD / 'docs/HARTA_SISTEMULUI.md').read_text()
+    g = json.loads((RAD / 'tools/harta/legaturi.json').read_text())
+    cap = citeste(text)
+
+    def rand(cheie, nume):
+        gasite = [(t, r) for t in cap[cheie]['tabele'] for r in t['randuri'] if curat(r[0]).startswith(nume)]
+        if len(gasite) != 1:
+            sys.exit(f'Capitolul {cheie}: rândul „{nume}” apare de {len(gasite)} ori. Corectează tools/harta/legaturi.json.')
+        return gasite[0]
+
+    def modul(cheie, r):
+        s = stari(r[1])
+        nume = curat(r[0])
+        return [s[0] if s else 6, nume, curat(r[1])] + ([curat(r[2])] if len(r) > 2 else [])
+
+    def nestabilite(cheie):
+        l = [x for x in cap[cheie]['text'] if x.startswith('`de_stabilit`:')]
+        return [p.strip() for x in l for p in curat(x)[len('de_stabilit:'):].rstrip('.').split(';')]
+
+    out = {'data': re.search(r'Prima versiune: ([^,]+),', text)[1]}
+    datele = re.findall(r'Stare la (\d+ \w+ \d{4})', text)
+    luni = 'ianuarie februarie martie aprilie mai iunie iulie august septembrie octombrie noiembrie decembrie'.split()
+    out['data'] = max(datele, key=lambda d: (int(d.split()[2]), luni.index(d.split()[1]), int(d.split()[0])))
+    out['legenda'] = [[curat(r[0]), curat(r[1])] for r in cap['Cum se citește']['tabele'][0]['randuri']]
+
+    out['casete'] = {}
+    for k, c in g['casete'].items():
+        stare, detaliu = None, ''
+        if len(c) > 3:
+            cheie, nume, *col = c[3].split('|')
+            t, r = rand(cheie, nume)
+            s = [x for cel in ([r[t['cap'].index(col[0])]] if col else r[1:]) for x in stari(cel)]
+            stare = s[0] if s else 6
+            detaliu = ' '.join(f'{h}: {curat(x)}.' for h, x in zip(t['cap'][1:], r[1:]) if h != 'Cine')
+        out['casete'][k] = {'nume': c[0], 'sub': c[1], 'def': c[2], 'stare': stare, 'detaliu': detaliu}
+
+    out['roluri'] = {}
+    raci_cap = cap['3']['tabele'][0]
+    folosite = set()
+    for k, r in g['roluri'].items():
+        randuri = [rand('1', n)[1] for n in r['tabel']]
+        folosite |= {id(x) for x in randuri}
+        ra = rand('3', r['raci'])[1]
+        lista = lambda c: [p.strip() for p in curat(c).split(';')]
+        st = [stari(x[4])[0] for x in randuri]
+        out['roluri'][k] = {
+            'randuri': [[stari(x[4])[0]] + [curat(y) for y in x] for x in randuri],
+            'raci': [lista(ra[1]), lista(ra[2]), lista(ra[3]), curat(ra[4])],
+            'stare': [{'titlu': cap[s]['titlu'], 'module': [modul(s, x) for x in cap[s]['tabele'][0]['randuri']],
+                       'spec': next(iter(re.findall(r'\[Specificația\]\(([^)]+)\)', '\n'.join(cap[s]['text']))), ''),
+                       'nestabilit': nestabilite(s)} for s in r['stare']]}
+        out['casete'][k]['stare'] = min(st)
+    if len(folosite) != len(cap['1']['tabele'][0]['randuri']):
+        sys.exit('Un rol din capitolul 1 nu are loc pe hartă.')
+    if len(raci_cap['randuri']) != len(g['roluri']):
+        sys.exit('Un rol din capitolul 3 nu are loc pe hartă.')
+    out['raciNota'] = curat(cap['3']['text'][0]).split('. ')[0] + '.'
+
+    out['fluxuri'] = {}
+    for k, (cheie, nume, loc, legaturi) in g['fluxuri'].items():
+        E, atinse = [], set()
+        for a, b, ce, ref in legaturi:
+            p = ref.split('|')
+            c = p.pop(0) if re.match(r'\d', p[0]) else cheie
+            t, r = rand(c, p[0])
+            atinse.add((c, r[0]))
+            for x in (a, b):
+                if x not in loc:
+                    sys.exit(f'{nume}: caseta {x} nu are loc.')
+            if cheie == '2.5':            # două căi, câte o coloană; starea stă pe rândul „Azi”
+                j = t['cap'].index(p[1])
+                s, txt = flux(rand(c, 'Azi')[1][j]), [['', curat(r[j])]]
+            else:
+                j = t['cap'].index(p[1]) if len(p) > 1 else t['cap'].index('Azi' if 'Azi' in t['cap'] else 'Stare')
+                s = flux(r[j])
+                txt = [[h if h in ('Azi', 'Țintă') else '', curat(x)] for h, x in list(zip(t['cap'], r))[1:] if h != 'Cine']
+            E.append([a, b, ce, s, curat(r[0]), txt])
+        lipsa = [r[0] for r in cap[cheie]['tabele'][0]['randuri'] if (cheie, r[0]) not in atinse and curat(r[0]) not in ('Azi', 'Țintă', 'Starea structurii comune')]
+        if lipsa:
+            sys.exit(f'{nume}: rânduri fără nicio legătură pe desen: {lipsa}')
+        out['fluxuri'][k] = {'nume': nume, 'loc': loc, 'legaturi': E}
+
+    out['anunt'] = [[curat(x) for x in r] for r in cap['3']['tabele'][1]['randuri']]
+    out['comune'] = [modul('5', r) for r in cap['5']['tabele'][0]['randuri']]
+    out['diferente'] = [[curat(x) for x in r] for r in cap['6']['tabele'][0]['randuri']]
+
+    d = pathlib.Path(dosar)
+    d.mkdir(parents=True, exist_ok=True)
+    (d / 'harta.js').write_text('// Făcut de tools/harta.py din docs/HARTA_SISTEMULUI.md. Nu se editează de mână.\nconst H=' +
+                                json.dumps(out, ensure_ascii=False, indent=1) + ';\n')
+    (d / 'index.html').write_text((RAD / 'tools/harta/index.html').read_text())
+    n = {}
+    for f in out['fluxuri'].values():
+        for e in f['legaturi']:
+            n[e[0] + '>' + e[1]] = e[3]
+    v = list(n.values())
+    print(f"{len(v)} legături: {v.count(1)} curg, {v.count(3)} manuale, {v.count(2)} așteaptă, {v.count(0)} lipsesc")
+
+
+if __name__ == '__main__':
+    main(sys.argv[1] if len(sys.argv) > 1 else sys.exit(__doc__))
