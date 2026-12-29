@@ -233,17 +233,18 @@ Stare la 30 decembrie 2026. Fără specificație.
 <!-- început: DEP -->
 ### 4.6 DEP
 
-Stare la 30 decembrie 2026. Specificația este `[în lucru]`.
+Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/RvuaBprdMmhVgh918ctdRn). În portal, codul rolului rămâne `GD`.
 
 | Modul | Stare |
 |---|---|
-| Structura pentru cele două fluxuri de aprovizionare | `[în lucru]` scrisă și probată local; neaprobată |
-| Ecranul „Azi” al depozitului | `[în lucru]` se desenează |
+| Ecranul depozitului și cele două fluxuri de aprovizionare | `[în lucru]` specificație și structură probate local; așteaptă aprobarea |
+| Necesarul de la `RL` și `SP`, lista de cumpărături pentru `LOG` | `[în lucru]`, la fel |
+| Predarea cu bon către fabrică și magazine | `[în lucru]`, în tabelul comun de predări |
 | Recepția mărfii în portal | `[gata de pornire]` oprită, fără facturi |
 | Stocul depozitului și minimele | `[urmează]`; nu există numărători |
-| Documentele primare în SoftPro | `[azi: manual]`; `[legătură lipsă]` |
+| SoftPro | `[legătură lipsă]`; numărul documentului se scrie de mână `[azi: manual]` |
 
-`de_stabilit`: lista de articole cu unități și minime; legătura cu SoftPro. Restul se completează când specificația este gata.
+`de_stabilit`: aprobarea structurii; lista de articole cu unități și minime; accesul la SoftPro.
 <!-- sfârșit: DEP -->
 
 <!-- început: LOG -->
