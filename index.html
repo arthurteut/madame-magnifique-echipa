@@ -9313,7 +9313,7 @@ function acTura(c) {
     incheiat: pontaj.some(p => p.clock_out && c.now - acMs(p.clock_out) < 12 * 60 * AC_MIN), urmatoarea: vii.find(t => t.day > c.azi) || null };
 }
 
-// Pașii zilei, în ordinea în care se fac. rang: 0 pontaj, 1 în urmă, 2 deschiderea, 3 cu termen, 4 comenzi, 5 fără oră, 6 mai puțin grabnic, 9 plecarea.
+// Pașii zilei, în ordinea în care se fac. rang: 0 pontaj, .5 pericol în produs, 1 în urmă, 2 deschiderea, 3 cu termen, 4 comenzi, 5 fără oră, 6 mai puțin grabnic, 9 plecarea.
 function pasiiZilei(c) {
   const T = acTura(c), out = [], now = c.now, amanari = c.amanari || {};
   const pune = p => { out.push({ gata: false, rang: 5, deLa: null, termen: null, cat: 1, facut: p.gata ? 1 : 0, tip: 'pas', ...p, ord: out.length }); };
@@ -9433,7 +9433,7 @@ function acComenzi(c, pune) {
 function acMesaje(c, pune) {
   for (const m of (c.mesaje && c.mesaje.mie) || []) {
     const linii = ['vitrina', 'necesar'].includes(m.fel) ? m.scurt || '' : '';       // la rest contează ce a scris omul
-    pune({ id: 'msg:' + m.id, fel: 'mesaj', mesaj: m.id, om: m.fel === 'om', cap: m.fel === 'om' ? 'Mesaj' : m.eticheta, titlu: linii || m.text, text: [linii ? m.text : '', m.de_la, m.unde].filter(Boolean).join(' · '), etapa: 'Mesaje', rang: m.urgent ? 2 : ['vitrina', 'defect'].includes(m.fel) ? 3 : 5 });
+    pune({ id: 'msg:' + m.id, fel: 'mesaj', mesaj: m.id, om: m.fel === 'om', cap: m.fel === 'om' ? 'Mesaj' : m.eticheta, titlu: linii || m.text, text: [linii ? m.text : '', m.de_la, m.unde].filter(Boolean).join(' · '), etapa: 'Mesaje', rang: m.fel === 'neconform' ? .5 : m.urgent ? 2 : ['vitrina', 'defect'].includes(m.fel) ? 3 : 5 });
   }
 }
 function acSemnalari(c, pune) {
@@ -9883,7 +9883,7 @@ async function acDate() {
     (['sofer', 'birou'].includes(PR_ROL) || (loc && (['artizan', 'gestiune'].includes(PR_ROL) || (PR_ROL === 'magazin' && (SP[loc] || {}).tip === 'magazin')))) && tacut(SB.rpc('productie_date', { p_space: loc || null })).then(d => { s.productie = d && prCitita(d); }),
     clVede() && VT_ROL === 'birou' && tacut(SB.rpc('clienti_date', {})).then(d => { s.clienti = d; }),
     loc && tacut(SB.rpc('reguli_teren', { p_space: loc })).then(d => { s.teren = d; }),
-    tacut(SB.rpc('mesaje_de_facut')).then(d => { s.mesaje = d && { ...d, mie: d.mie.map(m => ({ ...m, eticheta: MS_FEL[m.fel], scurt: m.linii.map(msLinie).join(', '), unde: m.space_id && m.space_id !== loc ? numeLoc(m.space_id) : '' })) }; }),
+    tacut(SB.rpc('mesaje_de_facut')).then(d => { s.mesaje = d && { ...d, mie: d.mie.map(m => ({ ...m, eticheta: mjPericol(m) ? 'Pericol în produs' : MS_FEL[m.fel], scurt: m.linii.map(msLinie).join(', '), unde: m.space_id && m.space_id !== loc ? numeLoc(m.space_id) : '' })) }; }),
     loc && vedeEchipa() && tacut(SB.rpc('semnalarile', { p_space: loc })).then(d => { s.semnalari = d || []; }),
     b2b && tacut(SB.rpc('evenimente_lista', { p_de: azi, p_pana: plusZile(azi, 14) })).then(d => { s.evenimente = d ? d.evenimente : []; }),
   ]);
@@ -11190,9 +11190,10 @@ async function mjIncarca(params = {}) {
 }
 const mjLaCapat = () => requestAnimationFrame(() => scrollTo({ top: document.body.scrollHeight }));
 const mjInalt = () => { const t = document.getElementById('mjText'); if (t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 150) + 'px'; } };
-const mjStare = m => m.fel === 'neconform' ? (m.bon ? 'Pe bonul de consum ' + m.bon : 'În anexa la bonul de consum') : m.stare === 'gata' ? (m.fel === 'om' ? 'Citit' : `Rezolvat${m.facut_de ? ' de ' + mjScurt(m.facut_de) : ''}`) : m.stare === 'nu' ? 'Închis' : m.stare === 'lucru' ? 'Se ocupă cineva' : 'A ajuns la ' + mjSi(m.catre.map(mjScurt));
+const mjPericol = m => m.fel === 'neconform' && m.catre.length > 0;                         // rebutul are destinatar numai când e un pericol; hotărăște baza
+const mjStare = m => m.fel === 'neconform' ? (m.bon ? 'Pe bonul de consum ' + m.bon : 'În anexa la bonul de consum') + (mjPericol(m) ? ' · a ajuns la ' + mjSi(m.catre.map(mjScurt)) : '') : m.stare === 'gata' ? (m.fel === 'om' ? 'Citit' : `Rezolvat${m.facut_de ? ' de ' + mjScurt(m.facut_de) : ''}`) : m.stare === 'nu' ? 'Închis' : m.stare === 'lucru' ? 'Se ocupă cineva' : 'A ajuns la ' + mjSi(m.catre.map(mjScurt));
 function mjRand(m) {
-  const linii = m.linii.map(l => msLinie(m.fel === 'neconform' ? { ...l, nume: msCurat(l.nume) } : l)).join(', '), sus = [m.al_meu ? '' : m.de_la, m.fel === 'om' ? '' : MS_FEL[m.fel], m.urgent ? 'Urgent' : ''].filter(Boolean).join(' · ');
+  const linii = m.linii.map(l => msLinie(m.fel === 'neconform' ? { ...l, nume: msCurat(l.nume) } : l)).join(', '), sus = [m.al_meu ? '' : m.de_la, m.fel === 'om' ? '' : mjPericol(m) ? 'Pericol în produs' : MS_FEL[m.fel], m.urgent ? 'Urgent' : ''].filter(Boolean).join(' · ');
   return `<article class="mj-m ${m.al_meu ? 'eu' : 'lor'} ${m.stare}" id="mj-${m.id}">${sus ? `<small>${esc(sus)}</small>` : ''}<p>${esc(m.text)}</p>${linii && m.fel !== 'om' ? `<b>${esc(linii)}</b>` : ''}${m.raspuns ? `<q>${esc(m.raspuns)}</q>` : ''}
     <div class="mj-p">${m.al_meu ? `<span>${esc(mjStare(m))}</span>${m.stare === 'nou' ? `<button type="button" data-mj="retrage" data-id="${m.id}">Retrage</button>` : ''}`
       : m.pentru_mine && ['nou', 'lucru'].includes(m.stare) ? `<button class="mj-gata" type="button" data-mj="gata" data-id="${m.id}">${m.fel === 'om' ? 'Am citit' : 'Done'}</button><button type="button" data-mj="raspunde" data-id="${m.id}">Răspunde</button>` : `<span>${esc(mjStare(m))}</span>`}</div></article>`;
@@ -11212,9 +11213,10 @@ const mjCauta = t => { const c = msNorm(t).split(' ').filter(Boolean); if (!c.le
 const mjGasite = t => mjCauta(t).map(([k, et]) => `<button type="button" data-mj="adauga" data-v="${k}">${esc(et)}</button>`).join('');
 const MJ_PLUS = '<button class="mj-plus" type="button" data-mj="plus">+ Produs</button>';
 const mjGataDeDus = p => p.fel && (p.fel === 'om' ? p.catre || p.rol : p.loc);
+const mjMerge = p => p.cine && p.cine.length ? `<p class="mj-merge">Merge la <b>${esc(mjSi(p.cine.map(x => x.nume)))}</b></p>` : '';
 async function mjPropune() {
-  const p = MJ.p; p.cine = null; p.er = ''; mjCard(); if (!mjGataDeDus(p) || mjRebut(p)) return; const ver = p.ver = (p.ver || 0) + 1;
-  try { const c = await clCheama('mesaj_catre_cine', { p: mjP() }); if (MJ.p !== p || p.ver !== ver) return; p.cine = c; if (!c.length) p.er = 'Nu am găsit pe nimeni acum. Alege un om.'; } catch (e) { if (MJ.p !== p || p.ver !== ver) return; p.er = acEroare(e); } mjCard();
+  const p = MJ.p; p.cine = null; p.er = ''; mjCard(); if (!mjGataDeDus(p)) return; const ver = p.ver = (p.ver || 0) + 1;
+  try { const c = await clCheama('mesaj_catre_cine', { p: { ...mjP(), text: p.text } }); if (MJ.p !== p || p.ver !== ver) return; p.cine = c; if (mjRebut(p)) { const el = document.getElementById('mjMerge'); if (el) el.innerHTML = mjMerge(p); return; } if (!c.length) p.er = 'Nu am găsit pe nimeni acum. Alege un om.'; } catch (e) { if (MJ.p !== p || p.ver !== ver || mjRebut(p)) return; p.er = acEroare(e); } mjCard();
 }
 function mjCard() {
   const el = document.getElementById('mjCard'); if (!el) return; const p = MJ.p; document.getElementById('mjForm').hidden = !!p; if (!p) { el.innerHTML = ''; return; }
@@ -11228,7 +11230,7 @@ function mjCard() {
   const linii = p.fel && p.fel !== 'om' ? L.map((l, i) => l.variante ? `<h2>Care ${l.fara && l.q.n && l.q.u !== 'x' ? String(l.q.n).replace('.', ',') + ' ' : ''}${esc(l.nume)}?</h2>${reb && p.rand === i ? cauta() : chips([...l.variante.map(v => chip('prod', i + ':' + (reb ? v.cod : v.id), v.nume, false)), ...(reb ? [...(l.variante.length || l.fara ? [] : [chip('scris', i, '„' + l.nume + '”', false)]), chip('cauta', i, l.fara ? 'Alege produsul' : 'Altul', false), `<button type="button" data-mj="scoate" data-v="${i}" aria-label="Scoate ${esc(l.nume)}">×</button>`] : [])])}`
     : `<label class="mj-l"><input inputmode="decimal" value="${l.cantitate === null ? '' : String(l.cantitate).replace('.', ',')}" placeholder="${reb ? '' : 'câte'}" data-mj-nr="${i}" aria-label="Cantitatea: ${esc(l.nume)}">${reb ? (l.cod ? `<i>${l.unitate}</i>` : `<button class="mj-um" type="button" data-mj="um" data-v="${i}" aria-label="Schimbă unitatea">${l.unitate}</button>`) : ''}<span>${esc(l.nume)}</span>${reb ? `<button class="mj-x" type="button" data-mj="scoate" data-v="${i}" aria-label="Scoate ${esc(l.nume)}">×</button>` : ''}</label>`).join('')
     + (reb && p.loc && !L.some(l => l.variante) ? L.length && !p.cauta ? MJ_PLUS : cauta() : '') : '';
-  const alese = !L.some(l => l.variante), merge = reb ? '' : p.cine && p.cine.length ? `<p class="mj-merge">Merge la <b>${esc(mjSi(p.cine.map(x => x.nume)))}</b></p>` : p.er ? `<p class="mj-merge">${esc(p.er)}</p>` : '';
+  const alese = !L.some(l => l.variante), merge = reb ? `<div id="mjMerge">${mjMerge(p)}</div>` : mjMerge(p) ? mjMerge(p) : p.er ? `<p class="mj-merge">${esc(p.er)}</p>` : '';
   const gata = reb ? p.loc && L.length && alese : p.cine && p.cine.length && (p.fel === 'om' || alese);
   el.innerHTML = `<div class="mj-m eu"><p>${esc(p.text)}</p></div><div class="ac-card mj-card">${p.fel && !p.alege ? `<p class="ac-et">${esc([p.fel === 'om' ? '' : MS_FEL[p.fel], p.loc && p.fel !== 'om' ? numeLoc(p.loc) : '', p.urgent ? 'Urgent' : ''].filter(Boolean).join(' · ') || 'Mesaj')}</p>` : ''}${intreb}${cine}${loc}${linii}${merge}
     ${gata ? `<button class="ac-btn" type="button" data-mj="trimite" ${p.pleaca || !mjCompleta(p) ? 'disabled' : ''}>${reb ? 'Scoate din gestiune' : 'Trimite'}</button>` : ''}<div class="ac-doi">${(gata || reb) && !p.alege ? '<button class="ac-btn2" type="button" data-mj="schimba">Altundeva</button>' : ''}<button class="ac-btn2" type="button" data-mj="inapoi">Mai scriu</button></div></div>`;
@@ -11244,12 +11246,24 @@ const mjTimp = x => Promise.race([x, new Promise((_, nu) => setTimeout(() => nu(
 async function mjAjuns(p) { MJ.fir = (await mjTimp(clCheama('mesaj_start', {}))).fir; return MJ.fir.find(m => m.cheie === p.cheie); }
 // Firul se deschide la mesajul trimis; dacă era deja acolo, la cel existent.
 async function mjGataTrimis(p, id) { if (MJ.p === p) MJ.p = null; mjTine(null); mjSterge(p.text); await mjIncarca({ m: id }); if (MJ.p) return; mjCard(); const el = document.getElementById('mj-' + id); if (el) el.scrollIntoView({ block: 'center' }); }
+// Mesajul din bază spune același lucru ca și cardul?
+const mjLaFel = (m, p) => { const f = L => JSON.stringify(L.map(l => [String(l.cod || l.id || l.nume), l.cantitate ?? null])); return m.fel === p.fel && (p.fel === 'om' ? !p.catre || m.catre.includes(mjOm(p.catre)) : m.space_id === p.loc) && f(m.linii) === f(mjLinii(p)); };
+// Omul a corectat cardul după ce prima variantă ajunsese: cea veche se retrage. Numai un refuz al bazei închide cardul; o eroare de rețea îl lasă deschis.
+async function mjInlocuieste(p, a) {
+  try { await mjTimp(clCheama('mesaj_retrage', { p_id: a.id })); } catch (e) { if (e.code !== 'P0001') throw e; toast('A ajuns deja prima variantă. ' + acEroare(e), true); await mjGataTrimis(p, a.id); return false; }
+  p.cheie = mjCheie(); return true;
+}
 async function mjTrimite() {
   const p = MJ.p; if (!p || p.pleaca || !mjCompleta(p)) return; p.pleaca = true; const b = document.querySelector('#mjCard .ac-btn'); if (b) b.disabled = true;
   try {
-    const a = p.incercat && await mjAjuns(p); if (a) return await mjGataTrimis(p, a.id); mjTine({ om: SB_USER_ID, text: p.text, cheie: p.cheie });
+    const iar = p.incercat, a = iar && await mjAjuns(p);
+    if (a && mjLaFel(a, p)) return await mjGataTrimis(p, a.id);
+    if (a && !await mjInlocuieste(p, a)) return;
     // Pe rețea slabă nu rămâne agățat; aceeași cheie nu trimite de două ori.
-    const id = await mjTimp(clCheama('mesaj_trimite', { p: { ...mjP(), cheie: p.cheie, text: p.text, propus: p.propus, urgent: p.urgent, cuvinte: msCuvinte(p.text, MJ.oameni) } }));
+    const duce = () => { mjTine({ om: SB_USER_ID, text: p.text, cheie: p.cheie }); return mjTimp(clCheama('mesaj_trimite', { p: { ...mjP(), cheie: p.cheie, text: p.text, propus: p.propus, urgent: p.urgent, cuvinte: msCuvinte(p.text, MJ.oameni) } })); };
+    let id = await duce();
+    // La o reluare, prima trimitere poate ajunge abia acum: se compară ce e în bază cu ce e pe card.
+    const m = iar && await mjAjuns(p); if (m && !mjLaFel(m, p)) { if (!await mjInlocuieste(p, m)) return; id = await duce(); }
     vibreaza(); const card = document.querySelector('.mj-card'); await new Promise(g => setTimeout(g, bravo(card)));
     await mjGataTrimis(p, id);
   } catch (e) { console.error('Mesaj, trimitere:', e); p.pleaca = false; p.incercat = true; vibreaza([40, 60, 40]); p.er = ''; mjCard(); toast(acEroare(e), true); }
