@@ -1,4 +1,4 @@
--- Ecranul responsabilului de locație (0072): orele, zilele închise, dovezile, cine are acces. Rulează după 0071 și 0072, pe o bază de probă. Date inventate, totul se dă înapoi la final.
+-- Ecranul responsabilului de locație (0074): orele, zilele închise, dovezile, cine are acces. Rulează după 0071, 0072, 0073 și 0074, pe o bază de probă. Date inventate, totul se dă înapoi la final.
 -- Proba „dimineața nu” cade dacă se rulează între 22:59 și miezul nopții.
 \set ON_ERROR_STOP 1
 \pset format unaligned

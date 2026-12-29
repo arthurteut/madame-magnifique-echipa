@@ -1,5 +1,5 @@
 // ---------- Ecranul responsabilului de locație: ordinea, grupele și cuvintele ----------
-// Funcții pure, fără pagină: node tools/banc/test_rl.js. Ce e gata, de azi sau în urmă hotărăște baza (rl_ecran, migrarea 0072); aici numai se aranjează.
+// Funcții pure, fără pagină: node tools/banc/test_rl.js. Ce e gata, de azi sau în urmă hotărăște baza (rl_ecran, migrarea 0074); aici numai se aranjează.
 const RL_ZILE = ['', 'luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă', 'duminică'], RL_COMENZI = ['comanda_prajituri', 'comanda_biscuiti', 'comanda_paine'], RL_PROGRAM = ['program', 'program_artizan'];
 const rlZi = z => new Intl.DateTimeFormat('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(z + 'T12:00:00Z'));
 const rlDeAzi = t => t.stare === 'azi' || t.stare === 'intarziata', rlOri = t => t.tinta_max > t.tinta ? `${t.tinta}-${t.tinta_max} ori` : t.tinta > 1 ? `${t.tinta} ori` : 'o dată';

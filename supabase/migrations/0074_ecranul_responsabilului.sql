@@ -1,5 +1,5 @@
--- 0072: ecranul responsabilului de locație, etapa 1 (Azi, Săptămâna, Lună) și regulile agendei.
--- Vine după 0057-0071. O singură ușă: public.rl_ecran(magazin); cine nu răspunde de magazin primește refuz. Nicio valoare în lei.
+-- 0074: ecranul responsabilului de locație, etapa 1 (Azi, Săptămâna, Lună) și regulile agendei.
+-- Vine după 0057-0073 (nu depinde de 0071-0073; păstrează filtrele puse de 0073). O singură ușă: public.rl_ecran(magazin); cine nu răspunde de magazin primește refuz. Nicio valoare în lei.
 -- Tabelele pentru Gesto rămân goale până la etapa de citire; până atunci ecranul scrie „nu se poate verifica încă”, nu zero.
 begin;
 

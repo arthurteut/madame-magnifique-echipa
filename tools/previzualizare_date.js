@@ -180,7 +180,7 @@
 
   // ----- Funcțiile bazei -----
   // Regulile din teren și rezultatele: cifre inventate.
-  // Ecranul responsabilului: forma răspunsului rl_ecran (migrarea 0072), cu sarcini de probă.
+  // Ecranul responsabilului: forma răspunsului rl_ecran (migrarea 0074), cu sarcini de probă.
   const rlT = (id, titlu, ritm, x = {}) => ({ id, titlu, ritm, detaliu: '', unde: '', zi_sapt: null, zi_luna: null, tinta: 1, tinta_max: null, la_cerere: false, auto: null, ora: null, de_la: null, suna: false, fel: null, dovada: null, facute: 0, bifat_azi: false, bifat_om: false, stare: ritm === 'zilnic' ? 'azi' : ritm === 'la_nevoie' ? 'la_nevoie' : 'in_curs', termen: null, date: [], plan: null, ...x }), rlD = (stare, text, lista) => ({ stare, text, ...(lista ? { lista } : {}) }), NU = rlD('de_stabilit', 'Portalul nu poate verifica încă.');
   const RLS = [rlT(101, 'Avizele de donație, în SoftPro', 'zilnic', { ora: '10:00', unde: 'SoftPro', detaliu: 'Pentru ziua precedentă.', dovada: NU }), rlT(102, 'Avizele din Vectron, verificate în SoftPro', 'zilnic', { unde: 'SoftPro', detaliu: 'Pentru ziua precedentă.', dovada: NU }), rlT(103, 'Facturile primite', 'zilnic', { unde: 'SoftPro', detaliu: 'Verificate și recepționate în SoftPro.', dovada: NU }), rlT(104, 'Tabelul de curățenie, verificat', 'zilnic', { ora: '12:00', dovada: rlD('bine', 'Fișa de deschidere, terminată la 07:50') }),
     rlT(105, 'Stocul de prăjituri și transferul', 'zilnic', { ora: '17:00', de_la: '16:00', fel: 'vitrina', detaliu: 'Numără vitrina. Dacă trimiți în alt magazin, fă întâi avizul în Vectron.', dovada: NU }), rlT(106, 'Încasările zilei, scrise', 'zilnic', { ora: '20:30', auto: 'incasari', unde: '#/zi' }),

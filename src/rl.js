@@ -15,7 +15,7 @@ async function rlIncarca() {
   if (RLD) rlDeseneaza();
   const uid = SB_USER_ID; let d = null;
   try { d = await clCheama('rl_ecran', { p_space: loc }); } catch (e) {
-    if (/PGRST20|42883|schema cache|does not exist/i.test((e.code || '') + ' ' + (e.message || ''))) return location.replace('#/agenda?lista=1&s=' + enc(loc));   // baza nu are încă migrarea 0072
+    if (/PGRST20|42883|schema cache|does not exist/i.test((e.code || '') + ' ' + (e.message || ''))) return location.replace('#/agenda?lista=1&s=' + enc(loc));   // baza nu are încă migrarea 0074
     console.error('Ecranul responsabilului:', e); }
   const acum = document.getElementById('rl'); if (!acum || acum.dataset.loc !== loc || uid !== SB_USER_ID) return;
   RLD = d ? { ...d, uid, la: Date.now() } : RLD && { ...RLD, veche: true };

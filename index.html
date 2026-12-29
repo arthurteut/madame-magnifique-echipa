@@ -11492,7 +11492,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-cf=reia]')
 document.addEventListener('change', e => { if (e.target.id === 'cfAlege') location.hash = cfUrl(e.target.value, document.getElementById('cfCorp').dataset.u); });
 
 // ---------- Ecranul responsabilului de locație: ordinea, grupele și cuvintele ----------
-// Funcții pure, fără pagină: node tools/banc/test_rl.js. Ce e gata, de azi sau în urmă hotărăște baza (rl_ecran, migrarea 0072); aici numai se aranjează.
+// Funcții pure, fără pagină: node tools/banc/test_rl.js. Ce e gata, de azi sau în urmă hotărăște baza (rl_ecran, migrarea 0074); aici numai se aranjează.
 const RL_ZILE = ['', 'luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă', 'duminică'], RL_COMENZI = ['comanda_prajituri', 'comanda_biscuiti', 'comanda_paine'], RL_PROGRAM = ['program', 'program_artizan'];
 const rlZi = z => new Intl.DateTimeFormat('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(z + 'T12:00:00Z'));
 const rlDeAzi = t => t.stare === 'azi' || t.stare === 'intarziata', rlOri = t => t.tinta_max > t.tinta ? `${t.tinta}-${t.tinta_max} ori` : t.tinta > 1 ? `${t.tinta} ori` : 'o dată';
@@ -11552,7 +11552,7 @@ async function rlIncarca() {
   if (RLD) rlDeseneaza();
   const uid = SB_USER_ID; let d = null;
   try { d = await clCheama('rl_ecran', { p_space: loc }); } catch (e) {
-    if (/PGRST20|42883|schema cache|does not exist/i.test((e.code || '') + ' ' + (e.message || ''))) return location.replace('#/agenda?lista=1&s=' + enc(loc));   // baza nu are încă migrarea 0072
+    if (/PGRST20|42883|schema cache|does not exist/i.test((e.code || '') + ' ' + (e.message || ''))) return location.replace('#/agenda?lista=1&s=' + enc(loc));   // baza nu are încă migrarea 0074
     console.error('Ecranul responsabilului:', e); }
   const acum = document.getElementById('rl'); if (!acum || acum.dataset.loc !== loc || uid !== SB_USER_ID) return;
   RLD = d ? { ...d, uid, la: Date.now() } : RLD && { ...RLD, veche: true };
