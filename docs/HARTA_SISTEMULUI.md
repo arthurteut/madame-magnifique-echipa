@@ -117,17 +117,17 @@ Cele patru unități: (1) Porumbescu, (2) Fructus și Fructus Cafe, (3) Dumbrăv
 
 <!-- început: RACI · se modifică numai de cine lucrează la ghidul rolurilor -->
 
-`[în lucru]` Matricea vine din „Ghidul rolului meu și Pe cine anunț”. Până când este gata, rândurile rămân `de_stabilit`. Nu se face altă matrice.
+Propunere, neconfirmată încă de conducere. Rolul din dreapta săgeții află sau este întrebat. Vine din „Ghidul rolului meu și Pe cine anunț”; nu se face altă matrice.
 
-| Rol | Execută (R) | Răspunde (A) | Este întrebat (C) | Pe cine anunț (I) |
+| Rol | Execută (R) | Răspunde (A) | Dacă apare X → anunț pe Y (C / I) | Regula de aur |
 |---|---|---|---|---|
-| `GM` | `de_stabilit` | `de_stabilit` | `de_stabilit` | `de_stabilit` |
-| `AE + CB2B` | `de_stabilit` | `de_stabilit` | `de_stabilit` | `de_stabilit` |
-| `RL` | `de_stabilit` | `de_stabilit` | `de_stabilit` | `de_stabilit` |
-| `SP` | `de_stabilit` | `de_stabilit` | `de_stabilit` | `de_stabilit` |
-| `DEP` | `de_stabilit` | `de_stabilit` | `de_stabilit` | `de_stabilit` |
-| `LOG` | `de_stabilit` | `de_stabilit` | `de_stabilit` | `de_stabilit` |
-| `EC` | `de_stabilit` | `de_stabilit` | `de_stabilit` | `de_stabilit` |
+| `GM` | Citesc „Firma azi” și deschid doar ce e galben sau roșu; Răspund la deciziile care mă așteaptă; Daily Check cu magazinele și cu secțiile; Fișele de rol, evaluarea și bonusurile | Prețurile și discounturile; Ce produse intră și ies din gamă; Plățile și investițiile peste plafon; Angajările, evaluările și despărțirile; Depozitul, expediția și rutele, până numim un singur om | Lipsesc azi și e ceva de aprobat → GM; Am primit direct o comandă de la un client → CB2B; Schimb o rețetă sau scot un produs → DP + RL; Am aprobat un preț sau o reducere → RL + CB2B; Un magazin se închide sau își schimbă programul → RL + LOG | Decid ce numai eu pot decide. Restul are un om și un termen. |
+| `AE + CB2B` | Duc la capăt sarcinile primite de la conducere; Trec în portal fiecare comandă, și pe cele luate de conducere; Confirm cu clientul, după răspunsul secției; Pregătesc clientul nou: date de facturare, preț, scadență; Întreb clientul cum a fost | Orice comandă de client are un singur drum și un singur răspuns | O sarcină nu se poate termina la timp → GM; Cineva îmi cere cifre, salarii sau bonusuri → GM; Clientul cere alt preț sau o reducere → GM; Secția nu poate face comanda → GM; Se confirmă un eveniment → DP + LOG; Clientul schimbă ora sau adresa → LOG; Un client întârzie cu plata → ADM | Nicio livrare promisă până nu spune „da” secția. |
+| `RL` | Trimit comanda magazinului; Număr stocul de prăjituri; Scriu rebutul pe loc și fac procesul-verbal; Fac turele săptămânii următoare; Trimit necesarul lunar | Magazinul se deschide și se închide la standard; Marfa primită e cea de pe bon; Igiena și temperaturile; Casa zilei e închisă corect; Inventarul și pierderile | URGENT: S-a stricat un utilaj și oprește lucrul → GM; Clientul cere mai mult decât pot oferi eu → GM; Nu am om pentru o tură → GM; Marfa lipsește sau nu e cea de pe bon → LOG + DEP; Produsul primit are o problemă de calitate → DP; Se termină consumabilele sau ambalajele → DEP; Un client vrea o comandă mare sau un eveniment → CB2B | Standardul pe care îl accept este standardul pe care îl primesc. |
+| `SP + DP` | Duc planul secției și scriu realizatul; Răspund la comenzile clienților: se poate sau nu; Scriu rebutul pe loc; Predau marfa numai cu bon de transfer; Număr semifabricatele; Țin la zi rețetele, gramajele și normele de pierdere; Fac degustarea de control | Ordinea și igiena secției; Producția secției mele: la timp și la standard | Se termină un ingredient → DEP; Marfa pleacă târziu sau incompletă → LOG + RL; Nu putem face o comandă de client → CB2B; URGENT: S-a stricat un cuptor sau alt utilaj → GM; Lipsește un om din tură → GM; Un lot nu e la standard și nu pleacă → RL + CB2B | Facem planul la standard și scriem ce a ieșit cu adevărat. |
+| `DEP` | Primesc marfa: cantitate, stare, aviz sau factură; Trec documentele primare pentru SoftPro; Comand la furnizori ce e sub minim; Fac o singură listă de cumpărături pentru șoferi; Eliberez marfa numai pe bon | Transferul Peciu Nou – Fructus ajunge întreg; Stocul de pe raft e cel din evidență | URGENT: Un ingredient critic ajunge la zero → GM + DP; Marfa nu se potrivește cu factura → ADM; Furnizorul nu livrează la timp → DP + ADM; Lipsește un aviz sau o factură → ADM; E nevoie de o cumpărătură azi → LOG | Nimic nu intră fără document și nimic nu iese fără bon. |
+| `LOG` | Ridic marfa numai cu bon de transfer; Duc marfa la ora din listă; Cumpăr numai ce e pe listă; Fac poză la fiecare bon de cumpărături | Marfa din mașina mea, de la ridicare până la predare | URGENT: Mașina nu poate pleca → GM + DEP; Întârzii la un magazin → RL; Întârzii la un client → CB2B; Marfa e gata, dar nu are bon → DP + DEP; Lipsește marfă sau s-a stricat pe drum → DEP + DP; Nu găsesc un produs de pe listă → DEP | Nu plec fără bon și nu las marfa fără confirmare. |
+| `EC` | Verific rândurile neclare și „de stabilit”; Trimit bonul de corecție; Reconciliez Gesto cu SoftPro; Verific plusurile și minusurile de inventar; Închid luna și depun declarațiile | Niciun rând neclar nu rămâne fără om și termen | URGENT: O declarație sau o închidere poate întârzia → GM; Lipsește un document sau o factură → ADM; O recepție din depozit nu se potrivește → DEP; Inventarul unui magazin nu se potrivește → RL | Nu ghicesc o cifră: o cer celui care are documentul. |
 
 Reguli de anunțare deja cerute sau hotărâte:
 
@@ -288,6 +288,7 @@ Stare la 30 decembrie 2026.
 | Modul | Stare | Ce urmează |
 |---|---|---|
 | Pontaj QR, orar, fișe, agendă, Academia, mesaje | `[live]` | pontaj și ture la toate locurile |
+| „Ghidul rolului meu”, cu „Pe cine anunț” | `[urmează]` specificație și structură gata, pagina neconstruită | confirmarea matricei din capitolul 3 |
 | Comanda magazinelor | `[gata de pornire]` în probă | se confirmă cantitățile fixe, apoi `GM` pornește înainte de 6 ianuarie 2027, ora 19:00 |
 | Propunerea din vânzări (`vanz` → `cmag`) | `[gata de pornire]` în probă, oprită separat | `de_stabilit`: câte săptămâni se compară, minimele, vitrina plină |
 | Lanțul producției | `[gata de pornire]` oprit | după comenzi, cel devreme pe 11 ianuarie 2027 |
