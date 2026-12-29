@@ -61,7 +61,7 @@ async function clFoaie(c, zi, linii, gata, nimic) {
 function viewClienti(params) {
   const zi = /^\d{4}-\d{2}-\d{2}$/.test(params.zi || '') && !isNaN(Date.parse(params.zi)) ? params.zi : plusZile(ziLocala(), 1);
   setTimeout(() => clIncarca(zi), 0);
-  return `${acBanda('Comenzile clienților', '', 'franzela', 'h1')}<div class="ac vt" id="clCorp" data-zi="${zi}">${CL ? clHtml(CL, zi) : '<p class="ac-text">Se încarcă…</p>'}</div><div id="clUndo"></div>`;
+  return `${acBanda('Comenzile clienților', '', 'h1')}<div class="ac vt" id="clCorp" data-zi="${zi}">${CL ? clHtml(CL, zi) : '<p class="ac-text">Se încarcă…</p>'}</div><div id="clUndo"></div>`;
 }
 async function clIncarca(zi, d) {
   if (!d) try { d = await clCheama('clienti_date', {}); } catch (e) { console.error('Comenzile clienților:', e); }

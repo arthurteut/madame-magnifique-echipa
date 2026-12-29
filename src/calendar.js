@@ -5,7 +5,7 @@ const calUrl = zi => '#/calendar?zi=' + zi;
 function viewCalendar(params) {
   const azi = ziLocala(), zi = /^\d{4}-\d{2}-\d{2}$/.test(params.zi || '') && !isNaN(new Date(params.zi + 'T12:00:00Z')) ? params.zi : azi, luni = luniDin(zi), zile = [...Array(7).keys()].map(i => plusZile(luni, i));
   setTimeout(() => incarcaCalendar(zi, zile), 0);
-  return `<section class="band ac-band fara"><div class="wrap"><div><span class="eyebrow">Ture, comenzi, evenimente</span><h1 class="ac-salut">Calendar</h1></div></div></section><section class="ac cal" id="cal"><div class="cal-sus"><a href="${calUrl(plusZile(zi, -7))}" aria-label="Săptămâna dinainte">‹</a><h2>${esc(zi === azi ? 'Azi, ' + ziUman(zi) : ziUman(zi))}</h2><a href="${calUrl(plusZile(zi, 7))}" aria-label="Săptămâna următoare">›</a></div>
+  return `<section class="band ac-band"><div class="wrap"><div><span class="eyebrow">Ture, comenzi, evenimente</span><h1 class="ac-salut">Calendar</h1></div></div></section><section class="ac cal" id="cal"><div class="cal-sus"><a href="${calUrl(plusZile(zi, -7))}" aria-label="Săptămâna dinainte">‹</a><h2>${esc(zi === azi ? 'Azi, ' + ziUman(zi) : ziUman(zi))}</h2><a href="${calUrl(plusZile(zi, 7))}" aria-label="Săptămâna următoare">›</a></div>
     <nav class="cal-zile" aria-label="Zilele săptămânii">${zile.map((z, i) => `<a href="${calUrl(z)}" data-zi="${z}" class="${z === zi ? 'on' : ''} ${z === azi ? 'azi' : ''}" ${z === zi ? 'aria-current="date"' : ''} aria-label="${esc(ziUman(z))}"><span>${ZI_SCURT[i]}</span><b>${+z.slice(8)}</b><i></i></a>`).join('')}</nav>
     ${zi !== azi ? `<p><a class="ac-btn2" href="#/calendar">Înapoi la azi</a></p>` : ''}<div id="calCorp" aria-live="polite"><p class="ac-text">Se încarcă…</p></div></section>`;
 }

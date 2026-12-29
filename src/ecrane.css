@@ -1,9 +1,9 @@
   /* ---------- Ecranele „Acum”, „Calendar” și al conducerii ----------
-     Aceeași identitate ca restul portalului: Montserrat și Roboto, cerneală, greige, nisip, colțuri drepte.
+     Aceeași identitate ca restul portalului; culorile și suprafețele vin din design.css.
      Aici stau numai clasele noi (ac-, cal-, cd-, vt-). Paginile existente nu se restilizează de aici. */
   .ac { width: 100%; max-width: 640px; margin: 0 auto; padding: 22px 16px 30px; }
   .ac-band { padding: 0; } .ac-band .wrap { display: grid; grid-template-columns: minmax(0, 1fr) clamp(118px, 34%, 420px); align-items: stretch; }
-  .ac-band.fara .wrap { grid-template-columns: minmax(0, 1fr); } .ac-band .wrap > div { align-self: center; padding: 18px 12px 18px 0; } .ac-band figure { position: relative; margin: 0 calc(var(--gutter) * -1) 0 0; min-height: 104px; overflow: hidden; background: #cfccc6; }
+  .ac-band.fara .wrap { grid-template-columns: minmax(0, 1fr); } .ac-band .wrap > div { align-self: center; padding: 18px 12px 18px 0; } .ac-band figure { position: relative; margin: 0 calc(var(--gutter) * -1) 0 0; min-height: 104px; overflow: hidden; background: #d4d4d8; }
   .ac-band img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .ac-band .ac-salut { margin: 6px 0 0; font: 500 1.4rem/1.2 'Montserrat', sans-serif; color: var(--ink-soft); } .ac-band .ac-unde { margin: 4px 0 0; font-size: .95rem; color: var(--ink-soft); } .ac-band .ac-unde:empty { display: none; }
   .ac-prog { height: 3px; margin: 0 0 12px; background: var(--line); } .ac-prog i { display: block; height: 100%; background: var(--gold); transition: width .35s ease; }
   .ac-prog-t { margin: 0 0 12px; font: 600 .72rem/1.4 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -30,7 +30,7 @@
   .ac-atent { color: #9b2c2c; } .ac-stare.ac-atent { padding: 12px 10px; }
 
   /* Pasul de acum: cardul închis pe care portalul îl folosea deja pentru tura de azi, cu butonul alb. */
-  #acum .ac-card { background: var(--ink); border-color: var(--ink); color: #fff; } #acum .ac-titlu { color: #fff; } #acum .ac-card .ac-et { color: var(--sand); } #acum .ac-card .ac-et.ac-atent { color: var(--gold); } #acum .ac-card .ac-text { color: #ebe9e4; }
+  #acum .ac-card { background: var(--ink); border-color: var(--ink); color: #fff; } #acum .ac-titlu { color: #fff; } #acum .ac-card .ac-et { color: var(--sand); } #acum .ac-card .ac-et.ac-atent { color: var(--gold); } #acum .ac-card .ac-text { color: #e8e8ec; }
   #acum .ac-btn { background: #fff; color: var(--ink); } #acum .ac-btn:hover { background: var(--sand); } #acum .ac-btn.ac-nu { background: none; color: #fff; } #acum .ac-card :focus-visible { outline-color: var(--gold); }
 
   .ac-lista { margin: 0 0 16px; background: #fff; border: 1px solid var(--line); } .ac-card .ac-lista { background: var(--bg-soft); }
@@ -60,12 +60,12 @@
   /* Conducerea: trei cifre și o decizie pe rând */
   .ac-cifre { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 16px 0; background: var(--ink); color: #fff; }
   .ac-cifra { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 2px 8px; text-align: center; text-decoration: none; color: #fff; } .ac-cifra + .ac-cifra { border-left: 1px solid #4a4a4a; }
-  .ac-cifra small { font-size: .82rem; color: var(--sand); } .ac-cifra b { font: 500 clamp(1.1rem, 5.2vw, 1.75rem)/1.2 'Montserrat', sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; } .ac-cifra span { font-size: .8rem; line-height: 1.3; color: #cfcdc8; } .ac-cifra.minus b { color: var(--gold); }
+  .ac-cifra small { font-size: .82rem; color: var(--sand); } .ac-cifra b { font: 500 clamp(1.1rem, 5.2vw, 1.75rem)/1.2 'Montserrat', sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; } .ac-cifra span { font-size: .8rem; line-height: 1.3; color: #c7c7cc; } .ac-cifra.minus b { color: var(--gold); }
   .cd-sursa { margin: 8px 0 20px; font-size: .88rem; color: var(--muted); text-align: center; }
   .cd-card { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .cd-card q { user-select: text; -webkit-user-select: text; } .cd-card .ac-titlu { font-size: 1.4rem; } .cd-card .ac-rand { min-height: 44px; padding: 8px 14px; } .cd-card.cd-tras { cursor: grabbing; }
   .cd-card .ac-rand > span:first-child { flex: none; min-width: 66px; } .cd-card .ac-rand > span + b { text-align: right; } .cd-card .ac-rand b small { display: inline; }
   .cd-card::after { position: absolute; top: 12px; right: 14px; padding: 8px 12px; font: 600 .76rem 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; opacity: 0; transition: opacity .12s; } .cd-card.cd-da::after { content: 'Aprobă'; left: 14px; right: auto; background: var(--ink); color: #fff; opacity: 1; } .cd-card.cd-aj::after { content: 'Ajustează'; background: var(--greige); color: var(--ink); opacity: 1; }
-  .cd-prop { padding: 12px 14px; background: #fdf8ee; border: 1px solid var(--sand); } .cd-prop b { display: block; margin-bottom: 4px; font: 600 .7rem 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #7a6a45; }
+  .cd-prop { padding: 12px 14px; background: #f4f4f5; border: 1px solid var(--sand); } .cd-prop b { display: block; margin-bottom: 4px; font: 600 .7rem 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #52525b; }
   :is(#cdUndo, #clUndo) .ac-undo { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top)); z-index: 40; transform: translateX(-50%); margin: 0; background: var(--ink); color: #fff; white-space: nowrap; } :is(#cdUndo, #clUndo) .ac-undo button { color: var(--gold); }
   .cd-verif { margin: 0 0 14px; padding: 10px 14px 10px 32px; background: #f6e4e4; color: #8a1f1f; } .cd-verif li + li { margin-top: 4px; }
   .cd-erori { margin: 12px 0 0; font-size: .92rem; text-align: center; color: #9b2c2c; } .cd-jos { margin-top: 24px; } .cd-nu { color: #9b2c2c; }
@@ -80,7 +80,7 @@
   .vt-t { margin: 28px 0 10px; } .vt-stare .ac-btn { min-height: 48px; } .vt-gol { padding: 14px 16px; margin: 0; } .vt-ist span { flex: none; font-size: .88rem; }
   .vt-tabel { display: block; margin: 0 0 14px; background: #fff; border: 1px solid var(--line); } .vt-rand { display: grid; grid-template-columns: minmax(0, 1fr) 46px 60px 60px; gap: 4px; align-items: center; width: 100%; min-height: 48px; margin: 0; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; }
   .vt-rand b { min-width: 0; font-weight: 400; overflow-wrap: anywhere; } .vt-rand small { display: block; font-size: .84rem; line-height: 1.35; color: var(--muted); } .vt-rand i { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; } .vt-rand .vt-f { font-weight: 600; } .vt-rand .vt-f small { font-weight: 400; }
-  button.vt-rand { cursor: pointer; } button.vt-rand:hover { background: var(--bg-soft); } button.vt-rand:disabled { opacity: .55; cursor: default; } .vt-alt { background: #fdf8ee; } .vt-alt b { font-weight: 500; } .vt-alt b small { font-weight: 400; }
+  button.vt-rand { cursor: pointer; } button.vt-rand:hover { background: var(--bg-soft); } button.vt-rand:disabled { opacity: .55; cursor: default; } .vt-alt { background: #f4f4f5; } .vt-alt b { font-weight: 500; } .vt-alt b small { font-weight: 400; }
   .vt-cap { min-height: 40px; background: var(--ink); color: #fff; } .vt-cap b { font: 500 1rem 'Montserrat', sans-serif; } .vt-cap i { font-size: .8rem; color: var(--sand); } .vt-total b, .vt-sum b { font-weight: 500; }
   @media (max-width: 350px) { .vt-rand { grid-template-columns: minmax(0, 1fr) 42px 54px 44px; padding: 8px 10px; } .vt-cap b { font-size: .94rem; } }   /* numele magazinelor încap întregi */
   .vt-oprit { margin: 0; padding: 12px; background: #f6e4e4; color: #8a1f1f; } .vt-tabel summary { cursor: pointer; list-style: none; } .vt-tabel summary::-webkit-details-marker { display: none; } details[open] > summary .vt-mai { display: none; }
@@ -103,7 +103,7 @@
   .bara-jos { display: none; } .bara-jos svg { width: 22px; height: 22px; } #view:has(.ac) { min-height: calc(100vh - 186px); }
   @media (max-width: 900px) { header.top .bar { flex-wrap: nowrap; gap: 6px; } .bar .logo { margin-right: auto; } .bar nav { display: none; }
     .bara-jos { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--ink); padding-bottom: env(safe-area-inset-bottom); }
-    .bara-jos a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 56px; padding: 6px 2px; color: #cfccc6; text-decoration: none; font: 600 .62rem 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    .bara-jos a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 56px; padding: 6px 2px; color: #d4d4d8; text-decoration: none; font: 600 .62rem 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
     .bara-jos a.on { color: #fff; box-shadow: inset 0 3px 0 var(--gold); } }
   @media (min-width: 901px) { #baraJosLoc { display: none; } .ac { padding-top: 34px; } .ac-band .ac-salut { font-size: 2.2rem; } .ac-band figure { min-height: 170px; margin-right: 0; } .ac-card { padding: 32px 32px 24px; } .ac-voal { align-items: center; padding: 24px; } }
   @media screen and (max-width: 900px) {

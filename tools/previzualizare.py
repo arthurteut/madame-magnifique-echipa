@@ -14,9 +14,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; form-action 'none'; base-uri 'none'"
 STIL = """
-  .demo-bara { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; background: var(--sand); color: var(--ink); font-size: .85rem; }
-  .demo-bara b { margin-right: auto; white-space: nowrap; font-weight: 500; } .demo-bara :is(button, select) { height: 34px; min-height: 34px; padding: 0 10px; border: 1px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); font-size: .85rem !important; }
-  .demo-bara button { white-space: nowrap; } .demo-bara button:enabled { background: var(--ink); color: #fff; } .demo-bara button:disabled { border: 0; background: none; padding: 0 2px; opacity: 1; } .demo-bara select { flex: 0 1 164px; min-width: 0; padding: 0 6px; }
+  .demo-bara { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; background: var(--negru); color: #a1a1a8; font-size: .85rem; }
+  .demo-bara b { margin-right: auto; white-space: nowrap; font-weight: 500; } .demo-bara :is(button, select) { height: 34px; min-height: 34px; padding: 0 10px; border: 0; border-radius: 10px; background: #232326; color: #fff; font-size: .85rem !important; }
+  .demo-bara button { white-space: nowrap; } .demo-bara button:enabled { background: #fff; color: var(--ink); } .demo-bara button:disabled { border: 0; background: none; padding: 0 2px; opacity: 1; } .demo-bara select { flex: 0 1 164px; min-width: 0; padding: 0 6px; }
   header.top, .filterbar { top: 44px !important; } .meniu-lat:not(.deschis) { top: 120px !important; height: calc(100vh - 120px); } :is(#cdUndo, #clUndo) .ac-undo { top: calc(108px + env(safe-area-inset-top)); }
   @media screen and (max-width: 900px) { body.are-bara-jos:has(#acum) #toast { top: calc(108px + env(safe-area-inset-top)); } body.are-bara-jos #app:not(.hidden) { min-height: calc(100vh - 44px); min-height: calc(100dvh - 44px); } }
   .cd-sursa::after { content: ' · cifre demo, inventate'; } #clopotel { display: none !important; }

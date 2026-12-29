@@ -13,15 +13,17 @@ function viewAcum(params) {
   if (!AC || AC.om !== SB_USER_ID || AC.zi !== ziLocala()) { AC = acNou(); AC.amanari = acCitesteAmanari(); }
   AC.html = ''; AC.tine = null; AC.ocupat = false;
   setTimeout(() => { if (AC && AC.s) acDeseneaza(); incarcaAcum(); }, 0);
-  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p>`, FOTO[locCurenta()] || 'paine-cos')}<section class="ac"><div id="acProg"></div><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><div id="acUndo"></div><div id="acMarfa"></div><div id="acZi"></div><div id="acPush"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
+  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><div id="acUndo"></div><div id="acMarfa"></div><div id="acZi"></div><div id="acPush"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
 }
-// Banda de sus, ca pe celelalte pagini: data, salutul și poza locației (cele din assets/img).
+// Antetul negru al ecranelor de lucru: data, salutul la mijloc, fără poză. Pe „Acum” are deasupra un cadran din linii, care se aprinde cu pașii făcuți.
+const CADRAN = 45;
+const acCadran = () => `<svg class="cadran" viewBox="0 0 300 152" aria-hidden="true">${Array.from({ length: CADRAN }, (_, i) => { const u = Math.PI * (1 - i / (CADRAN - 1)), c = Math.cos(u), s = Math.sin(u), r = i % 11 ? 134 : 128, f = n => n.toFixed(1); return `<line x1="${f(150 + r * c)}" y1="${f(150 - r * s)}" x2="${f(150 + 145 * c)}" y2="${f(150 - 145 * s)}" style="--i:${i}"/>`; }).join('')}</svg>`;
+function acAprinde(p) { document.querySelectorAll('.cadran line').forEach((l, i) => l.classList.toggle('on', p > 0 && i <= Math.round(p / 100 * (CADRAN - 1)))); }
 const numeScurt = () => `Bună, ${(ME.full_name || '').split(' ')[0]}`;
-const acBanda = (titlu, sub, foto, et = 'p') => `<section class="band ac-band ${foto ? '' : 'fara'}"><div class="wrap"><div><span class="eyebrow">${esc(ziUman(ziLocala()))}</span><${et} class="ac-salut">${esc(titlu)}</${et}>${sub}</div>${foto ? `<figure><img src="${IMG(foto)}" alt=""></figure>` : ''}</div></section>`;
-// Locația turei de azi: numele și poza ei.
+const acBanda = (titlu, sub, et = 'p', cadran = false) => `<section class="band ac-band ${cadran ? 'cu-cadran' : ''}"><div class="wrap">${cadran ? acCadran() : ''}<div><span class="eyebrow">${esc(ziUman(ziLocala()))}</span><${et} class="ac-salut">${esc(titlu)}</${et}>${sub}</div></div></section>`;
+// Locația turei de azi.
 function acLocul() {
-  const T = acTura(acCtx(AC.s)), t = T.training || T.tura || T.reluata, loc = AC.s.loc || (t ? t.space_id : ''), img = document.querySelector('#acum .ac-band img'); $('#acLoc').textContent = loc ? numeLoc(loc) : '';
-  if (img && loc && FOTO[loc] && img.getAttribute('src') !== IMG(FOTO[loc])) img.src = IMG(FOTO[loc]);
+  const T = acTura(acCtx(AC.s)), t = T.training || T.tura || T.reluata, loc = AC.s.loc || (t ? t.space_id : ''); $('#acLoc').textContent = loc ? numeLoc(loc) : '';
 }
 
 // ----- Procedura pasului și sfatul zilei -----
@@ -200,7 +202,7 @@ function acDeseneaza(mutat) {
   const box = document.getElementById('acCorp'); if (!box || !AC.s || (AC.ocupat && !mutat) || (!mutat && acScrie())) return;
   const r = AC.r = acCalculeaza(), tel = !r.curent || (r.curent.id === 'intrare' && !r.curent.intarziat) ? acTelefon() : '', pasul = tel ? 'telefon-' + tel : r.curent ? r.curent.id : r.stare, html = tel ? acTelefonCard(tel) : r.curent ? acCard(r) : acLiniste(r), nou = html !== AC.html, alt = pasul !== AC.pas;
   AC.tine = r.curent ? r.curent.id : null;
-  $('#acProg').innerHTML = tel ? '' : acProgres(r); acStareNet(); acLocul(); $('#acMarfa').innerHTML = rtRandAcum(AC.s); acZiua(r); $('#acPush').innerHTML = !tel && (eIOS() || /android/i.test(navigator.userAgent)) ? pushCard() : '';
+  $('#acProg').innerHTML = tel ? '' : acProgres(r); acAprinde(tel || !r.general.total ? 0 : r.general.gata / r.general.total * 100); acStareNet(); acLocul(); $('#acMarfa').innerHTML = rtRandAcum(AC.s); acZiua(r); $('#acPush').innerHTML = !tel && (eIOS() || /android/i.test(navigator.userAgent)) ? pushCard() : '';
   if (!nou) return;
   AC.html = html; AC.pas = pasul;
   const pune = () => {

@@ -9,7 +9,7 @@ const cfUrl = (l, u) => '#/cifre' + (l || u ? '?' + [l && 'l=' + l, u && 'u=' + 
 function viewCifre(params) {
   const l = /^\d{4}-\d\d-01$/.test(params.l || '') ? params.l : '';
   setTimeout(() => cfIncarca(), 0);
-  return `${acBanda(CF_NUME[CF_DREPT], '<p class="ac-unde" id="cfLuna"></p>', '', 'h1')}<section class="ac cf" id="cfCorp" data-l="${l}" data-u="${esc(params.u || '')}"><p class="ac-text">Se încarcă…</p></section>`;
+  return `${acBanda(CF_NUME[CF_DREPT], '<p class="ac-unde" id="cfLuna"></p>', 'h1')}<section class="ac cf" id="cfCorp" data-l="${l}" data-u="${esc(params.u || '')}"><p class="ac-text">Se încarcă…</p></section>`;
 }
 async function cfIncarca() {
   const inainte = document.getElementById('cfCorp'); if (!inainte) return; const l = inainte.dataset.l; if (CF && (!l || CF.luna === l) && CF.cerut === l) cfDeseneaza();

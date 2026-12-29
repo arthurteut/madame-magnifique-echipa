@@ -11,7 +11,7 @@ const cdZiua = t => new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'l
 function viewConducere(params) {
   if (CD.uid !== SB_USER_ID) CD = { uid: SB_USER_ID, lista: null, facute: 0, erori: [], asteapta: new Map(), eroare: '', faraMigrare: false, pus: 0, t: 0, urgente: null, cifre: null };
   setTimeout(() => { if (!document.getElementById('cdCoada')) return; cdIncarcaCifre(); cdIncarca(); cdUrgente(); cdWire(); }, 0);
-  return `${acBanda(numeScurt(), '', 'paine-cos', 'h1')}<div class="ac cd">
+  return `${acBanda(numeScurt(), '', 'h1')}<div class="ac cd">
     ${poatePL() ? `<div id="cdCifre">${cdCifreHtml()}</div>` : ''}
     <div id="cdAlarma">${prAlarmaHtml(CD.probleme || [])}</div>
     <div id="cdCoada" aria-live="polite">${cdCoadaHtml()}</div>

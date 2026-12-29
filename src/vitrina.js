@@ -179,7 +179,7 @@ function vtFinal(d, m, l) {
 }
 function viewComandaAgent() {
   setTimeout(() => vtIncarca(), 0);
-  return `${acBanda('Comanda magazinelor', '', 'paine-cos', 'h1')}<div class="ac vt" id="vtCorp">${VT ? vtHtml(VT) : '<p class="ac-text">Se încarcă…</p>'}</div>`;
+  return `${acBanda('Comanda magazinelor', '', 'h1')}<div class="ac vt" id="vtCorp">${VT ? vtHtml(VT) : '<p class="ac-text">Se încarcă…</p>'}</div>`;
 }
 async function vtIncarca() {
   let r; let pr = null; try { [r, pr] = await Promise.all([SB.rpc('comanda_agent', {}), SB.rpc('productie_date', { p_space: null }).then(y => (y.error ? null : y.data), () => null), oreLocatii()]); } catch (e) { r = { error: e }; }
