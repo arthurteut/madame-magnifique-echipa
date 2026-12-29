@@ -10,6 +10,7 @@ function acAmana(id, pana) {
   try { for (const k of Object.keys(localStorage)) if (k.startsWith('mm-acum-') && k !== acCheieAm()) localStorage.removeItem(k); localStorage.setItem(acCheieAm(), JSON.stringify(AC.amanari)); } catch (e) {}
 }
 function viewAcum(params) {
+  if (lgVede() && !params.lista) return viewLog();      // șoferul are ecranul lui; mesajele și lista de cumpărături rămân la ?lista=1
   if (!AC || AC.om !== SB_USER_ID || AC.zi !== ziLocala()) { AC = acNou(); AC.amanari = acCitesteAmanari(); }
   AC.html = ''; AC.tine = null; AC.ocupat = false;
   setTimeout(() => { if (AC && AC.s) acDeseneaza(); incarcaAcum(); }, 0);
@@ -102,7 +103,8 @@ async function acDate() {
   const [t] = await Promise.all([dateTura(), oreLocatii()]), azi = t.azi, loc = t.deschis ? t.deschis.space_id : '';
   const b2b = areRol('CB2B'), sofer = areRol('LOG');
   if (!AC.sectii) AC.sectii = (await tacut(SB.rpc('cmd_sectiile_mele'))) || [];
-  const s = { azi, t, loc, b2b, fise: [], runs: [], marks: [], colegi: [], comenzi: [], deGatit: [], livrari: null, agenda: [], semnalari: [], evenimente: [], vitrina: null, productie: null, clienti: null, teren: null, mesaje: null };
+  const s = { azi, t, loc, b2b, fise: [], runs: [], marks: [], colegi: [], comenzi: [], deGatit: [], livrari: null, agenda: [], semnalari: [], evenimente: [], vitrina: null, productie: null, clienti: null, teren: null, mesaje: null, marfa: [] };
+  if (lgVede()) s.livrari = { sofer: true, birou: false, soferi: [], lista: [] };
   const comenzi = async () => {
     const zile = (await tacut(SB.rpc('cmd_zile', { p_de: azi, p_pana: plusZile(azi, 7) }))) || [];
     const d = await Promise.all(zile.filter(z => z.de_confirmat || z.refuzate).slice(0, 4).map(z => tacut(SB.rpc('cmd_zi', { p_zi: z.zi }))));
@@ -120,7 +122,8 @@ async function acDate() {
   };
   await Promise.all([
     loc && fise(), loc && tacut(SB.from('shifts').select('*').eq('space_id', loc).eq('day', azi)).then(x => { s.colegi = x || []; }),
-    (b2b || (loc && (AC.sectii.length || areRol('RL')))) && comenzi(), (b2b || sofer) && livrari(),
+    (b2b || (loc && (AC.sectii.length || areRol('RL')))) && comenzi(), (b2b || (sofer && !lgVede())) && livrari(),
+    loc && LG_AM && (SP[loc] || {}).tip === 'magazin' && tacut(SB.rpc('log_de_primit', { p_space: loc })).then(d => { s.marfa = d || []; }),
     // Artizanul vede comenzile clienților care se pregătesc azi în magazinul în care e pontat.
     loc && areRol('PP + B') && (SP[loc] || {}).tip === 'magazin' && tacut(SB.rpc('cmd_zi', { p_zi: azi })).then(d => { s.deGatit = d ? d.comenzi.filter(o => o.pregatit_la === loc) : []; }),
     loc && AGENDA_AM && (SP[loc] || {}).tip === 'magazin' && tacut(SB.rpc('agenda_zi', { p_space: loc })).then(d => { s.agenda = d ? d.sarcini : []; }),
@@ -143,11 +146,11 @@ function acCuOptimist(s) {
     let r = runs.find(x => x.cheie === o.cheie); if (!r) { const f = s.fise.find(x => x.cheie === o.cheie); if (!f) continue; r = { id: 'nou:' + o.cheie, cheie: o.cheie, steps: f.pasi, space_id: s.loc }; runs.push(r); }
     if (!marks.some(m => m.run_id === r.id && m.idx === o.idx)) marks.push({ run_id: r.id, idx: o.idx, status: o.status, value: o.value, marked_by: SB_USER_ID, at: o.at });
   }
-  return { ...s, runs, marks, agenda: s.agenda.map(t => AC.opt.has('ag:' + t.id) ? { ...t, bifat_azi: true } : t), mesaje: s.mesaje && { ...s.mesaje, mie: s.mesaje.mie.filter(m => !AC.opt.has('msg:' + m.id)) } };
+  return { ...s, runs, marks, marfa: s.marfa.filter(m => !AC.opt.has('marfa:' + m.id)), agenda: s.agenda.map(t => AC.opt.has('ag:' + t.id) ? { ...t, bifat_azi: true } : t), mesaje: s.mesaje && { ...s.mesaje, mie: s.mesaje.mie.filter(m => !AC.opt.has('msg:' + m.id)) } };
 }
 const acCtx = (s0, now = Date.now(), s = acCuOptimist(s0)) => ({ now, azi: s.azi, moment: (zi, ora) => Date.parse(laOra(zi, ora)), eu: { id: SB_USER_ID, areTura: areTura() }, pontaj: s.t.pontaj, ture: s.t.ture, colegi: s.colegi,
   ore: s.loc ? { opens: oraLocatie(s.loc, s.azi, 'opens'), closes: oraLocatie(s.loc, s.azi, 'closes') } : {}, fise: s.fise, runs: s.runs, marks: s.marks, comenzi: s.comenzi, deGatit: s.deGatit, sectii: s.loc ? AC.sectii : [], livrari: s.livrari,
-  agenda: s.agenda, semnalari: s.semnalari, mesaje: s.mesaje, evenimente: s.evenimente, vitrina: s.vitrina, productie: s.productie, clienti: s.clienti && clHotarari(s.clienti, clTimp()), b2b: s.b2b, amanari: AC.amanari });
+  agenda: s.agenda, semnalari: s.semnalari, mesaje: s.mesaje, marfa: s.marfa, evenimente: s.evenimente, vitrina: s.vitrina, productie: s.productie, clienti: s.clienti && clHotarari(s.clienti, clTimp()), b2b: s.b2b, amanari: AC.amanari });
 async function incarcaAcum() {
   if (!document.getElementById('acum') || AC.ocupat) return;
   if (AC.zi !== ziLocala()) { route(); return; }     // a trecut miezul nopții
@@ -255,6 +258,7 @@ function acCard(r) {
   } else if (p.fel === 'vitrina') h = vtCard(p);
   else if (p.fel === 'productie') h = prCard(p);
   else if (p.fel === 'client') h = clCard(p);
+  else if (p.fel === 'marfa') { const m = p.marfa; h = acCap(p, 'Bon ' + m.bonuri.join(', '), p.titlu, 'De la ' + esc(m.de || 'șofer')) + lgProd(m.produse) + buton('Done'); jos = '<a class="ac-btn2" href="#/marfa">Diferență sau rebut</a>'; }
   else if (p.fel === 'mesaj') { h = acCap({}, p.cap, p.titlu, esc(p.text)) + buton(p.om ? 'Am citit' : 'Done'); jos = `<a class="ac-btn2" href="#/scrie?m=${p.mesaj}">Răspunde</a>`; }
   else if (p.fel === 'agenda' || p.auto) {
     const unde = p.unde.startsWith('#/') ? p.unde : p.auto ? '#/zi?s=' + enc(AC.s.loc) : '';
@@ -446,6 +450,7 @@ async function acApasa(ce) {
   if (p.fel === 'vitrina') return vtSalveaza(p);
   if (p.fel === 'productie') return prGata(p);
   if (p.fel === 'client') return clApasa(p, ce);
+  if (p.fel === 'marfa') { const k = { p_livrare: p.marfa.id, p_cheie: lgCheie(), p_la: new Date().toISOString() }; return acFundal(p, {}, () => acRpc('log_primesc', k), () => { AC.s.marfa = AC.s.marfa.filter(m => m.id !== p.marfa.id); }); }
   if (p.fel === 'mesaj') return acFundal(p, { mesaj: p.mesaj }, () => acRpc('mesaj_gata', { p_id: p.mesaj }), () => { const vechi = AC.s.mesaje.mie.find(m => m.id === p.mesaj); AC.s.mesaje.mie = AC.s.mesaje.mie.filter(m => m.id !== p.mesaj);
     acInapoi({ et: p.om ? 'Citit' : 'Rezolvat', fa: async () => { await acRpc('mesaj_gata', { p_id: p.mesaj, p_gata: false }); if (vechi) AC.s.mesaje.mie.push(vechi); AC.vazute.delete(p.id); AC.fortat = p.id; } }); });
   if (p.fel === 'agenda') return acFundal(p, { agenda: p.sarcina }, () => acRpc('agenda_bifeaza', { p_sarcina: p.sarcina, p_space: AC.s.loc, p_facut: true, p_nota: '' }), () => { const t = AC.s.agenda.find(x => x.id === p.sarcina), vechi = { ...t }; Object.assign(t, { bifat_azi: true });

@@ -3,7 +3,7 @@
 // Fără DOM și fără rețea, ca să poată fi probate cu node (tools/banc/test_motor.js).
 //
 // ctx: { now, azi, moment(zi, ora) → ms, eu: { id, areTura }, pontaj, ture, colegi, ore: { opens, closes }, fise, runs, marks,
-//        comenzi, sectii, livrari: { sofer, birou, lista }, agenda, semnalari, mesaje: { mie, cu_drum }, evenimente, productie: { responsabili, stari }, clienti: din clHotarari, b2b, amanari, disparute, fortat }
+//        comenzi, sectii, livrari: { sofer, birou, lista }, agenda, semnalari, mesaje: { mie, cu_drum }, marfa, evenimente, productie: { responsabili, stari }, clienti: din clHotarari, b2b, amanari, disparute, fortat }
 const AC_MIN = 60000;
 const AC_INAINTE = 15 * AC_MIN;         // un pas cu oră devine curent cu 15 minute înainte
 const AC_TOLERANTA = 15 * AC_MIN;       // și e „în urmă” la 15 minute după ora lui
@@ -53,7 +53,7 @@ function pasiiZilei(c) {
   const pune = p => { out.push({ gata: false, rang: 5, deLa: null, termen: null, cat: 1, facut: p.gata ? 1 : 0, tip: 'pas', ...p, ord: out.length }); };
   if (T.deschis && T.uitata) pune({ id: 'iesire', fel: 'pontaj', ce: 'iesire', uitata: true, etapa: 'Tura', rang: 0, space_id: T.deschis.space_id, titlu: 'Încheie tura' });
   if (!T.deschis && T.tura) pune({ id: 'intrare', fel: 'pontaj', ce: 'intrare', etapa: 'Tura', rang: 0, space_id: T.tura.space_id, tura: T.tura, deLa: T.tura.inceput - AC_VENIRE, ora: String(T.tura.starts).slice(0, 5), titlu: 'Începe tura' });
-  if (T.deschis && !T.uitata) { acFise(c, T, pune); acVitrina(c, T, pune); acProductie(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acDeGatit(c, pune); acSemnalari(c, pune); acMesaje(c, pune); }
+  if (T.deschis && !T.uitata) { acFise(c, T, pune); acVitrina(c, T, pune); acProductie(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acDeGatit(c, pune); acSemnalari(c, pune); acMesaje(c, pune); acMarfa(c, pune); }
   else if (c.b2b || (c.livrari && c.livrari.sofer)) acProductie(c, T, pune);   // șoferul și biroul lucrează și fără tură pusă
   acLivrari(c, pune); if (T.deschis || c.b2b) acB2B(c, pune);
   // Ce a dispărut din liste (o comandă confirmată, o livrare preluată de altul) rămâne numărat ca făcut, ca numerele să nu sară înapoi.
@@ -125,6 +125,11 @@ function acVitrina(c, T, pune) {   // v.inchide: ora zilei acesteia, când difer
   if (eu || (!altii.length && tura && tura.opens)) pas('primit', 'Ce ai primit', { rang: 2 });
   const laInchidere = sf => inchide === null || sf >= inchide;
   if (eu ? !tura || laInchidere(tura.sfarsit) : tura && tura.closes && !altii.some(t => laInchidere(pana(t)))) pas('ramas', 'Ce a rămas', { rang: 3, deLa: deLaInchidere, termen: inchide });
+}
+// Marfa adusă de șofer: o confirmă omul din magazin. Unde se scrie deja „Ce ai primit”, acela este singurul pas; confirmarea se leagă în bază.
+function acMarfa(c, pune) {
+  const scrie = c.vitrina && (c.vitrina.linii || []).length && !c.vitrina.primit_gata;
+  for (const m of c.marfa || []) if (m.stare === 'livrat' && !(m.fel === 'magazin' && scrie)) pune({ id: 'marfa:' + m.id, fel: 'marfa', marfa: m, etapa: 'Marfa', titlu: 'A venit marfa', rang: 2 });
 }
 // Producția: artizanul umple întâi, din ce e făcut, ca vitrinele să fie pline la deschidere, apoi face cremele pentru zilele următoare; dacă îi lipsește o cremă, o face întâi pe aceea; magazinul face ce nu i se livrează; gestiunea comandă la furnizori, șoferul cumpără din magazine.
 // După Done, dacă o comandă venită târziu schimbă ceva, apare încă un pas, numai cu diferența: pasul făcut rămâne făcut.
@@ -207,7 +212,7 @@ function acB2B(c, pune) {
   for (const l of (c.livrari && c.livrari.lista) || []) {
     const ora = acOraDin(l.ora);
     if (l.stare === 'problema') pune({ id: 'prob:' + l.id, fel: 'link', livrare: l, etapa: 'B2B', titlu: 'Problemă la livrare: ' + l.titlu, text: l.problema || '', href: `#/livrari?zi=${l.zi}&l=${l.id}`, buton: 'Vezi livrarea', vazut: true, rang: 2 });
-    else if (l.stare === 'de_facut' && !l.sofer_id) pune({ id: 'sof:' + l.id, fel: 'sofer', livrare: l, etapa: 'B2B', titlu: 'Livrare fără șofer: ' + l.titlu, ora, rang: l.zi === c.azi ? 3 : 4, termen: l.zi === c.azi && ora ? c.moment(l.zi, ora) : null });
+    else if (l.stare === 'de_facut' && !l.sofer_id && l.fel !== 'transfer') pune({ id: 'sof:' + l.id, fel: 'sofer', livrare: l, etapa: 'B2B', titlu: 'Livrare fără șofer: ' + l.titlu, ora, rang: l.zi === c.azi ? 3 : 4, termen: l.zi === c.azi && ora ? c.moment(l.zi, ora) : null });
   }
   for (const e of c.evenimente || []) {
     if (e.anulat || e.zi < c.azi) continue;
@@ -249,4 +254,4 @@ function facuteAzi(P, inTura) {
   return { eu: eu + start, total: L.length + start, pontaj: L.filter(p => p.fel === 'pontaj').length + start, din: plan.length + start, tot: plan.every(p => L.includes(p)) };
 }
 const facuteText = f => !f || !f.total ? '' : f.total === f.pontaj ? 'Primul pas e făcut' : f.eu === f.total ? `Ai făcut ${f.eu}` : `Împreună ați făcut ${f.total}`;
-if (typeof module !== 'undefined') module.exports = { facuteAzi, facuteText, acMoment, pasiiZilei, pasulCurent, acTura, acOraDin };
+if (typeof module !== 'undefined') module.exports = { facuteAzi, facuteText, acMoment, pasiiZilei, pasulCurent, acTura, acOraDin, acMarfa };
