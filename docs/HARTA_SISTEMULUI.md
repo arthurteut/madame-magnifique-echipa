@@ -298,7 +298,7 @@ Stare la 30 decembrie 2026.
 | Rebut în bani (`rebut` → `rez`) | `[legătură lipsă]` | cost pe produs |
 | SPV → recepție | `[urmează]` | propunere validată de om |
 | SoftPro | `[legătură lipsă]` | `de_stabilit` |
-| Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` pe ramură separată | verificare, apoi publicare cu acord |
+| Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR | verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
 Ordinea propusă a structurilor noi: 0071 (`GM`), apoi `CB2B`, `RL`, fabrica, `DEP`, `LOG`. Fiecare își ia numărul la aprobare.
