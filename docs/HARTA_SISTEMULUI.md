@@ -368,8 +368,8 @@ Stare la 30 decembrie 2026. [Documentul complet](https://claude.ai/artifact/U5eJ
 | 3. Recepție și transfer | nota de transfer e completă | `LOG`, la încărcare | ecranul șoferului | `DP`, iar la depozit `DEP` | `[țintă: automatizat]` |
 | 3. Recepție și transfer | marfa de la furnizor corespunde facturii, are lot și termen | `DEP`, la livrare | ecranul depozitului | `EC` | `[azi: manual]` |
 | 3. Recepție și transfer | cumpărătura are bonul pozat | `LOG`, la cumpărare | lista de cumpărături | `DEP` | `[azi: manual]` |
-| 4. Depozitare | temperatura în limită, cu cifra scrisă, la magazin | `V`, la deschidere și închidere | fișele de deschidere și închidere | `RL` | `[azi: manual]` |
-| 4. Depozitare | temperatura în limită, cu cifra scrisă, la laborator | `SP`, început și sfârșit de tură | fișa laboratorului, de creat | `GM` | `[azi: manual]` |
+| 4. Depozitare | temperaturile scrise pe foaie și în limită, la magazin | `V`, la deschidere | cifrele pe hârtie; o bifă în fișa de deschidere | `RL` | `[azi: manual]` |
+| 4. Depozitare | temperaturile scrise pe foaie și în limită, la laborator | `SP`, la începutul turei | foaia laboratorului; `de_stabilit` dacă există | `GM` | `[azi: manual]` |
 | 4. Depozitare | marfa nouă în spate, pe zona ei, etichetată | `V`, la depozitare | Task-urile zilei | `RL` | `[azi: manual]` |
 | 4. Depozitare | crud și finit separate, nimic pe podea, chimicale în dulapul lor | `SP`, la predarea turei | ecranul fabricii, Predare | `GM` | `[azi: manual]` |
 | 4. Depozitare | loc fix și stoc peste minim | `DEP`, la numărare | ecranul depozitului | nimeni; intră pe lista de cumpărături | `[țintă: automatizat]` |
