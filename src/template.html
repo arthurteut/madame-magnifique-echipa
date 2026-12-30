@@ -1418,6 +1418,7 @@
         <a href="#/calendar" data-nav="calendar">Calendar</a>
         <a href="#/cursuri" data-nav="cursuri">Academia</a>
       </nav>
+      <a class="bar-ghid" href="#/ghidul-meu" aria-label="Ghidul rolului meu">Ghid</a>
       <button type="button" id="clopotel" hidden aria-label="Notificări"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i></i></button>
       <button type="button" class="bar-mult" id="maiMult" aria-label="Tot meniul" aria-haspopup="dialog" onclick="deschideToate()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><i class="tab-nr" data-de-confirmat hidden></i></button>
     </div>
@@ -1672,6 +1673,8 @@ function route() {
   // Locația aleasă într-o pagină (?s=…) devine locația în care lucrezi, ca meniul și pagina să spună același lucru.
   if (D && params.s && SP[params.s] && ['magazin', 'productie'].includes(SP[params.s].tip)) puneLoc(params.s);
   if (a === 'acum' && ME && !doarBrutar()) { html = ME.vedeTot ? viewConducere(params) : viewAcum(params); nav = 'acum'; }
+  else if (a === 'ghidul-meu' && ME) { html = viewGhidulMeu(); nav = ''; }
+  else if (a === 'ghiduri' && ghEditor()) { html = viewGhiduri(params); nav = ''; }
   else if (a === 'calendar' && ME && !doarBrutar()) { html = viewCalendar(params); nav = 'calendar'; }
   else if (a === 's' && SP[b]) html = viewSpace(SP[b], params);
   else if (a === 'p' && P[b]) html = viewProcess(P[b], params);
@@ -8876,6 +8879,8 @@ function wireView() {
 /*INCLUDE rl.js*/
 /*INCLUDE log-motor.js*/
 /*INCLUDE log.js*/
+/*INCLUDE ghid-motor.js*/
+/*INCLUDE ghid.js*/
 </script>
 </body>
 </html>

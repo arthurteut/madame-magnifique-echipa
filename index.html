@@ -1553,6 +1553,24 @@
   .lg-alege { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; padding: 0; border: 0; } .lg-alege legend { margin-bottom: 6px; padding: 0; font: 500 .95rem 'Montserrat', sans-serif; } .lg-alege label { position: relative; } .lg-alege input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .lg-alege span { display: grid; place-items: center; min-height: 56px; padding: 4px 6px; border-radius: 14px; background: #fff; font: 600 .98rem/1.2 'Montserrat', sans-serif; text-align: center; overflow-wrap: anywhere; } .lg-alege input:checked + span { background: var(--ink); color: #fff; } .lg-alege input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
   .lg-cat { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; font: 500 .95rem 'Montserrat', sans-serif; } .lg-cat > span:first-child { margin-right: auto; } .lg-cat b { min-width: 28px; font-weight: 500; } .lg-stop { margin: 14px 0 0; border-radius: 14px; background: #fff; }
   .ac-btn2.lg-mic { flex: none; width: auto; margin: 0; padding: 0 12px; background: rgba(10, 10, 12, .055); color: var(--ink); } #lg .ac-btn2::after, #mf .ac-btn2::after { content: none; } .lg-foaie .ac-btn { margin-top: 20px; }
+  /* Ghidul meu (#/ghidul-meu) și ghidurile rolurilor (#/ghiduri, conducerea). */
+  .bar-ghid { flex: none; display: inline-flex; align-items: center; min-height: 36px; margin: 6px 4px; padding: 0 14px; position: relative; border-radius: 999px; background: #fff; color: var(--ink); font: 600 .9rem 'Montserrat', sans-serif; text-decoration: none; } .bar-ghid::after { content: ''; position: absolute; inset: -6px 0; } body:has(#gh) .bar-ghid { visibility: hidden; }
+  .gh { min-height: 70vh; } .band.gh-band { padding: 6px 0 24px; text-align: left; } .gh-band p { margin: 4px 0 6px; color: #c7c7cc; font-size: .95rem; } .band.gh-band h1 { margin: 0; font: 600 1.5rem/1.25 'Montserrat', sans-serif; letter-spacing: -.01em; text-wrap: balance; }
+  .gh-inapoi { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; color: #fff; font: 500 1rem 'Roboto', sans-serif; text-decoration: none; } .gh-inapoi svg { width: 20px; height: 20px; margin-left: -6px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .gh-taburi { display: grid; grid-template-columns: auto auto auto; gap: 4px; margin: 16px 16px 0; padding: 4px; border-radius: 18px; background: #e9e9ec; } .gh-taburi button { min-height: 48px; padding: 0 4px; border: 0; border-radius: 14px; background: none; color: var(--ink); font: 600 .95rem 'Montserrat', sans-serif; cursor: pointer; } .gh-taburi button[aria-selected=true] { background: var(--ink); color: #fff; }
+  .gh-corp { padding: 12px 16px 24px; } .gh-col.gh-alt, .gh-col > h2 { display: none; } .gh-gol { margin: 16px 4px; color: var(--muted); } .gh-jos { margin: 0 20px 32px; }
+  .gh .gh-rand { margin: 0 18px; padding: 12px 0; } .gh .gh-rand + :is(.gh-rand, .gh-restul), .gh-restul .gh-rand { border-top: 1px solid #ececef; } .gh-rand b { display: block; font: 600 1rem/1.35 'Montserrat', sans-serif; overflow-wrap: anywhere; } .gh-rand small { display: block; margin-top: 3px; color: var(--muted); font-size: .88rem; line-height: 1.4; } .gh-rand p { margin: 4px 0 2px; font-size: .92rem; line-height: 1.4; }
+  .gh-rand summary, .gh-restul > summary { cursor: pointer; list-style: none; } .gh-rand summary { min-height: 48px; } :is(.gh-rand, .gh-restul) summary::-webkit-details-marker { display: none; } .gh-restul > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; margin: 0 18px; } .gh-restul > summary i { font-style: normal; color: var(--muted); }
+  .gh-anunt { display: flex; align-items: center; gap: 12px; } .gh-anunt > div { flex: 1; min-width: 0; } .gh-anunt span { display: block; margin-bottom: 3px; color: var(--muted); font-size: .95rem; line-height: 1.35; } .gh em { font-style: normal; font-weight: 600; color: var(--rosu); } .gh-anunt a { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #f1f1f3; color: var(--ink); } .gh-anunt a svg { width: 21px; height: 21px; }
+  .gh-leg { display: inline-flex; align-items: center; min-height: 48px; padding: 0; border: 0; background: none; color: var(--ink); font: 500 .95rem 'Montserrat', sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .ge-corp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 16px 16px 40px; } .ge-roluri { display: none; } .ge-alege select { width: 100%; min-height: 48px; } #geRanduri { display: grid; gap: 20px; align-content: start; min-width: 0; } #geRanduri h2 { margin: 0 0 8px 4px; font: 600 1.05rem/1.3 'Montserrat', sans-serif; } #geForma:focus { outline: none; } #geForma:empty { display: none; }
+  .ge-rand { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 52px; padding: 10px 18px; border: 0; background: none; color: var(--ink); font: 400 1rem/1.35 'Roboto', sans-serif; text-align: left; cursor: pointer; } .ge-rand + .ge-rand { border-top: 1px solid #ececef; } .ge-rand span { min-width: 0; overflow-wrap: anywhere; } .ge-rand small { flex: 0 1 40%; color: var(--muted); font-size: .86rem; text-align: right; } .ge-rand small:empty { display: none; } .ge-rand[aria-pressed=true] { background: #ececef; } .ge-nou { color: var(--muted); } .ge-rand:first-child { border-radius: var(--r) var(--r) 0 0; } .ge-rand:last-child { border-radius: 0 0 var(--r) var(--r); } .ge-rand:only-child { border-radius: var(--r); } .ge-rand:focus-visible { outline-offset: -4px; }
+  .ge-atentie summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 4px; cursor: pointer; list-style: none; } .ge-atentie summary::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--galben); } .ge-atentie ul { margin: 0; padding: 0 4px 0 24px; } .ge-atentie li { margin: 8px 0; line-height: 1.4; }
+  .ge-forma { display: grid; gap: 16px; padding: 20px 18px 10px; } .ge-forma label, .ge-forma legend { padding: 0; color: var(--muted); font-size: .92rem; } .ge-forma textarea { display: block; width: 100%; min-height: 48px; margin-top: 6px; padding: 12px 14px; border: 0; border-radius: 14px; background: #f1f1f3; color: var(--ink); font-size: 1rem; line-height: 1.4; field-sizing: content; resize: none; } .ge-forma fieldset { margin: 0; padding: 0; border: 0; min-width: 0; } .ge-forma .mj-chips { margin: 8px 0 0; } .ge-forma .mj-chips button[aria-pressed=true] { background: var(--ink); color: #fff; }
+  #geProba:empty { display: none; } #geProba small { display: block; color: var(--muted); } #geProba b { font: 600 1rem/1.4 'Montserrat', sans-serif; } .ge-er { margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--rosu-fond); color: var(--rosu); font-weight: 500; } .ge-er[hidden] { display: none; } .ge-forma .ac-btn { width: 100%; margin: 0; } .ge-sub { display: flex; justify-content: space-between; gap: 16px; }
+  @media (max-width: 1099px) { .ge-scrie :is(#geRoluri, #geRanduri) { display: none; } }
+  @media (min-width: 1100px) { .band.gh-band h1 { font-size: 2rem; } .gh-taburi { display: none; } .gh-corp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 26px; align-items: start; max-width: 1240px; margin: 0 auto; padding: 26px 28px 12px; } .gh-col.gh-alt { display: block; } .gh-col > h2 { display: block; margin: 0 0 12px 4px; font: 600 1.15rem/1.3 'Montserrat', sans-serif; } .gh-corp + .gh-jos { max-width: 1184px; margin: 0 auto 32px; }
+    .ge-alege { display: none; } .ge-roluri { display: grid; gap: 2px; } .ge-roluri a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 0 14px; border-radius: 14px; color: var(--ink); text-decoration: none; } .ge-roluri small { flex: none; color: var(--muted); } .ge-roluri a[aria-current] { background: var(--ink); color: #fff; } .ge-roluri a[aria-current] small { color: #c7c7cc; } .ge-corp { grid-template-columns: 260px minmax(0, 1fr) 400px; gap: 26px; align-items: start; max-width: 1320px; margin: 0 auto; padding: 24px 28px 48px; } #geForma { position: sticky; top: 90px; } }
 
   /* ---------- Suprafețele portalului: alb și negru (decembrie 2026) ----------
      Aceleași fonturi (Montserrat, Roboto) și același logo, pe două culori: negrul ține antetul, butonul și bara de jos, albul ține lucrul de făcut.
@@ -1756,6 +1774,7 @@
         <a href="#/calendar" data-nav="calendar">Calendar</a>
         <a href="#/cursuri" data-nav="cursuri">Academia</a>
       </nav>
+      <a class="bar-ghid" href="#/ghidul-meu" aria-label="Ghidul rolului meu">Ghid</a>
       <button type="button" id="clopotel" hidden aria-label="Notificări"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i></i></button>
       <button type="button" class="bar-mult" id="maiMult" aria-label="Tot meniul" aria-haspopup="dialog" onclick="deschideToate()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><i class="tab-nr" data-de-confirmat hidden></i></button>
     </div>
@@ -2010,6 +2029,8 @@ function route() {
   // Locația aleasă într-o pagină (?s=…) devine locația în care lucrezi, ca meniul și pagina să spună același lucru.
   if (D && params.s && SP[params.s] && ['magazin', 'productie'].includes(SP[params.s].tip)) puneLoc(params.s);
   if (a === 'acum' && ME && !doarBrutar()) { html = ME.vedeTot ? viewConducere(params) : viewAcum(params); nav = 'acum'; }
+  else if (a === 'ghidul-meu' && ME) { html = viewGhidulMeu(); nav = ''; }
+  else if (a === 'ghiduri' && ghEditor()) { html = viewGhiduri(params); nav = ''; }
   else if (a === 'calendar' && ME && !doarBrutar()) { html = viewCalendar(params); nav = 'calendar'; }
   else if (a === 's' && SP[b]) html = viewSpace(SP[b], params);
   else if (a === 'p' && P[b]) html = viewProcess(P[b], params);
@@ -11284,9 +11305,10 @@ const mjTinut = () => { let x = MJ_TINUT; if (!x) try { x = JSON.parse(sessionSt
 const mjSterge = text => { if (MJ_TEXT.trim() !== text) return false; MJ_TEXT = ''; const t = document.getElementById('mjText'); if (t) { t.value = ''; t.placeholder = 'Scrie'; mjInalt(); } return true; };
 function viewScrie(params) {
   if (MJ) MJ.raspund = MJ.p = null;                                                 // un răspuns început nu rămâne agățat de următorul mesaj
+  const gh = ghCatre(params);                                                       // venit din ghid: mesajul are deja oamenii lui
   setTimeout(() => mjIncarca(params), 0);
   return `${acBanda('Mesaj', '', 'h1')}<div class="ac mj" id="mj"><div class="mj-fir" id="mjFir"><p class="ac-text">Se încarcă…</p></div><div id="mjCard" aria-live="polite" tabindex="-1"></div>
-    <form class="mj-jos" id="mjForm"><label class="sr-only" for="mjText">Mesajul tău</label><textarea id="mjText" rows="1" maxlength="2000" placeholder="Scrie" enterkeyhint="send">${esc(MJ_TEXT)}</textarea><button type="submit" aria-label="Mai departe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>`;
+    <form class="mj-jos" id="mjForm"><label class="sr-only" for="mjText">Mesajul tău</label><textarea id="mjText" rows="1" maxlength="2000" placeholder="${gh ? 'Scrie lui ' + esc(gh.oameni.length > 1 ? 'unuia dintre ei' : mjScurt(gh.oameni[0].nume)) : 'Scrie'}" enterkeyhint="send">${esc(MJ_TEXT)}</textarea><button type="submit" aria-label="Mai departe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>`;
 }
 async function mjIncarca(params = {}) {
   let d = null; try { d = await clCheama('mesaj_start', {}); } catch (e) {
@@ -11355,7 +11377,7 @@ const mjTimp = x => Promise.race([x, new Promise((_, nu) => setTimeout(() => nu(
 // După o trimitere fără răspuns: întâi se citește dacă mesajul a ajuns, ca să nu plece de două ori.
 async function mjAjuns(p) { MJ.fir = (await mjTimp(clCheama('mesaj_start', {}))).fir; return MJ.fir.find(m => m.cheie === p.cheie); }
 // Firul se deschide la mesajul trimis; dacă era deja acolo, la cel existent.
-async function mjGataTrimis(p, id) { if (MJ.p === p) MJ.p = null; mjTine(null); mjSterge(p.text); await mjIncarca({ m: id }); if (MJ.p) return; mjCard(); const el = document.getElementById('mj-' + id); if (el) el.scrollIntoView({ block: 'center' }); }
+async function mjGataTrimis(p, id) { if (MJ.p === p) MJ.p = null; mjTine(null); GH_CATRE = null; mjSterge(p.text); await mjIncarca({ m: id }); if (MJ.p) return; mjCard(); const el = document.getElementById('mj-' + id); if (el) el.scrollIntoView({ block: 'center' }); }
 // Mesajul din bază spune același lucru ca și cardul?
 const mjLaFel = (m, p) => { const f = L => JSON.stringify(L.map(l => [String(l.cod || l.id || l.nume).trim().slice(0, 60), l.cantitate ?? null, p.fel === 'neconform' ? l.unitate : null])); return m.fel === p.fel && (p.fel === 'om' ? !p.catre || m.catre.includes(mjOm(p.catre)) : m.space_id === p.loc) && f(m.linii) === f(mjLinii(p)); };
 // Omul a corectat cardul după ce prima variantă ajunsese: cea veche se retrage. Numai un refuz al bazei închide cardul; o eroare de rețea îl lasă deschis.
@@ -11378,7 +11400,7 @@ async function mjTrimite() {
     await mjGataTrimis(p, id);
   } catch (e) { console.error('Mesaj, trimitere:', e); p.pleaca = false; p.incercat = true; vibreaza([40, 60, 40]); p.er = ''; mjCard(); toast(acEroare(e), true); }
 }
-document.addEventListener('submit', e => { if (e.target.id !== 'mjForm') return; e.preventDefault(); const t = document.getElementById('mjText'), v = t.value.trim(); if (!v || !MJ) { t.focus(); return; } t.blur(); const r = MJ.raspund; MJ.raspund = null; mjCiteste(v, r ? { fel: 'om', propus: 'om', catre: r, dintre: [], raspund: r } : {}); });
+document.addEventListener('submit', e => { if (e.target.id !== 'mjForm') return; e.preventDefault(); const t = document.getElementById('mjText'), v = t.value.trim(); if (!v || !MJ) { t.focus(); return; } t.blur(); const r = MJ.raspund; MJ.raspund = null; mjCiteste(v, r ? { fel: 'om', propus: 'om', catre: r, dintre: [], raspund: r } : ghPentruMesaj() || {}); });
 document.addEventListener('input', e => { if (e.target.id === 'mjText') { MJ_TEXT = e.target.value; mjInalt(); } const i = e.target.dataset && e.target.dataset.mjNr; if (i !== undefined && MJ && MJ.p) { const v = e.target.value.trim().replace(',', '.'), l = mjLinii(MJ.p)[+i], n = /^\d{1,4}(\.\d{1,3})?$/.test(v) && +v > 0 ? +v : null; l.cantitate = mjRebut(MJ.p) && l.unitate === 'buc' && n % 1 ? null : n; const b = document.querySelector('[data-mj=trimite]'); if (b) b.disabled = MJ.p.pleaca || !mjCompleta(MJ.p); }
   if (e.target.id === 'mjProd') { MJ.p.scris = e.target.value.trim(); const b = document.querySelector('[data-mj=trimite]'); if (b) b.disabled = MJ.p.pleaca || !mjCompleta(MJ.p); document.getElementById('mjGasite').innerHTML = mjGasite(e.target.value); } });
 // Căutarea deschisă și lăsată goală se închide când omul trece la alt rând.
@@ -11394,7 +11416,7 @@ document.addEventListener('click', async e => {
     MJ.raspund = p.raspund || null; MJ.p = null; mjCard(); const t = document.getElementById('mjText'); t.focus(); mjInalt(); return; }
   if (k === 'fel' || k === 'schimba' || k === 'plus' || k === 'cauta') p.scris = '';
   if (k === 'schimba') { p.alege = p.schimba = true; mjCard(); return; }
-  if (k === 'fel') { p.fel = v; p.alege = false; if (v === 'om') { p.catre = null; p.rol = null; } mjPropune(); return; }
+  if (k === 'fel') { GH_CATRE = null; p.dintre = []; p.fel = v; p.alege = false; if (v === 'om') { p.catre = null; p.rol = null; } mjPropune(); return; }
   if (k === 'om') { p.catre = v; mjPropune(); return; }
   if (k === 'loc') { p.loc = MJ.loc = v; mjPropune(); return; }
   if (k === 'prod' && mjRebut(p)) { const [i, cod] = v.split(':'), l = p.scoase[+i], a = l.variante.find(x => x.cod === cod); p.scoase[+i] = { ...a, q: l.q, cantitate: msCat(l.q, a.unitate) }; mjCard(); return; }
@@ -12237,6 +12259,140 @@ async function lgPentruSofer(id) {
   const f = acFoaie('Pentru șofer', `<form class="lg-foaie" autocomplete="off"><label class="lg-camp">Cine primește<input class="field" name="contact" maxlength="120" value="${esc(v.contact || '')}"></label><label class="lg-camp">Ce trebuie să știe<input class="field" name="text" maxlength="300" value="${esc(v.pentru_sofer || '')}"></label><button class="ac-btn" type="submit">Done</button></form>`), form = f.el.querySelector('form');
   form.addEventListener('submit', async e => { e.preventDefault(); if (await mfSalveaza(form.querySelector('[type=submit]'), 's' + id, () => clCheama('log_pentru_sofer', { p_livrare: id, p_contact: form.elements.contact.value, p_text: form.elements.text.value }), 'Șoferul vede la oprirea lui.')) f.inchide(); });
 }
+
+// ---------- Ghidul rolului: cuvintele și grupele ----------
+// Funcții pure, fără pagină: node tools/banc/test_ghid.js. Textele, rolurile și oamenii vin din bază (ghidul_meu, migrarea 0078); aici numai se aranjează.
+const GH_ROL = { GM: 'Conducere', AE: 'Asistent executiv', CB2B: 'B2B și evenimente', RL: 'Responsabil de locație', SP: 'Șef de secție', DP: 'Coordonator producție', GD: 'Depozit', LOG: 'Logistică', EC: 'Contabilitate', ADM: 'Administrativ', V: 'Vânzător', BAR: 'Barista', 'PP + B': 'Artizan', BRT: 'Brutar' };
+const GH_FEL = [['regula', 'Regula de aur', 1], ['fac', 'Ce fac', 5], ['raspund', 'Răspund de', 5], ['anunt', 'Pe cine anunț', 7]], GH_PLIN = 7;
+const ghRol = (cod, nume) => GH_ROL[cod] || nume || cod, ghUnic = L => [...new Set(L.filter(Boolean))];
+const ghCrede = x => String(x || '').replace(/de_stabilit/g, 'de stabilit');
+const ghSau = L => L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' sau ' + L[L.length - 1];
+// Doi oameni cu aceeași funcție, fără loc: ajunge unul. Altfel se văd toți, fiecare cu locul lui.
+function ghNume(oameni) {
+  const n = oameni.map(o => String(o.nume || '').split(' ')[0] + (o.loc ? ` (${o.loc})` : ''));
+  return new Set(oameni.map(o => o.cod)).size === 1 && !oameni.some(o => o.loc) ? ghSau(n) : n.join(', ');
+}
+const ghFunctii = oameni => ghUnic(oameni.map(o => ghRol(o.cod, o.functie))).join(' · ');
+const ghCand = x => [x.cand, x.cat].filter(Boolean).map(ghCrede).join(' · ');
+// Lista lungă ține la vedere rolul de bază; restul stă strâns la „Când lucrez ca…”.
+function ghGrupe(L) {
+  const sus = L.filter(x => x.principal), alt = L.filter(x => !x.principal);
+  if (!alt.length || !sus.length || L.length <= GH_PLIN) return { sus: L, alt: [], titlu: '' };
+  return { sus, alt, titlu: 'Când lucrez ca ' + ghSau(ghUnic(alt.map(x => { const r = ghRol(x.cod, x.rol); return /^B2B/.test(r) ? r : r.toLocaleLowerCase('ro'); }))) };
+}
+// Rândul scris de conducere, înainte să plece: ce lipsește, spus pe scurt.
+function ghLipsa(r) {
+  if (String(r.text || '').trim().length < 5) return r.fel === 'anunt' ? 'Scrie situația.' : 'Scrie textul.';
+  if ((r.fel === 'fac' || r.fel === 'raspund') && [r.cand, r.cat, r.verificare].some(x => !String(x || '').trim())) return 'Completează când, cât și cum se verifică.';
+  if (r.fel === 'anunt' && !(r.catre || []).length) return 'Alege pe cine anunță.';
+  return '';
+}
+if (typeof module !== 'undefined') module.exports = { ghRol, ghNume, ghFunctii, ghCand, ghGrupe, ghLipsa };
+
+// ---------- Ghidul meu: ce fac, de ce răspund, pe cine anunț ----------
+// O singură citire (ghidul_meu): fiecare primește numai rolurile lui. Conducerea schimbă textele la #/ghiduri; dreptul îl verifică baza.
+let GH = null, GH_TAB = 'anunt', GH_CATRE = null, GE = null;
+const GH_TABURI = [['fac', 'Ce fac', 'Ce fac eu'], ['raspund', 'Răspund de', 'Pentru ce răspund direct'], ['anunt', 'Pe cine anunț', 'Pe cine anunț']];
+const ghLipsaMigrare = e => /PGRST20|42883|schema cache|does not exist/i.test((e.code || '') + ' ' + (e.message || '')), ghLat = () => matchMedia('(min-width: 1100px)').matches, ghEditor = () => !!ME && areRol('GM');
+const ghAntet = (sus, titlu, inapoi) => `<section class="band gh-band"><div class="wrap"><a class="gh-inapoi" href="${inapoi[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${inapoi[1]}</a><p id="ghRoluri">${esc(sus)}</p><h1 id="ghRegula">${esc(titlu)}</h1></div></section>`;
+function viewGhidulMeu() {
+  if (GH && GH.uid !== SB_USER_ID) GH = null; GH_TAB = 'anunt'; setTimeout(ghIncarca, 0);
+  return `<div class="gh" id="gh">${ghAntet('Ghidul meu', 'Se încarcă…', ['#/acum', 'Acum'])}
+    <div class="gh-taburi" role="tablist" aria-label="Ghidul meu">${GH_TABURI.map(([k, n]) => `<button type="button" role="tab" id="ghT-${k}" aria-controls="ghC-${k}" aria-selected="${GH_TAB === k}" data-gh-tab="${k}">${n}</button>`).join('')}</div>
+    <div class="gh-corp">${GH_TABURI.map(([k, , n]) => `<section class="gh-col ${GH_TAB === k ? '' : 'gh-alt'}" id="ghC-${k}" role="tabpanel" aria-labelledby="ghT-${k}"><h2>${n}</h2><div data-gh-col="${k}"></div></section>`).join('')}</div>${ghEditor() ? '<p class="gh-jos"><a class="gh-leg" href="#/ghiduri">Schimbă ghidurile rolurilor</a></p>' : ''}</div>`;
+}
+async function ghIncarca() {
+  if (GH) ghDeseneaza(); const uid = SB_USER_ID; let d = null, er = null;
+  try { d = await cuTimp(clCheama('ghidul_meu', {})); } catch (e) { er = e; if (!ghLipsaMigrare(e)) console.error('Ghidul meu:', e); }
+  if (!document.getElementById('gh') || uid !== SB_USER_ID) return;
+  if (d) GH = { ...d, uid }; else if (!GH) return ghMesaj(ghLipsaMigrare(er) ? 'Ghidul nu e pornit încă.' : 'Ghidul nu s-a putut încărca.', !ghLipsaMigrare(er));
+  ghDeseneaza();
+}
+function ghMesaj(text, reia) {
+  document.getElementById('ghRegula').textContent = text;
+  document.querySelectorAll('[data-gh-col]').forEach(x => { x.innerHTML = reia && x.dataset.ghCol === GH_TAB ? '<button class="ac-btn" type="button" data-gh-reia>Încearcă din nou</button>' : ''; });
+}
+const ghLucru = x => `<details class="gh-rand" ${ghLat() ? 'open' : ''}><summary><b>${esc(x.text)}</b><small>${esc(ghCand(x))}</small></summary>${x.verificare ? `<p>Se verifică: ${esc(ghCrede(x.verificare))}</p>` : ''}</details>`;
+const ghSituatie = x => { const i = GH.anunt.indexOf(x); return `<div class="gh-rand gh-anunt"><div><span>${x.urgent ? '<em>Urgent</em> · ' : ''}${esc(x.daca)}</span><b>${esc(ghNume(x.oameni))}</b><small>${esc(ghFunctii(x.oameni))}</small></div><a href="#/scrie?ghid=${i}" data-gh-scrie="${i}" aria-label="Scrie despre: ${esc(x.daca)}">${picto('mesaje')}</a></div>`; };
+function ghDeseneaza() {
+  const roluri = (GH.coduri || []).map((c, i) => ghRol(c, GH.roluri[i])); document.getElementById('ghRoluri').textContent = ['Ghidul meu', ...roluri].join(' · ');
+  if (!GH.regula && !GH.fac.length && !GH.raspund.length && !GH.anunt.length) return ghMesaj('Rolul tău nu are încă un ghid.', false);
+  document.getElementById('ghRegula').textContent = GH.regula || 'Ghidul meu';
+  for (const [k] of GH_TABURI) { const g = ghGrupe(GH[k]), f = k === 'anunt' ? ghSituatie : ghLucru;
+    document.querySelector(`[data-gh-col="${k}"]`).innerHTML = g.sus.length ? `<div class="ac-bloc">${g.sus.map(f).join('')}${g.alt.length ? `<details class="gh-restul"><summary><span>${esc(g.titlu)}</span><i>${g.alt.length}</i></summary>${g.alt.map(f).join('')}</details>` : ''}</div>` : '<p class="gh-gol">Nimic aici.</p>'; }
+}
+// „Scrie un mesaj” pornește cu oamenii din ghid; omul scrie, vede cui pleacă și trimite.
+const ghCatre = params => { GH_CATRE = params.ghid !== undefined && GH && GH.uid === SB_USER_ID && GH.anunt[+params.ghid] || null; return GH_CATRE; };
+function ghPentruMesaj() {
+  const g = GH_CATRE; if (!g) return null; const id = g.oameni.map(o => o.id).filter(x => MJ.oameni.some(o => o.id === x)); if (!id.length) return null;
+  return { fel: 'om', propus: 'om', rol: null, catre: id.length === 1 ? id[0] : null, dintre: id.length === 1 ? [] : id, ...(g.urgent ? { urgent: true } : {}) };
+}
+
+// ---------- Ghidurile rolurilor: pagina conducerii ----------
+function viewGhiduri(params) {
+  if (GE && GE.uid !== SB_USER_ID) GE = null; const rol = params.r || (GE && GE.rol) || 'RL'; if (!GE || GE.rol !== rol) GE = { uid: SB_USER_ID, rol, d: GE && GE.d, ales: null }; setTimeout(geIncarca, 0);
+  return `<div class="gh ge" id="ge">${ghAntet('Ce schimbi aici se vede imediat la oamenii cu rolul acesta.', 'Ghidurile rolurilor', ['#/ghidul-meu', 'Ghidul meu'])}<div class="ge-corp"><div id="geRoluri"></div><div id="geRanduri"><p class="gh-gol">Se încarcă…</p></div><div id="geForma" tabindex="-1"></div></div></div>`;
+}
+async function geIncarca() {
+  const g = GE; try { const d = await cuTimp(clCheama('ghid_editor', { p_rol: g.rol })); if (GE !== g) return; g.d = d; g.pentru = g.rol; g.er = ''; } catch (e) { if (GE !== g) return; if (!ghLipsaMigrare(e)) console.error('Ghidurile rolurilor:', e); g.er = ghLipsaMigrare(e) ? 'Ghidul nu e pornit încă.' : 'Ghidurile nu s-au putut încărca.'; }
+  if (document.getElementById('ge')) geDeseneaza();
+}
+const geOameni = n => n === 1 ? '1 om' : `${n} oameni`, geRol = c => { const r = GE.d.roluri.find(x => x.cod === c); return ghRol(c, r && r.nume); };
+function geDeseneaza() {
+  const g = GE, L = document.getElementById('geRanduri'), R = document.getElementById('geRoluri');
+  if (g.er && !(g.d && g.pentru === g.rol)) { L.innerHTML = `<p class="gh-gol">${esc(g.er)}</p><button class="ac-btn" type="button" data-ge="reia">Încearcă din nou</button>`; return; }
+  const roluri = g.d.roluri.filter(r => r.oameni || r.randuri || r.cod === g.rol);
+  R.innerHTML = `<label class="ge-alege"><span class="sr-only">Rolul</span><select class="field" id="geRol">${roluri.map(r => `<option value="${esc(r.cod)}" ${r.cod === g.rol ? 'selected' : ''}>${esc(ghRol(r.cod, r.nume))} · ${geOameni(r.oameni)}</option>`).join('')}</select></label>
+    <nav class="ge-roluri" aria-label="Rolurile">${roluri.map(r => `<a href="#/ghiduri?r=${enc(r.cod)}" ${r.cod === g.rol ? 'aria-current="true"' : ''}><span>${esc(ghRol(r.cod, r.nume))}</span><small>${geOameni(r.oameni)}</small></a>`).join('')}</nav>`;
+  if (g.pentru !== g.rol) { L.innerHTML = '<p class="gh-gol">Se încarcă…</p>'; document.getElementById('geForma').innerHTML = ''; return; }
+  const dr = r => r.fel === 'anunt' ? r.catre.map(geRol).join(', ') : r.sursa === 'propunere' ? 'propunere' : '';
+  L.innerHTML = `${g.d.atentie.length ? `<details class="ge-atentie"><summary>${g.d.atentie.length === 1 ? 'Un lucru de hotărât' : `${g.d.atentie.length} lucruri de hotărât`}</summary><ul>${g.d.atentie.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
+    ${GH_FEL.map(([k, n, max]) => { const r = g.d.randuri.filter(x => x.fel === k); return `<section><h2>${n}</h2><div class="ac-bloc">${r.map(x => `<button class="ge-rand" type="button" data-ge="rand" data-id="${x.id}" aria-pressed="${!!g.ales && g.ales.id === x.id}"><span>${x.urgent ? '<em>Urgent</em> · ' : ''}${esc(x.text)}</span><small>${esc(dr(x))}</small></button>`).join('')}${r.length < max ? `<button class="ge-rand ge-nou" type="button" data-ge="nou" data-fel="${k}"><span>Adaugă</span></button>` : ''}</div></section>`; }).join('')}`;
+  geForma();
+}
+const geChip = (grup, v, et, on) => `<button type="button" data-ge="${grup}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(et)}</button>`;
+const GE_UNDE = [['loc', 'Din locul meu'], ['sectie', 'Din secția mea'], ['oriunde', 'Toți cu rolul']];
+function geForma() {
+  const el = document.getElementById('geForma'), r = GE.ales; if (!el) return; document.getElementById('ge').classList.toggle('ge-scrie', !!r); if (!r) { el.innerHTML = ''; return; }
+  const camp = (k, et, max, x = '') => `<label>${et}<textarea class="field" name="${k}" rows="1" maxlength="${max}" ${x}>${esc(r[k] || '')}</textarea></label>`, chips = (et, L) => `<fieldset><legend>${et}</legend><div class="mj-chips">${L.join('')}</div></fieldset>`, roluri = GE.d.roluri.filter(x => x.oameni || r.catre.includes(x.cod) || r.rezerva.includes(x.cod));
+  el.innerHTML = `<form class="ac-bloc ge-forma" id="geF" novalidate>${camp('text', r.fel === 'anunt' ? 'Dacă apare' : GH_FEL.find(f => f[0] === r.fel)[1], 110)}
+    ${r.fel === 'fac' || r.fel === 'raspund' ? camp('cand', 'Când', 60) + camp('cat', 'Cât', 60) + camp('verificare', 'Cum se verifică', 80) : ''}
+    ${r.fel === 'anunt' ? chips('Anunță pe', roluri.map(x => geChip('catre', x.cod, ghRol(x.cod, x.nume), r.catre.includes(x.cod)))) + chips('Care om', GE_UNDE.map(([k, n]) => geChip('unde', k, n, r.unde === k))) + chips('Dacă nu e nimeni', roluri.map(x => geChip('rezerva', x.cod, ghRol(x.cod, x.nume), r.rezerva.includes(x.cod)))) + chips('Cât de repede', [geChip('urgent', '1', 'Urgent', r.urgent)]) + '<div id="geProba" aria-live="polite"></div>' : ''}
+    <p class="ge-er" role="alert" ${r.er ? '' : 'hidden'}>${esc(r.er || '')}</p><button class="ac-btn" type="submit" ${r.pleaca ? 'disabled' : ''}>${r.pleaca ? 'Se salvează…' : 'Salvează'}</button>
+    <div class="ge-sub"><button class="gh-leg" type="button" data-ge="inchide">Renunță</button>${r.id && r.fel !== 'regula' ? '<button class="gh-leg" type="button" data-ge="scoate">Scoate din ghid</button>' : ''}</div></form>`;
+  if (r.fel === 'anunt') geProba();
+}
+// Cum arată rândul la un om cu rolul acesta, înainte de salvare. Socoteala o face baza, ca în ghidul lui.
+async function geProba() {
+  const r = GE.ales, ver = r.ver = (r.ver || 0) + 1, el = document.getElementById('geProba'); if (!r.catre.length) { el.innerHTML = ''; return; }
+  let d = null; try { d = await clCheama('ghid_proba', { p: { rol: GE.rol, catre: r.catre, unde: r.unde, rezerva: r.rezerva } }); } catch (e) { console.error('Ghid, proba:', e); }
+  const x = document.getElementById('geProba'); if (GE.ales !== r || r.ver !== ver || !x) return; x.innerHTML = d && d.om ? `<small>Așa se vede la ${esc(String(d.om).split(' ')[0])}</small><b>${esc(ghNume(d.oameni))}</b>` : '';
+}
+async function geSalveaza(x, gata, inapoi) {
+  const g = GE, r = g.ales; if (r.pleaca) return; r.pleaca = true; r.er = ''; geForma();
+  try { await cuTimp(clCheama('ghid_salveaza', { p: x })); } catch (e) { r.pleaca = false; r.er = textEroare(e); if (GE === g && g.ales === r) geForma(); return; }
+  vibreaza(); toast(gata, false, inapoi); if (g.ales === r) g.ales = null; if (GE === g) await geIncarca();
+}
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'geF') return; e.preventDefault(); const r = GE.ales, lipsa = ghLipsa(r); if (lipsa) { r.er = lipsa; geForma(); return; }
+  const c = r.fel === 'regula' ? ['text'] : r.fel === 'anunt' ? ['text', 'catre', 'unde', 'rezerva', 'urgent'] : ['text', 'cand', 'cat', 'verificare'], x = Object.fromEntries(c.map(k => [k, typeof r[k] === 'string' ? r[k].trim() : r[k]]));
+  geSalveaza(r.id ? { id: r.id, ...x } : { rol: GE.rol, fel: r.fel, ...x }, 'Salvat. Se vede deja în ghidul lor.');
+});
+document.addEventListener('input', e => { if (e.target.form && e.target.form.id === 'geF' && e.target.name) GE.ales[e.target.name] = e.target.value; });
+document.addEventListener('change', e => { if (e.target.id === 'geRol') location.hash = '#/ghiduri?r=' + enc(e.target.value); });
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-gh-tab], [data-gh-reia], [data-ge]'); if (!t) return; const x = t.dataset;
+  if (x.ghTab) { GH_TAB = x.ghTab; document.querySelectorAll('[data-gh-tab]').forEach(b => { const da = b.dataset.ghTab === GH_TAB; b.setAttribute('aria-selected', da); document.getElementById('ghC-' + b.dataset.ghTab).classList.toggle('gh-alt', !da); }); return; }
+  if (x.ghReia !== undefined) return ghIncarca();
+  if (x.ge === 'reia') return geIncarca(); const g = GE, r = g.ales, arata = () => { geDeseneaza(); const f = document.getElementById('geForma'); f.focus({ preventScroll: true }); if (!ghLat()) scrollTo({ top: 0 }); };
+  if (r && r.pleaca) return;
+  if (x.ge === 'rand') { const v = g.d.randuri.find(y => y.id === +x.id); g.ales = { ...v, catre: [...v.catre], rezerva: [...v.rezerva] }; return arata(); }
+  if (x.ge === 'nou') { g.ales = { fel: x.fel, text: '', cand: '', cat: '', verificare: '', catre: [], rezerva: ['GM'], unde: 'oriunde', urgent: false }; return arata(); }
+  if (x.ge === 'inchide') { g.ales = null; return geDeseneaza(); }
+  if (x.ge === 'scoate') { const id = r.id; return geSalveaza({ id, activ: false }, 'Scos din ghid.', { et: 'Pune la loc', fa: async () => { try { await clCheama('ghid_salveaza', { p: { id, activ: true } }); } catch (er) { toast(textEroare(er), true); } if (GE && document.getElementById('ge')) geIncarca(); } }); }
+  if (x.ge === 'unde') r.unde = x.v; else if (x.ge === 'urgent') r.urgent = !r.urgent; else { const L = r[x.ge], i = L.indexOf(x.v); if (i < 0) L.push(x.v); else L.splice(i, 1); }
+  geForma(); const b = [...document.querySelectorAll(`#geForma [data-ge="${x.ge}"]`)].find(y => y.dataset.v === x.v); if (b) b.focus({ preventScroll: true });
+});
 
 </script>
 </body>

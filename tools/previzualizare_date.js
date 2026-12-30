@@ -210,7 +210,24 @@
   const MAGAZINE = [['centru', 'Magazin Centru'], ['parc', 'Magazin Parc'], ['gara', 'Magazin Gară']].map(([id, nume]) => ({ id, nume }));
   const eu = () => ROLURI[rol][0], eroare = m => { throw { message: m }; }, sef = () => rol === 'GM' || rol === 'CB2B', vedeCom = () => !['V', 'LOG', 'GD'].includes(rol), istGata = [];
   const zile = (L, f) => [...new Set(L.map(x => x.zi))].sort().map(z => f(z, L.filter(x => x.zi === z)));
+  // Ghidul rolului: rânduri inventate, cu aceleași reguli ca în bază (rolul se transformă în om la citire).
+  const GHX = { RL: ['V'] }, ghR = (rol, fel, text, x = {}) => ({ id: ++nr, rol, fel, text, cand: '', cat: '', verificare: '', unde: 'oriunde', catre: [], rezerva: ['GM'], urgent: false, activ: true, sursa: 'hotarat', ...x }), ghL = (cand, cat, verificare) => ({ cand, cat, verificare });
+  const GHID = [
+    ghR('V', 'regula', 'Întâi omul din fața mea, apoi vitrina.'), ghR('V', 'fac', 'Verific vitrina la deschidere', ghL('zilnic, 07:30', 'toate rafturile', 'fișa de deschidere')), ghR('V', 'fac', 'Notez ce am primit', ghL('la fiecare livrare', 'toate produsele', 'Done în portal')), ghR('V', 'fac', 'Curăț blatul', ghL('după fiecare val', 'tot blatul', 'șeful de tură')), ghR('V', 'raspund', 'Fiecare client primește bonul', ghL('la fiecare vânzare', 'de_stabilit', 'casa de marcat')),
+    ghR('V', 'anunt', 'S-a stricat un aparat', { catre: ['RL'], unde: 'loc', urgent: true }), ghR('V', 'anunt', 'Se golește vitrina înainte de prânz', { catre: ['PP + B', 'RL'] }), ghR('V', 'anunt', 'Un client cere o comandă mare', { catre: ['CB2B'] }), ghR('V', 'anunt', 'Nu pot veni la tură', { catre: ['RL'], urgent: true }),
+    ghR('RL', 'regula', 'Magazinul arată la închidere cum vreau să îl găsesc dimineața.'), ghR('RL', 'fac', 'Fac orarul echipei', ghL('joia', 'săptămâna următoare', 'orarul din portal')), ghR('RL', 'fac', 'Vorbesc 5 minute cu echipa', ghL('zilnic, la deschidere', 'un lucru bun, unul de îmbunătățit', 'Done în agendă')), ghR('RL', 'raspund', 'Inventarul magazinului', ghL('la final de lună', 'toate produsele', 'lista semnată')),
+    ghR('RL', 'anunt', 'Nu se deschide magazinul la timp', { catre: ['GM'], urgent: true }), ghR('RL', 'anunt', 'Lipsește marfă de la livrare', { catre: ['GD', 'DP'] }), ghR('RL', 'anunt', 'Un document nu se potrivește', { catre: ['EC'] }), ghR('RL', 'anunt', 'Un om lipsește din tură', { catre: ['GM'] }),
+    ...[['GM', 'Hotărâm repede și spunem de ce.', 'AE'], ['AE', 'Un lucru început are un termen.', 'GM'], ['CB2B', 'Clientul află de la noi, nu descoperă singur.', 'DP'], ['PPT', 'Întâi cântarul, apoi mâna.', 'DP'], ['PP + B', 'Nimic nu pleacă pe jumătate gata.', 'RL'], ['GD', 'Nimic nu iese fără bon.', 'EC'], ['LOG', 'Marfa ajunge cum a plecat.', 'RL'], ['EC', 'O cifră fără document rămâne întrebare.', 'GM'], ['DP', 'Planul se scrie înainte de cuptor.', 'GM']].flatMap(([c, regula, la]) => [ghR(c, 'regula', regula), ghR(c, 'fac', 'Citesc ziua de mâine', ghL('zilnic, seara', 'o dată', 'Done în portal')), ghR(c, 'raspund', 'Ce am început ajunge la capăt', ghL('zilnic', 'tot ce e al meu', 'lista zilei')), ghR(c, 'anunt', 'Ceva mă oprește din lucru', { catre: [la], urgent: true })]),
+  ];
+  const ghOameni = (catre, u) => catre.flatMap(c => T.profiles.filter(o => o.role_code === c && o.user_id !== u).map(o => ({ id: o.user_id, nume: o.full_name, cod: c, functie: T.roles.find(x => x.code === c).name, loc: c === 'RL' ? 'Magazin Centru' : '' })));
+  const ghDest = (g, u) => { const L = ghOameni(g.catre, u); return { oameni: L.length ? L : ghOameni([...g.rezerva, 'GM'], u).slice(0, 1), rezerva: !L.length }; }, ghNumai = () => rol === 'GM' || eroare('Ghidul îl schimbă conducerea.');
+  const ghAl = c => { const coduri = [c, ...(GHX[c] || [])], nume = k => T.roles.find(x => x.code === k).name, L = f => coduri.flatMap(k => GHID.filter(g => g.activ && g.rol === k && g.fel === f)), rand = g => ({ text: g.text, cand: g.cand, cat: g.cat, verificare: g.verificare, rol: nume(g.rol), cod: g.rol, principal: g.rol === c });
+    return { nume: mjNume(ROLURI[c][0]), coduri, roluri: coduri.map(nume), regula: (L('regula')[0] || {}).text || null, fac: L('fac').map(rand), raspund: L('raspund').map(rand), anunt: L('anunt').map(g => ({ ...rand(g), daca: g.text, urgent: g.urgent, ...ghDest(g, ROLURI[c][0]) })).sort((a, b) => b.urgent - a.urgent) }; };
   const RPC = {
+    ghidul_meu: () => ghAl(rol),
+    ghid_editor: ({ p_rol }) => ghNumai() && ({ roluri: T.roles.map(x => ({ cod: x.code, nume: x.name, randuri: GHID.filter(g => g.activ && g.rol === x.code).length, oameni: T.profiles.filter(o => o.role_code === x.code || (GHX[o.role_code] || []).includes(x.code)).length })), randuri: GHID.filter(g => g.activ && g.rol === p_rol), atentie: ['La „Inventarul magazinului” hotărâți cine semnează.'] }),
+    ghid_proba: ({ p }) => ghNumai() && ({ om: mjNume(ROLURI[p.rol][0]), oameni: ghDest(p, ROLURI[p.rol][0]).oameni }),
+    ghid_salveaza: ({ p }) => { ghNumai(); if (p.id) { Object.assign(GHID.find(g => g.id === p.id), p, { sursa: 'hotarat' }); return p.id; } const g = ghR(p.rol, p.fel, p.text, p); GHID.push(g); return g.id; },
     valori_vazute: () => true, agenda_am: () => rol === 'RL', orar_sef: () => false, bonus_locatii: () => [], prezentare_rol: () => 0, wa_de_confirmat: () => [], pl_calculat: () => null, pl_evidente: () => [], std_rezumat: () => null,
     cmd_sectiile_mele: () => rol === 'PPT' || rol === 'PP + B' ? ['patiserie'] : [],
     pontaj_intrare_geo: ({ p_space }) => { if (T.clockings.some(c => c.user_id === eu() && !c.clock_out)) eroare('Ai deja o tură deschisă.'); const c = { id: ++nr, user_id: eu(), space_id: p_space, shift_id: null, clock_in: iso(acum()), clock_out: null }; T.clockings.push(c); return { ...c, geo: 'valid' }; },
@@ -341,7 +358,7 @@
   };
 
   // ----- Bara „Date inventate”, codul QR simulat, paginile din afara probei -----
-  const PAGINI = new Set(['acum', 'tura', 'pontaj', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'scrie', 'rebut', 'pl', 'comanda-agent', 'clienti', 'cifre', 'firma', 'b2b', 'agenda', 'marfa']), stari = {};
+  const PAGINI = new Set(['acum', 'tura', 'pontaj', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'scrie', 'rebut', 'pl', 'comanda-agent', 'clienti', 'cifre', 'firma', 'b2b', 'agenda', 'marfa', 'ghidul-meu', 'ghiduri']), stari = {};
   const D = window.DEMO = {
     // Legăturile se urmează prin hash: într-un iframe fără adresă proprie, replace și replaceState ar duce în altă parte.
     mergi(h) { if (location.hash !== h) location.hash = h; },
