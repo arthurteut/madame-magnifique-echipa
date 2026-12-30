@@ -9,7 +9,7 @@ const err = f => { try { f(); return ''; } catch (e) { return (String(e.stderr |
 const zi = n => q(`select (now() at time zone 'Europe/Bucharest')::date + ${n}`), AZI = zi(0), ZI = zi(3), ALTA = zi(4);
 // a3 coordonatorul B2B, a1 patiseria (laborator), a2 brutăria, e3 și e4 artizani, e1 / e6 / e5 responsabilii Porumbescu / Fructus / Dumbrăvița, e2 vânzare la Porumbescu, a4 șofer.
 const curat = () => q(`set session_replication_role = replica; delete from public.livrari; delete from public.cmd_linii; delete from public.cmd_comenzi; delete from public.cmd_adrese; delete from public.cmd_clienti; delete from public.notifications; delete from public.shifts; delete from public.clockings; delete from public.activitate;
-  update public.profiles set role_code = 'PP + B' where user_id = '${U('e4')}'; update public.profiles set active = true; delete from public.profile_spaces where user_id in ('${U('e3')}', '${U('e4')}'); update public.cmd_setari set paine_direct = false;
+  update public.profiles set role_code = 'PP + B' where user_id = '${U('e4')}'; update public.profiles set active = true; delete from public.profile_spaces where user_id in ('${U('e3')}', '${U('e4')}');
   insert into public.cmd_produse (id, nume, sectie, unitate) overriding system value values (911, 'Pâine albă de probă', 'brutarie', 'buc'), (913, 'Ecler de probă', 'patiserie', 'buc'), (914, 'Daneză de probă', 'patiserie', 'buc') on conflict (id) do nothing;
   insert into public.cmd_clienti (id, nume, livrare, ora, pregatit_la) overriding system value values (921, 'Cafenea de probă', 'Strada Unu 1', '08:00', 'porumbescu'), (922, 'Hotel de probă', 'Strada Doi 2', '07:30', null);
   set session_replication_role = default;`);
@@ -93,7 +93,6 @@ B['refuzate: un laborator ca magazin, un loc inventat, un responsabil care pune 
 B['necesarul magazinului și comanda de la pult merg ca înainte'] = () => {
   for (const fel of ['magazin', 'client']) { const id = ca('e1', 'cmd_salveaza', { p: { fel, space_id: 'porumbescu', zi: ZI, client_nume: fel === 'client' ? 'Om de probă' : '', pregatit_la: 'fructus', linii: [E] } }); assert.equal(loc(id), ''); } assert.equal(cine(), '');
 };
-B['pâinea pusă de brutărie, cu comutatorul pornit, nu primește loc și nu atinge fișa'] = () => { q('update public.cmd_setari set paine_direct = true'); const id = pune([P], {}, 'a2'); assert.equal(loc(id), ''); assert.equal(fisa(), 'porumbescu'); };
 
 const poza = (p, n) => process.env.POZE ? p.screenshot({ path: path.join(process.env.POZE, n + '.png') }) : null;
 const inchide = async x => { await x.p.addLocatorHandler(x.p.locator('.prez, .felicitare').first(), async l => { await l.locator('button').last().click(); }); return x; };
