@@ -6,12 +6,14 @@
 -- La sfârșit oprește modulul zilnic. Se aplică după 0076, pentru că îi schimbă planul fabricii.
 
 create table public.recom_setari (
-  id int primary key default 1 check (id = 1), pornit boolean not null default false,          -- oprit: vede numai GM
+  id int primary key default 1 check (id = 1),
   p_zi numeric not null default 50, p_trend numeric not null default 20, p_wow numeric not null default 15, p_yoy numeric not null default 10, p_meteo numeric not null default 5,
   yoy_de date not null default '2027-06-18',           -- Gesto are vânzări pe produs din 18.06.2026: abia de atunci există un an întreg de comparat
   buffer_sugerat numeric not null default 0.15 check (buffer_sugerat between 0 and 1),        -- numai sugestie pe ecran, nu intră singur în calcul
   tinta numeric not null default 0.85 check (tinta between 0 and 1));
 insert into public.recom_setari default values;
+-- Pornirea, pe magazin și secție: fără rând, RL nu vede ecranul și comandă ca înainte. Goală la început. Pornire: insert into public.recom_pornire values ('<magazin>', '<sectie>'); oprire: delete.
+create table public.recom_pornire (space_id text not null references public.spaces(id) on delete cascade, sectie text not null references public.cmd_sectii(cod), primary key (space_id, sectie));
 -- Zilele în care fiecare secție livrează la magazine (1 = luni). Fără rând: de_stabilit, iar RL alege pe ecran livrarea următoare.
 create table public.recom_livrari (sectie text primary key references public.cmd_sectii(cod), zile int[] not null check (zile <@ array[1,2,3,4,5,6,7] and cardinality(zile) > 0));
 insert into public.recom_livrari values ('cofetarie', '{1,3,5}');       -- confirmat de patron la 30.12.2026; brutăria și patiseria: de_stabilit
@@ -26,7 +28,7 @@ create table public.recom_buffer (space_id text not null references public.space
   aplicat_de uuid references public.profiles(user_id) on delete set null, aplicat_la timestamptz not null default now(), primary key (space_id, de_la, produs_id));
 -- Ajustarea de personal: RL o lasă activă pe o comandă. Fără rând = NU.
 create table public.recom_personal_activ (space_id text not null references public.spaces(id) on delete cascade, de_la date not null, scris_de uuid references public.profiles(user_id) on delete set null, scris_la timestamptz not null default now(), primary key (space_id, de_la));
--- Minimul de vitrină, dacă este setat. Cine îl scrie: de_stabilit. Este altceva decât limitele comenzii fixe (cmag_limite).
+-- Minimul de vitrină, dacă este setat. Îl scrie RL, pe ecranul comenzii. Este altceva decât limitele comenzii fixe (cmag_limite).
 create table public.recom_vitrina (space_id text not null references public.spaces(id) on delete cascade, produs_id bigint not null references public.cmd_produse(id) on delete cascade, minim numeric not null check (minim >= 0), primary key (space_id, produs_id));
 create table public.recom_decizii (
   space_id text not null references public.spaces(id) on delete cascade, de_la date not null, pana_la date not null, produs_id bigint not null references public.cmd_produse(id) on delete cascade,
@@ -36,7 +38,7 @@ create table public.recom_decizii (
   primary key (space_id, de_la, produs_id), check (pana_la > de_la), check (decizie = 'aprobat' or length(btrim(motiv)) >= 3), check ((decizie = 'respins') = (cantitate is null)));
 -- Comanda ajunsă la secții: una singură pe magazin și livrare.
 create table public.recom_comenzi (space_id text not null references public.spaces(id) on delete cascade, de_la date not null, comanda_id bigint not null references public.cmd_comenzi(id) on delete cascade, primary key (space_id, de_la));
-do $$ declare t text; begin foreach t in array array['recom_comenzi','recom_setari','recom_livrari','recom_gesto','recom_completari','recom_buffer','recom_personal_activ','recom_vitrina','recom_decizii'] loop
+do $$ declare t text; begin foreach t in array array['recom_pornire','recom_comenzi','recom_setari','recom_livrari','recom_gesto','recom_completari','recom_buffer','recom_personal_activ','recom_vitrina','recom_decizii'] loop
   execute format('alter table public.%I enable row level security', t); execute format('revoke all on public.%I from public, anon, authenticated', t); end loop; end $$;
 
 -- Vânzarea pe zile bune: ziua se leagă la totalul Gesto și magazinul a avut programul lui obișnuit. O zi bună fără vânzare la produs este 0 adevărat; orice altă zi lipsește.
@@ -110,49 +112,59 @@ create function public.recom_calcul(p_space text, p_de date, p_pana date, p_azi 
       and not exists (select 1 from public.livrari v where v.fel = 'magazin' and v.space_id = c.space_id and v.zi = c.zi and v.tura = coalesce(c.tura, 1) and v.stare = 'livrat')) q on true
   left join lateral (select case when count(*) = a.zile then sum(x.cantitate) end n from public.recom_gesto x where x.space_id = p_space and x.produs_id = a.produs_id and exists (select 1 from g where g.produs_id = a.produs_id and g.zi = x.zi)) e on true $$;
 
--- 'rl' = decide la magazinul acesta; 'gm' = numai vede; '' = nimic.
-create function public.recom_rol(p_space text) returns text language sql stable security definer set search_path to '' as $$
-  select case when not public.is_member() then '' when (select pornit from public.recom_setari where id = 1) and exists (select 1 from public.cmag_responsabili(p_space) r where r = auth.uid()) then 'rl'
+-- 'rl' = decide la magazinul acesta, la secțiile pornite; 'gm' = numai vede; '' = nimic.
+create function public.recom_rol(p_space text, p_sectie text default null) returns text language sql stable security definer set search_path to '' as $$
+  select case when not public.is_member() then '' when exists (select 1 from public.recom_pornire o where o.space_id = p_space and (p_sectie is null or o.sectie = p_sectie)) and exists (select 1 from public.cmag_responsabili(p_space) r where r = auth.uid()) then 'rl'
     when exists (select 1 from public.cmag_oameni o where o.user_id = auth.uid() and o.rol in ('agent','aproba')) then 'gm' else '' end $$;
+-- Orice scriere trece pe aici: numai RL, numai înainte de livrare, numai produse din secțiile pornite.
+create function public.recom_poate(p_space text, p_de date, p_linii jsonb) returns void language plpgsql stable security definer set search_path to '' as $$
+begin
+  if jsonb_typeof(p_linii) is distinct from 'array' or jsonb_array_length(p_linii) not between 1 and 200 then raise exception 'Nu e nimic de salvat.'; end if;
+  if public.recom_rol(p_space) <> 'rl' or exists (select 1 from jsonb_array_elements(p_linii) l left join public.cmd_produse p on p.id = (l->>'id')::bigint where p.id is null or public.recom_rol(p_space, p.sectie) <> 'rl') then raise exception 'Numai responsabilul magazinului hotărăște comanda.' using errcode = '42501'; end if;
+  if p_de <= public.cmag_azi() then raise exception 'Livrarea aceasta nu se mai poate schimba.'; end if; end $$;
+create function public.recom_sectia(p_linii jsonb) returns text language sql stable set search_path to '' as $$ select sectie from public.cmd_produse where id = (p_linii->0->>'id')::bigint $$;
+-- Magazinele și secțiile pe care le vede omul. La RL numai cele pornite.
 create function public.recomandari_locuri() returns jsonb language sql stable security definer set search_path to '' as $$
-  select coalesce(jsonb_agg(jsonb_build_object('id', s.id, 'nume', public.nume_loc(s.id), 'rol', r.r) order by s.position), '[]') from public.spaces s cross join lateral (select public.recom_rol(s.id) r) r where s.type = 'magazin' and r.r <> '' $$;
+  select coalesce(jsonb_agg(jsonb_build_object('id', s.id, 'nume', public.nume_loc(s.id), 'rol', public.recom_rol(s.id), 'sectii', x.j) order by s.position), '[]') from public.spaces s cross join lateral (
+    select jsonb_agg(jsonb_build_object('cod', c.cod, 'nume', c.nume, 'pornit', exists (select 1 from public.recom_pornire o where o.space_id = s.id and o.sectie = c.cod)) order by c.position) j
+    from public.cmd_sectii c where c.cod <> 'depozit' and public.recom_rol(s.id, c.cod) <> '') x where s.type = 'magazin' and x.j is not null $$;
 
 -- Cu p_sectie se văd produsele secției, pe zilele ei de livrare: livrarea și următoarea se aleg singure.
 create function public.recomandari(p_space text, p_de date default null, p_pana date default null, p_sectie text default null) returns jsonb language plpgsql stable security definer set search_path to '' as $$
-declare rol text := public.recom_rol(p_space); azi date := public.cmag_azi(); a date := p_de; b date := p_pana; zl int[]; begin
+declare rol text := public.recom_rol(p_space, p_sectie); azi date := public.cmag_azi(); a date := p_de; b date := p_pana; zl int[]; begin
   if rol = '' then raise exception 'Nu ai acces.' using errcode = '42501'; end if;
   select zile into zl from public.recom_livrari where sectie = p_sectie;
   a := coalesce(a, (select min(d)::date from generate_series(azi + 1, azi + 14, interval '1 day') d, lateral public.cmag_program(p_space, d::date) o where o.deschis and (zl is null or extract(isodow from d)::int = any (zl))));
   b := coalesce(b, (select x.pana_la from public.recom_decizii x join public.cmd_produse p on p.id = x.produs_id where x.space_id = p_space and x.de_la = a and (p_sectie is null or p.sectie = p_sectie) limit 1), case when zl is not null then (select min(d)::date from generate_series(a + 1, a + 14, interval '1 day') d, lateral public.cmag_program(p_space, d::date) o where o.deschis and extract(isodow from d)::int = any (zl)) end);
   if a <= azi - 60 or b <= a or b > a + 14 then raise exception 'Alege o livrare următoare, la cel mult 14 zile.'; end if;
-  return jsonb_build_object('space_id', p_space, 'rol', rol, 'sectie', p_sectie, 'zile_livrare', zl, 'pornit', (select pornit from public.recom_setari where id = 1), 'azi', azi, 'de_la', a, 'pana_la', b, 'grafic', zl is not null, 'deschis', a > azi,
+  return jsonb_build_object('space_id', p_space, 'rol', rol, 'sectie', p_sectie, 'zile_livrare', zl, 'pornit', exists (select 1 from public.recom_pornire o where o.space_id = p_space and (p_sectie is null or o.sectie = p_sectie)), 'azi', azi, 'de_la', a, 'pana_la', b, 'grafic', zl is not null, 'deschis', a > azi,
     'orizont', (select count(*) from generate_series(a, b - 1, interval '1 day') d, lateral public.cmag_program(p_space, d::date) o where o.deschis),
     'ponderi', (select jsonb_build_object('aceeasi_zi', p_zi, 'trend', p_trend, 'wow', p_wow, 'yoy', p_yoy, 'meteo', p_meteo) from public.recom_setari where id = 1),
     'personal', jsonb_build_object('activ', exists (select 1 from public.recom_personal_activ x where x.space_id = p_space and x.de_la = a), 'ajustare', coalesce(to_jsonb(public.recom_personal(p_space, a, b)), '"de_stabilit"')),
     'buffer_sugerat', (select buffer_sugerat * 100 from public.recom_setari where id = 1),
     'comanda', (select jsonb_build_object('id', k.id, 'stare', k.stare) from public.recom_comenzi r join public.cmd_comenzi k on k.id = r.comanda_id where r.space_id = p_space and r.de_la = a),
+    -- produse din catalogul secției care nu s-au vândut aici: RL le poate adăuga cu un minim de vitrină
+    'altele', case when rol = 'rl' and p_sectie is not null then (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'produs', p.nume) order by p.position, p.id), '[]') from public.cmd_produse p where p.activ and p.sectie = p_sectie and p.id not in (select produs_id from public.recom_produse(p_space, azi))) else '[]' end,
     'linii', case when b is null then '[]' else coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'produs', p.nume, 'sectie', p.sectie, 'unitate', p.unitate, 'prognoza', c.prognoza, 'cantitate_baza', c.baza, 'ajustare_personal', c.personal, 'buffer', c.buffer, 'buffer_fel', c.folosite->'buffer_fel', 'buffer_valoare', c.folosite->'buffer_valoare', 'motiv_buffer', c.motiv_buffer, 'minim_vitrina', c.minim, 'necesar_vitrina', c.folosite->'necesar_vitrina',
-        'stoc', c.stoc, 'tranzit', c.tranzit, 'recomandat', coalesce(x.recomandat, c.recomandat), 'gesto', coalesce(to_jsonb(c.gesto), '"de_stabilit"'), 'stoc_din', coalesce(c.folosite->>'stoc_din', 'de_stabilit'), 'tranzit_din', coalesce(c.folosite->>'tranzit_din', 'de_stabilit'), 'zile', c.folosite->'zile',
+        'stoc', c.stoc, 'tranzit', c.tranzit, 'recomandat', c.recomandat, 'gesto', coalesce(to_jsonb(c.gesto), '"de_stabilit"'), 'stoc_din', coalesce(c.folosite->>'stoc_din', 'de_stabilit'), 'tranzit_din', coalesce(c.folosite->>'tranzit_din', 'de_stabilit'), 'zile', c.folosite->'zile',
         'in_plan', (select jsonb_build_object('cantitate', k.cantitate, 'stare', k.stare, 'raspuns', k.raspuns) from public.recom_comenzi r join public.cmd_comenzi o on o.id = r.comanda_id and o.stare = 'trimisa' join public.cmd_linii k on k.comanda_id = o.id and k.produs_id = p.id where r.space_id = p_space and r.de_la = a order by k.id limit 1),
         'decizie', case when x.produs_id is not null then jsonb_build_object('ce', x.decizie, 'cantitate', x.cantitate, 'motiv', x.motiv, 'la', x.decis_la, 'de', (select full_name from public.profiles where user_id = x.decis_de)) end) order by p.sectie desc, p.position, p.id)
-      from (select produs_id from public.recom_produse(p_space, azi) union select y.produs_id from public.recom_decizii y where y.space_id = p_space and y.de_la = a) q join public.cmd_produse p on p.id = q.produs_id and (p_sectie is null or p.sectie = p_sectie)
+      from (select produs_id from public.recom_produse(p_space, azi) union select y.produs_id from public.recom_decizii y where y.space_id = p_space and y.de_la = a) q join public.cmd_produse p on p.id = q.produs_id and (p_sectie is null or p.sectie = p_sectie) and (rol = 'gm' or public.recom_rol(p_space, p.sectie) = 'rl')
       left join public.recom_calcul(p_space, a, b, least(azi, a - 1)) c on c.produs_id = p.id left join public.recom_decizii x on x.space_id = p_space and x.de_la = a and x.pana_la = b and x.produs_id = p.id), '[]') end); end $$;
 
 -- RL completează stocul și marfa pe drum: [{id, stoc, tranzit}]. Câmp gol = rămâne de_stabilit.
 create function public.recomandari_completeaza(p_space text, p_de date, p_pana date, p_linii jsonb) returns jsonb language plpgsql security definer set search_path to '' as $$
 begin
-  if public.recom_rol(p_space) <> 'rl' then raise exception 'Numai responsabilul magazinului completează.' using errcode = '42501'; end if;
-  if p_de <= public.cmag_azi() then raise exception 'Livrarea aceasta nu se mai poate schimba.'; end if;
+  perform public.recom_poate(p_space, p_de, p_linii);
   insert into public.recom_completari as c (space_id, de_la, produs_id, stoc, tranzit, scris_de) select p_space, p_de, x.id, x.stoc, x.tranzit, auth.uid() from jsonb_to_recordset(p_linii) x(id bigint, stoc numeric, tranzit numeric)
     where x.id in (select produs_id from public.recom_produse(p_space, public.cmag_azi()))
     on conflict (space_id, de_la, produs_id) do update set stoc = excluded.stoc, tranzit = excluded.tranzit, scris_de = excluded.scris_de, scris_la = now();
-  return public.recomandari(p_space, p_de, p_pana); end $$;
+  return public.recomandari(p_space, p_de, p_pana, public.recom_sectia(p_linii)); end $$;
 
 -- Adaugă buffer DA / NU: [{id, activ, fel: procent|cantitate, valoare, motiv}]. Schimbarea lui cere o hotărâre nouă la produsul acela.
 create function public.recomandari_buffer(p_space text, p_de date, p_pana date, p_linii jsonb) returns jsonb language plpgsql security definer set search_path to '' as $$
 declare l record; begin
-  if public.recom_rol(p_space) <> 'rl' then raise exception 'Numai responsabilul magazinului adaugă buffer.' using errcode = '42501'; end if;
-  if p_de <= public.cmag_azi() then raise exception 'Livrarea aceasta nu se mai poate schimba.'; end if;
+  perform public.recom_poate(p_space, p_de, p_linii);
   perform pg_advisory_xact_lock(hashtext('recom' || p_space || p_de));
   for l in select x.*, p.nume, p.unitate from jsonb_to_recordset(p_linii) x(id bigint, activ boolean, fel text, valoare numeric, motiv text) join public.cmd_produse p on p.id = x.id where x.id in (select produs_id from public.recom_produse(p_space, public.cmag_azi())) loop
     if l.activ then
@@ -163,7 +175,18 @@ declare l record; begin
         on conflict (space_id, de_la, produs_id) do update set fel = excluded.fel, valoare = excluded.valoare, motiv_buffer = excluded.motiv_buffer, aplicat_de = excluded.aplicat_de, aplicat_la = now();
     else delete from public.recom_buffer where space_id = p_space and de_la = p_de and produs_id = l.id; end if;
     delete from public.recom_decizii where space_id = p_space and de_la = p_de and produs_id = l.id; end loop;
-  return public.recomandari(p_space, p_de, p_pana); end $$;
+  return public.recomandari(p_space, p_de, p_pana, public.recom_sectia(p_linii)); end $$;
+
+-- Minimul de vitrină al magazinului: [{id, minim}]. Gol = nesetat. Ține până îl schimbă RL; un produs nou intră în listă cu el.
+create function public.recomandari_vitrina(p_space text, p_de date, p_pana date, p_linii jsonb) returns jsonb language plpgsql security definer set search_path to '' as $$
+declare l record; begin
+  perform public.recom_poate(p_space, p_de, p_linii);
+  for l in select x.id, x.minim, p.nume, p.unitate from jsonb_to_recordset(p_linii) x(id bigint, minim numeric) join public.cmd_produse p on p.id = x.id and p.activ loop
+    if l.minim is null then delete from public.recom_vitrina where space_id = p_space and produs_id = l.id;
+    elsif l.minim < 0 or l.minim > 999 or (l.unitate = 'buc' and l.minim <> trunc(l.minim)) then raise exception 'Scrie minimul la %.', l.nume;
+    else insert into public.recom_vitrina values (p_space, l.id, l.minim) on conflict (space_id, produs_id) do update set minim = excluded.minim; end if;
+    perform public.act(auth.uid(), p_space, 'stoc', 'a schimbat minimul de vitrină: ' || l.nume || ' ' || coalesce(public.cmag_nr(l.minim), 'fără minim'), '#/recomandari?s=' || p_space, true); end loop;
+  return public.recomandari(p_space, p_de, p_pana, public.recom_sectia(p_linii)); end $$;
 
 create function public.recomandari_personal(p_space text, p_de date, p_pana date, p_activ boolean) returns jsonb language plpgsql security definer set search_path to '' as $$
 begin
@@ -211,9 +234,8 @@ declare o public.cmd_comenzi; k public.cmd_linii; d record; nou boolean; atinse 
 
 create function public.recomandari_decide(p_space text, p_de date, p_pana date, p_linii jsonb) returns jsonb language plpgsql security definer set search_path to '' as $$
 declare l jsonb; c record; n int := 0; ce text; cat numeric; ids bigint[]; begin
-  if public.recom_rol(p_space) <> 'rl' then raise exception 'Numai responsabilul magazinului hotărăște comanda.' using errcode = '42501'; end if;
-  if p_de <= public.cmag_azi() or p_pana <= p_de or p_pana > p_de + 14 then raise exception 'Livrarea aceasta nu se mai poate schimba.'; end if;
-  if jsonb_typeof(p_linii) is distinct from 'array' or jsonb_array_length(p_linii) not between 1 and 200 then raise exception 'Nu e nimic de salvat.'; end if;
+  perform public.recom_poate(p_space, p_de, p_linii);
+  if p_pana <= p_de or p_pana > p_de + 14 then raise exception 'Livrarea aceasta nu se mai poate schimba.'; end if;
   perform pg_advisory_xact_lock(hashtext('recom' || p_space || p_de));
   with s as (delete from public.recom_decizii where space_id = p_space and de_la = p_de and pana_la <> p_pana 
     and (select sectie from public.cmd_produse where id = produs_id) in (select p.sectie from jsonb_array_elements(p_linii) q join public.cmd_produse p on p.id = (q->>'id')::bigint) returning produs_id) select coalesce(array_agg(produs_id), '{}') into ids from s;       -- altă livrare următoare: se hotărăște din nou
@@ -234,10 +256,10 @@ declare l jsonb; c record; n int := 0; ce text; cat numeric; ids bigint[]; begin
     n := n + 1; ids := ids || c.id; end loop;
   perform public.recom_trimite(p_space, p_de, ids);
   perform public.act(auth.uid(), p_space, 'comanda', 'a hotărât recomandarea de comandă: ' || n || case when n = 1 then ' produs' else ' produse' end || ', livrare ' || to_char(p_de, 'DD.MM'), '#/recomandari?s=' || p_space, true);
-  return public.recomandari(p_space, p_de, p_pana); end $$;
+  return public.recomandari(p_space, p_de, p_pana, public.recom_sectia(p_linii)); end $$;
 
 do $$ declare f text; begin
-  foreach f in array array['recom_vanzari(text,date,date)','recom_produse(text,date)','recom_trimite(text,date,bigint[])','recom_prognoza(text,date,date,date)','recom_personal(text,date,date)','recom_cantitate(numeric,numeric,numeric,numeric,numeric,text)','recom_calcul(text,date,date,date)','recom_rol(text)','recomandari_locuri()','recomandari(text,date,date,text)','recomandari_completeaza(text,date,date,jsonb)','recomandari_buffer(text,date,date,jsonb)','recomandari_personal(text,date,date,boolean)','recomandari_decide(text,date,date,jsonb)'] loop
+  foreach f in array array['recom_vanzari(text,date,date)','recom_produse(text,date)','recom_trimite(text,date,bigint[])','recom_prognoza(text,date,date,date)','recom_personal(text,date,date)','recom_cantitate(numeric,numeric,numeric,numeric,numeric,text)','recom_calcul(text,date,date,date)','recom_rol(text,text)','recom_poate(text,date,jsonb)','recom_sectia(jsonb)','recomandari_vitrina(text,date,date,jsonb)','recomandari_locuri()','recomandari(text,date,date,text)','recomandari_completeaza(text,date,date,jsonb)','recomandari_buffer(text,date,date,jsonb)','recomandari_personal(text,date,date,boolean)','recomandari_decide(text,date,date,jsonb)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon, authenticated';
     if f like 'recomandari%' then execute 'grant execute on function public.' || f || ' to authenticated'; end if; end loop; end $$;
 
@@ -247,7 +269,7 @@ do $$ declare d text; a text := '(select mod <> ''pornit'' from public.cmag_seta
   if to_regprocedure('horeca.fabrica_plan(text,date)') is null then raise exception '0083 se aplică după 0076 (planul fabricii).'; end if;
   d := pg_get_functiondef('public.fabrica_ecran(text)'::regprocedure);
   if (length(d) - length(replace(d, a, ''))) <> length(a) then raise exception 'fabrica_ecran s-a schimbat: „plan_in_proba” nu se mai găsește.'; end if;
-  execute replace(d, a, '(select not pornit from public.recom_setari where id = 1)'); end $$;
+  execute replace(d, a, '(not exists (select 1 from public.recom_pornire o where o.sectie = s.cod))'); end $$;
 create or replace function horeca.fabrica_plan(p_sectie text, p_zi date) returns table (produs text, unitate text, magazine numeric, clienti numeric, plan numeric, realizat numeric, stare text) language sql stable security definer set search_path to '' as $f$
   with x as (
     select k.produs_nume, k.unitate, case when c.fel = 'magazin' then k.cantitate else 0 end mag, case when c.fel = 'magazin' then 0 else k.cantitate end cl, case when to_jsonb(k)->>'gata_la' is not null then k.cantitate end gata
