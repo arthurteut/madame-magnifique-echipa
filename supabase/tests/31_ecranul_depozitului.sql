@@ -37,6 +37,10 @@ select pg_temp.eu('rl2'); select public.necesar_trimite('dumbravita',null,'lunar
 select pg_temp.eu('sp'); select public.necesar_trimite('peciu-nou','patiserie','punctual','[{"nume":"Făină proba","cantitate":1,"unitate":"sac","pana_la":"2099-01-01","urgent":true},{"nume":"lapte de proba","cantitate":4,"unitate":"l","pana_la":"2099-01-01","urgent":true}]') > 0;
 select pg_temp.refuz('select public.necesar_trimite(''peciu-nou'',''brutarie'',''lunar'',''[{"nume":"Făină proba","cantitate":1,"unitate":"kg"}]'')','SP pentru altă secție','șeful secției');
 
+select pg_temp.eu('rl1'); select pg_temp.egal((select string_agg(x->>'space', ',') from jsonb_array_elements(public.necesar_locurile_mele()) x),'porumbescu','RL cere numai pentru magazinul lui');
+select pg_temp.eu('sp'); select pg_temp.egal((select string_agg((x->>'space') || '/' || (x->>'sectie'), ',') from jsonb_array_elements(public.necesar_locurile_mele()) x),'peciu-nou/patiserie','SP cere numai pentru secția lui');
+select pg_temp.eu('vanz'); select pg_temp.egal(public.necesar_locurile_mele()::text,'[]','vânzătorul nu are pagina');
+
 \echo --- C. Depozitul lamureste, apoi aduna
 select pg_temp.eu('gd');
 select pg_temp.egal((select string_agg((x->>'nume') || ' ' || (x->>'unitate'), ', ' order by x->>'nume') from jsonb_array_elements(public.dep_ecran()->'de_lamurit') x),'Cutie proba bax, Făină proba sac, lapte de proba l','ce nu se poate calcula nu se ghicește');

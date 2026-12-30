@@ -17,7 +17,7 @@ function lgPune(a) {
 }
 const lgBlob = u => new Blob([Uint8Array.from(atob(u.split(',')[1]), c => c.charCodeAt(0))], { type: 'image/jpeg' });
 async function lgPoza(a) {
-  if (!a.poza || a.cale) return; const cale = `${ziLocala()}/${a.livrare || 'masina'}-${a.cheie}.jpg`, { error } = await SB.storage.from('livrari').upload(cale, lgBlob(a.poza), { contentType: 'image/jpeg' });
+  if (!a.poza || a.cale) return; const cump = a.fel === 'cumpar', cale = cump ? `${SB_USER_ID}/${a.cheie}.jpg` : `${ziLocala()}/${a.livrare || 'masina'}-${a.cheie}.jpg`, { error } = await SB.storage.from(cump ? 'documente' : 'livrari').upload(cale, lgBlob(a.poza), { contentType: 'image/jpeg' });
   if (error && !/exists|duplicate/i.test(error.message || '')) throw error; a.cale = cale; a.poza = ''; lgScrie();
 }
 async function lgPleaca(a) {
@@ -25,6 +25,7 @@ async function lgPleaca(a) {
   if (a.fel === 'ridic') return clCheama('log_ridic', { p_de: a.de, p_livrari: a.livrari, p_bonuri: a.bonuri, ...k });
   if (a.fel === 'predau') return clCheama('log_predau', { p_livrare: a.livrare, p: { ...a.p, poza }, ...k });
   if (a.fel === 'diferenta') return clCheama('log_diferenta', { p_livrare: a.livrare, p: { ...a.p, poza }, ...k });
+  if (a.fel === 'cumpar') { for (const l of a.linii) await clCheama('cumparat', { p_linie: l.linie, p_cantitate: l.cantitate, p_document: null, p_la: a.la, p_poza: poza }); return; }      // repetarea aceleiași linii nu schimbă nimic
   if (a.fel === 'masina') { const { ce, ...p } = a.p; return clCheama('log_masina', { p_fel: ce, p: { ...p, poza }, ...k }); }
   return clCheama('liv_stare', { p_id: a.livrare, p_stare: a.fel === 'reiau' ? 'de_facut' : 'problema', p: a.fel === 'reiau' ? {} : { problema: a.text } });
 }
@@ -77,21 +78,23 @@ function lgCard(p) {
       <div class="ac-lista">${g.livrari.map(l => `<div class="lg-ia"><label class="ac-rand"><input type="checkbox" name="ia" value="${l.id}" checked ${unu ? 'hidden' : ''}><b>${esc(l.catre)}<small>${esc([l.bonuri.length ? 'bon ' + l.bonuri.join(', ') : '', l.ora ? 'la ' + l.ora : '', l.gata_la ? 'gata la ' + l.gata_la : ''].filter(Boolean).join(' · '))}</small></b></label>${l.bonuri.length ? '' : `<input class="field" name="bon-${l.id}" inputmode="numeric" enterkeyhint="done" maxlength="24" placeholder="Numărul de pe bon" aria-label="Numărul bonului pentru ${esc(l.catre)}">`}</div>`).join('')}</div>
       ${lgTotal(g.livrari)}<button class="ac-btn" type="submit">Done</button></form></article>`;
   }
+  if (p.fel === 'cumpar') return `<article class="ac-card" data-pas="${esc(p.id)}">${cap('', p.titlu)}<form data-lg-form="cumpar" autocomplete="off" novalidate><div class="ac-lista">${p.linii.map(l => `<div class="dp-l"><label class="ac-rand"><input type="checkbox" name="ia" value="${l.linie}"><b>${esc(l.nume)}<small>${esc([l.urgent ? 'urgent' : '', dpPentru(l.pentru)].filter(Boolean).join(' · '))}</small></b></label>${cantHtml(cmdNr(l.cantitate), `name="cant-${l.linie}"`, l.unitate, l.nume)}<b class="dp-u">${esc(l.unitate)}</b></div>`).join('')}</div>${lgPozaHtml('Fotografiază bonul')}<button class="ac-btn" type="submit">Done</button><button class="ac-btn2" type="button" data-lg="negasit">Nu am găsit restul</button></form></article>`;
   const l = p.l; if (p.fel === 'sarcina') return `<article class="ac-card" data-pas="${p.id}">${cap(l.ora ? 'La ' + l.ora : '', p.titlu)}${l.detalii ? `<p class="ac-text">${esc(l.detalii)}</p>` : ''}<button class="ac-btn" type="button" data-lg="predau" data-id="${l.id}">Done</button><button class="ac-btn2" type="button" data-lg="nu" data-id="${l.id}">Nu se poate</button></article>`;
   const bon = 'Bon ' + l.bonuri.join(', '); if (p.fel === 'magazin') return `<article class="ac-card" data-pas="${p.id}">${cap(bon, p.titlu)}${l.detalii ? `<p class="ac-text">${esc(l.detalii)}</p>` : ''}${lgProd(l.produse)}<button class="ac-btn" type="button" data-lg="predau" data-id="${l.id}">Done</button>${lgLegaturi(l)}</article>`;
   return `<article class="ac-card" data-pas="${p.id}">${cap([l.ora ? 'La ' + l.ora : '', bon].filter(Boolean).join(' · '), p.titlu)}${l.adresa ? `<p class="lg-rand">${lgHarta(l.adresa)}</p>` : ''}${l.contact || l.telefon ? `<p class="lg-rand">${esc(l.contact || '')}${l.telefon ? ` <a class="lg-leg" href="tel:${esc(l.telefon.replace(/[^\d+]/g, ''))}">${esc(l.telefon)}</a>` : ''}</p>` : ''}${l.detalii ? `<p class="ac-text">${esc(l.detalii)}</p>` : ''}${lgProd(l.produse)}
     <form data-lg-form="client" data-id="${l.id}" autocomplete="off" novalidate><label class="lg-camp">Cine a primit<input class="field" name="primit_de" maxlength="120" value="${esc(l.contact || '')}"></label>${lgPozaHtml('Fă o poză')}<label class="lg-camp" data-lg-fara hidden>De ce nu se poate<input class="field" name="fara_poza" maxlength="200"></label><button class="ac-btn2" type="button" data-lg="fara">Nu pot face poză</button><button class="ac-btn" type="submit">Done</button></form>${lgLegaturi(l)}</article>`;
 }
-const lgScriu = () => { const e = document.activeElement, f = document.querySelector('#lgCorp form'); return !!document.querySelector('.ac-voal') || !!f && (f.contains(e) && /^(INPUT|SELECT)$/.test(e.tagName) && e.type !== 'checkbox' || [...f.elements].some(x => x.type === 'file' ? x.files.length : x.type === 'checkbox' ? !x.checked : x.value !== x.defaultValue && x.tagName === 'INPUT' || x.tagName === 'SELECT' && x.value)); };
+const lgScriu = () => { const e = document.activeElement, f = document.querySelector('#lgCorp form'); return !!document.querySelector('.ac-voal') || !!f && (f.contains(e) && /^(INPUT|SELECT)$/.test(e.tagName) && e.type !== 'checkbox' || [...f.elements].some(x => x.type === 'file' ? x.files.length : x.type === 'checkbox' ? x.checked !== x.defaultChecked : x.value !== x.defaultValue && x.tagName === 'INPUT' || x.tagName === 'SELECT' && x.value)); };
 function lgDeseneaza(mutat) {
   const box = document.getElementById('lgCorp'); if (!box || !LG || !LG.d) return; lgNet();
-  const d = lgAplica(LG.d, LG_COADA), P = lgPasi(d), p = lgCurent(P, LG.ales), gata = d.gata.filter(l => l.stare === 'livrat'), semn = d.masina_semne;
+  const d = lgAplica(LG.d, LG_COADA), P = lgPasi(d), p = lgCurent(P, LG.ales), gata = d.gata.filter(l => l.stare === 'livrat'), semn = d.masina_semne, luate = (d.cumparaturi || []).filter(l => l.stare === 'cumparat');
   document.getElementById('lgFacute').textContent = gata.length ? `Ai dus ${gata.length}` : ''; acAprinde(gata.length ? gata.length / (gata.length + P.length) * 100 : 0);
   const rand = (x, sub, ce) => `<button type="button" class="ac-rand" ${ce}><b>${esc(x)}${sub ? `<small>${esc(sub)}</small>` : ''}</b></button>`;
-  document.getElementById('lgRand').innerHTML = P.filter(x => x !== p).map(x => rand(x.titlu, [x.ora ? 'la ' + x.ora : '', x.fel === 'ridic' ? x.g.livrari.map(l => l.catre).join(', ') : ''].filter(Boolean).join(' · '), `data-lg-pas="${esc(x.id)}"`)).join('')
-    + (LG.mesaje || PR_ROL === 'sofer' ? `<a class="ac-rand" href="#/acum?lista=1"><b>${LG.mesaje ? (LG.mesaje === 1 ? 'Ai un mesaj' : `Ai ${LG.mesaje} mesaje`) : 'Lista de cumpărături'}</b></a>` : '')
+  document.getElementById('lgRand').innerHTML = P.filter(x => x !== p).map(x => rand(x.titlu, [x.fel === 'cumpar' ? x.linii.map(l => l.nume).join(', ') : '', x.ora ? 'la ' + x.ora : '', x.fel === 'ridic' ? x.g.livrari.map(l => l.catre).join(', ') : ''].filter(Boolean).join(' · '), `data-lg-pas="${esc(x.id)}"`)).join('')
+    + (LG.mesaje || PR_ROL === 'sofer' ? `<a class="ac-rand" href="#/acum?lista=1"><b>${LG.mesaje ? (LG.mesaje === 1 ? 'Ai un mesaj' : `Ai ${LG.mesaje} mesaje`) : DP_AM ? 'Cumpărături pentru producție' : 'Lista de cumpărături'}</b></a>` : '')
     + rand('Mașina', semn.length ? semn.map(s => ({ problema: 'problemă', itp: 'ITP', revizie: 'revizie' })[s.fel] + ' anunțat' + (s.fel === 'itp' ? '' : 'ă') + ' la ' + oraLocala(s.la)).join(', ') : '', 'data-lg="masina"')
     + `<a class="ac-rand" href="#/scrie"><b>Scrie un mesaj</b></a>`
+    + (luate.length ? `<details class="lg-gata"><summary class="ac-rand"><b>Cumpărate azi</b><span>${luate.length}</span></summary>${luate.map(l => `<div class="ac-rand"><b>${esc(l.nume)}, ${cmdNr(l.cantitate)} ${esc(l.unitate)}</b></div>`).join('')}</details>` : '')
     + (d.gata.length ? `<details class="lg-gata" ${document.querySelector('.lg-gata[open]') ? 'open' : ''}><summary class="ac-rand"><b>Făcute azi</b><span>${gata.length}</span></summary>${d.gata.map(l => `<div class="ac-rand"><b>${esc(l.catre)}<small>${oraLocala(l.facut_la)} · ${esc(lgStareGata(l))}</small></b>${l.stare === 'problema' ? `<button class="ac-btn2 lg-mic" type="button" data-lg="reiau" data-id="${l.id}">Reiau</button>` : l.fel === 'sarcina' ? '' : `<button class="ac-btn2 lg-mic" type="button" data-lg="dif" data-id="${l.id}">Diferență</button>`}</div>`).join('')}</details>` : '')
     + (eIOS() || /android/i.test(navigator.userAgent) ? pushCard() : '');
   const html = p ? lgCard(p) : `<article class="ac-card"><h1 class="ac-titlu" tabindex="-1">${d.gata.length ? 'Ai dus tot' : 'Nimic de dus acum'}</h1>${d.gata.length ? '<p class="ac-multumim">Mulțumim.</p>' : ''}${LG.eroare ? `<p class="ac-esec" role="alert">${esc(LG.eroare)}</p>` : ''}</article>`;
@@ -102,7 +105,7 @@ function lgDeseneaza(mutat) {
 const lgText = f => new Promise((ok, nu) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => nu(new Error('Poza nu s-a putut citi.')); r.readAsDataURL(f); });
 const lgIaPoza = async f => f ? lgText(await livMicsoreaza(f)) : '';
 const lgAsteapta = async (b, fa) => { if (b.disabled) return; b.disabled = true; try { await fa(); } catch (e) { toast(e.message || 'Poza nu s-a putut pregăti.', true); } b.disabled = false; };
-const lgGreseala = (f, text, nume) => { toast(text, true); const x = nume && f.elements[nume]; if (x) { x.setAttribute('aria-invalid', 'true'); x.focus(); } };
+const lgGreseala = (f, text, nume) => { toast(text, true); const x = nume && f.elements[nume]; if (x && x.setAttribute) { x.setAttribute('aria-invalid', 'true'); x.focus(); } };
 document.addEventListener('submit', e => {
   const f = e.target.closest('[data-lg-form]'); if (!f) return; e.preventDefault(); const el = f.elements, b = f.querySelector('[type=submit]');
   if (f.dataset.lgForm === 'ridic') {
@@ -111,17 +114,24 @@ document.addEventListener('submit', e => {
     if (rau) { const x = p.g.livrari.find(l => alese.includes(l.id) && el['bon-' + l.id] && !/^\d{3,}$/.test(lgBon(nr[l.id]))); return lgGreseala(f, rau, !p.g.de_id && !loc ? 'loc' : x ? 'bon-' + x.id : ''); }
     return lgPune({ fel: 'ridic', de: p.g.de_id || loc, livrari: alese, bonuri: lgBonuri(p.g, alese, nr) });
   }
+  if (f.dataset.lgForm === 'cumpar') {
+    const p = lgPasi(lgAplica(LG.d, LG_COADA)).find(x => x.id === f.closest('[data-pas]').dataset.pas); if (!p) return lgDeseneaza(true);
+    const L = p.linii.filter(l => f.querySelector(`[name=ia][value="${l.linie}"]`).checked).map(l => ({ linie: l.linie, nume: l.nume, cantitate: plNr(el['cant-' + l.linie].value) || 0 })), rau = lgLipsaCumpar(L); if (rau) return lgGreseala(f, rau, L.length ? 'cant-' + L.find(l => !(l.cantitate > 0)).linie : '');
+    return lgAsteapta(b, async () => { const poza = await lgIaPoza(el.poza.files[0]); lgPune({ fel: 'cumpar', linii: L.map(({ linie, cantitate }) => ({ linie, cantitate })), poza }); });
+  }
   const v = { primit_de: el.primit_de.value.trim(), poza: el.poza.files[0], fara: !f.querySelector('[data-lg-fara]').hidden, fara_poza: el.fara_poza.value.trim() }, rau = lgLipsaClient(v);
   if (rau) return lgGreseala(f, rau, v.primit_de.length < 2 ? 'primit_de' : v.fara ? 'fara_poza' : '');
   lgAsteapta(b, async () => { const poza = await lgIaPoza(v.poza); lgPune({ fel: 'predau', livrare: +f.dataset.id, p: { primit_de: v.primit_de, fara_poza: poza ? '' : v.fara_poza }, poza }); });
 });
-document.addEventListener('change', e => { if (!e.target.closest('.lg-poza')) return; const f = e.target.files[0]; e.target.nextElementSibling.textContent = f ? 'Poza e făcută' : 'Fă o poză'; e.target.parentNode.classList.toggle('are', !!f); });
+document.addEventListener('change', e => { if (!e.target.closest('.lg-poza')) return; const f = e.target.files[0]; const s = e.target.nextElementSibling; s.dataset.et = s.dataset.et || s.textContent; s.textContent = f ? 'Poza e făcută' : s.dataset.et; e.target.parentNode.classList.toggle('are', !!f); });
 document.addEventListener('click', async e => {
   const r = e.target.closest('#lg [data-lg-pas]'); if (r) { LG.ales = r.dataset.lgPas; LG.eroare = ''; return lgDeseneaza(true); }
   const b = e.target.closest('#lg [data-lg]'); if (!b || b.disabled) return; const ce = b.dataset.lg, id = +b.dataset.id, l = LG.d && lgLivrari(lgAplica(LG.d, LG_COADA)).find(x => x.id === id);
   if (ce === 'reia') return lgIncarca();
   if (ce === 'fara') { const f = b.closest('form'), x = f.querySelector('[data-lg-fara]'), p = f.querySelector('.lg-poza'); x.hidden = !x.hidden; p.hidden = !x.hidden; if (!x.hidden) { f.elements.poza.value = ''; f.elements.poza.dispatchEvent(new Event('change', { bubbles: true })); x.querySelector('input').focus(); } b.textContent = x.hidden ? 'Nu pot face poză' : 'Fac totuși poza'; return; }
   if (ce === 'masina') return lgMasina();
+  if (ce === 'negasit') { const f = b.closest('form'), L = [...f.querySelectorAll('[name=ia]')], rest = L.filter(x => !x.checked), nume = x => x.closest('label').querySelector('b').firstChild.textContent; if (!rest.length) return toast('Toate sunt bifate. Apasă Done.', true); if (rest.length < L.length) return toast('Apasă întâi Done pentru ce ai cumpărat.', true);
+    const g = acFoaie('Nu am găsit', `<p class="ac-text">${esc(rest.map(nume).join(', '))}</p><p class="dp-nota">Depozitul află și caută altă cale.</p><button class="ac-btn" type="button">Done</button>`); g.el.querySelector('.ac-btn').addEventListener('click', () => { g.inchide(); lgPune({ fel: 'cumpar', linii: rest.map(x => ({ linie: +x.value, cantitate: 0 })), poza: '' }); }); return; }
   if (!l) return;
   if (ce === 'predau') return lgPune({ fel: 'predau', livrare: id, p: {} });
   if (ce === 'dif') return lgDiferenta(l, (p, poza) => lgPune({ fel: 'diferenta', livrare: id, p, poza }), true);
