@@ -10866,7 +10866,7 @@ async function cdFoaie(x) {
       ${x.cere_iesire ? `<div class="frm-2">${camp('Ziua ieșirii', 'zi', zi, 'type="date"')}${camp('Ora ieșirii', 'ora', '', 'type="time"')}</div>` : ''}
       <div class="cd-motive">${['A uitat să iasă', 'A fost la locație', 'Telefon fără GPS', 'Livrare în altă parte'].map(m => `<button type="button" data-motiv>${m}</button>`).join('')}</div>
       ${camp('Motivul', 'nota', '', 'maxlength="300" autocomplete="off"')}${jos('Acceptă tura', 'Respinge tura')}</form>`);
-    f.el.addEventListener('click', e => { const b = e.target.closest('[data-motiv]'); if (b) f.el.querySelector('[name=nota]').value = b.textContent; });
+    f.el.addEventListener('click', e => { const b = e.target.closest('[data-motiv]'); if (b) { f.el.querySelector('[name=nota]').value = b.textContent; f.el.querySelector('.err').textContent = ''; } });
     return porneste(f, (el, nu) => { const n = el.nota.value.trim(); if (n.length < 3) return 'Scrie motivul.'; let iesire = null;
       if (!nu && x.cere_iesire) { if (!el.zi.value || !el.ora.value) return 'Completează ora reală de ieșire.'; iesire = laOra(el.zi.value, el.ora.value); if (Date.parse(iesire) <= Date.parse(x.intrare) || Date.parse(iesire) > Date.now()) return 'Ora de ieșire nu este corectă.'; }
       trimite(f, nu ? 'respinge' : iesire ? 'ajusteaza' : 'aproba', n, iesire ? { iesire } : null); });
