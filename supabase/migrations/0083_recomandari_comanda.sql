@@ -6,6 +6,7 @@
 create table public.recom_setari (
   id int primary key default 1 check (id = 1), pornit boolean not null default false,          -- oprit: vede numai GM
   p_zi numeric not null default 50, p_trend numeric not null default 20, p_wow numeric not null default 15, p_yoy numeric not null default 10, p_meteo numeric not null default 5,
+  yoy_de date not null default '2027-06-18',           -- Gesto are vânzări pe produs din 18.06.2026: abia de atunci există un an întreg de comparat
   buffer_sugerat numeric not null default 0.15 check (buffer_sugerat between 0 and 1),        -- numai sugestie pe ecran, nu intră singur în calcul
   tinta numeric not null default 0.85 check (tinta between 0 and 1));
 insert into public.recom_setari default values;
@@ -58,7 +59,7 @@ create function public.recom_prognoza(p_space text, p_de date, p_pana date, p_az
   f as (select k.produs_id, zl.zi, a.n f_zi, a.c, case when b.c >= 10 then b.n end f_trend, w.n f_wow, y.n f_yoy, null::numeric f_meteo from k cross join zl
       left join lateral (select case when count(*) >= 4 then avg(v.n) end n, count(*)::int c from v where v.produs_id = k.produs_id and v.d = zl.d and v.zi >= p_azi - 56) a on true
       left join lateral (select avg(v.n / nullif(r.r, 0)) * (select r.r from r where r.sectie = k.sectie and r.d = zl.d) n, count(*) c from v join r on r.sectie = v.sectie and r.d = v.d where v.produs_id = k.produs_id and v.zi >= p_azi - 28) b on true
-      left join v w on w.produs_id = k.produs_id and w.zi = zl.zi - 7 left join v y on y.produs_id = k.produs_id and y.zi = zl.zi - 364)
+      left join v w on w.produs_id = k.produs_id and w.zi = zl.zi - 7 left join v y on y.produs_id = k.produs_id and y.zi = zl.zi - 364 and zl.zi >= (select yoy_de from public.recom_setari where id = 1))
   select f.produs_id, f.zi, round(f.f_zi, 2), f.c, round(f.f_trend, 2), round(f.f_wow, 2), round(f.f_yoy, 2), f.f_meteo,
     round((coalesce(f_zi * s.p_zi, 0) + coalesce(f_trend * s.p_trend, 0) + coalesce(f_wow * s.p_wow, 0) + coalesce(f_yoy * s.p_yoy, 0) + coalesce(f_meteo * s.p_meteo, 0))
       / nullif(case when f_zi is null then 0 else s.p_zi end + case when f_trend is null then 0 else s.p_trend end + case when f_wow is null then 0 else s.p_wow end + case when f_yoy is null then 0 else s.p_yoy end + case when f_meteo is null then 0 else s.p_meteo end, 0), 3)
@@ -67,10 +68,13 @@ create function public.recom_prognoza(p_space text, p_de date, p_pana date, p_az
 -- 0.05 * (ore_top / ore_totale), numai cu program complet. Definiția vânzătoarei top este de_stabilit, deci funcția întoarce null și ajustarea nu se poate activa.
 create function public.recom_personal(p_space text, p_de date, p_pana date) returns numeric language sql stable set search_path to '' as $$ select null::numeric $$;
 
--- Formula patronului: raw = max(0, cantitate_baza + buffer_aplicat - stoc_actual - in_tranzit); recomandare = max(minim_vitrina, raw), dacă minimul este setat.
--- Lipsește baza, stocul sau marfa pe drum: null (de_stabilit), chiar dacă există minim. Bucățile se rotunjesc în sus; bax/tavă: de_stabilit.
+-- Formula patronului:
+--   raw = max(0, cantitate_baza + buffer_aplicat - stoc_actual - in_tranzit)
+--   necesar_vitrina = max(0, minim_vitrina - stoc_actual - in_tranzit); recomandare = max(necesar_vitrina, raw)
+-- Minimul se compară cu ce este deja în magazin și pe drum: cu destul stoc nu se comandă.
+-- Lipsește baza, stocul sau marfa pe drum: null (de_stabilit), chiar dacă există minim. Bucățile se rotunjesc în sus. Rotunjirea la bax/tavă și maximele secțiilor: de_stabilit.
 create function public.recom_cantitate(p_baza numeric, p_buffer numeric, p_stoc numeric, p_tranzit numeric, p_minim numeric, p_unitate text) returns numeric language sql immutable set search_path to '' as $$   -- greatest() sare peste null, deci lipsa se verifică întâi: altfel ar ieși 0
-  select case when x is null then null when p_unitate = 'buc' then ceil(greatest(0, x, p_minim)) else round(greatest(0, x, p_minim), 1) end from (select p_baza + p_buffer - p_stoc - p_tranzit x) q $$;
+  select case when x is null then null when p_unitate = 'buc' then ceil(greatest(0, x, v)) else round(greatest(0, x, v), 1) end from (select p_baza + p_buffer - p_stoc - p_tranzit x, p_minim - p_stoc - p_tranzit v) q $$;
 
 create function public.recom_calcul(p_space text, p_de date, p_pana date, p_azi date) returns table (produs_id bigint, prognoza numeric, stoc numeric, tranzit numeric, recomandat numeric, gesto numeric, folosite jsonb, personal numeric, baza numeric, buffer numeric, motiv_buffer text, buffer_de uuid, buffer_la timestamptz, minim numeric) language sql stable security definer set search_path to '' as $$
   with g as (select * from public.recom_prognoza(p_space, p_de, p_pana, p_azi)),
@@ -84,7 +88,7 @@ create function public.recom_calcul(p_space text, p_de date, p_pana date, p_azi 
   -- Pe drum: ce a plecat prin portal și nu s-a primit. Cu modulul comenzii oprit nu se știe.
   m as (select mod = 'pornit' as pornit from public.cmag_setari where id = 1)
   select a.produs_id, round(a.n, 2), coalesce(s.ramas, o.stoc), coalesce(q.n, o.tranzit), public.recom_cantitate(j.baza, j.buffer, coalesce(s.ramas, o.stoc), coalesce(q.n, o.tranzit), i.minim, p.unitate), e.n, jsonb_build_object('zile', a.z, 'orizont', a.zile,
-      'stoc_din', case when s.ramas is not null then 'numarat' when o.stoc is not null then 'RL' else 'de_stabilit' end, 'tranzit_din', case when q.n is not null then 'portal' when o.tranzit is not null then 'RL' else 'de_stabilit' end, 'buffer_fel', f.fel, 'buffer_valoare', f.valoare),
+      'stoc_din', case when s.ramas is not null then 'numarat' when o.stoc is not null then 'RL' else 'de_stabilit' end, 'tranzit_din', case when q.n is not null then 'portal' when o.tranzit is not null then 'RL' else 'de_stabilit' end, 'buffer_fel', f.fel, 'buffer_valoare', f.valoare, 'necesar_vitrina', case when i.minim - coalesce(s.ramas, o.stoc) - coalesce(q.n, o.tranzit) is not null then greatest(0, i.minim - coalesce(s.ramas, o.stoc) - coalesce(q.n, o.tranzit)) end),
     h.aj, round(j.baza, 2), round(j.buffer, 2), f.motiv_buffer, f.aplicat_de, f.aplicat_la, i.minim
   from a join public.cmd_produse p on p.id = a.produs_id cross join m cross join u
   left join public.recom_buffer f on f.space_id = p_space and f.de_la = p_de and f.produs_id = a.produs_id left join public.recom_vitrina i on i.space_id = p_space and i.produs_id = a.produs_id
@@ -114,7 +118,7 @@ declare rol text := public.recom_rol(p_space); azi date := public.cmag_azi(); a 
     'ponderi', (select jsonb_build_object('aceeasi_zi', p_zi, 'trend', p_trend, 'wow', p_wow, 'yoy', p_yoy, 'meteo', p_meteo) from public.recom_setari where id = 1),
     'personal', jsonb_build_object('activ', exists (select 1 from public.recom_personal_activ x where x.space_id = p_space and x.de_la = a), 'ajustare', coalesce(to_jsonb(public.recom_personal(p_space, a, b)), '"de_stabilit"')),
     'buffer_sugerat', (select buffer_sugerat * 100 from public.recom_setari where id = 1),
-    'linii', case when b is null then '[]' else coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'produs', p.nume, 'sectie', p.sectie, 'unitate', p.unitate, 'prognoza', c.prognoza, 'cantitate_baza', c.baza, 'ajustare_personal', c.personal, 'buffer', c.buffer, 'buffer_fel', c.folosite->'buffer_fel', 'buffer_valoare', c.folosite->'buffer_valoare', 'motiv_buffer', c.motiv_buffer, 'minim_vitrina', c.minim,
+    'linii', case when b is null then '[]' else coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'produs', p.nume, 'sectie', p.sectie, 'unitate', p.unitate, 'prognoza', c.prognoza, 'cantitate_baza', c.baza, 'ajustare_personal', c.personal, 'buffer', c.buffer, 'buffer_fel', c.folosite->'buffer_fel', 'buffer_valoare', c.folosite->'buffer_valoare', 'motiv_buffer', c.motiv_buffer, 'minim_vitrina', c.minim, 'necesar_vitrina', c.folosite->'necesar_vitrina',
         'stoc', c.stoc, 'tranzit', c.tranzit, 'recomandat', coalesce(x.recomandat, c.recomandat), 'gesto', coalesce(to_jsonb(c.gesto), '"de_stabilit"'), 'stoc_din', coalesce(c.folosite->>'stoc_din', 'de_stabilit'), 'tranzit_din', coalesce(c.folosite->>'tranzit_din', 'de_stabilit'), 'zile', c.folosite->'zile',
         'decizie', case when x.produs_id is not null then jsonb_build_object('ce', x.decizie, 'cantitate', x.cantitate, 'motiv', x.motiv, 'la', x.decis_la, 'de', (select full_name from public.profiles where user_id = x.decis_de)) end) order by p.sectie desc, p.position, p.id)
       from (select distinct f.produs_id from public.cmag_fixa f where f.space_id = p_space and f.produs_id is not null) q join public.cmd_produse p on p.id = q.produs_id
