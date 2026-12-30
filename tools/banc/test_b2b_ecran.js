@@ -1,0 +1,44 @@
+// Comenzile B2B în previzualizare: node tools/banc/test_b2b_ecran.js (POZE=folder pentru capturi)
+const { chromium } = require('/opt/node22/lib/node_modules/playwright'), fs = require('fs'), path = require('path'), assert = require('assert');
+const H = fs.readFileSync(path.resolve(__dirname, '../../previzualizare/index.html'), 'utf8'), POZE = process.env.POZE;
+(async () => {
+  const b = await chromium.launch();
+  await Promise.all([[1280, 860], [390, 844], [360, 740]].map(async ([w, h]) => {
+    const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: w < 900, hasTouch: w < 900, locale: 'ro-RO' }), p = await c.newPage(), err = []; p.setDefaultTimeout(6000);
+    p.on('pageerror', e => err.push(String(e.stack).slice(0, 300))); p.on('console', m => { if (m.type() === 'error' && !/B2B/.test(m.text())) err.push(m.text().slice(0, 300)); });
+    await c.route('**/*', r => r.request().url() === 'http://demo.test/' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: H }) : r.abort()); await p.goto('http://demo.test/');
+    const poza = async n => { if (POZE) { await p.waitForTimeout(450); await p.screenshot({ path: `${POZE}/b${w}-${n}.png`, fullPage: true }); } }, dus = h => p.evaluate(h => { location.hash = h; }, h), text = () => p.locator('#cbCorp').innerText(), titlu = t => p.waitForFunction(t => new RegExp(t).test((document.querySelector('#cbCorp .ac-titlu') || {}).textContent || ''), t);
+    const rolul = async r => { await p.selectOption('#demoRol', r); await p.waitForTimeout(500); };
+    const bine = async () => { assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'pagina iese în lateral'); assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#cbCorp :is(a, button, summary, .field, label.ac-rand)')].filter(x => x.offsetParent && x.getBoundingClientRect().height < 47.5).map(x => x.outerHTML.slice(0, 90))), [], 'zone de atins prea mici');
+      assert.ok(await p.locator('#cbCorp .ac-card .ac-btn').count() <= 1, 'mai mult de un buton plin'); assert.doesNotMatch(await text(), /undefined|null|NaN|\[object/); };
+    await p.waitForFunction(() => /Începe tura/.test((document.querySelector('#acCorp') || {}).textContent || ''));
+    for (const r of ['V', 'AE', 'EC', 'RL']) { if (r !== 'V') await rolul(r); await dus('#/b2b'); await p.waitForTimeout(200); assert.equal(await p.locator('#cbCorp').count(), 0, r + ' nu are pagina'); assert.equal(await p.locator('a[href="#/b2b"]').count(), 0); }
+    await rolul('CB2B'); await dus('#/acum'); await p.waitForSelector('#acCorp .ac-card'); await p.waitForFunction(() => AC.s && AC.s.cb2b); await p.evaluate(() => { AC.fortat = pasiiZilei(acCtx(AC.s)).find(x => x.id.startsWith('cb:suna')).id; acDeseneaza(true); }); await p.waitForSelector('[data-pas^="cb:suna"]'); await p.waitForTimeout(500); assert.match(await p.locator('#acCorp').innerText(), /Sună la Bistroul de Probă[\s\S]*Deschide comanda/); await p.click('#acCorp .ac-btn'); await titlu('Sună la'); await bine(); await poza('1-comanda');
+    await dus('#/b2b'); await titlu('Sună la'); assert.match(await text(), /Clientul era închis/); await bine(); await poza('2-azi');
+    // Fără răspunsul clientului nu se salvează; nemulțumit cere câteva cuvinte.
+    const done = () => p.click('#cbCorp .ac-card .ac-btn'); await done(); await p.waitForTimeout(100); assert.match(await text(), /Sună la/); await p.check('[name=multumit][value=nu]'); await done(); assert.equal(await p.getAttribute('[name=nota]', 'aria-invalid'), 'true');
+    // Eroare la salvare: pasul se întoarce, cu ce era scris.
+    await p.fill('[name=nota]', 'A rămas fără pâine'); await p.evaluate(() => { window.__c = SB.rpc; SB.rpc = (n, a) => n === 'cmd_urmarire_pune' ? Promise.resolve({ data: null, error: { message: 'Failed to fetch' } }) : window.__c.call(SB, n, a); }); await done(); await p.waitForSelector('#cbCorp .ac-esec'); assert.equal(await p.inputValue('[name=nota]'), 'A rămas fără pâine'); assert.ok(await p.isChecked('[name=multumit][value=nu]')); await poza('3-eroare');
+    await p.evaluate(() => { SB.rpc = window.__c; }); await done(); await titlu('Artizanii nu pot'); assert.match(await p.getAttribute('#cbCorp .ac-card .ac-btn', 'href'), /#\/comenzi\?zi=2027-01-13&c=3/); await bine();
+    // Reîmprospătarea nu mută câmpul din care se scrie.
+    await dus('#/b2b?c=6'); await titlu('Completează'); await bine(); await poza('4-completeaza'); await p.fill('[name=contact]', 'Persoana Doi'); await p.evaluate(() => cbIncarca()); assert.equal(await p.evaluate(() => document.activeElement.name), 'contact'); assert.equal(await p.inputValue('[name=contact]'), 'Persoana Doi');
+    await done(); assert.equal(await p.getAttribute('[name=ora]', 'aria-invalid'), 'true'); await p.fill('[name=ora]', '08:30'); await p.fill('[name=ora_predare]', '07:45'); await done(); await titlu('Confirmă cu Hotel Imaginar'); assert.match(await p.locator('#cbMesaj').innerText(), /Bună ziua, Persoana Doi![\s\S]*sâmbătă, 16 ianuarie, la ora 08:30[\s\S]*110 buc Croissant cu unt[\s\S]*110,00 lei/); await bine(); await poza('5-confirma');
+    await done(); await titlu('^Confirmată$'); await bine();
+    // Prețul: propus de B2B, aprobat de conducere, apoi comanda se poate confirma.
+    await dus('#/b2b?c=4'); await titlu('Propune prețul'); await bine(); await poza('6-pret'); await p.fill('[name=pret]', '7,50'); await p.fill('[name=cota]', '11'); await done(); assert.match(await text(), /Propune prețul/); await p.check('[name=cui][value=client]'); await done(); await titlu('Prețul e la aprobat'); await bine();
+    // Sarcina cu Done, apoi calendarul.
+    await dus('#/b2b?v=calendar'); await p.waitForSelector('.cb-plin'); assert.match(await text(), /Nu știm cât încape. Lipsește: Brutărie, maximul pe zi/); assert.match(await text(), /Patiserie peste maxim: 260 din 240 buc/); await bine(); await poza('7-calendar');
+    await rolul('GM'); await dus('#/b2b'); await titlu('Croissant cu fistic'); assert.match(await text(), /7,50 lei \/ buc/); await bine(); await poza('8-gm'); await p.click('.cb-noua summary'); await p.fill('.cb-noua [name=titlu]', 'Sună furnizorul de cutii'); await p.fill('.cb-noua [name=termen]', '2027-01-12'); await p.click('.cb-noua .ac-btn'); await p.waitForFunction(() => !(document.querySelector('.cb-noua [name=titlu]') || {}).value); await done(); await titlu('Ești la zi'); await bine();
+    if (w === 1280) assert.ok(await p.locator('.meniu-lat a[href="#/b2b"]').count(), 'legătura din meniu');
+    await rolul('CB2B'); await dus('#/b2b?c=4'); await titlu('Confirmă cu Ceainăria Fictivă'); assert.ok(await p.evaluate(() => cbPasi(CBD).some(x => x.titlu === 'Sună furnizorul de cutii')));
+    // Text străin: nu devine cod. Fără răspuns și fără date: mesaj și reluare.
+    await p.evaluate(() => { SB.rpc = async (n, a) => { const r = await window.__c.call(SB, n, a); if (n === 'cb2b_ecran') r.data.comenzi.forEach(x => { x.client = x.nota = x.loc = '<img src=x onerror="window.__rau=1">'; }); return r; }; return cbIncarca(); }); await p.waitForTimeout(200); assert.ok(!(await p.evaluate(() => window.__rau)));
+    await p.evaluate(() => { SB.rpc = (n, a) => n === 'cb2b_ecran' ? Promise.resolve({ data: null, error: { message: 'proba' } }) : window.__c.call(SB, n, a); CBD = null; return cbIncarca(); }); assert.match(await text(), /nu s-au putut încărca/); await p.evaluate(() => { SB.rpc = window.__c; }); await p.click('[data-cb=reia]'); await titlu('Confirmă cu');
+    // Artizanul: Done ajunge în bază și se poate da înapoi.
+    await rolul('V'); await dus('#/b2b'); await p.waitForTimeout(200); assert.equal(await p.locator('#cbCorp').count(), 0);
+    await rolul('PP + B'); await p.evaluate(() => SB.rpc('pontaj_intrare_geo', { p_space: 'centru' })); await dus('#/calendar'); await p.waitForTimeout(200); await dus('#/acum'); await p.waitForFunction(() => AC && AC.s && AC.s.deGatit.length); const gata = () => p.evaluate(async () => (await SB.rpc('cmd_zi', { p_zi: '2027-01-12' })).data.comenzi.find(o => o.id === 1).linii.map(l => !!l.gata_la));
+    await p.evaluate(() => { AC.fortat = pasiiZilei(acCtx(AC.s)).find(x => x.id.startsWith('gatit:1')).id; acDeseneaza(true); }); await p.waitForSelector('[data-pas^="gatit:1"]'); await p.waitForTimeout(500); await p.click('[data-pas^="gatit:1"] .ac-btn'); await p.waitForSelector('.ac-undo'); assert.deepEqual(await gata(), [true, true, true]); await p.waitForTimeout(500); await p.click('.ac-undo button'); await p.waitForSelector('[data-pas^="gatit:1"]'); assert.deepEqual(await gata(), [false, false, false]);
+    assert.deepEqual(err, []); console.log(`  ${w}x${h}: bine`); await c.close();
+  }));
+  await b.close(); console.log('comenzile B2B: toate probele de ecran trecute');
+})().catch(e => { console.error(e); process.exit(1); });
