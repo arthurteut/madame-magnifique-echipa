@@ -1,5 +1,5 @@
-# Martorul din afara bazei. Întreabă de trei ori pe zi dacă rapoartele au ajuns. Dacă nu, dacă baza nu răspunde
-# sau dacă verificarea din bază s-a oprit, rularea cade și GitHub trimite e-mail.
+# Martorul din afara bazei. Întreabă de trei ori pe zi dacă paznicul rapoartelor merge și dacă alertele lui au ajuns.
+# Dacă nu, sau dacă site-ul ori baza nu răspund, rularea cade și GitHub trimite e-mail.
 # Pornește numai de pe ramura principală. Orele sunt UTC: 10:47, 18:47 și 22:17 iarna la noi, cu o oră mai târziu vara.
 name: Pulsul rapoartelor
 on:
@@ -19,13 +19,14 @@ jobs:
           PROGRAM: ${{ github.event.schedule }}
         run: |
           set -euo pipefail
-          # fereastra ține cât timp a trecut de la întrebarea dinainte, ca același eșec să vină o singură dată
-          case "$PROGRAM" in '47 8 * * *') ORE=13;; '47 16 * * *') ORE=8;; '17 20 * * *') ORE=4;; *) ORE=24;; esac
-          curl -fsS --retry 3 --retry-all-errors --max-time 60 -o config.js https://echipa.madamemagnifique.ro/assets/config.js
-          URL=$(grep -oE 'https://[a-z0-9]+\.supabase\.co' config.js | head -1)
-          # cheia publică este cea din configurarea paginii; nu este un secret
-          CHEIE=$(grep -oE 'sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+' config.js | head -1)
+          # cât a trecut de la întrebarea dinainte, plus o oră, fiindcă GitHub poate întârzia
+          case "$PROGRAM" in '47 8 * * *') ORE=14;; '47 16 * * *') ORE=9;; '17 20 * * *') ORE=5;; *) ORE=24;; esac
+          cere() { curl -fsS --retry 3 --retry-delay 20 --retry-all-errors --max-time 60 "$@"; }
+          cere -o config.js https://echipa.madamemagnifique.ro/assets/config.js
+          # adresa și cheia publică sunt cele din pagină; nu sunt secrete
+          URL=$(sed -nE "s/.*supabaseUrl: *'([^']+)'.*/\1/p" config.js)
+          CHEIE=$(sed -nE "s/.*supabaseAnonKey: *'([^']+)'.*/\1/p" config.js)
           test -n "$URL" && test -n "$CHEIE"
-          R=$(curl -fsS --retry 3 --retry-all-errors --max-time 60 -X POST "$URL/rest/v1/rpc/rapoarte_puls" -H "apikey: $CHEIE" -H 'Content-Type: application/json' -d "{\"p_ore\": $ORE}")
+          R=$(cere -X POST "$URL/rest/v1/rpc/rapoarte_puls" -H "apikey: $CHEIE" -H 'Content-Type: application/json' -d "{\"p_ore\": $ORE}")
           echo "$R"
-          echo "$R" | jq -e '.bine == true' > /dev/null || { echo "::error::Un raport nu a ajuns sau verificarea s-a oprit."; exit 1; }
+          echo "$R" | jq -e '.bine == true' > /dev/null || { echo "::error::Paznicul rapoartelor s-a oprit sau o alertă nu a ajuns."; exit 1; }
