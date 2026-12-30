@@ -6,7 +6,7 @@ const H = fs.readFileSync(path.join(__dirname, '../../previzualizare/index.html'
   await Promise.all([[360, 640], [390, 844], [1280, 800]].map(async ([width, height]) => {
     const c = await b.newContext({ viewport: { width, height }, hasTouch: true }), err = []; await c.route('**/*', r => r.request().url() === 'http://demo.test/' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: H }) : r.abort());
     const p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => err.push(e.message));
-    const rol = async r => { await p.selectOption('#demoRol', r); await p.waitForFunction(() => location.hash === '#/acum' && AC && AC.s && document.querySelector('#acCorp .ac-card')); }, card = () => p.innerText('#mjCard'), scrie = async t => { await p.fill('#mjText', t); await p.click('.mj-jos button'); await p.waitForSelector('#mjCard .mj-card'); };
+    const rol = async r => { await p.selectOption('#demoRol', r); await p.waitForFunction(() => location.hash === '#/acum' && (AC && AC.s && document.querySelector('#acCorp .ac-card') || document.querySelector('#dp a[href="#/scrie"]'))); }, card = () => p.innerText('#mjCard'), scrie = async t => { await p.fill('#mjText', t); await p.click('.mj-jos button'); await p.waitForSelector('#mjCard .mj-card'); };
     const pleaca = async () => { await p.waitForSelector('[data-mj=trimite]:not([disabled])'); await p.click('[data-mj=trimite]'); await p.waitForFunction(() => !document.querySelector('.mj-card')); };
     await p.goto('http://demo.test/'); await rol('V'); assert.doesNotMatch(await p.innerText('#acum'), /Sfatul zilei|Regulile noastre/); await p.click('.ac-scrie'); await p.waitForSelector('.mj-gol', { state: 'attached' });
     // Clar: fel, cantitate, destinatari, o apăsare.
