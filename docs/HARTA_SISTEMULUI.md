@@ -348,6 +348,7 @@ Stare la 30 decembrie 2026.
 | Costul rețetelor și prețul simulat | `[în lucru]` structură și script probate local, nimic pornit | aprobarea; detalii la 5.2 |
 | SPV → recepție | `[urmează]` | propunere validată de om |
 | SoftPro | `[legătură lipsă]` | `de_stabilit` |
+| Trecerea gestiunii din SoftPro în Gesto | `[în lucru]` plan propus, nimic pornit | decizia `GM`; detalii la 5.3 |
 | Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR | verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
@@ -387,6 +388,23 @@ Stare la 30 decembrie 2026: structura și scriptul sunt livrate și probate loca
 
 Reguli: o singură sursă a costului pe produs, `horeca.costuri_estimate`; pragurile numai în `horeca.parametri`; un cost lipsă rămâne `de_stabilit`, niciodată zero; sistemul nu scrie nimic automat în Gesto; o corecție de rețetă se face numai după aprobarea `GM`.
 <!-- sfârșit: costul rețetelor -->
+
+<!-- început: trecerea gestiunii -->
+### 5.3 Trecerea gestiunii din SoftPro în Gesto
+
+Stare la 30 decembrie 2026: `[în lucru]`, plan propus; așteaptă decizia `GM`. Nimic pornit.
+
+- Propunere: din 11 ianuarie 2027 gestiunea se lucrează în Gesto în paralel, iar SoftPro rămâne oficial; decizia finală pe 28 ianuarie; trecerea oficială pe 1 februarie, după inventarul din 31 ianuarie.
+- Avize, producție și consum din rețete în Gesto: `[live]`.
+- Facturi SPV către Gesto: `[gata de pornire]`; primirea este activată, lista era goală pe 30 decembrie; lipsește autorizarea.
+- Recepția de la furnizori în Gesto: `DEP`, validată de `EC`; `[azi: manual]`, în SoftPro.
+- Inventarul de pornire la laboratoare și depozit: `DEP` cu `SP`, verificat de `ADM`; `[urmează]`.
+- Recepții, consum și inventare din Gesto către SoftPro: `[legătură lipsă]`, `de_stabilit`.
+- Rămân în SoftPro: note contabile, TVA, declarații, SAF-T, salarii, mijloace fixe, plăți.
+- Revenire: până la 31 ianuarie SoftPro are toate documentele; între 1 și 5 februarie se pornește de la inventarul din 31 ianuarie; după aceea, numai la început de lună.
+
+`de_stabilit`: pragul diferențelor de inventar; acordul scris al `EC`; programul de duminică la laboratoare.
+<!-- sfârșit: trecerea gestiunii -->
 
 ## 6. Standardele Operaționale Madame Magnifique
 
