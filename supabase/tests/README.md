@@ -151,6 +151,10 @@ Ecranul depozitului (`32_ecranul_depozitului.sql`, după 0075 și 0077, cu sau f
 secțiilor, împărțirea pe furnizor sau șofer fără dublări, recepția, documentele și verificarea lor, cumpărăturile, predarea cu bon,
 cine vede și cine e refuzat.
 
+Contabilitatea (`31_ecranul_contabilitatii.sql`, după 0082; date inventate): documentele sensibile închise pentru EC și ADM, apoi
+deschise pe rol și închise la loc; cine nu are ce căuta; încărcarea, deschiderea cu urmă în jurnal, validarea, cei cinci pași,
+Gatekeeper-ul fără nicio sumă, redeschiderea. Ultimul rând: „TOATE PROBELE AU TRECUT”.
+
 Bancul de probă din `tools/banc/` (`banc.js`, `dbmock.js`) deschide pagina reală în Playwright și
 trimite fiecare operație către baza locală, ca un cont anume (pagina se servește direct din depozit, iar
 încărcările de fișiere sunt simulate): aceleași RLS, triggere și funcții ca în
