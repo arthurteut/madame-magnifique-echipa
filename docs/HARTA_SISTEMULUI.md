@@ -341,7 +341,7 @@ Stare la 30 decembrie 2026.
 | „Ghidul rolului meu”, cu „Pe cine anunț” | `[în lucru]` construit în [PR 6](https://github.com/arthurteut/madame-magnifique-echipa/pull/6), cu migrarea 0078; neîmbinat, nepublicat | confirmarea matricei din capitolul 3 |
 | Comanda magazinelor | `[gata de pornire]` în probă | `RL` și `SP` verifică cantitățile fixe, apoi `GM` pornește înainte de 6 ianuarie 2027, ora 19:00; atunci pleacă singură prima comandă, pentru 7 ianuarie, numai dacă modulul este pornit, fără confirmare din magazin |
 | Propunerea din vânzări (`vanz` → `cmag`) | `[gata de pornire]` în probă, oprită separat | `de_stabilit`: câte săptămâni se compară, minimele, vitrina plină |
-| Motorul de propuneri de comandă | `[în lucru]` ciornă probată local, nimic pe live | aprobarea ciornei; detalii la 5.1 |
+| Recomandarea de comandă pentru magazine | `[în lucru]` draft neverificat, PR 12, migrarea 0083; nimic pe live | zilele de livrare; detalii la 5.1 |
 | Lanțul producției | `[gata de pornire]` oprit | după comenzi, cel devreme pe 11 ianuarie 2027 |
 | „Comenzile clienților” | `[în lucru]`, ascuns | lipsesc funcțiile din bază |
 | Vânzări din Gesto | `[live]`, numai citire | vânzările zilei în curs |
@@ -356,23 +356,21 @@ Stare la 30 decembrie 2026.
 | Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR | verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0076 (fabrica, cere 0057–0075 înainte), 0077 (`DEP`), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor, deja aplicată), 0081 (curățenie în comenzile clienților: rămâne numai drumul prin `CB2B`, deja aplicată), 0082 (`EC`).
+Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0076 (fabrica, cere 0057–0075 înainte), 0077 (`DEP`), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor, deja aplicată), 0081 (curățenie în comenzile clienților: rămâne numai drumul prin `CB2B`, deja aplicată), 0082 (`EC`), 0083 (recomandarea de comandă).
 
 <!-- sfârșit: module comune -->
 
-<!-- început: motorul de propuneri -->
-### 5.1 Motorul de propuneri de comandă
+<!-- început: recomandarea de comandă -->
+### 5.1 Recomandarea de comandă pentru magazine
 
-Stare la 30 decembrie 2026: `[în lucru]`, propunere. Ciornă probată local; nimic pe live.
+Stare la 30 decembrie 2026: `[în lucru]`, draft neverificat, în [PR 12](https://github.com/arthurteut/madame-magnifique-echipa/pull/12), cu migrarea 0083. Neaplicată pe live, fără ecran, oprită din start.
 
-- Ce face: propune cantitatea pe produs și magazin din vânzările ultimelor 4 săptămâni, cu trei motive, nivel de încredere și lista semnalelor lipsă. Nu trimite comenzi.
-- Intrări: vânzările din Gesto (numai zilele legate la total), programul magazinelor, comanda fixă, limitele confirmate.
-- Lipsesc: istoricul anului trecut, termenul la raft, capacitatea secțiilor, rebutul scris, comenzile B2B din portal, vremea, evenimentele.
-- Moduri: oprit → umbră → aprobare. Trecerea la aprobare cere 10 zile deschise și limite confirmate. Fără Done până la ora limită pleacă comanda fixă.
-- Cine: `GM` pornește și oprește; `RL` verifică cantitățile fixe și limitele magazinului, `SP` confirmă maximul secției pe zi, `GM` operațional aprobă la final. Celelalte roluri nu văd motorul.
-- Întoarcere: modul umbră; comanda fixă nu depinde de motor.
-- Legături: `vanz` → motor `[în lucru]`; motor → comanda magazinelor `[în lucru]`; `rebut` → motor `[legătură lipsă]`.
-<!-- sfârșit: motorul de propuneri -->
+- Ce face: la fiecare comandă, de 2–3 ori pe săptămână, propune magazinului cantitatea pe produs pentru zilele până la livrarea următoare. Zilele de livrare: `de_stabilit`.
+- Prognoza: aceeași zi a săptămânii 50%, trend 20%, săptămâna trecută 15%, anul trecut 10%, meteo 5%. Ponderea unui factor lipsă se împarte proporțional la ceilalți.
+- Recomandarea: max(0, prognoza + 15% − stoc − marfa pe drum). Dacă lipsește stocul sau marfa pe drum, rezultatul este `de_stabilit` și aprobarea este blocată.
+- Cine: `RL` decide și răspunde (R și A): aprobă, modifică cu motiv sau respinge cu motiv. `GM` este informat, numai citire, și nu blochează.
+- Legături: decizia `RL` → comanda magazinelor, prognoza Gesto → portal, meteo, evenimente, anul trecut: toate `[legătură lipsă]`.
+<!-- sfârșit: recomandarea de comandă -->
 
 <!-- început: costul rețetelor -->
 ### 5.2 Costul rețetelor și prețul simulat
