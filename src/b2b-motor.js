@@ -19,12 +19,11 @@ const cbLinie = l => `${cbN(l.cantitate, 3)} ${l.unitate} ${l.produs}${l.detalii
 // Prețurile care lipsesc și nu au fost încă propuse. O propunere pentru alt client nu ajută comanda aceasta.
 const cbFaraPret = (c, preturi) => ((c.valoare || {}).fara_pret || []).filter(x => !(preturi || []).some(p => p.produs_id === x.produs_id && p.unitate === x.unitate && (p.client_id === null || p.client_id === c.client_id)));
 
-const CB_ORDINE = ['suna_clientul', 'alege_altceva', 'lamureste_livrarea', 'intreaba_sectia', 'completeaza', 'cere_pret', 'confirma_clientul', 'intreaba_cum_a_fost'];
+const CB_ORDINE = ['suna_clientul', 'alege_altceva', 'lamureste_livrarea', 'intreaba_sectia', 'completeaza', 'spune_conditii', 'cere_pret', 'confirma_clientul', 'intreaba_cum_a_fost'];
 // Pașii, în ordinea în care ard. asteapta: nu are nimic de apăsat acum, altcineva trebuie să răspundă.
 function cbPasi(d, nume = {}) {
   const acum = Date.parse(d.citit_la), out = [];
-  if (d.drept === 'gm') return [...(d.preturi || []).map(p => ({ id: 'pret:' + p.id, fel: 'aproba_pret', pret: p, cap: 'Preț de aprobat', titlu: p.produs, text: p.client || 'preț standard, pentru toți clienții' })),
-    ...(d.conditii || []).map(x => ({ id: 'conditii:' + x.id, fel: 'confirma_conditii', conditii: x, cap: 'Client fără avans', titlu: x.client, text: 'Are contract și program zilnic. După confirmare nu mai plătește avans, nici la comenzile în plus.' }))];
+  if (d.drept === 'gm') return (d.preturi || []).map(p => ({ id: 'pret:' + p.id, fel: 'aproba_pret', pret: p, cap: 'Preț de aprobat', titlu: p.produs, text: p.client || 'preț standard, pentru toți clienții' }));
   for (const c of d.comenzi || []) {
     if (!c.pas) continue;
     const L = cbLinii(c), cand = `${cbZi(c.zi, d.azi)}${c.ora ? ', ora ' + c.ora : ''}`, p = { id: `${c.pas}:${c.id}:${c.amprenta || ''}`, fel: c.pas, comanda: c, cap: c.client + ' · ' + cand, text: '', rang: CB_ORDINE.indexOf(c.pas) };
@@ -33,6 +32,7 @@ function cbPasi(d, nume = {}) {
     else if (c.pas === 'lamureste_livrarea') Object.assign(p, { titlu: 'Livrarea nu e închisă', text: 'Întreabă șoferul dacă a ajuns la client.' });
     else if (c.pas === 'intreaba_sectia') { const r = (c.sectii || []).filter(s => s.raspuns === 'noua'); Object.assign(p, { titlu: 'Întreabă: ' + r.map(s => cbSectie(s.sectie, nume)).join(', '), text: 'Încă nu a răspuns: ' + r.flatMap(s => s.linii).map(cbLinie).join('; ') }); }
     else if (c.pas === 'completeaza') Object.assign(p, { titlu: 'Completează comanda', text: '' });
+    else if (c.pas === 'spune_conditii') Object.assign(p, { titlu: 'Ce fel de client este ' + c.client + '?', text: '' });
     else if (c.pas === 'cere_pret') { const f = cbFaraPret(c, d.preturi); Object.assign(p, f.length ? { titlu: 'Propune prețul: ' + f[0].produs, text: '', produs: f[0] } : { titlu: 'Prețul e la aprobat', text: '', asteapta: true }); if (f.length) p.id += ':' + f[0].produs_id + ':' + f[0].unitate; }
     else if (c.pas === 'confirma_clientul') Object.assign(p, { titlu: (c.reconfirmare ? 'Confirmă din nou cu ' : 'Confirmă cu ') + c.client, text: '' });
     else if (c.pas === 'intreaba_cum_a_fost') { const t = Date.parse(c.termen_intrebare); Object.assign(p, { titlu: 'Întreabă cum a fost', text: '' }); if (acum > t) { p.rang = 2.5; p.intarziat = true; } }
@@ -53,9 +53,9 @@ const cbVerdict = (d, P) => { const n = P.filter(p => !p.asteapta).length, L = (
 
 // Avansul: minimul și ce s-a primit vin din bază.
 const cbAvansMesaj = a => a.scutit && !(+a.primit > 0) ? '' : a.ok ? `Avansul de ${cbLei(a.primit)} este primit.` : +a.primit > 0 ? `Am primit ${cbLei(a.primit)} avans. Pentru confirmare mai este nevoie de ${cbLei(a.lipsa)}.` : `Pentru confirmare este nevoie de un avans de minim ${cbN(a.pct)}%, adică ${cbLei(a.minim)}.`;
-const cbAvansText = a => a.scutit && !(+a.primit > 0) ? 'nu se cere, are contract și program zilnic' : +a.primit > 0 ? cbLei(a.primit) + (a.ok || cbNr(a.minim) === null ? '' : `, mai trebuie ${cbLei(a.lipsa)}`) : cbNr(a.minim) === null ? '' : `neprimit, minim ${cbLei(a.minim)}`;
-// Contractul și programul zilnic ale clientului: ce e scris și dacă a confirmat conducerea.
-const cbConditii = a => a.scutit ? 'Contract și program zilnic, confirmate' : a.conditii && a.conditii.contract && a.conditii.program_zilnic ? 'Contract și program zilnic, la confirmat' : 'Are contract și program zilnic?';
+const cbAvansText = a => a.intreaba ? '' : a.scutit && !(+a.primit > 0) ? 'nu se cere, are contract și program zilnic' : +a.primit > 0 ? cbLei(a.primit) + (a.ok || cbNr(a.minim) === null ? '' : `, mai trebuie ${cbLei(a.lipsa)}`) : cbNr(a.minim) === null ? '' : `neprimit, minim ${cbLei(a.minim)}`;
+// Contractul și programul zilnic ale clientului, așa cum le-a scris B2B.
+const cbConditii = a => { const k = a.conditii || {}; return k.contract && k.program_zilnic ? 'Are contract și program zilnic' : k.contract ? 'Are contract, fără program zilnic' : k.program_zilnic ? 'Are program zilnic, fără contract' : 'Fără contract și fără program zilnic'; };
 // Suma scrisă acum: null = nu e o sumă; mic = nu ajunge la minim.
 const cbAvans = (v, a) => { const x = cbPret(v), s = x && Math.round(x * 100) / 100; return !s ? { suma: null } : { suma: s, mic: Math.round(s * 100) < Math.round(+a.lipsa * 100) }; };
 // Mesajul pentru client. Numai ce e scris pe comandă; ora până la care se mai schimbă ceva vine din setări.
