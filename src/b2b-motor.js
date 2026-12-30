@@ -51,8 +51,8 @@ function cbZile(d) {
 const cbVerdict = (d, P) => { const n = P.filter(p => !p.asteapta).length, L = (d.comenzi || []).filter(c => c.zi === d.azi).length, a = P.length - n; return { titlu: n ? cbCate(n, 'Un lucru de făcut', 'lucruri de făcut') : 'Ești la zi', sub: [L ? cbCate(L, 'O comandă azi', 'comenzi azi') : 'Nicio comandă azi', a ? cbCate(a, 'un preț e la aprobat', 'prețuri sunt la aprobat') : ''].filter(Boolean).join(', ') + '.' }; };
 
 // Avansul: minimul și ce s-a primit vin din bază.
-const cbAvansMesaj = a => a.ok ? `Avansul de ${cbLei(a.primit)} este primit.` : +a.primit > 0 ? `Am primit ${cbLei(a.primit)} avans. Pentru confirmare mai este nevoie de ${cbLei(a.lipsa)}.` : `Pentru confirmare este nevoie de un avans de minim ${cbN(a.pct)}%, adică ${cbLei(a.minim)}.`;
-const cbAvansText = a => +a.primit > 0 ? cbLei(a.primit) + (a.ok || cbNr(a.minim) === null ? '' : `, mai trebuie ${cbLei(a.lipsa)}`) : cbNr(a.minim) === null ? '' : `neprimit, minim ${cbLei(a.minim)}`;
+const cbAvansMesaj = a => a.scutit && !(+a.primit > 0) ? '' : a.ok ? `Avansul de ${cbLei(a.primit)} este primit.` : +a.primit > 0 ? `Am primit ${cbLei(a.primit)} avans. Pentru confirmare mai este nevoie de ${cbLei(a.lipsa)}.` : `Pentru confirmare este nevoie de un avans de minim ${cbN(a.pct)}%, adică ${cbLei(a.minim)}.`;
+const cbAvansText = a => a.scutit && !(+a.primit > 0) ? `scutit de ${a.scutit.de}, din ${cbZiLunga(a.scutit.la)}` : +a.primit > 0 ? cbLei(a.primit) + (a.ok || cbNr(a.minim) === null ? '' : `, mai trebuie ${cbLei(a.lipsa)}`) : cbNr(a.minim) === null ? '' : `neprimit, minim ${cbLei(a.minim)}`;
 // Suma scrisă acum: null = nu e o sumă; mic = nu ajunge la minim.
 const cbAvans = (v, a) => { const x = cbPret(v), s = x && Math.round(x * 100) / 100; return !s ? { suma: null } : { suma: s, mic: Math.round(s * 100) < Math.round(+a.lipsa * 100) }; };
 // Mesajul pentru client. Numai ce e scris pe comandă; ora până la care se mai schimbă ceva vine din setări.
@@ -61,7 +61,7 @@ function cbMesaj(c, d) {
   return [`Bună ziua${c.contact ? ', ' + c.contact : ''}!`, `${c.reconfirmare ? 'Am schimbat comanda. Acum este așa' : 'Am notat comanda dumneavoastră'} pentru ${cbZiLunga(c.zi)}, la ora ${c.ora}, la ${c.loc}:\n${cbLinii(c).map(l => '• ' + cbLinie(l)).join('\n')}`,
     `Colegii din producție au confirmat-o. În total: ${cbLei((c.valoare || {}).cu_tva)}, cu TVA.`, cbAvansMesaj(c.avans || {}),
     deschis ? `Dacă vreți să schimbați ceva, scrieți-ne până ${cbZiLunga(inainte)}, la ora ${d.ora_limita}. După aceea se închide planul de producție.` : 'Planul de producție pentru ziua aceasta este deja închis, așa că nu mai putem schimba cantitățile.',
-    'Este bine așa?\nMadame Magnifique'].join('\n\n');
+    'Este bine așa?\nMadame Magnifique'].filter(Boolean).join('\n\n');
 }
 // Calendarul: 7 zile la vedere, restul până la 30. Încărcarea se spune numai când cere atenție.
 function cbCalendar(d, nume = {}) {

@@ -11707,8 +11707,8 @@ function cbZile(d) {
 const cbVerdict = (d, P) => { const n = P.filter(p => !p.asteapta).length, L = (d.comenzi || []).filter(c => c.zi === d.azi).length, a = P.length - n; return { titlu: n ? cbCate(n, 'Un lucru de făcut', 'lucruri de făcut') : 'Ești la zi', sub: [L ? cbCate(L, 'O comandă azi', 'comenzi azi') : 'Nicio comandă azi', a ? cbCate(a, 'un preț e la aprobat', 'prețuri sunt la aprobat') : ''].filter(Boolean).join(', ') + '.' }; };
 
 // Avansul: minimul și ce s-a primit vin din bază.
-const cbAvansMesaj = a => a.ok ? `Avansul de ${cbLei(a.primit)} este primit.` : +a.primit > 0 ? `Am primit ${cbLei(a.primit)} avans. Pentru confirmare mai este nevoie de ${cbLei(a.lipsa)}.` : `Pentru confirmare este nevoie de un avans de minim ${cbN(a.pct)}%, adică ${cbLei(a.minim)}.`;
-const cbAvansText = a => +a.primit > 0 ? cbLei(a.primit) + (a.ok || cbNr(a.minim) === null ? '' : `, mai trebuie ${cbLei(a.lipsa)}`) : cbNr(a.minim) === null ? '' : `neprimit, minim ${cbLei(a.minim)}`;
+const cbAvansMesaj = a => a.scutit && !(+a.primit > 0) ? '' : a.ok ? `Avansul de ${cbLei(a.primit)} este primit.` : +a.primit > 0 ? `Am primit ${cbLei(a.primit)} avans. Pentru confirmare mai este nevoie de ${cbLei(a.lipsa)}.` : `Pentru confirmare este nevoie de un avans de minim ${cbN(a.pct)}%, adică ${cbLei(a.minim)}.`;
+const cbAvansText = a => a.scutit && !(+a.primit > 0) ? `scutit de ${a.scutit.de}, din ${cbZiLunga(a.scutit.la)}` : +a.primit > 0 ? cbLei(a.primit) + (a.ok || cbNr(a.minim) === null ? '' : `, mai trebuie ${cbLei(a.lipsa)}`) : cbNr(a.minim) === null ? '' : `neprimit, minim ${cbLei(a.minim)}`;
 // Suma scrisă acum: null = nu e o sumă; mic = nu ajunge la minim.
 const cbAvans = (v, a) => { const x = cbPret(v), s = x && Math.round(x * 100) / 100; return !s ? { suma: null } : { suma: s, mic: Math.round(s * 100) < Math.round(+a.lipsa * 100) }; };
 // Mesajul pentru client. Numai ce e scris pe comandă; ora până la care se mai schimbă ceva vine din setări.
@@ -11717,7 +11717,7 @@ function cbMesaj(c, d) {
   return [`Bună ziua${c.contact ? ', ' + c.contact : ''}!`, `${c.reconfirmare ? 'Am schimbat comanda. Acum este așa' : 'Am notat comanda dumneavoastră'} pentru ${cbZiLunga(c.zi)}, la ora ${c.ora}, la ${c.loc}:\n${cbLinii(c).map(l => '• ' + cbLinie(l)).join('\n')}`,
     `Colegii din producție au confirmat-o. În total: ${cbLei((c.valoare || {}).cu_tva)}, cu TVA.`, cbAvansMesaj(c.avans || {}),
     deschis ? `Dacă vreți să schimbați ceva, scrieți-ne până ${cbZiLunga(inainte)}, la ora ${d.ora_limita}. După aceea se închide planul de producție.` : 'Planul de producție pentru ziua aceasta este deja închis, așa că nu mai putem schimba cantitățile.',
-    'Este bine așa?\nMadame Magnifique'].join('\n\n');
+    'Este bine așa?\nMadame Magnifique'].filter(Boolean).join('\n\n');
 }
 // Calendarul: 7 zile la vedere, restul până la 30. Încărcarea se spune numai când cere atenție.
 function cbCalendar(d, nume = {}) {
@@ -11792,7 +11792,7 @@ function cbComandaHtml(id, P) {
   return `${p ? cbCard(p, true) : `<article class="ac-card"><span class="ac-et">${esc(c.client)}</span><h2 class="ac-titlu" tabindex="-1">${esc(CB_STARI[c.etapa] || c.etapa)}</h2></article>`}
     ${(c.sectii || []).map(s => cbGrup(`${cbSectie(s.sectie, S)} · ${s.gata ? 'gata' : { noua: ['nu a răspuns', 'nu au răspuns'], confirmata: ['a confirmat', 'au confirmat'], refuzata: ['nu poate', 'nu pot'] }[s.raspuns][+(s.sectie === 'artizani')]}`, s.linii.map(l => `<div class="ac-rand"><b>${esc(l.produs)}${l.detalii || l.raspuns ? `<small>${esc([l.detalii, l.raspuns].filter(Boolean).join(' · '))}</small>` : ''}</b><span>${cbN(l.cantitate, 3)} ${esc(l.unitate)}</span></div>`).join(''))).join('')}
     <h2 class="ac-et vt-t">Comanda</h2><div class="ac-card cf-card2">${date.map(([k, x]) => `<div class="cf-rand ${x ? '' : 'cf-gol'}"><span>${k}</span><b>${esc(x || 'de stabilit')}</b></div>`).join('')}</div>
-    ${p && p.fel === 'alege_altceva' ? '' : `<a class="ac-btn2" href="#/comenzi?zi=${c.zi}&c=${c.id}">Schimbă comanda</a>`}${+(c.avans || {}).primit > 0 && c.etapa !== 'livrat' ? `<details class="ac-detalii"><summary>Avansul e scris greșit</summary><button class="ac-btn2" type="button" data-cb="avans" data-id="${c.id}">Scoate avansul</button></details>` : ''}${inapoi}`;
+    ${p && p.fel === 'alege_altceva' ? '' : `<a class="ac-btn2" href="#/comenzi?zi=${c.zi}&c=${c.id}">Schimbă comanda</a>`}${+(c.avans || {}).primit > 0 && c.etapa !== 'livrat' ? `<details class="ac-detalii"><summary>Avansul e scris greșit</summary><button class="ac-btn2" type="button" data-cb="avans" data-id="${c.id}">Scoate avansul</button></details>` : ''}${CBD.drept === 'gm' && c.client_id && c.avans ? `<details class="ac-detalii"><summary>${c.avans.scutit ? 'Clientul e scutit de avans' : 'Clientul plătește avans'}</summary><button class="ac-btn2" type="button" data-cb="scutire" data-id="${c.id}">${c.avans.scutit ? 'Cere din nou avans' : 'Scutește clientul de avans'}</button></details>` : ''}${inapoi}`;
 }
 function cbCalendarHtml() {
   const K = cbCalendar(CBD, cbNumeSectii()), rand = e => { const x = `<b>${esc(e.titlu)}<small>${esc([e.ora && 'ora ' + e.ora, e.unde, e.cine].filter(Boolean).join(' · '))}</small></b>${e.stare && CB_STARI[e.stare] ? cbSemn(e.stare) : ''}`; return e.comanda_id ? `<a class="ac-rand" href="#/b2b?c=${e.comanda_id}">${x}</a>` : `<div class="ac-rand">${x}</div>`; };
@@ -11852,6 +11852,7 @@ document.addEventListener('click', async e => {
   if (b.dataset.cb === 'reia') return cbIncarca();
   if (b.dataset.cb === 'copiaza') { const t = document.getElementById('cbMesaj'); try { await navigator.clipboard.writeText(t.textContent); toast('Mesaj copiat.'); } catch (x) { getSelection().selectAllChildren(t); toast('Mesajul e selectat. Copiază-l de aici.'); } return; }
   if (b.dataset.cb === 'avans') return cbTrimite('avans:' + b.dataset.id, () => SB.rpc('cmd_avans_scoate', { p_id: +b.dataset.id }), 'Avansul a fost scos. Comanda nu mai e confirmată.');
+  if (b.dataset.cb === 'scutire') { const c = CBD.comenzi.find(x => x.id === +b.dataset.id), da = !!c && !c.avans.scutit; if (c) cbTrimite('scutire:' + c.client_id, () => SB.rpc('cmd_avans_scuteste', { p_client: c.client_id, p_da: da }), da ? `${c.client} nu mai plătește avans.` : `${c.client} plătește din nou avans.`); return; }
   if (b.dataset.cb === 'nu') { const id = b.closest('[data-cb-pas]').dataset.cbPas, p = cbPasi(CBD).find(x => x.id === id); if (p) cbTrimite(p.id, () => SB.rpc('cmd_pret_decide', { p_id: p.pret.id, p_da: false }), 'Preț respins. B2B a fost anunțat.'); }
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('cbCorp')) cbIncarca(); });
