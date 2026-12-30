@@ -120,7 +120,7 @@ begin
 end $f$;
 
 -- ============ 4. Editarea, numai GM ============
--- Regula cere rolul GM, nu „administrator”: azi și AE este administrator în live.
+-- Regula cere rolul GM, nu „administrator”: un cont tehnic sau alt rol cu drepturi de administrator nu schimbă ghidul.
 create function public.ghid_pot_edita() returns boolean language sql stable security definer set search_path to '' as $f$ select public.is_member() and 'GM' in (select public.my_roles()) $f$;
 
 create function public.ghid_editor(p_rol text default null) returns jsonb language plpgsql stable security definer set search_path to '' as $f$

@@ -21,7 +21,7 @@ insert into public.raspunde_de select user_id, s from public.profiles, (values (
 insert into public.profile_spaces select user_id, space_id from public.raspunde_de where user_id::text like '%000078__' on conflict do nothing;
 insert into public.cmd_sectii_oameni(sectie, user_id) select 'brutarie', user_id from public.profiles where username = 't.sp';
 insert into public.shifts(user_id, space_id, day, starts, ends) select user_id, s, (now() at time zone 'Europe/Bucharest')::date, '06:00', '14:00' from public.profiles, (values ('t.v1', 'porumbescu'), ('t.pp', 'porumbescu'), ('t.v2', 'fructus')) v(k, s) where username = k;
-update public.roles set is_admin = true, sees_all = true where code = 'AE';
+update public.roles set is_admin = true where code = 'LOG';   -- un administrator care nu e conducere
 set local session_replication_role = origin;
 insert into public.ghid_randuri(rol, fel, cheie, text, cand, cat, verificare, unde, catre, rezerva, urgent) values
   ('V', 'regula', 'regula', 'Regula inventată la vânzare', '', '', '', 'oriunde', '{}', '{GM}', false), ('SP', 'regula', 'regula', 'Regula inventată la secție', '', '', '', 'oriunde', '{}', '{GM}', false),
@@ -42,7 +42,7 @@ select pg_temp.eu('t.sp'); select pg_temp.v('șef și coordonator: urcă la cond
 select pg_temp.eu('t.rlp'); select pg_temp.v('un singur rând pe situație', (select count(*)::text from jsonb_array_elements(public.ghidul_meu()->'anunt') a where a->>'daca' like 'S-a stricat%'), '1'); select pg_temp.v('nu se anunță singur', pg_temp.cui('S-a stricat ceva la mine'), 'Gm Doi, Gm Unu'); select pg_temp.v('răspund de el, nu îl mai văd la „fac”', (public.ghidul_meu()->'fac')::text, '[]');
 -- Cine citește, cine editează
 select pg_temp.eu('t.v1'); select pg_temp.nu('tabelul, direct', 'select * from public.ghid_randuri'); select pg_temp.nu('istoricul, direct', 'select * from public.ghid_istoric'); select pg_temp.nu('editorul', 'select public.ghid_editor(''V'')'); select pg_temp.nu('ghidul altuia', 'select public.ghid_ca_om(gen_random_uuid())'); select pg_temp.nu('proba', 'select public.ghid_proba(''{"rol":"V"}'')'); select pg_temp.nu('scrierea', 'select public.ghid_salveaza(''{"rol":"V","fel":"fac","text":"Altceva"}'')');
-select pg_temp.eu('t.ae'); select pg_temp.nu('AE, deși e administrator', 'select public.ghid_salveaza(''{"rol":"V","fel":"fac","text":"Altceva"}'')'); select pg_temp.nu('AE, proba', 'select public.ghid_proba(''{"rol":"V"}'')');
+select pg_temp.eu('t.log'); select pg_temp.nu('un administrator fără rolul GM', 'select public.ghid_salveaza(''{"rol":"V","fel":"fac","text":"Altceva"}'')'); select pg_temp.eu('t.ae'); select pg_temp.nu('AE, scrierea', 'select public.ghid_salveaza(''{"rol":"V","fel":"fac","text":"Altceva"}'')'); select pg_temp.nu('AE, proba', 'select public.ghid_proba(''{"rol":"V"}'')');
 reset role; set local role anon; select pg_temp.nu('fără cont', 'select public.ghidul_meu()');
 -- Editarea
 reset role; select set_config('t.id', (select id::text from public.ghid_randuri where rol = 'V' and cheie = 'stricat'), true);

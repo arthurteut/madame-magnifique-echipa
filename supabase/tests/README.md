@@ -145,7 +145,7 @@ văd neconformitatea; decide doar un șef, cauza o scrie doar secția produsului
 nu se mai schimbă; rezumatul pe magazine, pe secții și produsele care pică repetat. Ultimul rând: „27 din 27”.
 
 Ghidul rolului (`30_ghidul_rolului.sql`, după 0057–0070 și 0078; oameni și texte inventate): omul potrivit
-pentru locul și secția mea, roluri unite, cine citește și cine editează. Ultimul rând: „32 din 32”.
+pentru locul și secția mea, roluri unite, cine citește și cine editează. Ultimul rând: „33 din 33”.
 
 Bancul de probă din `tools/banc/` (`banc.js`, `dbmock.js`) deschide pagina reală în Playwright și
 trimite fiecare operație către baza locală, ca un cont anume (pagina se servește direct din depozit, iar
