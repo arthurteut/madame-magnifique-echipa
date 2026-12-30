@@ -37,10 +37,12 @@ const H = fs.readFileSync(path.resolve(__dirname, '../../previzualizare/index.ht
     await p.click('#toast button:has-text("Reîncearcă")'); await p.waitForFunction(() => FB.coada.length === 1); await p.waitForFunction(() => !FB.coada.length && /Reîncearcă/.test(document.querySelector('#toast').innerText)); await p.selectOption('#demoRol', 'slab'); await p.waitForTimeout(600); await p.click('.fb-r.on [data-fb=done]'); await p.waitForFunction(() => FB.d.sarcini.find(s => s.titlu === 'Cuptor').gata_la); await linistit(); await vede('Cuptor\\s+Șef brutărie Demo, 04:'); await bine();
     // Tableta comună: Done cu numele omului.
     if (w === 820) { await p.check('[data-fb-tableta]'); await p.waitForSelector('text=Done, Ajutor'); assert.equal(await p.locator('.fb-r.on [data-fb=done]').count(), 3); await bine(); await poza('6-tableta'); await p.click('text=Done, Ajutor'); await p.waitForFunction(() => /Ajutor Demo, 04:2/.test(document.querySelector('#fbCorp').innerText)); await linistit(); await tab('rebut'); await deschide('Chiflă'); await p.click('.fb-r.on [data-v=rupt]'); await p.click('.fb-r.on >> text=Done, Brutar'); await vede('azi 1 buc rupt'); await linistit(); }
-    // A doua secție: programul spune ce nu se potrivește cu orarul.
-    await p.click('#fbSus [data-v=patiserie]'); await p.waitForFunction(() => FB && FB.d && FB.sectie === 'patiserie' && /Babka/.test(document.querySelector('#fbCorp').innerText)); await bine(); if (lat) { assert.match(await corp(), /în orar 10:00–18:00/); await poza('7-patiserie'); }
+    // Șeful vede numai secția lui: fără comutator, iar o adresă scrisă de mână nu o deschide pe cealaltă.
+    assert.equal(await p.locator('#fbSus [data-fb=sectie]').count(), 0);
     // Conducerea vede, nu apasă.
     await rol('GM'); await du(); await p.waitForFunction(() => /Aluaturi/.test(document.querySelector('#fbCorp').innerText)); assert.equal(await p.locator('#fbCorp [data-fb=done]').count(), 0); await bine(); await poza('8-conducere');
+    // A doua secție, la conducere: programul spune ce nu se potrivește cu orarul.
+    await p.click('#fbSus [data-v=patiserie]'); await p.waitForFunction(() => FB && FB.d && FB.sectie === 'patiserie' && /Babka/.test(document.querySelector('#fbCorp').innerText)); await bine(); if (lat) { assert.match(await corp(), /în orar 10:00–18:00/); await poza('7-patiserie'); }
     assert.deepEqual(err, []); await c.close(); return w;
   }));
   await b.close(); rez.forEach((r, i) => { if (r.status === 'rejected') { process.exitCode = 1; console.error('PICAT', [360, 375, 390, 820, 1360][i], String(r.reason.stack).slice(0, 900)); } }); console.log(`Ecranul fabricii: ${rez.filter(r => r.status === 'fulfilled').length} din ${rez.length} ecrane trecute.`);

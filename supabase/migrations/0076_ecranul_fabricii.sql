@@ -10,6 +10,8 @@ begin;
 alter table public.cmd_sectii add column decalaj_ore int not null default 0 check (decalaj_ore between -6 and 6), add column if not exists space_id text references public.spaces(id);
 update public.cmd_sectii set decalaj_ore = case cod when 'brutarie' then 2 when 'patiserie' then -3 when 'cofetarie' then -3 else 0 end,
   space_id = case when cod = 'cofetarie' then 'laborator-fructus' else 'peciu-nou' end;
+-- Brutarul vede laboratorul în care lucrează, la fel ca restul secției (hotărât de proprietar la 30.12.2026). Rolul nu primește alt loc.
+insert into public.role_space_access (role_code, space_id) values ('BRT', 'peciu-nou') on conflict do nothing;
 
 create function public.fabrica_zi(p_sectie text, p_acum timestamptz default now()) returns date language sql stable security definer set search_path to '' as $f$
   select ((p_acum at time zone 'Europe/Bucharest') + make_interval(hours => s.decalaj_ore))::date from public.cmd_sectii s where s.cod = p_sectie $f$;
