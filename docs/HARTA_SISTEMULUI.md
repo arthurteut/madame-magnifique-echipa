@@ -162,10 +162,10 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/Rjk12G2Xx
 | Prezența în magazine, vânzările ultimei zile încheiate, zilele deschise | sursele `[live]` |
 | Digestul de la 18:00 | `[live]` |
 | Alertele critice, cel mult 3 pe zi | `[gata de pornire]` verificarea rulează, dar nu poate suna fără praguri |
-| Raportul de la 20:43 | `[urmează]`; azi pleacă un rezumat la 21:00 și un bilanț la 21:30 |
+| Raportul de la 20:43 | `[urmează]`; azi `GM` primește deschiderea la 10:00, digestul la 18:00 și bilanțul la 21:30 |
 | Vânzările de azi pe oră, scadențar, P&L, break-even, ROI, evaluări | `[urmează]`; pe ecran apar „Nu știm” |
 
-`de_stabilit`: ingredientele critice; pragul pierderii zilnice; minutele după care o locație este „închisă neanunțat”; cine introduce scadențele până pornește SPV; investițiile și costurile lunare; dacă raportul de la 20:43 le înlocuiește pe cele de la 21:00 și 21:30.
+`de_stabilit`: ingredientele critice; pragul pierderii zilnice; minutele după care o locație este „închisă neanunțat”; cine introduce scadențele până pornește SPV; investițiile și costurile lunare; dacă raportul de la 20:43 înlocuiește bilanțul de la 21:30.
 <!-- sfârșit: GM -->
 
 <!-- început: AE + CB2B -->
@@ -349,10 +349,11 @@ Stare la 30 decembrie 2026.
 | SPV → recepție | `[urmează]` | propunere validată de om |
 | SoftPro | `[legătură lipsă]` | `de_stabilit` |
 | Trecerea gestiunii din SoftPro în Gesto | `[în lucru]` variantă aleasă de `GM`, nimic pornit încă | în paralel din 11 ianuarie 2027; verificarea din 28 ianuarie; detalii la 5.3 |
+| Paznicul rapoartelor și zilele oprite din Gesto | `[în lucru]` paznicul merge deja; restul este în PR 8, cu migrarea 0079, nepornit | aprobarea `GM`; detalii la 5.4 |
 | Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR | verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0078 (ghidul de rol). Fabrica și `DEP` iau următoarele numere libere.
+Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor). Fabrica și `DEP` iau următoarele numere libere.
 
 <!-- sfârșit: module comune -->
 
@@ -406,6 +407,19 @@ Stare la 30 decembrie 2026: `[în lucru]`, variantă aleasă de `GM` pe 30 decem
 `de_stabilit`: pragul diferențelor de inventar; acordul scris al `EC`; programul de duminică la laboratoare.
 <!-- sfârșit: trecerea gestiunii -->
 
+<!-- început: rapoartele -->
+### 5.4 Rapoartele și zilele din Gesto
+
+Stare la 30 decembrie 2026. Părțile `[în lucru]` sunt în [PR 8](https://github.com/arthurteut/madame-magnifique-echipa/pull/8), cu migrarea 0079: probate local, neîmbinate, nepornite; așteaptă aprobarea `GM`.
+
+- Livrarea rapoartelor: un paznic verifică în fiecare minut dacă rapoartele au pornit și au ajuns pe telefon și anunță `GM` cu „Nelivrat”. `[live]`
+- Cine ce primește: rezumatele de la 11:00, 15:00 și 21:00 merg la responsabili; `GM` primește deschiderea la 10:00, rezumatul zilei la 18:00 și bilanțul la 21:30. `[live]`
+- Martor din afara bazei: GitHub întreabă de trei ori pe zi dacă paznicul merge și dacă alertele lui au ajuns; dacă nu, trimite e-mail. `[în lucru]`
+- Zilele din Gesto: bună, închisă, carantină, de lămurit, eroare sau necitită. Numai zilele folosibile intră în medii și propuneri. `[în lucru]`
+- Ziua oprită se anunță la 18:00 din prima zi și se reamintește la 7 zile. `[în lucru]`; azi se anunță o singură dată, după a doua dimineață.
+- Raportul de diferență: `GM` vede diferența, `EC` numai cauza, celelalte roluri nimic. `[în lucru]`, fără ecran.
+<!-- sfârșit: rapoartele -->
+
 ## 6. Standardele Operaționale Madame Magnifique
 
 <!-- început: standarde operaționale -->
@@ -458,7 +472,7 @@ Stare la 30 decembrie 2026. [Documentul complet](https://claude.ai/artifact/U5eJ
 | Ce spune regula sau cererea | Ce este în realitate |
 |---|---|
 | `vanz` → `cmag` lipsește | Este instalată și rulează în probă. Nu propune nimic până nu primește setările. |
-| Raport de seară la 20:43 | Nu există. Pleacă un rezumat la 21:00 și un bilanț la 21:30. |
+| Raport de seară la 20:43 | Nu există. La 21:00 pleacă un rezumat către responsabili, iar la 21:30 un bilanț către `GM`. |
 | `EC` este intern | O cerere ulterioară vorbește de contabilitate externă pentru validarea lunară. `de_stabilit`. |
 | `EC` nu vede valori | Specificația propune ca `EC` și `ADM` să deschidă documentele contabile oficiale, care conțin sume, dar nu P&L-ul și marjele. Așteaptă aprobarea. |
 | `DEP` | În baza de date rolul se numește `GD`. Este același rol. |
