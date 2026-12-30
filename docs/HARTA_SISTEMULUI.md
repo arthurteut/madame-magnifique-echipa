@@ -357,7 +357,7 @@ Stare la 30 decembrie 2026.
 | Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR | verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0076 (fabrica, cere 0057–0075 înainte), 0077 (`DEP`, cere 0075 și vine după 0076), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor, deja aplicată), 0081 (curățenie în comenzile clienților: rămâne numai drumul prin `CB2B`, deja aplicată), 0082 (`EC`), 0083 (recomandarea de comandă). 0082 nu este încă probată împreună cu 0077.
+Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0076 (fabrica, cere 0057–0075 înainte), 0077 (`DEP`, cere 0075 și vine după 0076), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor, deja aplicată), 0081 (curățenie în comenzile clienților: rămâne numai drumul prin `CB2B`, deja aplicată), 0082 (`EC`), 0083 (recomandarea de comandă). Lanțul 0071–0079, 0081 și 0082 trece local, împreună.
 
 <!-- sfârșit: module comune -->
 
