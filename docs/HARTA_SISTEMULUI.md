@@ -335,7 +335,7 @@ Stare la 30 decembrie 2026.
 |---|---|---|
 | Pontaj QR, orar, fișe, agendă, Academia, mesaje | `[live]` | pontaj și ture la toate locurile |
 | „Ghidul rolului meu”, cu „Pe cine anunț” | `[în lucru]` construit în [PR 6](https://github.com/arthurteut/madame-magnifique-echipa/pull/6), cu migrarea 0078; neîmbinat, nepublicat | confirmarea matricei din capitolul 3 |
-| Comanda magazinelor | `[gata de pornire]` în probă | se confirmă cantitățile fixe, apoi `GM` pornește înainte de 6 ianuarie 2027, ora 19:00; atunci pleacă singură prima comandă, pentru 7 ianuarie, numai dacă modulul este pornit, fără confirmare din magazin |
+| Comanda magazinelor | `[gata de pornire]` în probă | `RL` și `SP` verifică cantitățile fixe, apoi `GM` pornește înainte de 6 ianuarie 2027, ora 19:00; atunci pleacă singură prima comandă, pentru 7 ianuarie, numai dacă modulul este pornit, fără confirmare din magazin |
 | Propunerea din vânzări (`vanz` → `cmag`) | `[gata de pornire]` în probă, oprită separat | `de_stabilit`: câte săptămâni se compară, minimele, vitrina plină |
 | Motorul de propuneri de comandă | `[în lucru]` ciornă probată local, nimic pe live | aprobarea ciornei; detalii la 5.1 |
 | Lanțul producției | `[gata de pornire]` oprit | după comenzi, cel devreme pe 11 ianuarie 2027 |
@@ -365,7 +365,7 @@ Stare la 30 decembrie 2026: `[în lucru]`, propunere. Ciornă probată local; ni
 - Intrări: vânzările din Gesto (numai zilele legate la total), programul magazinelor, comanda fixă, limitele confirmate.
 - Lipsesc: istoricul anului trecut, termenul la raft, capacitatea secțiilor, rebutul scris, comenzile B2B din portal, vremea, evenimentele.
 - Moduri: oprit → umbră → aprobare. Trecerea la aprobare cere 10 zile deschise și limite confirmate. Fără Done până la ora limită pleacă comanda fixă.
-- Cine: `GM` pornește și oprește; `GM` operațional confirmă limitele și aprobă. Celelalte roluri nu văd motorul.
+- Cine: `GM` pornește și oprește; `RL` verifică cantitățile fixe și limitele magazinului, `SP` confirmă maximul secției pe zi, `GM` operațional aprobă la final. Celelalte roluri nu văd motorul.
 - Întoarcere: modul umbră; comanda fixă nu depinde de motor.
 - Legături: `vanz` → motor `[în lucru]`; motor → comanda magazinelor `[în lucru]`; `rebut` → motor `[legătură lipsă]`.
 <!-- sfârșit: motorul de propuneri -->
