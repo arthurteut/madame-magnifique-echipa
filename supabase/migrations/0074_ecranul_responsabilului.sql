@@ -215,8 +215,7 @@ end $f$;
 create function public.rl_pentru_gm(p_acum timestamptz) returns jsonb language sql stable security definer set search_path to '' as $f$
   select coalesce(jsonb_agg(jsonb_build_object('space_id', e.id, 'inchis', (e.r->>'inchis')::boolean, 'toate', jsonb_array_length(e.r->'tab_azi'),
       'gata', (select count(*) from jsonb_array_elements(e.r->'tab_azi') x where x->>'stare' not in ('azi','intarziata')),
-      'restante', (select coalesce(jsonb_agg(x->>'titlu'), '[]') from jsonb_array_elements(e.r->'tab_azi') x where x->>'stare' = 'intarziata'),
-      'diferente_deschise', (select count(*) from public.cmag_diferente((p_acum at time zone 'Europe/Bucharest')::date + 1) d where d.space_id = e.id)) order by e.id), '[]')
+      'restante', (select coalesce(jsonb_agg(x->>'titlu'), '[]') from jsonb_array_elements(e.r->'tab_azi') x where x->>'stare' = 'intarziata')) order by e.id), '[]')
   from (select s.id, public.rl_ecran_la(s.id, p_acum) r from public.spaces s where s.type = 'magazin') e
 $f$;
 
