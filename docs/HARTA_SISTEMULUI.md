@@ -378,14 +378,14 @@ Stare la 30 decembrie 2026: structura și scriptul sunt livrate și probate loca
 |---|---|---|---|---|
 | Facturile din SPV / SoftPro | `EC` | `[azi: manual]`, în SoftPro | script cu mod de probă, apoi import în carantină, acceptat de om | `[în lucru]` |
 | Cod de furnizor → materie primă, cu unitatea ei | `DEP` propune, `EC` confirmă (de aprobat) | `[legătură lipsă]` | o singură dată pe cod și unitate | `[în lucru]` |
-| Rețetele din Gesto | `GM` aprobă corecțiile | gramele sunt scrise pe kg | corectate la citire; în Gesto le corectează un om, după aprobarea `GM` | `[în lucru]` |
+| Rețetele din Gesto | `GM` aprobă corecțiile | la o parte din rețete, gramele sunt încă scrise pe kg | cele sigure sunt corectate în Gesto pe 30 decembrie 2026, după aprobarea `GM`; restul le corectează un om, după confirmarea șefului de secție | `[în lucru]` |
 | Costul pe produs | calculat | estimare | din facturi, numai când rețeta e completă | `[în lucru]` |
 | Scumpirile peste prag | `GM`, un singur mesaj galben la 18:00 | `[legătură lipsă]` | automat | `[în lucru]` |
 | Prețul simulat | numai `GM`; prețul se schimbă de om în casele de marcat | `[legătură lipsă]` | simulare | `[în lucru]` |
 | Diferențele de facturi și rebutul la cost | `EC` și `GM`; `EC` fără marje și prețuri de vânzare | `[legătură lipsă]` | în ecranul `EC` | `[în lucru]` |
 | Stocul rămas în SoftPro până la inventarul zero | `EC` | `[legătură lipsă]` | jurnal care nu se modifică | `[în lucru]` |
 
-Reguli: o singură sursă a costului pe produs, `horeca.costuri_estimate`; pragurile numai în `horeca.parametri`; un cost lipsă rămâne `de_stabilit`, niciodată zero; sistemul nu scrie nimic în Gesto.
+Reguli: o singură sursă a costului pe produs, `horeca.costuri_estimate`; pragurile numai în `horeca.parametri`; un cost lipsă rămâne `de_stabilit`, niciodată zero; sistemul nu scrie nimic automat în Gesto; o corecție de rețetă se face numai după aprobarea `GM`.
 <!-- sfârșit: costul rețetelor -->
 
 ## 6. Standardele Operaționale Madame Magnifique
