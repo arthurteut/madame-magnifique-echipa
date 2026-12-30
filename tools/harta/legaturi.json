@@ -91,7 +91,7 @@
   ["gesto","ec","inventarul","Fișa de inventar"],
   ["rl","ec","lămuririle","Fișa de inventar"],
   ["ec","gm","luna închisă","Validarea și închiderea"]]],
- "pnl": ["2.6", "De la document la P&L", {"spv":[0,0],"rl":[0.5,0],"gesto":[1,0],"adm":[0,1],"dep":[0.5,1],"vanz":[1,1],"softpro":[0.2,2],"rec":[0.75,2],"valid":[0.5,3],"ec":[0,4],"rez":[0.65,4],"gm":[0.3,5],"be":[1,5]}, [
+ "pnl": ["2.6", "De la document la P&L", {"spv":[0,0],"rl":[0.5,0],"gesto":[1,0],"adm":[0,1],"dep":[0.54,1],"vanz":[1,1],"softpro":[0.3,2],"rec":[0.75,2],"valid":[0.5,3],"ec":[0,4],"rez":[0.65,4],"gm":[0.3,5],"be":[1,5]}, [
   ["rl","softpro","documentele primare","Documentele primare"],
   ["dep","softpro","documentele primare","Documentele primare"],
   ["softpro","ec","balanța, salariile","Balanța"],

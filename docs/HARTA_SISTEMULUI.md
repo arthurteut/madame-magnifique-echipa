@@ -349,11 +349,11 @@ Stare la 30 decembrie 2026.
 | SPV → recepție | `[urmează]` | propunere validată de om |
 | SoftPro | `[legătură lipsă]` | `de_stabilit` |
 | Trecerea gestiunii din SoftPro în Gesto | `[în lucru]` variantă aleasă de `GM`, nimic pornit încă | în paralel din 11 ianuarie 2027; verificarea din 28 ianuarie; detalii la 5.3 |
-| Paznicul rapoartelor și zilele oprite din Gesto | `[în lucru]` paznicul merge deja; restul este în PR 8, cu migrarea 0079, nepornit | aprobarea `GM`; detalii la 5.4 |
+| Paznicul rapoartelor și zilele oprite din Gesto | `[live]` paznicul și zilele din Gesto, migrarea 0079; martorul din GitHub și raportul de diferență sunt `[în lucru]` | ecranul raportului de diferență; detalii la 5.4 |
 | Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR | verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor). Fabrica și `DEP` iau următoarele numere libere.
+Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor, deja aplicată). Fabrica și `DEP` iau următoarele numere libere.
 
 <!-- sfârșit: module comune -->
 
@@ -410,13 +410,13 @@ Stare la 30 decembrie 2026: `[în lucru]`, variantă aleasă de `GM` pe 30 decem
 <!-- început: rapoartele -->
 ### 5.4 Rapoartele și zilele din Gesto
 
-Stare la 30 decembrie 2026. Părțile `[în lucru]` sunt în [PR 8](https://github.com/arthurteut/madame-magnifique-echipa/pull/8), cu migrarea 0079: probate local, neîmbinate, nepornite; așteaptă aprobarea `GM`.
+Stare la 30 decembrie 2026. Migrarea 0079 este aplicată pe baza live, cu aprobarea `GM`; codul ei este în [PR 8](https://github.com/arthurteut/madame-magnifique-echipa/pull/8), încă neîmbinat.
 
 - Livrarea rapoartelor: un paznic verifică în fiecare minut dacă rapoartele au pornit și au ajuns pe telefon și anunță `GM` cu „Nelivrat”. `[live]`
 - Cine ce primește: rezumatele de la 11:00, 15:00 și 21:00 merg la responsabili; `GM` primește deschiderea la 10:00, rezumatul zilei la 18:00 și bilanțul la 21:30. `[live]`
-- Martor din afara bazei: GitHub întreabă de trei ori pe zi dacă paznicul merge și dacă alertele lui au ajuns; dacă nu, trimite e-mail. `[în lucru]`
-- Zilele din Gesto: bună, închisă, carantină, de lămurit, eroare sau necitită. Numai zilele folosibile intră în medii și propuneri. `[în lucru]`
-- Ziua oprită se anunță la 18:00 din prima zi și se reamintește la 7 zile. `[în lucru]`; azi se anunță o singură dată, după a doua dimineață.
+- Martor din afara bazei: GitHub întreabă de trei ori pe zi dacă paznicul merge și dacă alertele lui au ajuns; dacă nu, trimite e-mail. `[în lucru]`, instalat; prima rulare este la coadă.
+- Zilele din Gesto: bună, închisă, carantină, de lămurit, eroare sau necitită. Numai zilele folosibile intră în medii și propuneri. `[live]`
+- Ziua oprită se anunță la 18:00 din prima zi și se reamintește la 7 zile; baza verifică din oră în oră. `[live]`
 - Raportul de diferență: `GM` vede diferența, `EC` numai cauza, celelalte roluri nimic. `[în lucru]`, fără ecran.
 <!-- sfârșit: rapoartele -->
 

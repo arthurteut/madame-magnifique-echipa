@@ -45,6 +45,10 @@ main{padding:clamp(22px,3vw,36px) var(--pad) 72px}
 .lb b{flex:none;width:24px;height:24px;border-radius:12px;background:var(--green);color:#fff;font:800 13.5px/24px var(--text);text-align:center}
 .lb.m{box-shadow:0 0 0 1.5px var(--ink)}.lb.m b,.box li b.m{background:var(--ink)}.arm em .m{background:var(--ink)}.n.m{box-shadow:0 0 0 2px var(--ink)}.n.m small{color:var(--ink)}.cnt b.m,.box .cnt b.m{color:var(--ink);background:none}.lb.w{box-shadow:0 0 0 1.5px #8b8b84}.lb.w b{background:#6b6b64}.lb.x{box-shadow:0 0 0 1.5px var(--red)}.lb.x b{background:var(--red)}.lb.q{padding-left:11px}
 .leg{display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:700;font-size:15px;margin-bottom:20px}.leg span{display:flex;gap:9px;align-items:center}.leg svg{width:44px;height:12px}
+.tot{display:flex;gap:clamp(24px,2.6vw,40px);align-items:flex-start;margin-bottom:clamp(48px,6vw,80px)}.tot>div{flex:1}
+.tot article{border-top:1.5px solid var(--ink);padding:12px 0 38px}.tot h2{font-size:32px;margin-bottom:16px}.tot h2 button{font:inherit;border:0;background:none;padding:0;text-align:left}.tot h2 button:hover{color:var(--green)}
+.tot .n{font-size:15px;padding:5px 9px}.tot .n small{font-size:13.5px}.tot .lb{font-size:13.5px}
+.tot ol{display:none;margin-top:18px}.tot ol li{display:flex;gap:10px;padding:4px 0;font-weight:700;line-height:1.3}.tot ol .lb{position:static;transform:none;box-shadow:none;background:none;min-height:0;padding:0}
 .gap{margin-top:18px;border-top:1px solid var(--sand);padding-top:14px}.gap button{display:block;width:100%;border:0;background:none;padding:0 0 12px;text-align:left;line-height:1.35}.gap strong{display:block;color:var(--red);font-weight:800}
 .full{grid-template-columns:1fr}.full .side{position:static}.full .cnt{grid-template-columns:repeat(4,auto);justify-content:start;gap:12px 44px}.full .cnt li{grid-template-columns:auto 1fr;gap:12px}.full .gap{display:grid;grid-template-columns:1fr 1fr;gap:0 44px}
 .side{position:sticky;top:18px;display:grid;gap:14px}
@@ -72,7 +76,7 @@ main{padding:clamp(22px,3vw,36px) var(--pad) 72px}
 footer{padding:0 var(--pad) 40px}.fold{display:flex;font:400 clamp(17px,3vw,38px)/1 var(--title);color:#fff;white-space:nowrap;text-transform:uppercase}
 .fold span{background:var(--deep);padding:.24em .46em .16em}.fold span:first-child{background:var(--dark);transform:skewY(-9deg);transform-origin:100% 50%}.fold span:last-child{transform:skewY(3.6deg);transform-origin:0 50%}
 @media(max-width:980px){.hubv .side{order:-1}.work{grid-template-columns:1fr}.side{position:static}.head{grid-template-columns:1fr}}
-@media(max-width:860px){.lb{padding:2px}.lb span{display:none}.box li u{display:block}.std{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){.lb{padding:2px}.map .lb span{display:none}.tot ol{display:block}.box li u{display:block}.std{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){#fisa .fr{grid-template-columns:1fr}.rol .cap{display:none}.rol button{grid-template-columns:1fr}.rol u{display:inline}.anunt ul{grid-template-columns:1fr}}@media(max-width:700px){.std{grid-template-columns:1fr}.n{font-size:14px;padding:5px 8px;gap:4px;letter-spacing:-.01em}.n .s{width:10px;height:10px;border-width:1.5px;position:absolute;right:5px;bottom:5px}.map h3{font-size:21px}.arm,.src{height:82px}.n.two{height:82px}.n small{font-size:13.5px}.full .cnt,.full .gap{grid-template-columns:1fr}.full .cnt li{grid-template-columns:62px 1fr}.sum{grid-template-columns:1fr 1fr}.rooms,.go,.sm{grid-template-columns:1fr}.sm .base{padding:14px 12px;gap:6px}.sm .base li{gap:6px;font-size:15px}
 .pick{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*var(--pad));padding:3px var(--pad)}.pick button{flex:none}}
 @media(prefers-reduced-motion:no-preference){.flow{animation:f 1.1s linear infinite}@keyframes f{to{stroke-dashoffset:-18}}.n{transition:background .25s,box-shadow .25s}}
@@ -86,7 +90,9 @@ footer{padding:0 var(--pad) 40px}.fold{display:flex;font:400 clamp(17px,3vw,38px
 </div></header>
 <main><div class="in">
     <div class="pick" id="pick"></div>
-  <div class="work" id="work"><div><div class="leg" id="leg"></div><div class="map" id="map"></div></div><aside class="side"><div class="box det" id="det" aria-live="polite" hidden></div><div class="box" id="steps"></div></aside></div>
+  <div class="leg" id="leg"></div>
+  <div class="tot" id="tot"></div>
+  <div class="work" id="work"><div><div class="map" id="map"></div></div><aside class="side"><div class="box det" id="det" aria-live="polite" hidden></div><div class="box" id="steps"></div></aside></div>
   <section class="all" id="fisa" hidden></section>
   <section class="all"><h2>Cine ce vede</h2><div class="rol" id="roluri"></div></section>
   <section class="all"><h2>Pe cine anunț</h2><div class="anunt" id="anunt"></div></section>
@@ -126,10 +132,10 @@ $('rooms').innerHTML=[...ST4.map(s=>[s.titlu,s.module]),['Module comune',H.comun
 $('stand').innerHTML=H.standarde.map(([t,m])=>`<section><h3>${t}</h3><ul>${m.map(mod).join('')}</ul></section>`).join('');
 $('nest').innerHTML=ST4.filter(s=>s.nestabilit.length).map(s=>`<section><h3>${s.titlu}</h3><ul>${s.nestabilit.map(x=>`<li>${dot(6)}<span>${cap(x)}</span></li>`).join('')}</ul></section>`).join('');
 
-let cur='',hub='',back='toate',shown=0,tm=0,W=0;
+let cur='',hub='',back='toate',shown=0,tm=0,W=0,M=$('map'),col=0;
 const nm=id=>`<span>${N[id].nume}${N[id].sub?`<small>${N[id].sub}</small>`:''}</span>${dot(N[id].stare)}`,tel=()=>innerWidth<=700,px=v=>v.toFixed(1),tip=(x,y,dx,dy,c)=>`<path d="M${px(x)},${px(y)}l${dy?-5:-9*dx},${dy?-9*dy:-5}${dy?'h10':'v10'}z" fill="${c}"/>`;
 const btn=(cls,at,x,y,w,html)=>`<button type="button" class="n ${cls}" ${at} style="left:${px(x)}px;top:${px(y)}px;width:${px(w)}px">${html}</button>`;
-const put=(svg,html,H)=>{$('map').innerHTML=`<svg class="ln" aria-hidden="true">${svg}</svg>${html}`;$('map').style.height=H+'px'};
+const put=(svg,html,H)=>{M.innerHTML=`<svg class="ln" aria-hidden="true">${svg}</svg>${html}`;M.style.height=H+'px'};
 // caracatița: ce intră stă sus, capul la mijloc, ce iese coboară pe brațe
 const octo=(up,head,hw,hh,down,bh,tt)=>{let y=0,s='',b='';const small=tel()||Math.max(up.length,down.length)>6&&W<1000,cx=W/2,n0=[0];
  const side=(L,top)=>{if(!L.length)return;const y0=y+(L.some(o=>o.pre)?bh+48:0),pre=(o,x,yy,w)=>{if(!o.pre)return;s+=line(`M${px(x)},${px(yy-48)}L${px(x)},${px(yy-8)}`,1,40,n0[0]++)+tip(x,yy,0,1,COL[1]);b+=btn(o.cls,`data-n="${o.pre}"`,x,yy-48-bh,w,nm(o.pre))};
@@ -147,14 +153,22 @@ const octo=(up,head,hw,hh,down,bh,tt)=>{let y=0,s='',b='';const small=tel()||Mat
  if(up.length){b+=`<h3 style="top:0">${tt[0]}</h3>`;y=40}side(up,1);
  b+=head(cx,y,hw);y+=hh;const hy=y;side(down,0);if(down.length)b+=`<h3 style="top:${hy+(small?2:14)}px">${tt[1]}</h3>`;put(s,b,y+6)};
 
-const paint=()=>{W=$('map').clientWidth;if(!cur)return;
+// prima vedere: toate fluxurile desfășurate, pe coloane cât mai egale
+const toate=()=>{const T=$('tot'),c=T.clientWidth>=960?2:1;
+ if(c!==col){col=c;const v=Array(c).fill(''),F=Object.entries(J),h=F.map(([,j])=>Math.max(...Object.values(j.loc).map(p=>p[1]))+1.9),t=h.reduce((a,b)=>a+b);let ales=0,dif=1e9;
+  if(c>1)for(let m=0;m<1<<F.length;m+=2){const d=Math.abs(t-2*h.reduce((a,b,i)=>a+(m>>i&1?b:0),0));if(d<dif-.01){dif=d;ales=m}}
+  F.forEach(([id,j],i)=>{v[ales>>i&1]+=`<article><h2><button type="button" data-j="${id}">${j.nume}</button></h2><div class="map" data-f="${id}"></div><ol>${j.legaturi.map((e,n)=>`<li><i class="lb ${cl(e[3])}" style="font-style:normal"><b>${n+1}</b></i><span>${N[e[0]].nume} → ${N[e[1]].nume}: ${e[2]}</span></li>`).join('')}</ol></article>`});
+  T.innerHTML=v.map(x=>`<div>${x}</div>`).join('')}
+ T.querySelectorAll('[data-f]').forEach(m=>{M=m;W=m.clientWidth;shown=99;flux(m.dataset.f,1)});M=$('map')};
+const paint=()=>{if(!cur)return;$('tot').hidden=cur!=='toate';if(cur==='toate')toate();W=M.clientWidth;
  if(cur==='toate')return octo(Object.keys(R).map(id=>({k:N[id].stare===1?1:2,cls:'src w',at:`data-n="${id}"`,html:nm(id)})),
   (x,y)=>`<div class="head0" style="left:${x}px;top:${y}px;width:220px;height:128px"><img src="brand/mark.svg" alt="" width="42" height="41">Platforma</div>`,220,128,
   Object.entries(J).map(([id,j])=>{const v=j.legaturi.map(e=>e[3]),k=[0,1,2,3].sort((a,b)=>v.filter(z=>z===b).length-v.filter(z=>z===a).length)[0];return{k,cls:'arm '+cl(k),at:`data-j="${id}"`,html:`<span>${j.nume}</span><em>${j.legaturi.map(e=>`<i class="${cl(e[3])}"></i>`).join('')}</em>`}}),tel()?82:66,['Rolurile','Fluxurile dintre ele']);
  if(hub){const L=(a,b)=>E.filter(e=>e[b]===hub).map(e=>({k:e[3],cls:'two '+cl(e[3]),at:`data-n="${e[a]}"`,html:`<span>${N[e[a]].nume}</span><small>${e[2]}</small>`}));
   return octo(L(0,1),(x,y,w)=>btn('hub','disabled',x,y,w,nm(hub)),220,56,L(1,0),tel()?82:74,['Intră','Iese'])}
- // un drum: fiecare casetă are locul ei, de sus în jos
- const P=POZ[cur],es=J[cur].legaturi,small=tel(),w=small?Math.min(112,W*.31):Math.min(178,W*.25),bh=56,pitch=small?150:178,at=id=>[w/2+P[id][0]*(W-w),P[id][1]*pitch];
+ flux(cur)};
+// un drum: fiecare casetă are locul ei, de sus în jos
+const flux=(cur,des)=>{const P=POZ[cur],es=J[cur].legaturi,small=tel(),w=small?Math.min(112,W*.31):Math.min(des?164:178,W*(des?.27:.25)),bh=56,pitch=small?des?126:150:des?146:178,at=id=>[w/2+P[id][0]*(W-w),P[id][1]*pitch];
  const ends=es.map(()=>[0,0]),Q={};es.forEach((e,i)=>{const dn=P[e[0]][1]<P[e[1]][1];(Q[e[0]+(dn?'b':'t')]??=[]).push([i,0,e[1]]);(Q[e[1]+(dn?'t':'b')]??=[]).push([i,1,e[0]])});
  for(const[k,l]of Object.entries(Q)){const id=k.slice(0,-1),x=at(id)[0];l.sort((a,b)=>{const g=o=>(at(o[2])[0]-x)/Math.abs(P[o[2]][1]-P[id][1]);return g(a)-g(b)||a[0]-b[0]});l.forEach(([i,z],n)=>ends[i][z]=x+(n-(l.length-1)/2)*Math.min(small?20:30,(w-24)/l.length))}
  const ids=Object.keys(P),bz=(x1,y1,x2,y2,n=40)=>Array.from({length:n+1},(_,i)=>{const t=i/n,u=1-t,m=(y1+y2)/2;return[x1*(u*u*u+3*u*u*t)+x2*(3*u*t*t+t*t*t),y1*u*u*u+m*3*u*t+y2*t*t*t]}),
@@ -164,11 +178,11 @@ const paint=()=>{W=$('map').clientWidth;if(!cur)return;
   const way=[[bz(x1,y1,x2,y2),C(x1,y1,x2,y2)],[[...bz(x1,y1,x2,y1+r),...bz(x2,y1+r,x2,y2)],C(x1,y1,x2,y1+r)+`L${px(x2)},${px(y2)}`],[[...bz(x1,y1,x1,y2-r),...bz(x1,y2-r,x2,y2)],`L${px(x1)},${px(y2-r)}`+C(x1,y2-r,x2,y2)]],[p,d]=way.find(z=>free(z[0],e))||way[0];
   if(i<shown)s+=line(`M${px(x1)},${px(y1)}`+d,e[3],Math.hypot(x2-x1,y2-y1),i)+tip(x2,y2+(dn?8:-8),0,dn?1:-1,COL[e[3]]);
   return p});
- b=ids.map(id=>btn('',`id="n-${id}" data-n="${id}"`,...at(id),w,nm(id))).join('');
+ b=ids.map(id=>btn('',`data-n="${id}"`,...at(id),w,nm(id))).join('');
  put(s,b,Math.max(...ids.map(id=>P[id][1]))*pitch+bh+6);
  // ce date trec: eticheta stă pe linia ei, unde nu atinge nicio casetă, etichetă sau altă linie
  const busy=ids.map(id=>[at(id)[0],at(id)[1]+bh/2,w/2,bh/2]),pts=lab;
- es.forEach((e,i)=>{if(i>=shown)return;const t=document.createElement('div');t.className='lb '+cl(e[3]);t.innerHTML=`<b>${i+1}</b><span>${e[2]}</span>`;$('map').append(t);const a=t.offsetWidth/2+4,h=t.offsetHeight/2+4;let best,bs=1e9;
+ es.forEach((e,i)=>{if(i>=shown)return;const t=document.createElement('div');t.className='lb '+cl(e[3]);t.innerHTML=`<b>${i+1}</b><span>${e[2]}</span>`;M.append(t);const a=t.offsetWidth/2+4,h=t.offsetHeight/2+4;let best,bs=1e9;
   for(let k=.12;k<.89;k+=.04)for(const dx of [0,-.35,.35,-.7,.7]){let[x,y]=lab[i][Math.round(k*(lab[i].length-1))];x=Math.max(a-4,Math.min(W-a+4,x+dx*a));const hit=busy.reduce((s,o)=>s+Math.max(0,Math.min(o[0]+o[2],x+a)-Math.max(o[0]-o[2],x-a))*Math.max(0,Math.min(o[1]+o[3],y+h)-Math.max(o[1]-o[3],y-h)),0),
    cross=pts.reduce((s,p,n)=>s+(n!==i&&p.some(q=>Math.abs(q[0]-x)<a&&Math.abs(q[1]-y)<h)?1:0),0),v=hit*4+cross*40+Math.abs(dx)*30+Math.abs(k-.5)*12;if(v<bs){bs=v;best=[x,y]}}
   busy.push([...best,a,h]);t.style.left=best[0]+'px';t.style.top=best[1]+'px'})};
@@ -185,7 +199,7 @@ const pick=(id,play)=>{if(id[0]==='@'&&cur&&!hub)back=cur;cur=id;hub=id[0]==='@'
  const n=j.legaturi.length;
  $('steps').innerHTML=`<h2>${j.nume}</h2><p class="when"></p><ol>${j.legaturi.map((e,i)=>pas(e,i+1,e[1])).join('')}</ol>`;
  if(play&&!calm){shown=1;paint();tm=setInterval(()=>{shown++;paint();if(shown>=n)clearInterval(tm)},450)}else{shown=n;paint()}};
-const open=(id,see)=>{history.replaceState(null,'','#'+id.replace('@','caseta-'));pick(id,true);const r=$('work').getBoundingClientRect();if(see&&(r.top<0||r.top>innerHeight*.5))$('work').scrollIntoView({behavior:calm?'auto':'smooth'})};
+const open=(id,see)=>{history.replaceState(null,'','#'+id.replace('@','caseta-'));pick(id,true);const w=$('leg'),r=w.getBoundingClientRect();if(see&&(r.top<0||r.top>innerHeight*.5))w.scrollIntoView({behavior:calm?'auto':'smooth'})};
 document.addEventListener('click',e=>{const t=s=>e.target.closest(s),j=t('[data-j]'),n=t('[data-n]');
  if(j)open(j.dataset.j,true);else if(n)open('@'+n.dataset.n,true);else if(t('[data-x]'))open(back,true)});
 const go=p=>{const h=location.hash.slice(1).replace('caseta-','@');pick(J[h]||N[h.slice(1)]?h:'toate',p)};
