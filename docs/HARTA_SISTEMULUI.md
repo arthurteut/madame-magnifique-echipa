@@ -213,14 +213,15 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/RZkbkZpbV
 
 | Modul | Stare |
 |---|---|
-| Ecranul fabricii: Azi, Stoc, Plan, Rebut, Predare | `[în lucru]` specificație și structură probate local; așteaptă aprobarea |
-| Laminare și formare numai marți și vineri | `[în lucru]` regulă hotărâtă |
-| Semnalul de oboseală: galben de la 10 ore, roșu de la 12 | `[în lucru]` praguri hotărâte; gri fără pontaj |
+| Ecranul fabricii: Azi, Stoc, Plan, Rebut, Predare | `[în lucru]` construit în [PR 10](https://github.com/arthurteut/madame-magnifique-echipa/pull/10), cu migrarea 0076; probat local, neîmbinat, nepublicat; publicarea așteaptă aprobarea `GM` |
+| Tableta comună a secției: Done cu numele omului din tură | `[în lucru]` construit în PR 10 |
+| Laminare și formare numai marți și vineri | `[în lucru]` construit în PR 10 |
+| Semnalul de oboseală: galben de la 10 ore, roșu de la 12 | `[în lucru]` construit în PR 10; gri fără pontaj |
 | Pontajul QR la laboratorul Peciu Nou | `[gata de pornire]` coduri existente, niciun pontaj |
 | Turele de la redeschidere, 7–10 ianuarie | lipsesc din orar, la toate locațiile |
 | Plan din comenzile magazinelor | `[gata de pornire]` în probă |
 
-`de_stabilit`: aprobarea structurii; zilele lucrătoare pe secție; lista și minimele pentru aluaturi, foi și baze; programul turei de patiserie în zilele fără laminare; dacă un șef vede numai secția lui; cine produce și livrează pe 1–3 ianuarie; turele de producție și livrare din 4–6 ianuarie (în orar este numai trainingul, 08:00–13:00).
+`de_stabilit`: zilele lucrătoare pe secție; lista și minimele pentru aluaturi, foi și baze; programul turei de patiserie în zilele fără laminare; dacă un șef vede numai secția lui; cine produce și livrează pe 1–3 ianuarie; turele de producție și livrare din 4–6 ianuarie (în orar este numai trainingul, 08:00–13:00).
 <!-- sfârșit: SP Brutărie și Patiserie -->
 
 <!-- început: SP Cofetărie -->
@@ -352,7 +353,7 @@ Stare la 30 decembrie 2026.
 | Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR | verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor, deja aplicată), 0081 (curățenie în comenzile clienților: rămâne numai drumul prin `CB2B`, deja aplicată). Fabrica și `DEP` iau următoarele numere libere.
+Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0076 (fabrica, cere 0057–0075 înainte), 0077 (`DEP`), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor, deja aplicată), 0081 (curățenie în comenzile clienților: rămâne numai drumul prin `CB2B`, deja aplicată), 0082 (`EC`).
 
 <!-- sfârșit: module comune -->
 
