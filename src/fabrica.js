@@ -36,7 +36,7 @@ function fbPune(a) {
   const f = FB; a = { cheie: fbCheie(), la: new Date().toISOString(), sectie: f.d.sectie, om: null, ...a };
   if (!a.de) a.de = a.om ? (f.d.in_tura.find(o => o.id === a.om) || {}).nume : (f.d.in_tura.find(o => o.eu) || {}).nume || '';
   const rau = fbLipsa(a); if (rau) { toast(rau, true); return false; }
-  f.coada.push(a); f.nr = (f.nr || 0) + 1; f.sel = null; f.val = {}; vibreaza(); const t = document.getElementById('toast'); if (t) t.hidden = true;
+  f.coada.push(a); f.pus = Date.now(); f.nr = (f.nr || 0) + 1; f.sel = null; f.val = {}; vibreaza(); const t = document.getElementById('toast'); if (t) t.hidden = true;
   fbDeseneaza(true); fbTrimite(f); return true;
 }
 async function fbTrimite(f) {
@@ -140,7 +140,7 @@ document.addEventListener('click', e => {
   if (ce === 'tab') { Object.assign(FB, { tab: b.dataset.v, sel: null, val: {}, pus: 0 }); fbDeseneaza(true); return scrollTo({ top: 0, behavior: 'instant' }); }
   if (ce === 'sectie') { if (b.dataset.v !== FB.sectie) location.hash = '#/fabrica?sectie=' + enc(b.dataset.v); return; }
   if (ce === 'semi') return fbSemiNou();
-  if (!/_inapoi|anuleaza/.test(ce) && !(ce === 'motiv' && fbTableta())) { if (FB.pus && Date.now() - FB.pus < 350) return; FB.pus = Date.now(); }      // a doua atingere dintr-un dublu-clic nu cade pe rândul următor
+  if (!/_inapoi|anuleaza/.test(ce) && FB.pus && Date.now() - FB.pus < 350) return;      // a doua atingere dintr-un dublu-clic nu cade pe rândul următor
   const c = b.closest('.fb-corp'), k = c.dataset.k, id = c.dataset.id, om = b.dataset.om || null, camp = n => (c.querySelector(`[name=${n}]`) || {}).value || '', [produs, unitate] = id.split('|');
   if (ce === 'anuleaza') return fbPune({ fel: 'anuleaza', sarcina: +id });
   if (ce === 'productie_inapoi') return fbPune({ fel: 'productie_inapoi', produs, unitate });
