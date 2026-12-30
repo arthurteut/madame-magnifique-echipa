@@ -35,7 +35,7 @@ Regula: P&L complet are numai `GM`. `EC` vede numai ce are de corectat, fără v
 
 Dreptul la P&L este verificat de baza de date, nu de pagină `[live]`: `GM` primește varianta completă, `EC` pe cea de control, coordonatorul de producție (`DP`) numai cantități, ceilalți nimic. Restul coloanei „Ce vede în plus” este ținta. Diferențele față de ea se urmăresc în specificația fiecărui rol, nu aici.
 
-Roluri care lucrează în ecranele de mai sus: `BRT`, `PBR`, `PPT`, `PCF` în secții, `PP + B` (artizani) în secții și magazine, `V` și `BAR` în magazine. `ADM` (administrativ, contabilitate internă) intră în fluxul facturilor; nu are ecran specificat.
+Roluri care lucrează în ecranele de mai sus: `BRT`, `PBR`, `PPT`, `PCF` în secții, `PP + B` (artizani) în secții și magazine, `V` și `BAR` în magazine. `ADM` (administrativ, contabilitate internă) intră în fluxul facturilor și folosește același ecran de contabilitate ca `EC` `[în lucru]`, cu P&L zero.
 
 ## 2. Fluxurile dintre roluri
 
@@ -103,11 +103,11 @@ Același produs nu poate fi deschis pe ambele căi fără un motiv scris.
 | Pas | Cine | Azi | Țintă |
 |---|---|---|---|
 | Documentele primare în SoftPro | `DEP` și `RL` | `[azi: manual]` | `de_stabilit`; nu există legătură cu SoftPro `[legătură lipsă]` |
-| Balanța, jurnalele de TVA, statele de plată, bilanțul anual | `EC`, din SoftPro | `[azi: manual]`, în afara portalului | întâi încărcare de mână `[în lucru]`, apoi folder de export sau API `[țintă: automatizat]` |
-| Extrasele de cont, pe fiecare cont | `EC`, de la bancă | `[azi: manual]`, în afara portalului | încărcare de mână `[în lucru]`, apoi import `[țintă: automatizat]` |
-| Declarațiile cu recipisa și dovezile de plată | `EC`, din SPV și bancă | `[azi: manual]`, în afara portalului | încărcare de mână `[în lucru]`, apoi preluare din SPV `[țintă: automatizat]` |
-| Fișa de inventar, recepțiile, transferurile | `EC`, din Gesto, lămurite cu `RL` / `SP` | `[azi: manual]` | încărcare de mână `[în lucru]`, apoi citire directă din Gesto `[țintă: automatizat]` |
-| Validarea și închiderea lunii | `EC`; redeschide numai `GM`, cu motiv | `[azi: manual]` | cinci pași, câte un Done `[în lucru]`; semnalarea este automată, validarea rămâne la om |
+| Balanța, jurnalele de TVA, statele de plată, bilanțul anual | `EC` sau `ADM`, din SoftPro | `[azi: manual]`, în afara portalului | întâi încărcare de mână `[în lucru]`, apoi folder de export sau API `[țintă: automatizat]` |
+| Extrasele de cont, pe fiecare cont | `EC` sau `ADM`, de la bancă | `[azi: manual]`, în afara portalului | încărcare de mână `[în lucru]`, apoi import `[țintă: automatizat]` |
+| Declarațiile cu recipisa și dovezile de plată | `EC` sau `ADM`, din SPV și bancă | `[azi: manual]`, în afara portalului | încărcare de mână `[în lucru]`, apoi preluare din SPV `[țintă: automatizat]` |
+| Fișa de inventar, recepțiile, transferurile | `EC` sau `ADM`, din Gesto, lămurite cu `RL` / `SP` | `[azi: manual]` | încărcare de mână `[în lucru]`, apoi citire directă din Gesto `[țintă: automatizat]` |
+| Validarea și închiderea lunii | `EC` sau `ADM`; redeschide numai `GM`, cu motiv | `[azi: manual]` | cinci pași, câte un Done `[în lucru]`; semnalarea este automată, validarea rămâne la om |
 | Facturile din SPV | `ADM` / `DEP` | `[azi: manual]` | propunere de import, validată de om `[urmează]` |
 | Recepția în portal | `DEP`, `RL` | modul oprit `[gata de pornire]` | poză, linii citite, cantitate numărată de om |
 | Vânzările din Gesto | sistemul | `[live]`, zile încheiate, numai citire | vânzările de azi pe oră `[urmează]` |
@@ -315,12 +315,13 @@ Pașii lunii, fiecare cu un singur Done:
 Reguli propuse:
 
 - Stările unui document: Încărcat, În verificare, Validat. Versiunea înlocuită rămâne în istoric.
-- Documentele contabile le deschid numai `EC` și `GM`. Celelalte roluri au zero acces. `EC` nu vede ecranul P&L și marjele.
+- Documentele contabile le deschid numai `EC`, `ADM` și `GM`. Celelalte roluri au zero acces. Hotărât la 30 decembrie 2026: `ADM` lucrează la fel ca `EC` (încarcă, validează, bifează pașii). Niciunul nu vede ecranul P&L și marjele.
+- Facturile introduse de `DEP` le validează mai departe numai `EC`.
 - O lună închisă nu se schimbă pe tăcute. O lună la care P&L-ul nu a trecut prin verificator apare „nerulat”, nu curată.
 - „Luna închisă” din contabilitate este alt lucru decât luna închisă a punctelor din joc.
 - Raportarea semestrială nu se cere pentru 2026; bilanțul este anual.
 
-`de_stabilit`: aprobarea structurii; accesul `ADM`; perioada de TVA și lista declarațiilor, confirmate de `EC`; lista conturilor bancare; inventarul laboratoarelor; copia de siguranță a fișierelor; cum se face preluarea din SoftPro.
+`de_stabilit`: aprobarea structurii; perioada de TVA și lista declarațiilor, confirmate de `EC` sau `ADM`; lista conturilor bancare; inventarul laboratoarelor; copia de siguranță a fișierelor; cum se face preluarea din SoftPro.
 <!-- sfârșit: EC -->
 
 ## 5. Module comune
@@ -404,7 +405,7 @@ Stare la 30 decembrie 2026. [Documentul complet](https://claude.ai/artifact/U5eJ
 | `vanz` → `cmag` lipsește | Este instalată și rulează în probă. Nu propune nimic până nu primește setările. |
 | Raport de seară la 20:43 | Nu există. Pleacă un rezumat la 21:00 și un bilanț la 21:30. |
 | `EC` este intern | O cerere ulterioară vorbește de contabilitate externă pentru validarea lunară. `de_stabilit`. |
-| `EC` nu vede valori | Specificația propune să deschidă documentele contabile oficiale, care conțin sume, dar nu P&L-ul și marjele. Așteaptă aprobarea. |
+| `EC` nu vede valori | Specificația propune ca `EC` și `ADM` să deschidă documentele contabile oficiale, care conțin sume, dar nu P&L-ul și marjele. Așteaptă aprobarea. |
 | `DEP` | În baza de date rolul se numește `GD`. Este același rol. |
 | Trei secții `SP` | Brutăria și Patiseria au specificație; Cofetăria nu. |
 
