@@ -21,7 +21,7 @@
   .ac-band.cu-cadran .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; padding-bottom: 58px; } .cadran { grid-area: 1 / 1; width: min(330px, 88vw); height: auto; margin-top: 4px; overflow: visible; }
   .cadran line { stroke: rgba(255, 255, 255, .2); stroke-width: 1.6; stroke-linecap: round; transition: stroke .35s ease calc(var(--i) * 14ms); } .cadran line.on { stroke: #fff; }
   .ac-band.cu-cadran .wrap > div { grid-area: 1 / 1; align-self: end; width: min(236px, 66vw); padding: 0; } .ac-band.cu-cadran .ac-salut { margin-top: 2px; overflow-wrap: anywhere; }
-  #acProg .ac-prog { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #acProg .ac-prog-t { justify-content: center; flex-wrap: wrap; gap: 2px 12px; margin: 10px 0 0; color: #fff; font-weight: 500; font-size: .88rem; letter-spacing: 0; } #acProg .ac-prog-t .salv { margin: 0; color: #c7c7cc; } #acProg .ac-atent { padding: 6px 0 0; color: #ff9d94; }
+  #acProg .ac-prog { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } :is(#acProg, #lg, #dp) .ac-prog-t { justify-content: center; flex-wrap: wrap; gap: 2px 12px; margin: 10px 0 0; color: #fff; font-weight: 500; font-size: .88rem; letter-spacing: 0; } :is(#acProg, #lg, #dp) .ac-prog-t .salv { margin: 0; color: #c7c7cc; } :is(#acProg, #lg .ac-band) .ac-atent { padding: 6px 0 0; color: #ff9d94; }
   /* Pe negru, conturul de tastatură este alb */
   :is(header.top, .band) :focus-visible { outline-color: #fff; } :is(header.top .meniu-lat, .band .profile) :focus-visible { outline-color: var(--ink); }
   /* Un singur rând sub card: orice e de anunțat pleacă de aici */
