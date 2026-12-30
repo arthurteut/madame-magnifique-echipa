@@ -23,19 +23,19 @@ Regula: P&L complet are numai `GM`. `EC` vede numai ce are de corectat, fără v
 
 | Rol | Ce ține | P&L | Ce vede în plus | Starea ecranului propriu |
 |---|---|---|---|---|
-| `GM` | Conducere, decizii, aprobări | Complet, 4+1 și consolidat | Tot | `[gata de pornire]`, PR 2 |
-| `AE + CB2B` | Suport executiv, comenzi B2B, evenimente | Zero | Comenzi, clienți B2B, calendar, livrări, sarcinile primite de la GM | `[în lucru]` |
-| `RL` | Un magazin: echipă, comenzi, stoc, documente | Zero | Numai magazinul propriu | `[în lucru]` |
-| `SP` Brutărie | Producția secției, semifabricate, rebut, predare | Zero | Numai cantități | `[în lucru]` |
-| `SP` Patiserie | Producția secției, semifabricate, rebut, predare | Zero | Numai cantități | `[în lucru]` |
-| `SP` Cofetărie | Producția secției | Zero | Numai cantități | `[urmează]`, cu specificație draft |
-| `DEP` (în bază: `GD`) | Depozit, achiziții, documente primare | Zero | Stoc, recepții, necesare; totalul facturii, fără marje | `[în lucru]` |
-| `LOG` | Livrări, transferuri, cumpărături de teren | Zero | Numai opririle și cumpărăturile proprii | `[în lucru]` |
-| `EC` | Verificarea și corectarea datelor contabile | Zero valori | Numai `status_sursa ≠ ok`, `de_stabilit` și bonurile de corecție; în ecranul nou: și documentele contabile oficiale | `[în lucru]`, ecran construit pe ramură, nepublicat |
+| `GM` | Conducere, decizii, aprobări | Complet, 4+1 și consolidat | Tot | `[live]` |
+| `AE + CB2B` | Suport executiv, comenzi B2B, evenimente | Zero | Comenzi, clienți B2B, calendar, livrări, sarcinile primite de la GM | `[live]` din 31 decembrie 2026 |
+| `RL` | Un magazin: echipă, comenzi, stoc, documente | Zero | Numai magazinul propriu | `[live]` din 31 decembrie 2026 |
+| `SP` Brutărie | Producția secției, semifabricate, rebut, predare | Zero | Numai cantități | `[live]` din 31 decembrie 2026 |
+| `SP` Patiserie | Producția secției, semifabricate, rebut, predare | Zero | Numai cantități | `[live]` din 31 decembrie 2026 |
+| `SP` Cofetărie | Producția secției | Zero | Numai cantități | `[urmează]` partea proprie, cu specificație draft; ecranul comun al fabricii este `[live]` |
+| `DEP` (în bază: `GD`) | Depozit, achiziții, documente primare | Zero | Stoc, recepții, necesare; totalul facturii, fără marje | `[live]` din 31 decembrie 2026 |
+| `LOG` | Livrări, transferuri, cumpărături de teren | Zero | Numai opririle și cumpărăturile proprii | `[live]` din 31 decembrie 2026 |
+| `EC` | Verificarea și corectarea datelor contabile | Zero valori | Numai `status_sursa ≠ ok`, `de_stabilit` și bonurile de corecție; în ecranul nou: și documentele contabile oficiale | `[live]` din 31 decembrie 2026; documentele sensibile rămân închise |
 
 Dreptul la P&L este verificat de baza de date, nu de pagină `[live]`: `GM` primește varianta completă, `EC` pe cea de control, coordonatorul de producție (`DP`) numai cantități, ceilalți nimic. Restul coloanei „Ce vede în plus” este ținta. Diferențele față de ea se urmăresc în specificația fiecărui rol, nu aici.
 
-Roluri care lucrează în ecranele de mai sus: `BRT`, `PBR`, `PPT`, `PCF` în secții, `PP + B` (artizani) în secții și magazine, `V` și `BAR` în magazine. `BRT` vede numai secția lui, fără bani și fără alt loc `[în lucru]`. `ADM` (administrativ, contabilitate internă) intră în fluxul facturilor și folosește același ecran de contabilitate ca `EC` `[în lucru]`, cu P&L zero.
+Roluri care lucrează în ecranele de mai sus: `BRT`, `PBR`, `PPT`, `PCF` în secții, `PP + B` (artizani) în secții și magazine, `V` și `BAR` în magazine. `BRT` vede numai secția lui, fără bani și fără alt loc `[live]`. `ADM` (administrativ, contabilitate internă) intră în fluxul facturilor și folosește același ecran de contabilitate ca `EC` `[live]`, cu P&L zero.
 
 ## 2. Fluxurile dintre roluri
 
@@ -53,11 +53,11 @@ Roluri care lucrează în ecranele de mai sus: `BRT`, `PBR`, `PPT`, `PCF` în se
 | Pas | Cine | Azi | Țintă |
 |---|---|---|---|
 | Înregistrare, inclusiv ce preia `GM` | `AE + CB2B` | modul `[live]`, nefolosit în decembrie; `[azi: manual]` în afara lui | toate comenzile prin `CB2B` |
-| Răspunsul de capacitate, înainte de promisiune | `SP`, apoi `GM` la depășire | răspunsul secției `[live]` | alertă de capacitate `[în lucru]`; maximele sunt `de_stabilit` |
-| Preț nou sau reducere | `GM` aprobă | `[azi: manual]` | preț propus de `CB2B`, aprobat de `GM`; valoarea se calculează din prețuri aprobate `[în lucru]` |
-| Confirmarea scrisă a clientului | `AE + CB2B` | `[azi: manual]` | text scris de portal, copiat și trimis de om; se confirmă numai după răspunsul clientului și, unde se cere, după avansul scris în portal; o comandă schimbată se confirmă din nou, iar dacă totalul crește se cere diferența de avans, unde se aplică `[în lucru]` |
-| Pregătit, pe secție | `SP`, artizani | `[azi: manual]` | Done pe secție `[în lucru]` |
-| Livrare, cu numele celui care primește | `LOG` | modul `[live]` | aceeași listă de opriri, cu semnătură; după un eveniment, clientul este întrebat cum a fost `[în lucru]` |
+| Răspunsul de capacitate, înainte de promisiune | `SP`, apoi `GM` la depășire | răspunsul secției `[live]` | alertă de capacitate `[live]`, dar nu poate suna fără maxime, care sunt `de_stabilit` |
+| Preț nou sau reducere | `GM` aprobă | `[azi: manual]` | preț propus de `CB2B`, aprobat de `GM`; valoarea se calculează din prețuri aprobate `[live]`; lista de prețuri este goală |
+| Confirmarea scrisă a clientului | `AE + CB2B` | `[azi: manual]` | text scris de portal, copiat și trimis de om; se confirmă numai după răspunsul clientului și, unde se cere, după avansul scris în portal; o comandă schimbată se confirmă din nou, iar dacă totalul crește se cere diferența de avans, unde se aplică `[live]` |
+| Pregătit, pe secție | `SP`, artizani | `[azi: manual]` | Done pe secție `[live]` |
+| Livrare, cu numele celui care primește | `LOG` | modul `[live]` | aceeași listă de opriri, cu semnătură; după un eveniment, clientul este întrebat cum a fost `[live]` |
 | Facturare și scadență | `ADM`, apoi `EC` | `[azi: manual]`, `[legătură lipsă]` | `[țintă: automatizat]` predare din comandă |
 
 ### 2.3 Producția
@@ -65,10 +65,10 @@ Roluri care lucrează în ecranele de mai sus: `BRT`, `PBR`, `PPT`, `PCF` în se
 | Pas | Cine | Azi | Țintă |
 |---|---|---|---|
 | Program special, 1–6 ianuarie 2027 | `SP`, `PP + B`, `LOG` | magazinele sunt închise, scris în program `[live]`; livrările către clienții B2B continuă; pe 4–6 ianuarie patiseria se pregătește și pleacă la clienți direct de la Peciu | din 7 ianuarie, programul normal |
-| Planul zilei, magazine și clienți | `SP` | `[azi: manual]` | `[țintă: automatizat]` fără dublare `[în lucru]` |
-| Sarcinile secției, Done | oricine e în tură | `[azi: manual]` | `[în lucru]`; rămâne scris cine a apăsat |
-| Realizat față de plan | secția | nu se înregistrează | `[în lucru]`; până atunci apare gri |
-| Semifabricate și minime | secția | nu se înregistrează | `[în lucru]`; lista și minimele sunt `de_stabilit` |
+| Planul zilei, magazine și clienți | `SP` | `[azi: manual]` | `[țintă: automatizat]` fără dublare; pagina Plan este `[live]`, comenzile magazinelor intră în ea după 0083 `[în lucru]` |
+| Sarcinile secției, Done | oricine e în tură | `[azi: manual]` | `[live]`; rămâne scris cine a apăsat |
+| Realizat față de plan | secția | nu se înregistrează | `[live]`; fără date apare gri |
+| Semifabricate și minime | secția | nu se înregistrează | `[live]`; lista și minimele sunt `de_stabilit` |
 | Lista de creme, cumpărături și fișa artizanului | `SP`, `PP + B` | modul oprit `[gata de pornire]` | pornire cel devreme pe 11 ianuarie 2027; șarjele din 31 decembrie (pentru 4 ianuarie) și din 4 ianuarie (pentru 5–6 ianuarie) sunt deja scrise în bază; termenul de păstrare al cremelor este `de_stabilit` |
 | Rebut, pe loc | cine îl constată | modul `[live]`, nefolosit | cost în P&L: `[legătură lipsă]` `rebut` → `rez` |
 
@@ -77,10 +77,10 @@ Roluri care lucrează în ecranele de mai sus: `BRT`, `PBR`, `PPT`, `PCF` în se
 | Pas | Cine | Azi | Țintă |
 |---|---|---|---|
 | Bonul de transfer | cine predă | `[azi: manual]` în Gesto | rămâne în Gesto; portalul îl citește `[țintă: automatizat]`, azi `[legătură lipsă]` |
-| Predarea, pe numărul bonului | `SP` sau `DEP` | `[azi: manual]` | un singur tabel de predări pentru fabrică, depozit și șoferi `[în lucru]` |
-| Preluarea | `LOG` | `[azi: manual]` | Done la ridicare `[în lucru]` |
-| Primirea | `RL` | `[azi: manual]` | Done al magazinului; cine aduce nu confirmă primirea `[în lucru]` |
-| Diferență sau deteriorare | `LOG` sau `RL` | `[azi: manual]` | semnal către cine a trimis marfa `[în lucru]` |
+| Predarea, pe numărul bonului | `SP` sau `DEP` | `[azi: manual]` | un singur tabel de predări pentru fabrică, depozit și șoferi `[live]` |
+| Preluarea | `LOG` | `[azi: manual]` | Done la ridicare `[live]` |
+| Primirea | `RL` | `[azi: manual]` | Done al magazinului; cine aduce nu confirmă primirea `[live]`; reamintire la 30 de minute după predare `[live]` |
+| Diferență sau deteriorare | `LOG` sau `RL` | `[azi: manual]` | semnal către cine a trimis marfa `[live]` |
 
 Niciun produs nu pleacă fără bon. În consolidat, transferurile interne se elimină la ambele capete.
 
@@ -95,7 +95,7 @@ Niciun produs nu pleacă fără bon. În consolidat, transferurile interne se el
 | Documentul | factura sau avizul | poza bonului, pentru `DEP` |
 | Azi | `[azi: manual]` | `[azi: manual]` |
 | Țintă | `[țintă: automatizat]` | `[țintă: automatizat]` |
-| Starea structurii comune | `[în lucru]` | `[în lucru]` |
+| Starea structurii comune | `[live]` din 31 decembrie 2026 | `[live]` din 31 decembrie 2026 |
 
 Același produs nu poate fi deschis pe ambele căi fără un motiv scris.
 
@@ -104,11 +104,11 @@ Același produs nu poate fi deschis pe ambele căi fără un motiv scris.
 | Pas | Cine | Azi | Țintă |
 |---|---|---|---|
 | Documentele primare în SoftPro | `DEP` și `RL` | `[azi: manual]` | `de_stabilit`; nu există legătură cu SoftPro `[legătură lipsă]` |
-| Balanța, jurnalele de TVA, statele de plată, bilanțul anual | `EC` sau `ADM`, din SoftPro | `[azi: manual]`, în afara portalului | întâi încărcare de mână `[în lucru]`, apoi folder de export sau API `[țintă: automatizat]` |
-| Extrasele de cont, pe fiecare cont | `EC` sau `ADM`, de la bancă | `[azi: manual]`, în afara portalului | încărcare de mână `[în lucru]`, apoi import `[țintă: automatizat]` |
-| Declarațiile cu recipisa și dovezile de plată | `EC` sau `ADM`, din SPV și bancă | `[azi: manual]`, în afara portalului | încărcare de mână `[în lucru]`, apoi preluare din SPV `[țintă: automatizat]` |
-| Fișa de inventar, recepțiile, transferurile | `EC` sau `ADM`, din Gesto, lămurite cu `RL` / `SP` | `[azi: manual]` | încărcare de mână `[în lucru]`, apoi citire directă din Gesto `[țintă: automatizat]` |
-| Validarea și închiderea lunii | `EC` sau `ADM`; redeschide numai `GM`, cu motiv | `[azi: manual]` | cinci pași, câte un Done `[în lucru]`; semnalarea este automată, validarea rămâne la om |
+| Balanța, jurnalele de TVA, statele de plată, bilanțul anual | `EC` sau `ADM`, din SoftPro | `[azi: manual]`, în afara portalului | întâi încărcare de mână `[gata de pornire]`, închisă până la separarea `EC` / `ADM`, apoi folder de export sau API `[țintă: automatizat]` |
+| Extrasele de cont, pe fiecare cont | `EC` sau `ADM`, de la bancă | `[azi: manual]`, în afara portalului | încărcare de mână `[gata de pornire]`, închisă până la separarea `EC` / `ADM`, apoi import `[țintă: automatizat]` |
+| Declarațiile cu recipisa și dovezile de plată | `EC` sau `ADM`, din SPV și bancă | `[azi: manual]`, în afara portalului | încărcare de mână `[gata de pornire]`, închisă până la separarea `EC` / `ADM`, apoi preluare din SPV `[țintă: automatizat]` |
+| Fișa de inventar, recepțiile, transferurile | `EC` sau `ADM`, din Gesto, lămurite cu `RL` / `SP` | `[azi: manual]` | încărcare de mână `[live]`, apoi citire directă din Gesto `[țintă: automatizat]` |
+| Validarea și închiderea lunii | `EC` sau `ADM`; redeschide numai `GM`, cu motiv | `[azi: manual]` | cinci pași, câte un Done `[live]`; semnalarea este automată, validarea rămâne la om |
 | Facturile din SPV | `ADM` / `DEP` | `[azi: manual]` | propunere de import, validată de om `[urmează]` |
 | Recepția în portal | `DEP`, `RL` | modul oprit `[gata de pornire]` | poză, linii citite, cantitate numărată de om |
 | Vânzările din Gesto | sistemul | `[live]`, zile încheiate, numai citire | vânzările de azi și orele, citite cam la 15 minute în program `[în lucru]` |
@@ -141,8 +141,8 @@ Reguli de anunțare deja cerute sau hotărâte:
 | Comandă mare sau oră fără capacitate confirmată | `AE + CB2B` → `SP`, apoi `GM` | înainte de orice promisiune |
 | Preț nou sau reducere | `AE + CB2B` → `GM` | cere aprobare |
 | Client B2B nemulțumit | `AE + CB2B` → `GM` | imediat |
-| Tură peste 10 ore (galben) sau 12 ore (roșu) în fabrică | sistemul → `GM` | în digestul de la 18:00 `[în lucru]` |
-| Lipsă sau deteriorare la predare | `LOG` → `RL`, `SP` sau `GM` | la predare `[în lucru]` |
+| Tură peste 10 ore (galben) sau 12 ore (roșu) în fabrică | sistemul → `GM` | în digestul de la 18:00 `[live]` |
+| Lipsă sau deteriorare la predare | `LOG` → `RL`, `SP` sau `GM` | la predare `[live]` |
 | Linie contabilă neclară | verificatorul → `EC` | bon de corecție |
 
 <!-- sfârșit: RACI -->
@@ -154,11 +154,11 @@ Fiecare rol are secțiunea lui, cu data ei. Cine schimbă un ecran modifică num
 <!-- început: GM -->
 ### 4.1 GM
 
-Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/Rjk12G2XxSzU6Q5k9FC784) · [PR 2](https://github.com/arthurteut/madame-magnifique-echipa/pull/2)
+Stare la 31 decembrie 2026. [Specificația](https://claude.ai/artifact/Rjk12G2XxSzU6Q5k9FC784) · [PR 2](https://github.com/arthurteut/madame-magnifique-echipa/pull/2)
 
 | Modul | Stare |
 |---|---|
-| Ecranul „Firma azi”, etapa 1, migrarea 0071 | `[gata de pornire]` migrarea este aplicată pe live și PR 2 este îmbinat; pagina așteaptă să ajungă pe site |
+| Ecranul „Firma azi”, etapa 1, migrarea 0071 | `[live]` migrarea și pagina |
 | Prezența în magazine, vânzările ultimei zile încheiate, zilele deschise | sursele `[live]` |
 | Digestul de la 18:00 | `[live]` |
 | Alertele critice, cel mult 3 pe zi | `[gata de pornire]` verificarea rulează, dar nu poate suna fără praguri |
@@ -172,17 +172,17 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/Rjk12G2Xx
 <!-- început: AE + CB2B -->
 ### 4.2 AE + CB2B
 
-Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/K6ca5ytNPf2NTP7RUehAQ1)
+Stare la 31 decembrie 2026. [Specificația](https://claude.ai/artifact/K6ca5ytNPf2NTP7RUehAQ1)
 
 | Modul | Stare |
 |---|---|
 | Rolul `AE` fără drept de administrare și fără acces la cifre (migrarea 0072) | `[live]` |
 | Comanda B2B, răspunsul secțiilor, livrarea | `[live]`, nefolosite în decembrie |
 | Calendarul de evenimente | `[gata de pornire]`, gol |
-| Ecranul „Azi”, stările comenzii, confirmarea, Done pe secții, sarcinile de la GM | `[în lucru]` construit în [PR 5](https://github.com/arthurteut/madame-magnifique-echipa/pull/5), cu migrarea 0073; neîmbinat, nepublicat |
-| Avansul la confirmarea comenzii B2B | `[în lucru]` regula: clienții cu contract și program zilnic nu plătesc avans, nici la comenzile suplimentare; plătesc firmele fără contract și evenimentele ocazionale. PR 5, migrarea 0073: contractul și programul zilnic stau în condițiile clientului, le scrie `AE + CB2B` și sunt valabile pe loc; `GM` vede numai lista clienților fără avans. La un client fără răspuns, `AE + CB2B` este întrebat înainte de confirmarea comenzii, iar avansul se cere numai dacă răspunsul este nu. Un client B2B nu poate fi trecut ca o comandă de client la magazin. Limită: secțiile văd comanda înainte de avans și o pot pregăti |
-| Avansul la comanda unui client din magazin | `[în lucru]` PR 5, migrarea 0084, probată local, neaplicată; pornește odată cu ecranul B2B. Vânzătorul spune prețul și încasează avansul la casă. Portalul întreabă numai dacă a luat avansul, Da sau Nu; la Nu, motivul este obligatoriu. Comanda pleacă la secții în ambele cazuri; rămâne scris cine a răspuns și când |
-| Lista de prețuri, valoarea comenzii, capacitatea | `[în lucru]` structură propusă, fără valori |
+| Ecranul „Azi”, stările comenzii, confirmarea, Done pe secții, sarcinile de la GM | `[live]` din 31 decembrie 2026, [PR 5](https://github.com/arthurteut/madame-magnifique-echipa/pull/5), migrarea 0073 |
+| Avansul la confirmarea comenzii B2B | `[live]` regula: clienții cu contract și program zilnic nu plătesc avans, nici la comenzile suplimentare; plătesc firmele fără contract și evenimentele ocazionale. Contractul și programul zilnic stau în condițiile clientului, le scrie `AE + CB2B` și sunt valabile pe loc; `GM` vede numai lista clienților fără avans. La un client fără răspuns, `AE + CB2B` este întrebat înainte de confirmarea comenzii, iar avansul se cere numai dacă răspunsul este nu. Un client B2B nu poate fi trecut ca o comandă de client la magazin. Limită: secțiile văd comanda înainte de avans și o pot pregăti |
+| Avansul la comanda unui client din magazin | `[live]` din 31 decembrie 2026, migrarea 0084. Vânzătorul spune prețul și încasează avansul la casă. Portalul întreabă numai dacă a luat avansul, Da sau Nu; la Nu, motivul este obligatoriu. Comanda pleacă la secții în ambele cazuri; rămâne scris cine a răspuns și când |
+| Lista de prețuri, valoarea comenzii, capacitatea | `[gata de pornire]` structura este pe live, fără valori |
 | Predarea la facturare | `[legătură lipsă]` |
 | Comanda din portal și avizul din Gesto | `[legătură lipsă]` |
 
@@ -192,15 +192,15 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/K6ca5ytNP
 <!-- început: RL -->
 ### 4.3 RL
 
-Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/3epR3pryt3KXXkTEwR5z6w)
+Stare la 31 decembrie 2026. [Specificația](https://claude.ai/artifact/3epR3pryt3KXXkTEwR5z6w)
 
 | Modul | Stare |
 |---|---|
 | Agenda cu activitățile din teren, bifă și memento | `[live]` |
 | Pontajul QR în magazine | `[live]` |
-| Ecranul „Azi, Săptămâna, Lună” și alarmele de weekend | `[în lucru]` construit în [PR 4](https://github.com/arthurteut/madame-magnifique-echipa/pull/4), cu migrarea 0074; neîmbinat, nepublicat |
-| Comanda trimisă din portal bifează singură sarcina | `[în lucru]` PR 4 |
-| Programul: `RL` schimbă numai turele din magazinul lui, inclusiv ale artizanilor de acolo; turele din laboratoare le pun șefii de producție | `[în lucru]` regulă hotărâtă; PR 4, migrarea 0074, nepublicat |
+| Ecranul „Azi, Săptămâna, Lună” și alarmele de weekend | `[live]` din 31 decembrie 2026, [PR 4](https://github.com/arthurteut/madame-magnifique-echipa/pull/4), migrarea 0074 |
+| Comanda trimisă din portal bifează singură sarcina | `[live]` |
+| Programul: `RL` schimbă numai turele din magazinul lui, inclusiv ale artizanilor de acolo; turele din laboratoare le pun șefii de producție | `[live]` din 31 decembrie 2026, migrarea 0074 |
 | Comanda magazinului din aplicație | `[în lucru]` 2–3 comenzi pe săptămână, din recomandare; vezi 5.1 |
 | Recepția, în locul caietului cu produse primite | `[gata de pornire]` oprită |
 | Avize, inventar și stocul prăjiturilor din Gesto | `[urmează]` tabelele sunt în 0074; citirea nu este scrisă |
@@ -212,75 +212,77 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/3epR3pryt
 <!-- început: SP Brutărie și Patiserie -->
 ### 4.4 SP: Brutărie și Patiserie
 
-Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/RZkbkZpbVU2MFhaUd2osEm)
+Stare la 31 decembrie 2026. [Specificația](https://claude.ai/artifact/RZkbkZpbVU2MFhaUd2osEm)
 
 | Modul | Stare |
 |---|---|
-| Ecranul fabricii: Azi, Stoc, Plan, Rebut, Predare | `[în lucru]` construit în [PR 10](https://github.com/arthurteut/madame-magnifique-echipa/pull/10), cu migrarea 0076; probat local, neîmbinat, nepublicat; publicarea așteaptă aprobarea `GM` |
-| Tableta comună a secției: Done cu numele omului din tură | `[în lucru]` construit în PR 10 |
-| Rolul `BRT` vede laboratorul Peciu Nou și deschide ecranul fabricii | `[în lucru]` hotărât și construit în PR 10, migrarea 0076; nu este pe live |
-| Fiecare șef de producție vede și apasă numai în secția lui | `[în lucru]` hotărât, probat local; se aplică la publicare, odată cu datele de pornire; tot atunci, întrebările de capacitate la comenzile clienților ajung numai la șeful secției |
-| Laminare și formare numai marți și vineri | `[în lucru]` construit în PR 10 |
-| Semnalul de oboseală: galben de la 10 ore, roșu de la 12 | `[în lucru]` construit în PR 10; gri fără pontaj |
+| Ecranul fabricii: Azi, Stoc, Plan, Rebut, Predare | `[live]` din 31 decembrie 2026, [PR 10](https://github.com/arthurteut/madame-magnifique-echipa/pull/10), migrarea 0076 |
+| Tableta comună a secției: Done cu numele omului din tură | `[live]`; Done cere pontaj pe secție |
+| Rolul `BRT` vede laboratorul Peciu Nou și deschide ecranul fabricii | `[live]` |
+| Fiecare șef de producție vede și apasă numai în secția lui | `[live]`; întrebările de capacitate la comenzile clienților ajung numai la șeful secției |
+| Laminare și formare numai marți și vineri | `[live]` |
+| Semnalul de oboseală: galben de la 10 ore, roșu de la 12 | `[live]`; gri fără pontaj |
 | Pontajul QR la laboratorul Peciu Nou | `[gata de pornire]` coduri existente, niciun pontaj |
 | Turele de la redeschidere, 7–10 ianuarie | lipsesc din orar, la toate locațiile |
 | Plan din comenzile magazinelor | `[în lucru]` din decizia `RL`, prin PR 12; vezi 5.1 |
 
-`de_stabilit`: zilele lucrătoare pe secție; lista și minimele pentru aluaturi, foi și baze; programul turei de patiserie în zilele fără laminare; cine produce și livrează pe 1–3 ianuarie; turele de producție și livrare din 4–6 ianuarie (în orar este numai trainingul, 08:00–13:00).
+`de_stabilit`: zilele lucrătoare ale oamenilor (numai `SP` Patiserie are marți și vineri); lista și minimele pentru aluaturi, foi și baze; programul turei de patiserie în zilele fără laminare; cine produce și livrează pe 1–3 ianuarie; turele de producție și livrare din 4–6 ianuarie (în orar este numai trainingul, 08:00–13:00).
 <!-- sfârșit: SP Brutărie și Patiserie -->
 
 <!-- început: SP Cofetărie -->
 ### 4.5 SP: Cofetărie
 
-Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/AMiaEZeqaJQyYDozCRurxj), draft neverificat.
+Stare la 31 decembrie 2026. [Specificația](https://claude.ai/artifact/AMiaEZeqaJQyYDozCRurxj), draft neverificat.
 
 | Modul | Stare |
 |---|---|
-| Ecranul secției | `[urmează]` specificație draft; aceleași cinci pagini ca la 4.4 (PR 10), fără ecran paralel; neconstruit |
+| Ecranul secției | `[urmează]` partea proprie, cu specificație draft; cele cinci pagini comune ale fabricii, ca la 4.4, sunt `[live]` |
 | Ritmul secției | glazurare luni, miercuri, vineri; montare marți, joi, vineri; blaturi și inserturi luni, miercuri; tartele în zilele de trimitere; torturile odată cu monoporțiile; choux-urile se umplu în ziua livrării; comenzile de client cu 1–2 zile înainte; stocul congelat se ține `[azi: manual]` |
 | Trimiterea la magazine | luni, miercuri, vineri, zile confirmate de `GM` pe 30 decembrie 2026 |
 | Termenul la congelator | `[urmează]` prăjiturile montate se țin de pe o săptămână pe alta; pe ecran, prag propus de 7 zile, de confirmat de `SP` |
-| Contul secției | `[urmează]` rămâne numai cu rolul `SP`, hotărât de `GM` pe 30 decembrie 2026; `DP` se scoate la publicarea ecranului, pe live este încă neschimbat |
-| Fiecare șef de producție vede și apasă numai în secția lui | `[în lucru]` hotărât, probat local; se aplică la publicare, ca la 4.4 |
+| Contul secției | `[urmează]` rămâne numai cu rolul `SP`, hotărât de `GM` pe 30 decembrie 2026; `DP` este încă pe live, scoaterea lui așteaptă o confirmare |
+| Fiecare șef de producție vede și apasă numai în secția lui | `[live]`, ca la 4.4 |
 | Pontajul QR la Laboratorul Fructus | `[live]`, fără tură planificată |
 | Planul în avans și „De montat” | `[urmează]` cod nou: max(0, minimul congelat + ce se cere până la următoarea montare − stocul congelat); ce lipsește este `de_stabilit`, nu 0 |
 | Felul „montat, congelat”, valabilitatea numărării pe produs, predarea către magazinul din aceeași clădire | `[urmează]` cod nou; la predarea în aceeași clădire este nevoie de bon, dar nu de șofer (de confirmat) |
 | Decizia `RL` despre comandă, către secție | `[în lucru]` la PR 12, probat local: decizia intră direct în planul secției, și pentru zilele viitoare |
 | Sortimentele secției în portal | `[legătură lipsă]`; fără ele nu există plan de cofetărie |
 
-`de_stabilit`: sortimentele active; minimele congelate; cât iese la o montare; unitatea pentru blaturi și inserturi; cine face cremele; turele din 7–10 ianuarie; primirea directă la magazinul Fructus, fără șofer.
+`de_stabilit`: sarcinile secției; sortimentele active; minimele congelate; cât iese la o montare; unitatea pentru blaturi și inserturi; cine face cremele; turele din 7–10 ianuarie; primirea directă la magazinul Fructus, fără șofer.
 <!-- sfârșit: SP Cofetărie -->
 
 <!-- început: DEP -->
 ### 4.6 DEP
 
-Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/RvuaBprdMmhVgh918ctdRn). În portal, codul rolului rămâne `GD`.
+Stare la 31 decembrie 2026. [Specificația](https://claude.ai/artifact/RvuaBprdMmhVgh918ctdRn). În portal, codul rolului rămâne `GD`.
 
 | Modul | Stare |
 |---|---|
-| Ecranul depozitului și cele două fluxuri de aprovizionare | `[în lucru]` construit în [PR 13](https://github.com/arthurteut/madame-magnifique-echipa/pull/13), cu migrarea 0077; probat local, neîmbinat, nepublicat; se îmbină după PR 7 |
-| Necesarul de la `RL` și `SP`, lista de cumpărături pentru `LOG` | `[în lucru]` PR 13: `RL` și `SP` cer la `#/necesar`; ce acoperă stocul merge la predare, restul îl dă `DEP` o singură dată, la furnizor sau la șofer; baza refuză dublarea |
-| Predarea cu bon către fabrică și magazine | `[în lucru]` PR 13: cere numărul bonului; tabelul comun este `fabrica_predari` |
+| Ecranul depozitului și cele două fluxuri de aprovizionare | `[live]` din 31 decembrie 2026, [PR 13](https://github.com/arthurteut/madame-magnifique-echipa/pull/13), migrarea 0077 |
+| Necesarul de la `RL` și `SP`, lista de cumpărături pentru `LOG` | `[live]` `RL` și `SP` cer la `#/necesar`; ce acoperă stocul merge la predare, restul îl dă `DEP` o singură dată, la furnizor sau la șofer; baza refuză dublarea |
+| Predarea cu bon către fabrică și magazine | `[live]` cere numărul bonului; tabelul comun este `fabrica_predari` |
 | Recepția mărfii în portal | `[gata de pornire]` oprită, fără facturi |
 | Stocul depozitului și minimele | `[urmează]`; lista pornește goală, prima numărare o face `DEP` |
-| Validarea documentelor introduse de `DEP` | `[în lucru]` PR 13, la `#/documente`: `DEP` și `RL` introduc, `EC` validează; `ADM` vede fără poze și fără drept de validare; cine a introdus un document nu îl validează |
-| Reamintirea din 25 pentru `RL` | `[în lucru]` PR 13: numai o listă la `DEP`, cu cine nu a trimis; mesajul automat nu este pornit |
+| Validarea documentelor introduse de `DEP` | `[live]` la `#/documente`: `DEP` și `RL` introduc, `EC` validează; `ADM` vede fără poze și fără drept de validare; cine a introdus un document nu îl validează |
+| Reamintirea din 25 pentru `RL` | `[live]` numai o listă la `DEP`, cu cine nu a trimis; mesajul automat nu este pornit |
 | SoftPro | `[legătură lipsă]`; numărul documentului se scrie de mână `[azi: manual]` |
 
-`de_stabilit`: aprobarea publicării; lista de articole cu unități și minime; accesul la SoftPro.
+`de_stabilit`: lista de articole cu unități și minime; accesul la SoftPro.
 <!-- sfârșit: DEP -->
 
 <!-- început: LOG -->
 ### 4.7 LOG
 
-Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/4FHt3EfkkdeMS9Xrzsoyvn)
+Stare la 31 decembrie 2026. [Specificația](https://claude.ai/artifact/4FHt3EfkkdeMS9Xrzsoyvn)
 
 | Modul | Stare |
 |---|---|
 | Lista de livrări existentă | `[live]`, folosită rar |
-| Ecranul șoferului, etapa 1: ridicare, predare, transfer, primire confirmată de magazin | `[în lucru]` construit în [PR 7](https://github.com/arthurteut/madame-magnifique-echipa/pull/7), cu migrarea 0075; neîmbinat, nepublicat |
-| Diferență sau rebut la predare; semnalare pentru mașină | `[în lucru]` PR 7 |
-| Cumpărături de teren | `[în lucru]` PR 13: Cerut → Alocat → Cumpărat; `LOG` le vede ca pas în ecranul lui, cu poza bonului |
+| Ecranul șoferului, etapa 1: ridicare, predare, transfer, primire confirmată de magazin | `[live]` din 31 decembrie 2026, [PR 7](https://github.com/arthurteut/madame-magnifique-echipa/pull/7), migrarea 0075 |
+| Diferență sau rebut la predare; semnalare pentru mașină | `[live]` |
+| Cumpărături de teren | `[live]` Cerut → Alocat → Cumpărat; `LOG` le vede ca pas în ecranul lui, cu poza bonului |
+| Alertele la livrări | `[live]` din 31 decembrie 2026, [PR 14](https://github.com/arthurteut/madame-magnifique-echipa/pull/14), migrarea 0088, verificare la 5 minute: magazinul primește reamintirea la 30 de minute după predare; biroul B2B află de livrările întârziate la clienți și de datele lipsă pentru a doua zi; primirea neconfirmată și lipsa șoferului intră în rezumatul de la 18:00 |
+| Alertele de ITP și revizie | `de_stabilit`: zilele de avertizare și datele mașinilor |
 | Bonurile de transfer din Gesto către portal | `[legătură lipsă]`; citirea este pregătită în 0075, oprită |
 | Lista mașinilor, cu ITP și revizie | `[legătură lipsă]`; nu există în sistem |
 
@@ -296,26 +298,26 @@ Pașii, azi și după etapa 1:
 | Diferență sau rebut | `[azi: manual]` | Se scrie din oprire; o văd locul, cine a trimis marfa și, la clienți, biroul | `log_diferente`, `rebut_linii` |
 | Semnal de la mașină | `[azi: manual]` | Problemă, ITP, revizie; îl închide biroul | `log_masina_semne` |
 | Numărul bonului din Gesto | `[azi: manual]` | `[țintă: automatizat]`, pregătit în bază, oprit | `horeca.gesto_documente` |
-| Lista de cumpărături | `[azi: manual]` | Pas în ecranul șoferului, cu poza bonului (PR 13) | `aprov_linii` |
+| Lista de cumpărături | `[azi: manual]` | Pas în ecranul șoferului, cu poza bonului | `aprov_linii` |
 
 Fără P&L, marje sau salarii.
 
-`de_stabilit`: lista mașinilor cu datele de ITP și revizie; după câte minute se reamintește confirmarea primirii; cu câte zile înainte se anunță ITP și revizia.
+`de_stabilit`: lista mașinilor cu datele de ITP și revizie; cu câte zile înainte se anunță ITP și revizia.
 <!-- sfârșit: LOG -->
 
 <!-- început: EC -->
 ### 4.8 EC
 
-Stare la 30 decembrie 2026. Construirea ecranului este aprobată. Ecranul și migrarea 0082 sunt în [PR 11](https://github.com/arthurteut/madame-magnifique-echipa/pull/11); nimic nu este publicat și nimic nu este aplicat pe baza live.
+Stare la 31 decembrie 2026. Ecranul și migrarea 0082 sunt pe live, [PR 11](https://github.com/arthurteut/madame-magnifique-echipa/pull/11). Documentele sensibile rămân închise pentru `EC` și `ADM`.
 
 | Modul | Stare |
 |---|---|
 | Dreptul de control, fără valori din P&L | `[live]` în baza de date |
 | Bonurile de corecție, cel mult 3 rânduri | `[gata de pornire]`; niciun bon emis, pentru că lipsesc sursele de cost |
-| Ecranul „Azi / Închidere / Documente” | `[în lucru]`, construit pe ramură (`#/contabilitate`) |
-| Registrul documentelor contabile și locul privat pentru fișiere | `[în lucru]`, migrarea 0082, probată numai local |
-| Jurnalul deschiderilor | `[în lucru]`, citit numai de `GM` |
-| Starea lunii în ecranul conducerii | `[în lucru]`: gri, galben, verde |
+| Ecranul „Azi / Închidere / Documente” | `[live]` (`#/contabilitate`) |
+| Registrul documentelor contabile și locul privat pentru fișiere | `[live]`, migrarea 0082; încă gol |
+| Jurnalul deschiderilor | `[live]`, citit numai de `GM` |
+| Starea lunii în ecranul conducerii | `[live]`: gri, galben, verde |
 | SoftPro, banca și SPV către portal | `[legătură lipsă]`; `[azi: manual]` → `[țintă: automatizat]` |
 
 Pașii lunii, fiecare cu un singur Done:
@@ -328,7 +330,7 @@ Pașii lunii, fiecare cu un singur Done:
 | 4. Inventare | fiecare magazin are fișa lămurită cu `RL` / `SP` | `[azi: manual]` | `[țintă: automatizat]` preluarea |
 | 5. Lună închisă | pașii 1–4 sunt gata și verificatorul nu are nimic deschis | `[azi: manual]` | anunțul către `GM` este automat |
 
-Reguli propuse:
+Reguli:
 
 - Stările unui document: Încărcat, În verificare, Validat. Versiunea înlocuită rămâne în istoric.
 - Ecranul îl văd numai `EC`, `ADM` și `GM`. Celelalte roluri au zero acces. Documentele sensibile pornesc închise pentru `EC` și `ADM`; se deschid pe rol și pe fel de document, după ce conducerea confirmă separarea dintre cele două roluri. Deschise de la început: fișa de inventar, recepțiile, transferurile. Hotărât la 30 decembrie 2026: `ADM` lucrează la fel ca `EC` (încarcă, validează, bifează pașii). Niciunul nu vede ecranul P&L și marjele.
@@ -337,19 +339,19 @@ Reguli propuse:
 - „Luna închisă” din contabilitate este alt lucru decât luna închisă a punctelor din joc.
 - Raportarea semestrială nu se cere pentru 2026; bilanțul este anual.
 
-`de_stabilit`: separarea `EC` / `ADM` pe documentele sensibile; aprobarea publicării; perioada de TVA și lista declarațiilor, confirmate de `EC` sau `ADM`; lista conturilor bancare; inventarul laboratoarelor; copia de siguranță a fișierelor; cum se face preluarea din SoftPro.
+`de_stabilit`: separarea `EC` / `ADM` pe documentele sensibile; perioada de TVA și lista declarațiilor, confirmate de `EC` sau `ADM`; lista conturilor bancare; inventarul laboratoarelor; copia de siguranță a fișierelor; cum se face preluarea din SoftPro.
 <!-- sfârșit: EC -->
 
 ## 5. Module comune
 
 <!-- început: module comune -->
 
-Stare la 30 decembrie 2026.
+Stare la 31 decembrie 2026.
 
 | Modul | Stare | Ce urmează |
 |---|---|---|
 | Pontaj QR, orar, fișe, agendă, Academia, mesaje | `[live]` | pontaj și ture la toate locurile |
-| „Ghidul rolului meu”, cu „Pe cine anunț” | `[în lucru]` construit în [PR 6](https://github.com/arthurteut/madame-magnifique-echipa/pull/6), cu migrarea 0078; neîmbinat, nepublicat | confirmarea matricei din capitolul 3 |
+| „Ghidul rolului meu”, cu „Pe cine anunț” | `[live]` din 31 decembrie 2026, [PR 6](https://github.com/arthurteut/madame-magnifique-echipa/pull/6), migrarea 0078 | confirmarea matricei din capitolul 3 |
 | Comanda magazinelor | `[azi: manual]` în ecranul „Comenzi” din portal, folosit rar | decizia `RL` din recomandarea de la 5.1 intră direct în planul secțiilor; până la publicarea ei rămâne ecranul „Comenzi” |
 | Modulul zilnic cu plecare la 19:00 și propunerea lui (`cmag`) | `[în lucru]` se scoate din flux: pe live este încă în probă și nu a trimis nicio comandă | se oprește, fără ștergere, la aplicarea migrării 0083; nu se mai pornește |
 | Recomandarea de comandă pentru magazine | `[în lucru]` draft neverificat, PR 12, migrarea 0083; ecran construit pe ramură, nepublicat, nimic pe live | aplicarea după 0076; zilele de livrare la Brutărie și Patiserie; detalii la 5.1 |
@@ -369,7 +371,7 @@ Stare la 30 decembrie 2026.
 | Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR; meniul `GM` începe cu „Acum”, fără „Azi” și fără „Încasări și nota zilei”; orarul are formă de telefon, iar „Câți oameni pe oră” duce în orar | fără acces nou pentru alte roluri; verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Ordinea propusă a structurilor noi: 0071 (`GM`, deja aplicată), 0072 (deja aplicată) și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0076 (fabrica, cere 0057–0075 înainte), 0077 (`DEP`, cere 0075 și vine după 0076), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor, deja aplicată), 0081 (curățenie în comenzile clienților: rămâne numai drumul prin `CB2B`, deja aplicată), 0082 (`EC`), 0083 (recomandarea de comandă și oprirea modulului zilnic, vine după 0076), 0084 (avansul la comanda din magazin), 0085 (vânzările de azi din Gesto), 0086 (nota zilei la `GM`), 0087 (Academia la `GM`). Lanțul 0071–0079, 0081 și 0082 trece local, împreună.
+Structurile noi: pe live sunt 0071–0079, 0081, 0082, 0084 și 0088 (alertele la livrări). Ecranele noi încă nu au înregistrări, de aceea pașii din capitolul 2 rămân `[azi: manual]` până la prima folosire. Urmează 0083 (recomandarea de comandă și oprirea modulului zilnic), 0085 (vânzările de azi din Gesto), 0086 (nota zilei la `GM`) și 0087 (Academia la `GM`).
 
 <!-- sfârșit: module comune -->
 
