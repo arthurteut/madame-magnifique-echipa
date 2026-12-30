@@ -40,7 +40,7 @@ const H = fs.readFileSync(path.resolve(__dirname, '../../previzualizare/index.ht
         locatii: [{ id: 'm1', nume: 'Magazin A', tip: 'magazin' }, { id: 'm2', nume: 'Magazin B', tip: 'magazin' }].map((l, i) => al ? { ...l, al_meu: !i } : l) } }) : window.__c.call(SB, n, a); await incarcaOrar({}); }, al); };
     const locuri = () => p.locator('.or-modal .or-loc label').allInnerTexts(), apasa = q => p.evaluate(q => document.querySelector(q).click(), q);
     // Tabelul de pe calculator; forma de telefon are probele ei (test_orar.js).
-    const marime = p.viewportSize(); await p.setViewportSize({ width: 1200, height: 800 });
+    const marime = p.viewportSize(); await p.setViewportSize({ width: 1200, height: 800 }); await p.waitForTimeout(350);   // orarul se redesenează după schimbarea lățimii
     await orar(true); assert.match(await p.locator('#orBody').innerText(), /Schimbi numai turele de la Magazin A/); assert.equal(await p.locator('#orBody .or-t').count(), 2);
     await apasa('[data-or-tura="2"]'); assert.equal(await p.locator('.or-modal').count(), 0, 'tura străină se deschide');
     await apasa('[data-or-tura="1"]'); assert.deepEqual((await locuri()).map(x => x.trim()), ['Magazin A']); await apasa('.or-modal [data-or-renunt]');
