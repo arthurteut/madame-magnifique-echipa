@@ -14,7 +14,7 @@
  "furn": ["Furnizorul", "", "Aduce marfa cu livrarea lui sau o vinde în magazinul lui."],
  "gesto": ["Gesto", "Gestiunea", "Sistemul de gestiune. Portalul numai citește din el.", "5|Vânzări din Gesto"],
  "vanz": ["Vânzările", "", "Ce s-a vândut, pe magazin și pe produs.", "5|Vânzări din Gesto"],
- "cmag": ["Comanda magazinelor", "", "Câte bucăți primește fiecare magazin a doua zi.", "5|Comanda magazinelor"],
+ "cmag": ["Comanda magazinelor", "", "Câte bucăți primește fiecare magazin până la livrarea următoare.", "5|Comanda magazinelor"],
  "cmd": ["Comanda B2B", "", "Comanda unui client, scrisă o singură dată.", "4.2|Comanda B2B"],
  "plan": ["Planul zilei", "", "Tot ce se produce într-o zi, din comenzile magazinelor și ale clienților.", "5|Lanțul producției"],
  "fisa": ["Creme și fișe", "", "Lista de creme, cumpărăturile și fișa artizanului.", "2.3|Lista de creme"],
@@ -41,13 +41,13 @@
  "ec": {"tabel": ["EC"], "raci": "EC", "stare": ["4.8"]}
 },
 "fluxuri": {
- "magazine": ["2.1", "Comanda magazinelor", {"gesto":[0.8,0],"rl":[0.2,1],"vanz":[0.8,1],"cmag":[0.5,2],"gm":[0.1,3],"sp":[0.9,3]}, [
+ "magazine": ["2.1", "Comanda magazinelor", {"gesto":[0.8,0],"vanz":[0.8,1],"rl":[0.2,2],"cmag":[0.6,3],"sp":[0.1,4],"gm":[1,4]}, [
   ["gesto","vanz","vânzările de ieri","2.6|Vânzările din Gesto"],
+  ["vanz","rl","recomandarea","5|Recomandarea de comandă"],
   ["rl","cmag","comanda","Comanda magazinului"],
-  ["vanz","cmag","propunerea","Propunere din vânzări"],
-  ["cmag","gm","diferențele","Aprobarea diferențelor"],
-  ["gm","cmag","aprobarea","Aprobarea diferențelor"],
-  ["cmag","sp","planul","Planul ajunge la secții"]]],
+  ["cmag","gm","numai vede","Aprobă, modifică"],
+  ["cmag","sp","planul","Planul ajunge la secții"],
+  ["sp","rl","da sau nu, cu motiv","Secția confirmă"]]],
  "b2b": ["2.2", "Comanda B2B și evenimente", {"gm":[0,0],"client":[0.65,0],"cb2b":[0.65,1],"cmd":[0.4,2],"sp":[0,3],"adm":[1,3],"log":[0.4,4],"ec":[1,4]}, [
   ["client","cb2b","cererea","Înregistrare"],
   ["gm","cb2b","comenzile preluate","Înregistrare"],

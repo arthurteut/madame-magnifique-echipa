@@ -39,14 +39,14 @@ Roluri care lucrează în ecranele de mai sus: `BRT`, `PBR`, `PPT`, `PCF` în se
 
 ## 2. Fluxurile dintre roluri
 
-### 2.1 Comenzile magazinelor (`cmag`)
+### 2.1 Comenzile magazinelor
 
 | Pas | Cine | Azi | Țintă |
 |---|---|---|---|
-| Comanda magazinului | `RL` | `[azi: manual]` | `[țintă: automatizat]` pleacă singură la 19:00 din comanda fixă; `[gata de pornire]`. Ținta nouă: 2–3 comenzi pe săptămână, vezi 5.1 |
-| Propunere din vânzări (`vanz` → `cmag`) | sistemul | în probă, păstrează comanda fixă | `[țintă: automatizat]` diferențe propuse; `[gata de pornire]`, lipsesc setările |
-| Aprobarea diferențelor | `GM`, până la 19:00 | nu este cazul cât timp e în probă | rămâne decizie de om |
-| Planul ajunge la secții | `SP` | `[azi: manual]` | `[țintă: automatizat]` |
+| Comanda magazinului | `RL` | `[azi: manual]` ecranul „Comenzi” din portal, folosit rar | `[țintă: automatizat]` 2–3 comenzi pe săptămână, din recomandarea sistemului; `[în lucru]`, draft neverificat, vezi 5.1 |
+| Aprobă, modifică sau respinge, cu motiv | `RL` | nu există | `RL` decide singur; `GM` numai vede, nu aprobă și nu blochează; `[în lucru]` |
+| Planul ajunge la secții | sistemul → `SP` | `[azi: manual]` | `[țintă: automatizat]` decizia `RL` intră direct în planul secției, o singură dată, cu notificare; `[în lucru]` |
+| Secția confirmă sau refuză cu motiv | `SP` | `[azi: manual]` ecranul „Comenzi” | la fel; `RL` primește răspunsul |
 
 ### 2.2 Comenzile B2B și evenimentele
 
@@ -199,7 +199,7 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/3epR3pryt
 | Ecranul „Azi, Săptămâna, Lună” și alarmele de weekend | `[în lucru]` construit în [PR 4](https://github.com/arthurteut/madame-magnifique-echipa/pull/4), cu migrarea 0074; neîmbinat, nepublicat |
 | Comanda trimisă din portal bifează singură sarcina | `[în lucru]` PR 4 |
 | Programul: `RL` schimbă numai turele din magazinul lui, inclusiv ale artizanilor de acolo; turele din laboratoare le pun șefii de producție | `[în lucru]` regulă hotărâtă; PR 4, migrarea 0074, nepublicat |
-| Comanda magazinului din aplicație | `[gata de pornire]` vezi 5 |
+| Comanda magazinului din aplicație | `[în lucru]` 2–3 comenzi pe săptămână, din recomandare; vezi 5.1 |
 | Recepția, în locul caietului cu produse primite | `[gata de pornire]` oprită |
 | Avize, inventar și stocul prăjiturilor din Gesto | `[urmează]` tabelele sunt în 0074; citirea nu este scrisă |
 | SoftPro | `[legătură lipsă]`; rămâne `[azi: manual]`, cu Done |
@@ -222,7 +222,7 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/RZkbkZpbV
 | Semnalul de oboseală: galben de la 10 ore, roșu de la 12 | `[în lucru]` construit în PR 10; gri fără pontaj |
 | Pontajul QR la laboratorul Peciu Nou | `[gata de pornire]` coduri existente, niciun pontaj |
 | Turele de la redeschidere, 7–10 ianuarie | lipsesc din orar, la toate locațiile |
-| Plan din comenzile magazinelor | `[gata de pornire]` în probă |
+| Plan din comenzile magazinelor | `[în lucru]` din decizia `RL`, prin PR 12; vezi 5.1 |
 
 `de_stabilit`: zilele lucrătoare pe secție; lista și minimele pentru aluaturi, foi și baze; programul turei de patiserie în zilele fără laminare; cine produce și livrează pe 1–3 ianuarie; turele de producție și livrare din 4–6 ianuarie (în orar este numai trainingul, 08:00–13:00).
 <!-- sfârșit: SP Brutărie și Patiserie -->
@@ -243,7 +243,7 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/AMiaEZeqa
 | Pontajul QR la Laboratorul Fructus | `[live]`, fără tură planificată |
 | Planul în avans și „De montat” | `[urmează]` cod nou: max(0, minimul congelat + ce se cere până la următoarea montare − stocul congelat); ce lipsește este `de_stabilit`, nu 0 |
 | Felul „montat, congelat”, valabilitatea numărării pe produs, predarea către magazinul din aceeași clădire | `[urmează]` cod nou; la predarea în aceeași clădire este nevoie de bon, dar nu de șofer (de confirmat) |
-| Decizia `RL` despre comandă, către secție | `[legătură lipsă]`, în lucru la PR 12 |
+| Decizia `RL` despre comandă, către secție | `[în lucru]` la PR 12, probat local: decizia intră direct în planul secției, și pentru zilele viitoare |
 | Sortimentele secției în portal | `[legătură lipsă]`; fără ele nu există plan de cofetărie |
 
 `de_stabilit`: sortimentele active; minimele congelate; cât iese la o montare; unitatea pentru blaturi și inserturi; cine face cremele; turele din 7–10 ianuarie; primirea directă la magazinul Fructus, fără șofer.
@@ -348,9 +348,9 @@ Stare la 30 decembrie 2026.
 |---|---|---|
 | Pontaj QR, orar, fișe, agendă, Academia, mesaje | `[live]` | pontaj și ture la toate locurile |
 | „Ghidul rolului meu”, cu „Pe cine anunț” | `[în lucru]` construit în [PR 6](https://github.com/arthurteut/madame-magnifique-echipa/pull/6), cu migrarea 0078; neîmbinat, nepublicat | confirmarea matricei din capitolul 3 |
-| Comanda magazinelor | `[gata de pornire]` în probă | `RL` și `SP` verifică cantitățile fixe, apoi `GM` pornește înainte de 6 ianuarie 2027, ora 19:00; atunci pleacă singură prima comandă, pentru 7 ianuarie, numai dacă modulul este pornit, fără confirmare din magazin. Acesta este modulul instalat, cu plecare zilnică; ținta este de 2–3 comenzi pe săptămână, iar recomandarea de la 5.1 nu este încă legată de el |
-| Propunerea din vânzări (`vanz` → `cmag`) | `[gata de pornire]` în probă, oprită separat | `de_stabilit`: câte săptămâni se compară, minimele, vitrina plină |
-| Recomandarea de comandă pentru magazine | `[în lucru]` draft neverificat, PR 12, migrarea 0083; nimic pe live | zilele de livrare; detalii la 5.1 |
+| Comanda magazinelor | `[azi: manual]` în ecranul „Comenzi” din portal, folosit rar | decizia `RL` din recomandarea de la 5.1 intră direct în planul secțiilor; până la publicarea ei rămâne ecranul „Comenzi” |
+| Modulul zilnic cu plecare la 19:00 și propunerea lui (`cmag`) | `[în lucru]` se scoate din flux: pe live este încă în probă și nu a trimis nicio comandă | se oprește, fără ștergere, la aplicarea migrării 0083; nu se mai pornește |
+| Recomandarea de comandă pentru magazine | `[în lucru]` draft neverificat, PR 12, migrarea 0083; nimic pe live | aplicarea după 0076; zilele de livrare la Brutărie și Patiserie; detalii la 5.1 |
 | Lanțul producției | `[gata de pornire]` oprit | după comenzi, cel devreme pe 11 ianuarie 2027 |
 | „Comenzile clienților” | `[în lucru]`, ascuns | lipsesc funcțiile din bază |
 | Vânzări din Gesto | `[live]`, numai citire | vânzările zilei în curs |
@@ -365,22 +365,22 @@ Stare la 30 decembrie 2026.
 | Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR | verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Ordinea propusă a structurilor noi: 0071 (`GM`, deja aplicată), 0072 (deja aplicată) și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0076 (fabrica, cere 0057–0075 înainte), 0077 (`DEP`, cere 0075 și vine după 0076), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor, deja aplicată), 0081 (curățenie în comenzile clienților: rămâne numai drumul prin `CB2B`, deja aplicată), 0082 (`EC`), 0083 (recomandarea de comandă). Lanțul 0071–0079, 0081 și 0082 trece local, împreună.
+Ordinea propusă a structurilor noi: 0071 (`GM`, deja aplicată), 0072 (deja aplicată) și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0076 (fabrica, cere 0057–0075 înainte), 0077 (`DEP`, cere 0075 și vine după 0076), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor, deja aplicată), 0081 (curățenie în comenzile clienților: rămâne numai drumul prin `CB2B`, deja aplicată), 0082 (`EC`), 0083 (recomandarea de comandă și oprirea modulului zilnic, vine după 0076). Lanțul 0071–0079, 0081 și 0082 trece local, împreună.
 
 <!-- sfârșit: module comune -->
 
 <!-- început: recomandarea de comandă -->
 ### 5.1 Recomandarea de comandă pentru magazine
 
-Stare la 30 decembrie 2026: `[în lucru]`, draft neverificat, în [PR 12](https://github.com/arthurteut/madame-magnifique-echipa/pull/12), cu migrarea 0083. Neaplicată pe live, fără ecran, oprită din start.
+Stare la 30 decembrie 2026: `[în lucru]`, draft neverificat, în [PR 12](https://github.com/arthurteut/madame-magnifique-echipa/pull/12), cu migrarea 0083. Neaplicată pe live, fără ecran, oprită din start. Se aplică după 0076.
 
-- Ce face: la fiecare comandă, de 2–3 ori pe săptămână, propune magazinului cantitatea pe produs pentru zilele până la livrarea următoare. Nu comandă zilnic la 19:00.
+- Ce face: la fiecare comandă, de 2–3 ori pe săptămână, propune magazinului cantitatea pe produs pentru zilele până la livrarea următoare. La Cofetărie: luni, miercuri și vineri, confirmat de `GM` pe 30 decembrie 2026.
 - Prognoza: aceeași zi a săptămânii 50%, trend 20%, săptămâna trecută 15%, anul trecut 10% (inactiv până la 18 iunie 2027), meteo 5%. Ponderea unui factor lipsă se împarte proporțional la ceilalți. Ajustarea de personal este separată și oprită, până există criteriul pentru vânzătoarea top.
 - Recomandarea: cel mai mare dintre necesarul de vitrină și max(0, prognoza + buffer − stoc − marfa pe drum). Necesarul de vitrină este max(0, minimul de vitrină − stoc − marfa pe drum), numai dacă minimul este setat. Dacă lipsește stocul sau marfa pe drum, rezultatul este `de_stabilit` și aprobarea este blocată.
 - Bufferul: îl adaugă numai `RL`, ca procent sau cantitate, cu motiv obligatoriu; se salvează separat. +15% este doar o sugestie.
 - Cine: `RL` decide și răspunde (R și A): aprobă, modifică cu motiv sau respinge cu motiv. `GM` este informat, numai citire, și nu blochează.
-- Legături: decizia `RL` → comanda magazinelor, prognoza Gesto → portal, meteo, evenimente, anul trecut: toate `[legătură lipsă]`.
-- `de_stabilit`, de la `RL`, `SP` și `LOG`: zilele fixe de livrare, rotunjirile la bax sau tavă, minimul de vitrină pe produs și magazin, maximele secțiilor, criteriul pentru vânzătoarea top, sursele pentru stoc, meteo și evenimente.
+- Legătura cu secțiile: decizia `RL` → comanda magazinului → planul secției, o singură dată, și pentru zilele viitoare, fără modulul zilnic. `[în lucru]`, probat local. Prognoza Gesto → portal, meteo, evenimente, anul trecut: toate `[legătură lipsă]`.
+- `de_stabilit`, de la `RL`, `SP` și `LOG`: zilele de livrare la Brutărie și Patiserie, rotunjirile la bax sau tavă, minimul de vitrină pe produs și magazin, maximele secțiilor, lista sortimentelor Cofetăriei, criteriul pentru vânzătoarea top, sursele pentru stoc, meteo și evenimente.
 <!-- sfârșit: recomandarea de comandă -->
 
 <!-- început: costul rețetelor -->
@@ -484,7 +484,7 @@ Stare la 30 decembrie 2026. [Documentul complet](https://claude.ai/artifact/U5eJ
 
 | Ce spune regula sau cererea | Ce este în realitate |
 |---|---|
-| `vanz` → `cmag` lipsește | Este instalată și rulează în probă. Nu propune nimic până nu primește setările. |
+| `vanz` → `cmag` lipsește | Modulul zilnic care o conținea se scoate din flux. O înlocuiește recomandarea de la 5.1, `[în lucru]`; decide `RL`. |
 | Raport de seară la 20:43 | Nu există. La 21:00 pleacă un rezumat către responsabili, iar la 21:30 un bilanț către `GM`. |
 | `EC` este intern | O cerere ulterioară vorbește de contabilitate externă pentru validarea lunară. `de_stabilit`. |
 | `EC` nu vede valori | Documentele contabile oficiale conțin sume. Pornesc închise pentru `EC` și `ADM`, până când conducerea confirmă separarea dintre cele două roluri; P&L-ul și marjele rămân închise. |
