@@ -54,7 +54,25 @@ select pg_temp.eu('f3'); select pg_temp.egal(public.cb2b_ecran()->'comenzi'->0->
 select pg_temp.egal(jsonb_array_length(public.cb2b_ecran()->'preturi')::text,'0','prețurile aprobate nu mai așteaptă'); select public.cmd_pret_propune(current_setting('t.cr')::bigint,current_setting('t.cl')::bigint,'buc',5,11,'2026-01-01','reducere') is not null;
 select pg_temp.egal(public.cb2b_ecran()->'comenzi'->0->'valoare'->>'cu_tva','577.20','reducerea neaprobată nu schimbă valoarea');
 select pg_temp.egal(public.cb2b_ecran()->'comenzi'->0->>'pas','confirma_clientul','pas');
-select public.cmd_client_confirmat(current_setting('t.id')::bigint,public.cb2b_ecran()->'comenzi'->0->>'amprenta');
+-- Avansul de minim 20%: 20% din 577,20 este 115,44
+select pg_temp.egal(((public.cb2b_ecran()->'comenzi'->0->'avans'->>'minim')::numeric = 115.44)::text,'true','avansul minim: 20% din total');
+select set_config('t.am',public.cb2b_ecran()->'comenzi'->0->>'amprenta',true) is not null;
+select pg_temp.trebuie_refuz(format('select public.cmd_client_confirmat(%s,%L)',current_setting('t.id'),current_setting('t.am')),'confirmare fără avans');
+select pg_temp.trebuie_refuz(format('select public.cmd_client_confirmat(%s,%L,115.43)',current_setting('t.id'),current_setting('t.am')),'avans sub 20%');
+select pg_temp.trebuie_refuz(format('select public.cmd_client_confirmat(%s,%L,600)',current_setting('t.id'),current_setting('t.am')),'avans peste total');
+select pg_temp.trebuie_refuz('select * from public.cmd_avansuri','tabela de avansuri direct');
+select pg_temp.eu('f2'); select pg_temp.trebuie_refuz(format('select public.cmd_client_confirmat(%s,%L)',current_setting('t.id'),current_setting('t.am')),'nici conducerea nu confirmă fără avans');
+select pg_temp.eu('a1'); select pg_temp.trebuie_refuz(format('select public.cmd_client_confirmat(%s,%L,200)',current_setting('t.id'),current_setting('t.am')),'producția confirmă clientul');
+reset role; select pg_temp.egal((select count(*)::text from public.cmd_avansuri),'0','refuzurile nu lasă avansuri în urmă'); select pg_temp.trebuie_refuz('update public.cmd_setari set avans_b2b_pct = 10','minim sub 20% în setări');
+select pg_temp.eu('f3'); select public.cmd_client_confirmat(current_setting('t.id')::bigint,current_setting('t.am'),115.44); select public.cmd_client_confirmat(current_setting('t.id')::bigint,current_setting('t.am'),115.44);
+reset role; select pg_temp.egal((select count(*)||'/'||sum(suma) from public.cmd_avansuri),'1/115.44','trimis de două ori, scris o dată');
+savepoint av; select pg_temp.eu('f3'); select public.cmd_avans_scoate(current_setting('t.id')::bigint); select pg_temp.egal(public.cb2b_ecran()->'comenzi'->0->>'pas','confirma_clientul','avans scos: comanda nu mai e confirmată'); select pg_temp.egal(public.cb2b_ecran()->'comenzi'->0->>'reconfirmare','false','dar comanda nu s-a schimbat');
+reset role; select pg_temp.egal((select count(*)::text from public.notifications where user_id='00000000-0000-0000-0000-0000000000f2' and title like 'Avans scos%'),'1','conducerea află'); rollback to av;
+savepoint cr; update public.cmd_linii set cantitate=80 where id=current_setting('t.lcr')::bigint; select pg_temp.eu('f3'); select pg_temp.egal((((public.cb2b_ecran()->'comenzi'->0->'avans'->>'lipsa')::numeric) = 204.24-115.44)::text,'true','comanda crește: se cere diferența de avans');
+select pg_temp.trebuie_refuz(format('select public.cmd_client_confirmat(%s,%L)',current_setting('t.id'),public.cb2b_ecran()->'comenzi'->0->>'amprenta'),'reconfirmare fără diferența de avans'); select public.cmd_client_confirmat(current_setting('t.id')::bigint,public.cb2b_ecran()->'comenzi'->0->>'amprenta',88.80); rollback to cr;
+\echo --- C2. Clientul B2B nu se serveste din magazin
+select pg_temp.eu('f2'); select pg_temp.trebuie_refuz(format('select public.cmd_salveaza(%L)',jsonb_build_object('fel','client','space_id','porumbescu','zi',current_setting('t.zi'),'client_nume',' client exemplu ','linii',jsonb_build_array(jsonb_build_object('produs_id',current_setting('t.cr'),'cantitate',5)))),'client B2B servit din magazin');
+savepoint mg; select public.cmd_salveaza(jsonb_build_object('fel','client','space_id','porumbescu','zi',current_setting('t.zi'),'client_nume','Un om oarecare','linii',jsonb_build_array(jsonb_build_object('produs_id',current_setting('t.cr'),'cantitate',5)))) is not null; rollback to mg;
 reset role; select pg_temp.egal(horeca.cb2b_stare(current_setting('t.id')::bigint),'confirmat','stare'); select pg_temp.egal(horeca.cb2b_stare(current_setting('t.id')::bigint,((current_setting('t.zi')::date-1)+time '19:00') at time zone 'Europe/Bucharest'),'in_productie','stare după ora 19 din ajun');
 select pg_temp.eu('a2'); select pg_temp.trebuie_refuz(format('select public.cmd_linii_gata(array[%s])',current_setting('t.lcr')),'brutarul apasă Done la patiserie'); select public.cmd_linii_gata(array[current_setting('t.lpa')::bigint]);
 select pg_temp.eu('a1'); select pg_temp.trebuie_refuz(format('select public.cmd_linii_gata(array[%s])',current_setting('t.lcr')),'patiseria închide ce termină artizanul');
