@@ -367,12 +367,12 @@ Ordinea propusă a structurilor noi: 0071 (`GM`, deja aplicată), 0072 (deja apl
 Stare la 30 decembrie 2026: `[în lucru]`, draft neverificat, în [PR 12](https://github.com/arthurteut/madame-magnifique-echipa/pull/12), cu migrarea 0083. Neaplicată pe live, fără ecran, oprită din start.
 
 - Ce face: la fiecare comandă, de 2–3 ori pe săptămână, propune magazinului cantitatea pe produs pentru zilele până la livrarea următoare. Nu comandă zilnic la 19:00.
-- Prognoza: aceeași zi a săptămânii 50%, trend 20%, săptămâna trecută 15%, anul trecut 10% (inactiv), meteo 5%. Ponderea unui factor lipsă se împarte proporțional la ceilalți. Ajustarea de personal este separată și oprită, până există definiția vânzătoarei top.
-- Recomandarea: cel mai mare dintre minimul de vitrină, dacă este setat, și max(0, prognoza + buffer − stoc − marfa pe drum). Dacă lipsește stocul sau marfa pe drum, rezultatul este `de_stabilit` și aprobarea este blocată.
+- Prognoza: aceeași zi a săptămânii 50%, trend 20%, săptămâna trecută 15%, anul trecut 10% (inactiv până la 18 iunie 2027), meteo 5%. Ponderea unui factor lipsă se împarte proporțional la ceilalți. Ajustarea de personal este separată și oprită, până există criteriul pentru vânzătoarea top.
+- Recomandarea: cel mai mare dintre necesarul de vitrină și max(0, prognoza + buffer − stoc − marfa pe drum). Necesarul de vitrină este max(0, minimul de vitrină − stoc − marfa pe drum), numai dacă minimul este setat. Dacă lipsește stocul sau marfa pe drum, rezultatul este `de_stabilit` și aprobarea este blocată.
 - Bufferul: îl adaugă numai `RL`, ca procent sau cantitate, cu motiv obligatoriu; se salvează separat. +15% este doar o sugestie.
 - Cine: `RL` decide și răspunde (R și A): aprobă, modifică cu motiv sau respinge cu motiv. `GM` este informat, numai citire, și nu blochează.
 - Legături: decizia `RL` → comanda magazinelor, prognoza Gesto → portal, meteo, evenimente, anul trecut: toate `[legătură lipsă]`.
-- `de_stabilit`: zilele de livrare, definiția vânzătoarei top, minimele de vitrină și cine le scrie.
+- `de_stabilit`, de la `RL`, `SP` și `LOG`: zilele fixe de livrare, rotunjirile la bax sau tavă, minimul de vitrină pe produs și magazin, maximele secțiilor, criteriul pentru vânzătoarea top, sursele pentru stoc, meteo și evenimente.
 <!-- sfârșit: recomandarea de comandă -->
 
 <!-- început: costul rețetelor -->
@@ -385,6 +385,7 @@ Stare la 30 decembrie 2026: structura și scriptul sunt livrate și probate loca
 | Facturile din SPV / SoftPro | `EC` | `[azi: manual]`, în SoftPro | script cu mod de probă, apoi import în carantină, acceptat de om | `[în lucru]` |
 | Cod de furnizor → materie primă, cu unitatea ei | `DEP` propune, `EC` confirmă (de aprobat) | `[legătură lipsă]` | o singură dată pe cod și unitate | `[în lucru]` |
 | Rețetele din Gesto | `GM` aprobă corecțiile | la o parte din rețete, gramele sunt încă scrise pe kg | cele sigure sunt corectate în Gesto pe 30 decembrie 2026, după aprobarea `GM`; restul le corectează un om, după confirmarea șefului de secție | `[în lucru]` |
+| Randamentul și metoda de lucru pe șarjă | `SP` măsoară și confirmă | `[legătură lipsă]` | rețeta reală, cu pierderea păstrată; metoda (utilaj sau manual) după mărimea șarjei, cu pragul în `horeca.parametri` | `[în lucru]` |
 | Costul pe produs | calculat | estimare | din facturi, numai când rețeta e completă | `[în lucru]` |
 | Scumpirile peste prag | `GM`, un singur mesaj galben la 18:00 | `[legătură lipsă]` | automat | `[în lucru]` |
 | Prețul simulat | numai `GM`; prețul se schimbă de om în casele de marcat | `[legătură lipsă]` | simulare | `[în lucru]` |
