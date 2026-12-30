@@ -36,7 +36,7 @@ function fbPune(a) {
   const f = FB; a = { cheie: fbCheie(), la: new Date().toISOString(), sectie: f.d.sectie, om: null, ...a };
   if (!a.de) a.de = a.om ? (f.d.in_tura.find(o => o.id === a.om) || {}).nume : (f.d.in_tura.find(o => o.eu) || {}).nume || '';
   const rau = fbLipsa(a); if (rau) { toast(rau, true); return false; }
-  f.coada.push(a); f.pus = Date.now(); f.nr = (f.nr || 0) + 1; f.sel = null; f.val = {}; vibreaza(); const t = document.getElementById('toast'); if (t) t.hidden = true;
+  f.coada.push(a); if (!/_inapoi|anuleaza/.test(a.fel)) f.pus = Date.now(); f.nr = (f.nr || 0) + 1; f.sel = null; f.val = {}; vibreaza(); const t = document.getElementById('toast'); if (t) t.hidden = true;
   fbDeseneaza(true); fbTrimite(f); return true;
 }
 async function fbTrimite(f) {

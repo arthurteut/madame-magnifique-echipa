@@ -271,7 +271,7 @@
     fabrica_productie_inapoi: ({ p_sectie, p_produs }) => { const p = FAB[p_sectie].productie.find(x => x.produs === p_produs), n = p.pasi && p.pasi.pop(); p.realizat = p.realizat - (n || p.realizat) || null; return null; },
     fabrica_rebut: ({ p_sectie, p_nume, p_unitate, p_cantitate, p_motiv, p_om, p_cheie }) => { FAB[p_sectie].rebut.unshift({ nume: p_nume, unitate: p_unitate, cantitate: p_cantitate, motiv: p_motiv, de: fbOm(p_sectie, p_om), la: iso(acum()), cheie: p_cheie }); return null; }, fabrica_rebut_inapoi: ({ p_cheie }) => { for (const f of Object.values(FAB)) f.rebut = f.rebut.filter(r => r.cheie !== p_cheie); return null; },
     fabrica_preda: ({ p_sectie, p_destinatie, p_bon, p_om }) => { const de = fbOm(p_sectie, p_om), v = Object.values(FAB).flatMap(f => f.predari).find(p => p.bon === p_bon); if (v) eroare(`Bonul ${p_bon} a fost deja predat la ${v.destinatie}.`); const id = ++nr; FAB[p_sectie].predari.unshift({ id, destinatie: p_destinatie, bon: p_bon, de, la: iso(acum()), preluat_la: null, primit_la: null, pot_anula: true }); return id; }, fabrica_predare_inapoi: ({ p_id }) => { for (const f of Object.values(FAB)) f.predari = f.predari.filter(p => p.id !== p_id); return null; },
-    cifre_drept: () => cfRol(), cifre_date: () => cfDate(),
+    cifre_drept: () => cfRol(), cifre_date: () => cfDate(), gm_azi: () => rol === 'GM' ? gmDate() : eroare('Nu ai acces.'),
     reguli_teren: ({ p_space }) => rtZi(p_space), reguli_teren_bifa: ({ p_space, p_regula, p_stare }) => { if (!rtSef()) eroare('Regulile zilei le bifează șeful de tură.'); (RT[p_space] = RT[p_space] || {})[p_regula] = p_stare; return rtZi(p_space); },
     clienti_date: () => ['CB2B', 'GM', 'AE'].includes(rol) ? clDate() : eroare('Nu ai acces.'),
     client_comanda: ({ p_client, p_zi, p_linii, p_mesaj }) => { if (rol !== 'CB2B') eroare('Nu ai acces.'); const c = CLI.clienti.find(x => x.id === p_client), v = COM.find(x => x.client_id === c.id && x.zi === p_zi && x.stare === 'trimisa'), M = CLI.mesaje.filter(x => x.client_id === c.id && x.zi === p_zi && !x.rezolvat && (p_mesaj ? x.id === p_mesaj : true)), scris = M.filter(x => x.fel !== 'comanda').map(x => Real.parse(x.la)).sort().pop();
@@ -294,8 +294,24 @@
     storage: { from: () => ({ upload: async cale => ras({ path: cale }), createSignedUrl: async () => ras(null), createSignedUrls: async () => ras([]), remove: async () => ras([]) }) },
   }) };
 
+  // „Firma azi”: forma răspunsului gm_azi (migrarea 0071), cu un exemplu din fiecare stare.
+  const gmDate = () => {
+    const b = (bloc, nume, stare, x = {}) => ({ bloc, nume, magazin: false, in_orar: 0, in_tura: 0, primul: null, deschide: null, inchide: null, motiv: '', lipsesc: [], iesiri: [], stare, ...x }), m = (nume, lei, pct) => ({ nume, lei, pct, inchis: false });
+    return { citit_la: iso(acum()),
+      prezenta: [b('centru', 'Magazin Centru', 'galben', { magazin: true, in_orar: 3, in_tura: 2, primul: '06:55', deschide: '07:00', inchide: '20:00', lipsesc: [{ nume: 'Vânzare Doi Demo', de_la: '09:00' }] }), b('parc', 'Magazin Parc', 'verde', { magazin: true, in_orar: 2, in_tura: 2, primul: '07:50', deschide: '08:00', inchide: '18:00' }), b('gara', 'Magazin Gară', 'verde', { magazin: true, in_orar: 1, in_tura: 1, primul: '07:45', deschide: '08:00', inchide: '16:00' }), b('brutarie', 'Brutărie', 'gri'), b('patiserie', 'Patiserie', 'gri'), b('depozit', 'Depozit', 'gri')],
+      vanzari: { zi: zi(-1), total: 10000, pct: 4.2, zile_in_medie: 4, fara: 0, inainte: { zi: zi(-2), total: 9000 }, magazine: [m('Magazin Centru', 5000, 8), m('Magazin Parc', 3000, 1.5), m('Magazin Gară', 2000, -2)], stare: 'info' },
+      productie: [{ nume: 'Patiserie', unitate: 'buc', plan: 200, realizat: null, stare: 'gri' }, { nume: 'Brutărie', unitate: 'buc', plan: null, realizat: null, stare: 'gri' }],
+      livrari: { azi: 3, livrate: 1, pe_drum: 1, probleme: [], vechi: [{ loc: 'Magazin Parc', sofer: 'Șofer Demo', zi: zi(-3) }], comanda: { mod: 'umbra', pornit: true, vizibila: false, diferente: null, ora_limita: '19:00' } },
+      zile: { luna: zi(0).slice(0, 8) + '01', magazine: ['Magazin Centru', 'Magazin Parc', 'Magazin Gară'].map((nume, k) => ({ nume, deschise: 24 - k, fara_program: 0, de_confirmat: [] })), investitii: 0 },
+      pnl: ['Magazin Centru', 'Magazin Parc', 'Magazin Gară', 'B2B și evenimente', 'Consolidat'].map(nume => ({ nume, pana_la: null, rezultat: null, progres: null, roi: null, stare: 'gri' })), rebut: [],
+      date: { calcule: 0, de_stabilit: 0, bonuri: 0, probleme: [], zile_lipsa: [], surse_goale: ['facturi din SPV'], stare: 'gri' },
+      alerte: { critice: [], nesetate: ['Stoc 0 pe ingredient critic', 'Pierdere zilnică peste prag', 'Locație închisă neanunțat'] },
+      calendar: [{ zi: zi(1), ora: '10:00', fel: 'comanda', titlu: 'Cafenea Demo', cine: 'Coordonator B2B Demo', unde: 'Livrare', de_confirmat: false, id: 1 }, { zi: zi(2), ora: '16:00', fel: 'training', titlu: 'Vitrina de dimineață', cine: 'Responsabil Demo', unde: 'Magazin Centru', de_confirmat: false, id: 2 }, { zi: zi(12), ora: '18:00', fel: 'eveniment', titlu: 'Seară de degustare', cine: '', unde: 'Magazin Parc', de_confirmat: false, id: 3 }],
+      repeta: [{ unde: 'Magazin Gară', fisa: 'Închidere', pas: 'Notează temperatura vitrinei', ori: 4, motiv: '' }] };
+  };
+
   // ----- Bara „Date inventate”, codul QR simulat, paginile din afara probei -----
-  const PAGINI = new Set(['acum', 'tura', 'pontaj', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'scrie', 'rebut', 'pl', 'comanda-agent', 'clienti', 'cifre', 'fabrica']), stari = {};
+  const PAGINI = new Set(['acum', 'tura', 'pontaj', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'scrie', 'rebut', 'pl', 'comanda-agent', 'clienti', 'cifre', 'firma', 'fabrica']), stari = {};
   const D = window.DEMO = {
     // Legăturile se urmează prin hash: într-un iframe fără adresă proprie, replace și replaceState ar duce în altă parte.
     mergi(h) { if (location.hash !== h) location.hash = h; },
