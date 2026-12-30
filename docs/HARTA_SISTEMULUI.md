@@ -348,7 +348,7 @@ Stare la 30 decembrie 2026.
 | Costul rețetelor și prețul simulat | `[în lucru]` structură și script probate local, nimic pornit | aprobarea; detalii la 5.2 |
 | SPV → recepție | `[urmează]` | propunere validată de om |
 | SoftPro | `[legătură lipsă]` | `de_stabilit` |
-| Trecerea gestiunii din SoftPro în Gesto | `[în lucru]` plan propus, nimic pornit | decizia `GM`; detalii la 5.3 |
+| Trecerea gestiunii din SoftPro în Gesto | `[în lucru]` variantă aleasă de `GM`, nimic pornit încă | în paralel din 11 ianuarie 2027; verificarea din 28 ianuarie; detalii la 5.3 |
 | Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR | verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
@@ -392,9 +392,9 @@ Reguli: o singură sursă a costului pe produs, `horeca.costuri_estimate`; pragu
 <!-- început: trecerea gestiunii -->
 ### 5.3 Trecerea gestiunii din SoftPro în Gesto
 
-Stare la 30 decembrie 2026: `[în lucru]`, plan propus; așteaptă decizia `GM`. Nimic pornit.
+Stare la 30 decembrie 2026: `[în lucru]`, variantă aleasă de `GM` pe 30 decembrie; nimic pornit încă.
 
-- Propunere: din 11 ianuarie 2027 gestiunea se lucrează în Gesto în paralel, iar SoftPro rămâne oficial; decizia finală pe 28 ianuarie; trecerea oficială pe 1 februarie, după inventarul din 31 ianuarie.
+- Decis: din 11 ianuarie 2027 gestiunea se lucrează în Gesto în paralel, iar SoftPro rămâne oficial; decizia finală pe 28 ianuarie; trecerea oficială pe 1 februarie, după inventarul din 31 ianuarie.
 - Avize, producție și consum din rețete în Gesto: `[live]`.
 - Facturi SPV către Gesto: `[gata de pornire]`; primirea este activată, lista era goală pe 30 decembrie; lipsește autorizarea.
 - Recepția de la furnizori în Gesto: `DEP`, validată de `EC`; `[azi: manual]`, în SoftPro.
