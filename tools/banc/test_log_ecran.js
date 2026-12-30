@@ -34,7 +34,7 @@ const H = fs.readFileSync(path.resolve(__dirname, '../../previzualizare/index.ht
     // Mașina.
     await p.click('[data-lg=masina]'); await bine('.ac-foaie'); await p.click('.lg-foaie [type=submit]'); await toast('Alege ce are'); await p.locator('.lg-alege label', { hasText: 'Problemă' }).click(); await p.locator('.lg-stop').click(); await poza('6-masina'); await p.click('.lg-foaie [type=submit]'); await p.waitForFunction(() => /problemă anunțată/.test(document.getElementById('lgRand').textContent));
     // Până la capăt: „Mulțumim”.
-    for (let i = 0; i < 6 && !/Ai dus tot/.test(await card()); i++) { await p.click('#lgCorp .ac-btn'); await p.waitForTimeout(800); } assert.match(await card(), /Ai dus tot[\s\S]*Mulțumim/); await poza('7-gata');
+    for (let i = 0; i < 7 && !/Ai dus tot/.test(await card()); i++) { for (const x of await p.locator('[data-lg-form=cumpar] label.ac-rand').all()) await x.click(); await p.click('#lgCorp .ac-btn'); await p.waitForTimeout(800); } assert.match(await card(), /Ai dus tot[\s\S]*Mulțumim/); await poza('7-gata');
     // Mesajele și cumpărăturile rămân pe lista dinainte, fără livrări; adresa veche duce la ecranul nou.
     await dus('#/acum?lista=1'); await p.waitForSelector('#acCorp .ac-card'); await p.waitForTimeout(500); assert.ok(!/Cafenea|Hotel/.test(await p.locator('#acum').innerText())); await dus('#/livrari'); await p.waitForSelector('#lg'); await dus('#/marfa'); await p.waitForTimeout(300); assert.equal(await p.locator('#mf').count(), 0);
     // Magazinul: primit, transfer cu bon, de lămurit.
