@@ -104,12 +104,14 @@ async function acDate() {
   const [t] = await Promise.all([dateTura(), oreLocatii()]), azi = t.azi, loc = t.deschis ? t.deschis.space_id : '';
   const b2b = areRol('CB2B'), sofer = areRol('LOG');
   if (!AC.sectii) AC.sectii = (await tacut(SB.rpc('cmd_sectiile_mele'))) || [];
-  const s = { azi, t, loc, b2b, fise: [], runs: [], marks: [], colegi: [], comenzi: [], deGatit: [], livrari: null, agenda: [], semnalari: [], evenimente: [], vitrina: null, productie: null, clienti: null, teren: null, mesaje: null, marfa: [] };
+  const s = { azi, t, loc, b2b, fise: [], runs: [], marks: [], colegi: [], comenzi: [], deGatit: [], deTerminat: [], cb2b: null, livrari: null, agenda: [], semnalari: [], evenimente: [], vitrina: null, productie: null, clienti: null, teren: null, mesaje: null, marfa: [] };
   if (lgVede()) s.livrari = { sofer: true, birou: false, soferi: [], lista: [] };
   const comenzi = async () => {
     const zile = (await tacut(SB.rpc('cmd_zile', { p_de: azi, p_pana: plusZile(azi, 7) }))) || [];
     const d = await Promise.all(zile.filter(z => z.de_confirmat || z.refuzate).slice(0, 4).map(z => tacut(SB.rpc('cmd_zi', { p_zi: z.zi }))));
     s.comenzi = d.filter(Boolean).flatMap(x => x.comenzi);
+    // Ce are secția de terminat pentru clienții de azi și de mâine.
+    if (loc && AC.sectii.length) { const gasite = new Map(d.filter(Boolean).map(x => [x.zi, x])), z = [azi, plusZile(azi, 1)].filter(q => zile.some(y => y.zi === q)); s.deTerminat = (await Promise.all(z.map(q => gasite.get(q) || tacut(SB.rpc('cmd_zi', { p_zi: q }))))).filter(Boolean).flatMap(x => x.comenzi); }
   };
   const livrari = async () => {
     const d = await Promise.all([azi, ...(b2b ? [plusZile(azi, 1)] : [])].map(zi => tacut(SB.rpc('liv_zi', { p_zi: zi })))), x = d.find(Boolean);
@@ -134,6 +136,7 @@ async function acDate() {
     loc && tacut(SB.rpc('reguli_teren', { p_space: loc })).then(d => { s.teren = d; }),
     tacut(SB.rpc('mesaje_de_facut')).then(d => { s.mesaje = d && { ...d, mie: d.mie.map(m => ({ ...m, eticheta: mjPericol(m) ? 'Pericol în produs' : MS_FEL[m.fel], scurt: m.linii.map(msLinie).join(', '), unde: m.space_id && m.space_id !== loc ? numeLoc(m.space_id) : '' })) }; }),
     loc && vedeEchipa() && tacut(SB.rpc('semnalarile', { p_space: loc })).then(d => { s.semnalari = d || []; }),
+    b2b && cbVede() && tacut(SB.rpc('cb2b_ecran', {})).then(d => { s.cb2b = d; }),
     b2b && tacut(SB.rpc('evenimente_lista', { p_de: azi, p_pana: plusZile(azi, 14) })).then(d => { s.evenimente = d ? d.evenimente : []; }),
   ]);
   return s;
@@ -147,10 +150,11 @@ function acCuOptimist(s) {
     let r = runs.find(x => x.cheie === o.cheie); if (!r) { const f = s.fise.find(x => x.cheie === o.cheie); if (!f) continue; r = { id: 'nou:' + o.cheie, cheie: o.cheie, steps: f.pasi, space_id: s.loc }; runs.push(r); }
     if (!marks.some(m => m.run_id === r.id && m.idx === o.idx)) marks.push({ run_id: r.id, idx: o.idx, status: o.status, value: o.value, marked_by: SB_USER_ID, at: o.at });
   }
-  return { ...s, runs, marks, marfa: s.marfa.filter(m => !AC.opt.has('marfa:' + m.id)), agenda: s.agenda.map(t => AC.opt.has('ag:' + t.id) ? { ...t, bifat_azi: true } : t), mesaje: s.mesaje && { ...s.mesaje, mie: s.mesaje.mie.filter(m => !AC.opt.has('msg:' + m.id)) } };
+  const lg = new Set([...AC.opt.values()].flatMap(o => o.linii || [])), cuGata = L => lg.size ? L.map(o => ({ ...o, linii: o.linii.map(l => lg.has(l.id) ? { ...l, gata_la: 'acum' } : l) })) : L;
+  return { ...s, runs, marks, marfa: s.marfa.filter(m => !AC.opt.has('marfa:' + m.id)), deGatit: cuGata(s.deGatit), deTerminat: cuGata(s.deTerminat), cb2b: s.cb2b && { ...s.cb2b, sarcini: s.cb2b.sarcini.filter(x => !AC.opt.has('sarcina:' + x.id)) }, agenda: s.agenda.map(t => AC.opt.has('ag:' + t.id) ? { ...t, bifat_azi: true } : t), mesaje: s.mesaje && { ...s.mesaje, mie: s.mesaje.mie.filter(m => !AC.opt.has('msg:' + m.id)) } };
 }
 const acCtx = (s0, now = Date.now(), s = acCuOptimist(s0)) => ({ now, azi: s.azi, moment: (zi, ora) => Date.parse(laOra(zi, ora)), eu: { id: SB_USER_ID, areTura: areTura() }, pontaj: s.t.pontaj, ture: s.t.ture, colegi: s.colegi,
-  ore: s.loc ? { opens: oraLocatie(s.loc, s.azi, 'opens'), closes: oraLocatie(s.loc, s.azi, 'closes') } : {}, fise: s.fise, runs: s.runs, marks: s.marks, comenzi: s.comenzi, deGatit: s.deGatit, sectii: s.loc ? AC.sectii : [], livrari: s.livrari,
+  ore: s.loc ? { opens: oraLocatie(s.loc, s.azi, 'opens'), closes: oraLocatie(s.loc, s.azi, 'closes') } : {}, fise: s.fise, runs: s.runs, marks: s.marks, comenzi: s.comenzi, deGatit: s.deGatit, deTerminat: s.deTerminat, cb2b: s.cb2b && cbPasi(s.cb2b, cbNumeSectii()).filter(p => p.fel !== 'aproba_pret'), sectii: s.loc ? AC.sectii : [], livrari: s.livrari,
   agenda: s.agenda, semnalari: s.semnalari, mesaje: s.mesaje, marfa: s.marfa, evenimente: s.evenimente, vitrina: s.vitrina, productie: s.productie, clienti: s.clienti && clHotarari(s.clienti, clTimp()), b2b: s.b2b, amanari: AC.amanari });
 async function incarcaAcum() {
   if (!document.getElementById('acum') || AC.ocupat) return;
@@ -271,7 +275,7 @@ function acCard(r) {
     jos = acPeste('nu', 'Nu putem') + `<a class="ac-btn2" href="${cmdUrl(o.zi, 'foaie')}">Vezi foaia de producție</a>`;
   } else if (p.fel === 'gatit') {
     const o = p.comanda;
-    h = acCap({}, 'Comandă client' + (p.ora ? ' · ' + p.ora : ''), p.titlu, o.nota ? 'Notă: ' + esc(o.nota) : '')
+    h = acCap(p.inBaza ? { id: p.id } : {}, 'Comandă client' + (o.zi !== AC.s.azi ? ' · ' + cmdZiNume(o.zi) : '') + (p.ora ? ' · ' + p.ora : ''), p.titlu, o.nota ? 'Notă: ' + esc(o.nota) : '')
       + `<ul class="ac-detalii">${p.linii.map(l => `<li><b>${cmdNr(l.cantitate)} ${esc(l.unitate)}</b> ${esc(l.produs)}${l.detalii ? ' · ' + esc(l.detalii) : ''}</li>`).join('')}</ul>` + buton('Done');
   } else if (p.fel === 'livrare') {
     const l = p.livrare, b2b = l.fel === 'comanda', harta = l.unde && l.fel !== 'magazin' ? ` · <a href="https://www.google.com/maps/search/?api=1&query=${enc(l.unde + ', Timișoara')}" target="_blank" rel="noopener">hartă</a>` : '';
@@ -279,11 +283,12 @@ function acCard(r) {
       + acLista((l.continut || []).map(x => `<b>${cmdNr(x.cantitate)} ${esc(x.unitate)}</b> ${esc(x.produs)}${x.confirmat ? '' : ' · neconfirmat de producție'}`))
       + buton(p.ce === 'preiau' ? 'Preiau livrarea' : p.ce === 'plec' ? 'Am plecat' : b2b ? 'Predă comanda B2B' : 'Predă marfa');
     jos = (p.ce === 'preiau' ? acPeste('sar', 'Nu o iau eu') : acPeste('nu', 'Nu s-a putut')) + `<a class="ac-btn2" href="${livUrl(AC.s.azi)}">Toate livrările</a>`;
+  } else if (p.fel === 'sarcina') { h = acEt(p.cap, p.atent) + acCap({ id: p.id }, '', p.titlu, esc(p.text)) + buton('Done');
   } else if (p.fel === 'sofer') {
     const l = p.livrare; h = acCap(p, `Livrare ${cmdZiNume(l.zi)}${l.ora ? ' · ' + l.ora : ''}`, 'Alege șoferul: ' + livTitlu(l), esc(l.unde || '')) + buton('Alege șoferul'); jos = tarziu + `<a class="ac-btn2" href="${livUrl(l.zi)}">Toate livrările</a>`;
   } else {
     const o = p.comanda, e = p.eveniment;
-    h = acCap({}, o ? `${cmdCine(o)} · ${cmdZiNume(o.zi)}` : e ? `Eveniment ${cmdZiNume(e.zi)} · ${e.ora_start}` : p.etapa, p.titlu, esc(p.text)) + `<a class="ac-btn" href="${esc(p.href)}">${esc(p.buton)}</a>`;
+    h = acCap({}, p.cap ? p.cap : o ? `${cmdCine(o)} · ${cmdZiNume(o.zi)}` : e ? `Eveniment ${cmdZiNume(e.zi)} · ${e.ora_start}` : p.etapa, p.titlu, esc(p.text)) + `<a class="ac-btn" href="${esc(p.href)}">${esc(p.buton)}</a>`;
     jos = p.vazut ? acPeste('sar', 'Am văzut') : tarziu;
   }
   if (r.poatePleca && p.fel !== 'fisa' && p.fel !== 'agenda' && p.fel !== 'vitrina' && p.fel !== 'productie' && p.fel !== 'client' && !p.auto) jos += acPeste('pleaca', 'Încheie tura');
@@ -457,7 +462,11 @@ async function acApasa(ce) {
   if (p.fel === 'agenda') return acFundal(p, { agenda: p.sarcina }, () => acRpc('agenda_bifeaza', { p_sarcina: p.sarcina, p_space: AC.s.loc, p_facut: true, p_nota: '' }), () => { const t = AC.s.agenda.find(x => x.id === p.sarcina), vechi = { ...t }; Object.assign(t, { bifat_azi: true });
     acInapoi({ et: 'Bifat în agendă', fa: async () => { await acRpc('agenda_bifeaza', { p_sarcina: p.sarcina, p_space: AC.s.loc, p_facut: false, p_nota: '' }); const x = AC.s.agenda.find(y => y.id === p.sarcina); if (x) Object.assign(x, vechi); AC.fortat = p.id; } }); });
   if (p.fel === 'comanda') return ce === 'nu' ? acRefuz(p) : acRaspunde(p.linii, 'confirmata', '');
-  if (p.fel === 'gatit') return acApasa('sar');
+  // Done pe comanda clientului ajunge în bază: șoferul și B2B văd că e gata. Fără migrare, rămâne pe telefonul omului.
+  if (p.fel === 'gatit' && p.inBaza) { const ids = p.linii.map(l => l.id), pune = v => { for (const o of [...AC.s.deGatit, ...AC.s.deTerminat]) for (const l of o.linii) if (ids.includes(l.id)) l.gata_la = v; };
+    return acFundal(p, { linii: ids }, () => acRpc('cmd_linii_gata', { p_linii: ids }), () => { pune(new Date().toISOString()); acInapoi({ et: 'Comanda e gata', fa: async () => { await acRpc('cmd_linii_gata', { p_linii: ids, p_gata: false }); pune(null); AC.fortat = p.id; } }); }); }
+  if (p.fel === 'gatit') { acAmana(p.id, Date.now() + 864000000); AC.tine = AC.fortat = null; return acDeseneaza(true); }
+  if (p.fel === 'sarcina') return acFundal(p, { sarcina: p.sarcina.id }, () => acRpc('sarcina_gata', { p_id: p.sarcina.id }), () => { AC.s.cb2b.sarcini = AC.s.cb2b.sarcini.filter(x => x.id !== p.sarcina.id); });
   if (p.fel === 'sofer') return acSofer(p.livrare);
   if (p.fel === 'livrare') return acLivrare(p, ce);
 }

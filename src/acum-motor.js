@@ -53,7 +53,7 @@ function pasiiZilei(c) {
   const pune = p => { out.push({ gata: false, rang: 5, deLa: null, termen: null, cat: 1, facut: p.gata ? 1 : 0, tip: 'pas', ...p, ord: out.length }); };
   if (T.deschis && T.uitata) pune({ id: 'iesire', fel: 'pontaj', ce: 'iesire', uitata: true, etapa: 'Tura', rang: 0, space_id: T.deschis.space_id, titlu: 'Încheie tura' });
   if (!T.deschis && T.tura) pune({ id: 'intrare', fel: 'pontaj', ce: 'intrare', etapa: 'Tura', rang: 0, space_id: T.tura.space_id, tura: T.tura, deLa: T.tura.inceput - AC_VENIRE, ora: String(T.tura.starts).slice(0, 5), titlu: 'Începe tura' });
-  if (T.deschis && !T.uitata) { acFise(c, T, pune); acVitrina(c, T, pune); acProductie(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acDeGatit(c, pune); acSemnalari(c, pune); acMesaje(c, pune); acMarfa(c, pune); }
+  if (T.deschis && !T.uitata) { acFise(c, T, pune); acVitrina(c, T, pune); acProductie(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acDeGatit(c, pune); acDeTerminat(c, pune); acSemnalari(c, pune); acMesaje(c, pune); acMarfa(c, pune); }
   else if (c.b2b || (c.livrari && c.livrari.sofer)) acProductie(c, T, pune);   // șoferul și biroul lucrează și fără tură pusă
   acLivrari(c, pune); if (T.deschis || c.b2b) acB2B(c, pune);
   // Ce a dispărut din liste (o comandă confirmată, o livrare preluată de altul) rămâne numărat ca făcut, ca numerele să nu sară înapoi.
@@ -163,8 +163,8 @@ function acAgenda(c, pune) {
 // Artizanul: comanda unui client care se pregătește azi la el în magazin. O schimbare în comandă o aduce înapoi, cu lista nouă.
 function acDeGatit(c, pune) {
   for (const o of c.deGatit || []) {
-    const linii = o.linii.filter(l => l.sectie === 'patiserie' && l.stare !== 'refuzata'), ora = acOraDin(o.ora); if (o.stare !== 'trimisa' || !linii.length) continue;
-    pune({ id: 'gatit:' + o.id + ':' + o.updated_at, fel: 'gatit', comanda: o, linii, etapa: 'Comenzi', titlu: o.client_nume, ora, rang: 3, termen: ora ? c.moment(o.zi, ora) : null, toleranta: Infinity });
+    const L = o.linii.filter(l => l.sectie === 'patiserie' && l.stare !== 'refuzata'), ora = acOraDin(o.ora), sdone = L.some(l => l.gata_la !== undefined), linii = L.filter(l => !l.gata_la); if (o.stare !== 'trimisa' || !L.length) continue;
+    pune({ id: 'gatit:' + o.id + ':' + o.updated_at, fel: 'gatit', comanda: o, linii: linii.length ? linii : L, inBaza: sdone, gata: !linii.length, etapa: 'Comenzi', titlu: o.client_nume, ora, rang: 3, termen: ora ? c.moment(o.zi, ora) : null, toleranta: Infinity });
   }
 }
 // Producția: un card pentru fiecare comandă cu linii ale secțiilor mele care așteaptă răspuns.
@@ -174,6 +174,14 @@ function acComenzi(c, pune) {
     if (o.stare !== 'trimisa') continue;
     const linii = o.linii.filter(l => sectii.includes(l.sectie)), noi = linii.filter(l => l.stare === 'noua'); if (!linii.length) continue;
     pune({ id: 'cmd:' + o.id, fel: 'comanda', comanda: o, linii: noi, etapa: 'Comenzi', titlu: '', rang: 4, termen: c.moment(o.zi, acOraDin(o.ora) || '00:00'), toleranta: Infinity, gata: !noi.length });
+  }
+}
+// Secția: ce a confirmat pentru clienții de azi și de mâine și nu e gata încă. Un card pe comandă, cu Done; patiseria cu loc de pregătire o închide artizanul acelui loc.
+function acDeTerminat(c, pune) {
+  for (const o of c.deTerminat || []) {
+    if (o.stare !== 'trimisa' || o.fel !== 'b2b') continue;
+    const L = o.linii.filter(l => l.gata_la !== undefined && l.stare === 'confirmata' && (c.sectii || []).includes(l.sectie) && !(l.sectie === 'patiserie' && o.pregatit_la)), linii = L.filter(l => !l.gata_la), ora = acOraDin(o.ora); if (!L.length) continue;
+    pune({ id: 'gata:' + o.id, fel: 'gatit', comanda: o, linii: linii.length ? linii : L, inBaza: true, gata: !linii.length, etapa: 'Comenzi', titlu: o.client_nume, ora, rang: 4, termen: c.moment(o.zi, ora || '00:00'), toleranta: Infinity });
   }
 }
 // Mesajele care mă așteaptă pe mine: ce s-a cerut, cine a scris, Done.
@@ -202,7 +210,12 @@ function acLivrari(c, pune) {
 function acB2B(c, pune) {
   // Mesajele neclare și clienții care nu au răspuns: câte un card. Restul comenzilor intră singure.
   if (c.b2b) for (const h of c.clienti || []) pune({ id: h.id, fel: 'client', ce: h.ce, hotarare: h, etapa: 'Clienți', titlu: h.client.nume, rang: 2, deLa: h.deLa });
-  for (const o of c.comenzi || []) {
+  // Pașii comenzilor B2B vin din aceeași socoteală ca pagina lor (cbPasi); fără ea, din răspunsurile secțiilor.
+  if (c.b2b && c.cb2b) for (const p of c.cb2b) {
+    if (p.fel === 'sarcina') pune({ id: p.id, fel: 'sarcina', sarcina: p.sarcina, cap: p.cap, atent: p.intarziat, etapa: 'B2B', titlu: p.titlu, text: p.text, rang: p.intarziat ? 2 : 4 });
+    else if (!p.asteapta) pune({ id: 'cb:' + p.id, fel: 'link', comanda: p.comanda, etapa: 'B2B', cap: p.cap, titlu: p.titlu, text: p.text, href: '#/b2b?c=' + p.comanda.id, buton: 'Deschide comanda', rang: p.rang <= 3 ? 2 : 4 });
+  }
+  else for (const o of c.comenzi || []) {
     if (o.stare !== 'trimisa' || o.zi < c.azi || !(c.b2b || o.a_mea)) continue;
     const ref = o.linii.filter(l => l.stare === 'refuzata'), noi = o.linii.filter(l => l.stare === 'noua'), href = `#/comenzi?zi=${o.zi}&c=${o.id}`;
     if (ref.length) pune({ id: 'ref:' + o.id + ':' + ref.map(l => l.id).join('-'), fel: 'link', comanda: o, etapa: 'B2B', titlu: 'Producția nu poate: ' + ref.map(l => l.produs).join(', '), text: ref.map(l => l.raspuns).filter(Boolean).join(' · '), href, buton: 'Vezi comanda', vazut: true, rang: 2 });
@@ -211,7 +224,7 @@ function acB2B(c, pune) {
   if (!c.b2b) return;   // cu lista clienților, răspunsul producției se vede acolo
   for (const l of (c.livrari && c.livrari.lista) || []) {
     const ora = acOraDin(l.ora);
-    if (l.stare === 'problema') pune({ id: 'prob:' + l.id, fel: 'link', livrare: l, etapa: 'B2B', titlu: 'Problemă la livrare: ' + l.titlu, text: l.problema || '', href: `#/livrari?zi=${l.zi}&l=${l.id}`, buton: 'Vezi livrarea', vazut: true, rang: 2 });
+    if (l.stare === 'problema') { if (!(c.cb2b && l.fel === 'comanda')) pune({ id: 'prob:' + l.id, fel: 'link', livrare: l, etapa: 'B2B', titlu: 'Problemă la livrare: ' + l.titlu, text: l.problema || '', href: `#/livrari?zi=${l.zi}&l=${l.id}`, buton: 'Vezi livrarea', vazut: true, rang: 2 }); }
     else if (l.stare === 'de_facut' && !l.sofer_id && l.fel !== 'transfer') pune({ id: 'sof:' + l.id, fel: 'sofer', livrare: l, etapa: 'B2B', titlu: 'Livrare fără șofer: ' + l.titlu, ora, rang: l.zi === c.azi ? 3 : 4, termen: l.zi === c.azi && ora ? c.moment(l.zi, ora) : null });
   }
   for (const e of c.evenimente || []) {
