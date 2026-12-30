@@ -336,6 +336,7 @@ Stare la 30 decembrie 2026.
 | „Ghidul rolului meu”, cu „Pe cine anunț” | `[în lucru]` construit în [PR 6](https://github.com/arthurteut/madame-magnifique-echipa/pull/6), cu migrarea 0078; neîmbinat, nepublicat | confirmarea matricei din capitolul 3 |
 | Comanda magazinelor | `[gata de pornire]` în probă | se confirmă cantitățile fixe, apoi `GM` pornește înainte de 6 ianuarie 2027, ora 19:00 |
 | Propunerea din vânzări (`vanz` → `cmag`) | `[gata de pornire]` în probă, oprită separat | `de_stabilit`: câte săptămâni se compară, minimele, vitrina plină |
+| Motorul de propuneri de comandă | `[în lucru]` ciornă probată local, nimic pe live | aprobarea ciornei; detalii la 5.1 |
 | Lanțul producției | `[gata de pornire]` oprit | după comenzi, cel devreme pe 11 ianuarie 2027 |
 | Pâinea clienților, introdusă de brutărie | `[gata de pornire]` oprită, amânată | contrazice regula „orice comandă prin `CB2B`” |
 | „Comenzile clienților” | `[în lucru]`, ascuns | lipsesc funcțiile din bază |
@@ -350,6 +351,20 @@ Stare la 30 decembrie 2026.
 Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0078 (ghidul de rol). Fabrica și `DEP` iau următoarele numere libere.
 
 <!-- sfârșit: module comune -->
+
+<!-- început: motorul de propuneri -->
+### 5.1 Motorul de propuneri de comandă
+
+Stare la 30 decembrie 2026: `[în lucru]`, propunere. Ciornă probată local; nimic pe live.
+
+- Ce face: propune cantitatea pe produs și magazin din vânzările ultimelor 4 săptămâni, cu trei motive, nivel de încredere și lista semnalelor lipsă. Nu trimite comenzi.
+- Intrări: vânzările din Gesto (numai zilele legate la total), programul magazinelor, comanda fixă, limitele confirmate.
+- Lipsesc: istoricul anului trecut, termenul la raft, capacitatea secțiilor, rebutul scris, comenzile B2B din portal, vremea, evenimentele.
+- Moduri: oprit → umbră → aprobare. Trecerea la aprobare cere 10 zile deschise și limite confirmate. Fără Done până la ora limită pleacă comanda fixă.
+- Cine: `GM` pornește și oprește; `GM` operațional confirmă limitele și aprobă. Celelalte roluri nu văd motorul.
+- Întoarcere: modul umbră; comanda fixă nu depinde de motor.
+- Legături: `vanz` → motor `[în lucru]`; motor → comanda magazinelor `[în lucru]`; `rebut` → motor `[legătură lipsă]`.
+<!-- sfârșit: motorul de propuneri -->
 
 ## 6. Standardele Operaționale Madame Magnifique
 
