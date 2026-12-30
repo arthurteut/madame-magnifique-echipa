@@ -31,7 +31,7 @@ Regula: P&L complet are numai `GM`. `EC` vede numai ce are de corectat, fără v
 | `SP` Cofetărie | Producția secției | Zero | Numai cantități | `[urmează]`, fără specificație |
 | `DEP` (în bază: `GD`) | Depozit, achiziții, documente primare | Zero | Stoc, recepții, necesare; totalul facturii, fără marje | `[în lucru]` |
 | `LOG` | Livrări, transferuri, cumpărături de teren | Zero | Numai opririle și cumpărăturile proprii | `[în lucru]` |
-| `EC` | Verificarea și corectarea datelor contabile | Zero valori | Numai `status_sursa ≠ ok`, `de_stabilit` și bonurile de corecție; propus: și documentele contabile oficiale | `[în lucru]`, specificație livrată |
+| `EC` | Verificarea și corectarea datelor contabile | Zero valori | Numai `status_sursa ≠ ok`, `de_stabilit` și bonurile de corecție; în ecranul nou: și documentele contabile oficiale | `[în lucru]`, ecran construit pe ramură, nepublicat |
 
 Dreptul la P&L este verificat de baza de date, nu de pagină `[live]`: `GM` primește varianta completă, `EC` pe cea de control, coordonatorul de producție (`DP`) numai cantități, ceilalți nimic. Restul coloanei „Ce vede în plus” este ținta. Diferențele față de ea se urmăresc în specificația fiecărui rol, nu aici.
 
@@ -292,14 +292,14 @@ Fără P&L, marje sau salarii.
 <!-- început: EC -->
 ### 4.8 EC
 
-Stare la 30 decembrie 2026. Specificația, wireframe-ul și structura sunt livrate și așteaptă aprobarea. Nimic nou nu este pornit.
+Stare la 30 decembrie 2026. Construirea ecranului este aprobată. Ecranul și migrarea 0082 sunt în [PR 11](https://github.com/arthurteut/madame-magnifique-echipa/pull/11); nimic nu este publicat și nimic nu este aplicat pe baza live.
 
 | Modul | Stare |
 |---|---|
 | Dreptul de control, fără valori din P&L | `[live]` în baza de date |
 | Bonurile de corecție, cel mult 3 rânduri | `[gata de pornire]`; niciun bon emis, pentru că lipsesc sursele de cost |
-| Ecranul „Azi / Închidere / Documente” | `[în lucru]`, specificație și wireframe |
-| Registrul documentelor contabile și locul privat pentru fișiere | `[în lucru]`, structură propusă, probată numai local |
+| Ecranul „Azi / Închidere / Documente” | `[în lucru]`, construit pe ramură (`#/contabilitate`) |
+| Registrul documentelor contabile și locul privat pentru fișiere | `[în lucru]`, migrarea 0082, probată numai local |
 | Jurnalul deschiderilor | `[în lucru]`, citit numai de `GM` |
 | Starea lunii în ecranul conducerii | `[în lucru]`: gri, galben, verde |
 | SoftPro, banca și SPV către portal | `[legătură lipsă]`; `[azi: manual]` → `[țintă: automatizat]` |
@@ -317,13 +317,13 @@ Pașii lunii, fiecare cu un singur Done:
 Reguli propuse:
 
 - Stările unui document: Încărcat, În verificare, Validat. Versiunea înlocuită rămâne în istoric.
-- Documentele contabile le deschid numai `EC`, `ADM` și `GM`. Celelalte roluri au zero acces. Hotărât la 30 decembrie 2026: `ADM` lucrează la fel ca `EC` (încarcă, validează, bifează pașii). Niciunul nu vede ecranul P&L și marjele.
+- Ecranul îl văd numai `EC`, `ADM` și `GM`. Celelalte roluri au zero acces. Documentele sensibile pornesc închise pentru `EC` și `ADM`; se deschid pe rol și pe fel de document, după ce conducerea confirmă separarea dintre cele două roluri. Deschise de la început: fișa de inventar, recepțiile, transferurile. Hotărât la 30 decembrie 2026: `ADM` lucrează la fel ca `EC` (încarcă, validează, bifează pașii). Niciunul nu vede ecranul P&L și marjele.
 - Facturile introduse de `DEP` le validează mai departe numai `EC`.
 - O lună închisă nu se schimbă pe tăcute. O lună la care P&L-ul nu a trecut prin verificator apare „nerulat”, nu curată.
 - „Luna închisă” din contabilitate este alt lucru decât luna închisă a punctelor din joc.
 - Raportarea semestrială nu se cere pentru 2026; bilanțul este anual.
 
-`de_stabilit`: aprobarea structurii; perioada de TVA și lista declarațiilor, confirmate de `EC` sau `ADM`; lista conturilor bancare; inventarul laboratoarelor; copia de siguranță a fișierelor; cum se face preluarea din SoftPro.
+`de_stabilit`: separarea `EC` / `ADM` pe documentele sensibile; aprobarea publicării; perioada de TVA și lista declarațiilor, confirmate de `EC` sau `ADM`; lista conturilor bancare; inventarul laboratoarelor; copia de siguranță a fișierelor; cum se face preluarea din SoftPro.
 <!-- sfârșit: EC -->
 
 ## 5. Module comune
@@ -474,7 +474,7 @@ Stare la 30 decembrie 2026. [Documentul complet](https://claude.ai/artifact/U5eJ
 | `vanz` → `cmag` lipsește | Este instalată și rulează în probă. Nu propune nimic până nu primește setările. |
 | Raport de seară la 20:43 | Nu există. La 21:00 pleacă un rezumat către responsabili, iar la 21:30 un bilanț către `GM`. |
 | `EC` este intern | O cerere ulterioară vorbește de contabilitate externă pentru validarea lunară. `de_stabilit`. |
-| `EC` nu vede valori | Specificația propune ca `EC` și `ADM` să deschidă documentele contabile oficiale, care conțin sume, dar nu P&L-ul și marjele. Așteaptă aprobarea. |
+| `EC` nu vede valori | Documentele contabile oficiale conțin sume. Pornesc închise pentru `EC` și `ADM`, până când conducerea confirmă separarea dintre cele două roluri; P&L-ul și marjele rămân închise. |
 | `DEP` | În baza de date rolul se numește `GD`. Este același rol. |
 | Trei secții `SP` | Brutăria și Patiseria au specificație; Cofetăria nu. |
 
