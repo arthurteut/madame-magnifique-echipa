@@ -33,7 +33,7 @@ function cbCard(p, inComanda) {
   const forma = h => `<form class="frm cb-frm" data-cb-form novalidate>${h}<button class="ac-btn" type="submit">Done</button></form>`, drum = (h, et) => `<a class="ac-btn" href="${h}">${et}</a>`; let h = '', jos = '';
   if (p.fel === 'sarcina') h = forma('');
   else if (p.fel === 'aproba_pret') { const x = p.pret; h = `<div class="cf-tabel">${[['Preț fără TVA', `${cbLei(x.pret)} / ${x.unitate}`], ['TVA', cbN(x.cota) + '%'], ['De la', cbZi(x.de_la, CBD.azi)], ...(x.motiv ? [['Motiv', x.motiv]] : []), ['Propus de', x.propus_de]].map(([k, v]) => `<div class="cf-rand"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div><form data-cb-form><button class="ac-btn" type="submit">Aprobă prețul</button></form>`; jos = '<button class="ac-btn2" type="button" data-cb="nu">Nu aprob</button>'; }
-  else if (p.fel === 'confirma_conditii') { h = '<form data-cb-form><button class="ac-btn" type="submit">Confirmă</button></form>'; jos = '<button class="ac-btn2" type="button" data-cb="nu">Nu confirm</button>'; }
+  else if (p.fel === 'spune_conditii') h = forma([['contract', 'Are contract?'], ['program', 'Are program zilnic?']].map(([n, t]) => `<fieldset class="cd-bife"><legend>${t}</legend>${cbBifa(p, n, 'da', 'Da')}${cbBifa(p, n, 'nu', 'Nu')}</fieldset>`).join(''));
   else if (p.fel === 'suna_clientul' || p.fel === 'intreaba_cum_a_fost') { h = forma(`<fieldset class="cd-bife"><legend>Ce a spus clientul?</legend>${cbBifa(p, 'multumit', 'da', 'E mulțumit')}${cbBifa(p, 'multumit', 'nu', 'Nu e mulțumit')}</fieldset>${cbCamp(p, 'nota', 'Pe scurt, cu vorbele clientului', 'maxlength="400" autocomplete="off"')}`); jos = cbTel(c); }
   else if (p.fel === 'alege_altceva') { h = drum(`#/comenzi?zi=${c.zi}&c=${c.id}`, 'Schimbă comanda'); jos = cbTel(c); }
   else if (p.fel === 'lamureste_livrarea') h = drum('#/livrari?zi=' + c.zi, 'Vezi livrarea');
@@ -47,7 +47,7 @@ function cbCard(p, inComanda) {
   return `<article class="ac-card" data-cb-pas="${esc(p.id)}">${cap}${h}${jos}${c && !inComanda ? `<a class="ac-btn2" href="#/b2b?c=${c.id}">Vezi comanda</a>` : ''}</article>`;
 }
 // Contractul și programul zilnic se scriu o dată pe client, de pe oricare comandă a lui.
-const cbConditiiHtml = c => { if (!c.client_id || !c.avans) return ''; const p = { id: 'conditii-client:' + c.client_id }, k = c.avans.conditii || {}, esec = CB_ESEC.get(p.id);
+const cbConditiiHtml = c => { if (!c.client_id || !(c.avans || {}).conditii) return ''; const p = { id: 'conditii-client:' + c.client_id }, k = c.avans.conditii || {}, esec = CB_ESEC.get(p.id);
   return `<details class="ac-detalii" ${CB_SCRIS[p.id] || esec ? 'open' : ''}><summary>${cbConditii(c.avans)}</summary>${esec ? `<p class="ac-esec" role="alert">${esc(esec)}</p>` : ''}<form class="frm cb-frm" data-cb-form="${p.id}" novalidate>${cbBifa(p, 'contract', 'da', 'Are contract', !!k.contract, 'checkbox')}${cbBifa(p, 'program', 'da', 'Are program zilnic', !!k.program_zilnic, 'checkbox')}<button class="ac-btn2" type="submit">Salvează</button></form></details>`; };
 function cbComandaHtml(id, P) {
   const c = CBD.comenzi.find(x => x.id === +id), inapoi = '<a class="ac-btn2" href="#/b2b">Toate comenzile B2B</a>'; if (!c) return `<article class="ac-card"><h2 class="ac-titlu" tabindex="-1">Comanda nu mai e în lista de acum</h2><a class="ac-btn" href="#/comenzi">Caută în Comenzi</a></article>${inapoi}`;
@@ -74,7 +74,7 @@ function cbDeseneaza(fortat) {
   const h = el.dataset.c ? cbComandaHtml(el.dataset.c, P) : el.dataset.v ? cbCalendarHtml() : `${prim ? cbCard(prim) : `<article class="ac-card"><h2 class="ac-titlu" tabindex="-1">${v.titlu}</h2></article>`}
     ${cbGrup('Urmează', P.filter(p => p !== prim).map(p => p.comanda ? `<a class="ac-rand" href="#/b2b?c=${p.comanda.id}"><b>${esc(p.titlu)}<small>${esc(p.cap)}</small></b></a>` : `<div class="ac-rand"><b>${esc(p.titlu)}<small>${esc([p.cap, p.fel === 'aproba_pret' ? p.text : ''].filter(Boolean).join(' · '))}</small></b></div>`).join(''))}
     ${cbZile(CBD).map(z => cbGrup(z.titlu, z.comenzi.map(cbRandComanda).join(''))).join('')}
-    <div class="ac-lista cb-jos"><a class="ac-rand" href="#/comenzi"><b>Scrie o comandă nouă</b></a><a class="ac-rand" href="#/b2b?v=calendar"><b>Calendarul evenimentelor</b></a></div>${cbSarcinaNoua()}`;
+    <div class="ac-lista cb-jos"><a class="ac-rand" href="#/comenzi"><b>Scrie o comandă nouă</b></a><a class="ac-rand" href="#/b2b?v=calendar"><b>Calendarul evenimentelor</b></a></div>${(CBD.fara_avans || []).length ? `<details class="ac-detalii"><summary>Clienți fără avans (${CBD.fara_avans.length})</summary><div class="ac-lista">${CBD.fara_avans.map(x => `<div class="ac-rand"><b>${esc(x.client)}<small>${esc(`scris de ${x.de}, ${cbZiLunga(x.la)}`)}</small></b></div>`).join('')}</div></details>` : ''}${cbSarcinaNoua()}`;
   if (el.dataset.html !== h) { const desc = el.querySelector('.cb-apoi[open]'); el.innerHTML = h; el.dataset.html = h; if (desc && el.querySelector('.cb-apoi')) el.querySelector('.cb-apoi').open = true; }
 }
 // ----- Salvarea: pasul pleacă de pe ecran la atingere; dacă nu s-a salvat, se întoarce cu motivul și cu ce era scris -----
@@ -93,7 +93,8 @@ function cbApasa(p, f) {
   const v = Object.fromEntries(new FormData(f)), c = p.comanda, r = (n, a) => () => SB.rpc(n, a);
   if (p.fel === 'sarcina') return cbTrimite(p.id, r('sarcina_gata', { p_id: p.sarcina.id }), 'Făcut. Cine ți-a dat sarcina a aflat.');
   if (p.fel === 'aproba_pret') return cbTrimite(p.id, r('cmd_pret_decide', { p_id: p.pret.id, p_da: true }), 'Preț aprobat.');
-  if (p.fel === 'confirma_conditii') return cbTrimite(p.id, r('cmd_client_conditii_decide', { p_id: p.conditii.id, p_da: true }), `${p.titlu} nu mai plătește avans.`);
+  if (p.fel === 'spune_conditii') { if (!v.contract || !v.program) return toast(v.contract ? 'Spune dacă are program zilnic.' : 'Spune dacă are contract.', true); const da = v.contract === 'da' && v.program === 'da';
+    return cbTrimite(p.id, r('cmd_client_conditii_scrie', { p_client: c.client_id, p_contract: v.contract === 'da', p_program: v.program === 'da' }), da ? 'Notat. Clientul nu plătește avans.' : 'Notat. Clientul plătește avans.'); }
   if (p.fel === 'suna_clientul' || p.fel === 'intreaba_cum_a_fost') {
     if (!v.multumit) return toast('Alege ce a spus clientul.', true); if (v.multumit === 'nu' && (v.nota || '').trim().length < 3) return cbGresit(f, 'nota', 'Scrie pe scurt ce nu a fost bine.');
     return cbTrimite(p.id, r('cmd_urmarire_pune', { p_comanda: c.id, p_multumit: v.multumit === 'da', p_nota: v.nota || '' }), v.multumit === 'da' ? 'Notat.' : 'Notat. Conducerea a fost anunțată.'); }
@@ -110,7 +111,7 @@ document.addEventListener('submit', e => {
   if (f.dataset.cbForm === 'noua') { const v = Object.fromEntries(new FormData(f)); if ((v.titlu || '').trim().length < 3) return cbGresit(f, 'titlu', 'Scrie ce e de făcut.'); if (!v.termen) return cbGresit(f, 'termen', 'Alege până când.');
     const p = { titlu: v.titlu, termen: v.termen, pentru: v.pentru || CBD.oameni[0].id }; CB_SCRIS.noua = v; return cbTrimite('noua', () => SB.rpc('sarcina_da', { p }), 'Sarcina a plecat.'); }
   if (f.dataset.cbForm) { const k = f.dataset.cbForm, contract = f.elements.contract.checked, program = f.elements.program.checked;
-    return cbTrimite(k, () => SB.rpc('cmd_client_conditii_scrie', { p_client: +k.split(':')[1], p_contract: contract, p_program: program }), !(contract && program) ? 'Salvat. Clientul plătește avans.' : CBD.drept === 'gm' ? 'Salvat. Clientul nu mai plătește avans.' : 'Salvat. Conducerea confirmă, apoi nu se mai cere avans.'); }
+    return cbTrimite(k, () => SB.rpc('cmd_client_conditii_scrie', { p_client: +k.split(':')[1], p_contract: contract, p_program: program }), contract && program ? 'Salvat. Clientul nu mai plătește avans.' : 'Salvat. Clientul plătește avans.'); }
   const id = f.closest('[data-cb-pas]').dataset.cbPas, p = cbPasi(CBD, cbNumeSectii()).find(x => x.id === id); if (p) cbApasa(p, f); else cbIncarca();
 });
 // Ce scrie omul rămâne, și după o reîncărcare a listei.
@@ -121,6 +122,6 @@ document.addEventListener('click', async e => {
   if (!CBD) { toast('Pagina se încarcă. Apasă din nou.', true); return; }
   if (b.dataset.cb === 'copiaza') { const t = document.getElementById('cbMesaj'); try { await navigator.clipboard.writeText(t.textContent); toast('Mesaj copiat.'); } catch (x) { getSelection().selectAllChildren(t); toast('Mesajul e selectat. Copiază-l de aici.'); } return; }
   if (b.dataset.cb === 'avans') return cbTrimite('avans:' + b.dataset.id, () => SB.rpc('cmd_avans_scoate', { p_id: +b.dataset.id }), 'Avansul a fost scos. Comanda nu mai e confirmată.');
-  if (b.dataset.cb === 'nu') { const id = b.closest('[data-cb-pas]').dataset.cbPas, p = cbPasi(CBD).find(x => x.id === id); if (p && p.conditii) cbTrimite(p.id, () => SB.rpc('cmd_client_conditii_decide', { p_id: p.conditii.id, p_da: false }), 'Neconfirmat. Clientul plătește avans.'); else if (p) cbTrimite(p.id, () => SB.rpc('cmd_pret_decide', { p_id: p.pret.id, p_da: false }), 'Preț respins. B2B a fost anunțat.'); }
+  if (b.dataset.cb === 'nu') { const id = b.closest('[data-cb-pas]').dataset.cbPas, p = cbPasi(CBD).find(x => x.id === id); if (p) cbTrimite(p.id, () => SB.rpc('cmd_pret_decide', { p_id: p.pret.id, p_da: false }), 'Preț respins. B2B a fost anunțat.'); }
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('cbCorp')) cbIncarca(); });
