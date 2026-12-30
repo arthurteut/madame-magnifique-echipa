@@ -10,6 +10,7 @@ function acAmana(id, pana) {
   try { for (const k of Object.keys(localStorage)) if (k.startsWith('mm-acum-') && k !== acCheieAm()) localStorage.removeItem(k); localStorage.setItem(acCheieAm(), JSON.stringify(AC.amanari)); } catch (e) {}
 }
 function viewAcum(params) {
+  if (dpVede() && !params.lista) return viewDep();      // gestiunea are ecranul depozitului; pașii turei rămân la ?lista=1
   if (lgVede() && !params.lista) return viewLog();      // șoferul are ecranul lui; mesajele și lista de cumpărături rămân la ?lista=1
   if (!AC || AC.om !== SB_USER_ID || AC.zi !== ziLocala()) { AC = acNou(); AC.amanari = acCitesteAmanari(); }
   AC.html = ''; AC.tine = null; AC.ocupat = false;
@@ -102,7 +103,7 @@ async function acDate() {
   const un = p => p.then(r => { if (r.error) throw r.error; return r.data; }), tacut = p => un(p).catch(e => { console.warn('Acum:', e.message || e); return null; });
   const [t] = await Promise.all([dateTura(), oreLocatii()]), azi = t.azi, loc = t.deschis ? t.deschis.space_id : '';
   const b2b = areRol('CB2B'), sofer = areRol('LOG');
-  if (!AC.sectii) AC.sectii = (await tacut(SB.rpc('cmd_sectiile_mele'))) || [];
+  if (!AC.sectii) { const L = (await tacut(SB.rpc('cmd_sectiile_mele'))) || []; AC.sectii = L; }   // AC se poate schimba cât așteptăm (alt cont)
   const s = { azi, t, loc, b2b, fise: [], runs: [], marks: [], colegi: [], comenzi: [], deGatit: [], deTerminat: [], cb2b: null, livrari: null, agenda: [], semnalari: [], evenimente: [], vitrina: null, productie: null, clienti: null, teren: null, mesaje: null, marfa: [], fabrica: null };
   if (lgVede()) s.livrari = { sofer: true, birou: false, soferi: [], lista: [] };
   const comenzi = async () => {

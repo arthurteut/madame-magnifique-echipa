@@ -51,7 +51,7 @@ async function ptTrimite(a) {
   return a.stare === 'gata';
 }
 function ptReincarca() {
-  if (document.getElementById('acum')) { if (AC) { AC.scris = 0; AC.tine = null; } incarcaAcum(); } else if (document.getElementById('turaBody')) incarcaTura(); else if (document.getElementById('fisaBody')) route();
+  if (document.getElementById('dp')) dpIncarca(); else if (document.getElementById('acum')) { if (AC) { AC.scris = 0; AC.tine = null; } incarcaAcum(); } else if (document.getElementById('turaBody')) incarcaTura(); else if (document.getElementById('fisaBody')) route();
 }
 function ptEcran(a) {
   let el = document.getElementById('ptEcran');
