@@ -64,11 +64,12 @@ Roluri care lucrează în ecranele de mai sus: `BRT`, `PBR`, `PPT`, `PCF` în se
 
 | Pas | Cine | Azi | Țintă |
 |---|---|---|---|
+| Program special, 1–6 ianuarie 2027 | `SP`, `PP + B`, `LOG` | magazinele sunt închise, scris în program `[live]`; livrările către clienții B2B continuă; pe 4–6 ianuarie patiseria se pregătește și pleacă la clienți direct de la Peciu | din 7 ianuarie, programul normal |
 | Planul zilei, magazine și clienți | `SP` | `[azi: manual]` | `[țintă: automatizat]` fără dublare `[în lucru]` |
 | Sarcinile secției, Done | oricine e în tură | `[azi: manual]` | `[în lucru]`; rămâne scris cine a apăsat |
 | Realizat față de plan | secția | nu se înregistrează | `[în lucru]`; până atunci apare gri |
 | Semifabricate și minime | secția | nu se înregistrează | `[în lucru]`; lista și minimele sunt `de_stabilit` |
-| Lista de creme, cumpărături și fișa artizanului | `SP`, `PP + B` | modul oprit `[gata de pornire]` | pornire cel devreme pe 11 ianuarie 2027 |
+| Lista de creme, cumpărături și fișa artizanului | `SP`, `PP + B` | modul oprit `[gata de pornire]` | pornire cel devreme pe 11 ianuarie 2027; șarjele din 31 decembrie (pentru 4 ianuarie) și din 4 ianuarie (pentru 5–6 ianuarie) sunt deja scrise în bază; termenul de păstrare al cremelor este `de_stabilit` |
 | Rebut, pe loc | cine îl constată | modul `[live]`, nefolosit | cost în P&L: `[legătură lipsă]` `rebut` → `rez` |
 
 ### 2.4 Transferurile interne
@@ -219,7 +220,7 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/RZkbkZpbV
 | Turele de la redeschidere, 7–10 ianuarie | lipsesc din orar, la toate locațiile |
 | Plan din comenzile magazinelor | `[gata de pornire]` în probă |
 
-`de_stabilit`: aprobarea structurii; zilele lucrătoare pe secție; lista și minimele pentru aluaturi, foi și baze; programul turei de patiserie în zilele fără laminare; dacă un șef vede numai secția lui.
+`de_stabilit`: aprobarea structurii; zilele lucrătoare pe secție; lista și minimele pentru aluaturi, foi și baze; programul turei de patiserie în zilele fără laminare; dacă un șef vede numai secția lui; cine produce și livrează pe 1–3 ianuarie; turele de producție și livrare din 4–6 ianuarie (în orar este numai trainingul, 08:00–13:00).
 <!-- sfârșit: SP Brutărie și Patiserie -->
 
 <!-- început: SP Cofetărie -->
@@ -334,7 +335,7 @@ Stare la 30 decembrie 2026.
 |---|---|---|
 | Pontaj QR, orar, fișe, agendă, Academia, mesaje | `[live]` | pontaj și ture la toate locurile |
 | „Ghidul rolului meu”, cu „Pe cine anunț” | `[în lucru]` construit în [PR 6](https://github.com/arthurteut/madame-magnifique-echipa/pull/6), cu migrarea 0078; neîmbinat, nepublicat | confirmarea matricei din capitolul 3 |
-| Comanda magazinelor | `[gata de pornire]` în probă | se confirmă cantitățile fixe, apoi `GM` pornește înainte de 6 ianuarie 2027, ora 19:00 |
+| Comanda magazinelor | `[gata de pornire]` în probă | se confirmă cantitățile fixe, apoi `GM` pornește înainte de 6 ianuarie 2027, ora 19:00; atunci pleacă singură prima comandă, pentru 7 ianuarie, numai dacă modulul este pornit, fără confirmare din magazin |
 | Propunerea din vânzări (`vanz` → `cmag`) | `[gata de pornire]` în probă, oprită separat | `de_stabilit`: câte săptămâni se compară, minimele, vitrina plină |
 | Motorul de propuneri de comandă | `[în lucru]` ciornă probată local, nimic pe live | aprobarea ciornei; detalii la 5.1 |
 | Lanțul producției | `[gata de pornire]` oprit | după comenzi, cel devreme pe 11 ianuarie 2027 |
@@ -342,6 +343,7 @@ Stare la 30 decembrie 2026.
 | „Comenzile clienților” | `[în lucru]`, ascuns | lipsesc funcțiile din bază |
 | Vânzări din Gesto | `[live]`, numai citire | vânzările zilei în curs |
 | Rebut în cantități | `[live]`, fără înregistrări | folosire în teren |
+| Bilanțul de seară și zilele închise | `[legătură lipsă]`; într-o zi închisă scrie „încasări nescrise” | să țină cont de programul magazinelor |
 | Rebut în bani (`rebut` → `rez`) | `[legătură lipsă]` | cost pe produs |
 | Costul rețetelor și prețul simulat | `[în lucru]` structură și script probate local, nimic pornit | aprobarea; detalii la 5.2 |
 | SPV → recepție | `[urmează]` | propunere validată de om |

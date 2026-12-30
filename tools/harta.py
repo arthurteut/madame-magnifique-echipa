@@ -143,7 +143,8 @@ def main(dosar):
 
     for cheie in {f[0] for f in g['fluxuri'].values()}:
         lipsa = [r[0] for r in cap[cheie]['tabele'][0]['randuri']
-                 if (cheie, r[0]) not in atinse and curat(r[0]) not in ('Azi', 'Țintă', 'Starea structurii comune')]
+                 if (cheie, r[0]) not in atinse and curat(r[0]) not in ('Azi', 'Țintă', 'Starea structurii comune')
+                 and not curat(r[0]).startswith('Program special')]
         if lipsa:
             sys.exit(f'Capitolul {cheie}: rânduri fără nicio legătură pe desen: {lipsa}')
 
