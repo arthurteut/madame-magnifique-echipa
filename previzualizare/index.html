@@ -1510,6 +1510,18 @@
   .cf-rand small { display: block; font-size: .85rem; color: var(--muted); } .cf-bon h3 { margin: 12px 0 2px; font-weight: 500; font-size: 1.1rem; } .cf-bon ol { margin: 10px 0 0; padding-left: 20px; } .cf-bon li { margin: 8px 0; overflow-wrap: anywhere; } .cf-lab h3 { display: block; margin: 20px 0 0; }
   .rt { margin-top: 24px; } .rt-lista { padding: 0; list-style: none; } .rt-lista li + li { border-top: 1px solid var(--line); } .rt-lista .ac-rand { flex-wrap: wrap; } .rt-lista .ac-rand b { flex: 1 1 190px; } .rt-alege { display: flex; gap: 8px; } .rt-alege button { min-width: 76px; min-height: 44px; padding: 0 12px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font: 500 .85rem 'Montserrat', sans-serif; } .rt-alege button[aria-pressed=true] { background: var(--ink); color: #fff; }
   .cf-card2 { padding: 6px 20px 16px; } .cf-card2 .cf-tabel { margin-top: 0; border-bottom: 0; } .cf-card2 .cf-rand:first-child { border-top: 0; } .cf-lab + .cf-lab { margin-top: 16px; } .cf-luna select { min-height: 44px; padding: 4px 30px 4px 10px; border: 1px solid var(--line); border-radius: 0; background-color: #fff; color: var(--ink); font: 500 1rem 'Montserrat', sans-serif; }
+=======
+  /* Ecranul responsabilului (#/agenda pentru RL): Azi, Săptămâna, Lună. */
+  .rl { min-height: 70vh; } .band.rl-band { padding: 16px 0 22px; } .rl-band p { margin: 4px 0 0; color: #c7c7cc; }
+  .rl-taburi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 12px 16px 8px; background: var(--fond); } .rl-taburi button { min-height: 48px; padding: 0 4px; border: 0; border-radius: 14px; background: #e9e9ec; color: var(--ink); font: 600 .98rem 'Montserrat', sans-serif; cursor: pointer; } .rl-taburi button[aria-selected=true] { background: var(--ink); color: #fff; }
+  .rl-corp { padding: 8px 16px 40px; } .rl-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; align-content: start; min-width: 0; } .rl-col.rl-alt { display: none; } .rl-col > h2 { display: none; } .rl-grup h2 { margin: 0 0 8px 4px; font: 600 1.1rem/1.3 'Montserrat', sans-serif; letter-spacing: 0; }
+  .rl-card { display: grid; gap: 14px; padding: 22px 20px 16px; } .rl-card h3 { margin: 0; font: 600 1.5rem/1.2 'Montserrat', sans-serif; letter-spacing: -.01em; overflow-wrap: anywhere; } .rl-card p, .rl-in p { margin: 0; font-size: 1.05rem; line-height: 1.45; } .rl-cand { font: 500 .95rem 'Montserrat', sans-serif; color: var(--muted); }
+  .rl .rl-alarma { background: var(--negru); color: #fff; } .rl-alarma .rl-cand { color: #c7c7cc; } .rl-alarma h3, .rl-alarma .rl-leg { color: #fff; } .rl .rl-alarma .ac-btn { background: #fff; color: var(--ink); } .rl-alarma :focus-visible { outline-color: #fff; }
+  .rl-rand + .rl-rand { border-top: 1px solid #ececef; } .rl-rand summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; padding: 10px 20px; box-sizing: border-box; cursor: pointer; list-style: none; } .rl-rand summary::-webkit-details-marker { display: none; } .rl-rand summary:focus-visible { outline-offset: -4px; } .rl-ce { min-width: 0; } .rl-ce strong { display: block; font: 500 1rem/1.35 'Montserrat', sans-serif; overflow-wrap: anywhere; } .rl-ce small { display: block; margin-top: 2px; font-size: .92rem; color: var(--muted); }
+  .rl-semn { flex: none; padding: 5px 10px; border-radius: 999px; background: #f1f1f3; color: var(--ink); font: 600 .82rem/1.3 'Montserrat', sans-serif; white-space: nowrap; font-variant-numeric: tabular-nums; } .rl-semn.gata { background: var(--ink); color: #fff; } .rl-semn.gata::before { content: '✓ '; } .rl-semn.rau { background: var(--rosu-fond); color: var(--rosu); } .rl-semn.azi { background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .rl-in { display: grid; gap: 12px; padding: 2px 20px 14px; } .rl-dov { padding: 12px 14px; border-radius: 14px; background: #f1f1f3; color: var(--ink); font-weight: 500; line-height: 1.4; } .rl-dov.de_vazut { background: #fbe6c3; color: #4a3204; } .rl-dov.de_stabilit { font-weight: 400; color: #55555b; } .rl-dov ul { margin: 8px 0 0; padding: 0; list-style: none; font-weight: 400; } .rl-dov li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid rgb(10 10 12 / .12); } .rl-dov li span { min-width: 0; overflow-wrap: anywhere; } .rl-dov li b { flex: none; } .rl-dov .rau { color: var(--rosu); }
+  .rl .ac-btn { display: flex; align-items: center; justify-content: center; width: 100%; margin: 0; text-decoration: none; } .rl-sub { display: flex; flex-wrap: wrap; gap: 0 22px; } .rl-sub:empty { display: none; } .rl-leg { display: inline-flex; align-items: center; min-height: 48px; padding: 0; border: 0; background: none; color: var(--ink); font: 500 .95rem 'Montserrat', sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .rl-card .rl-err, .rl-in .rl-err { padding: 10px 14px; border-radius: 14px; background: var(--rosu-fond); color: var(--rosu); font-weight: 500; }
+  @media (min-width: 1100px) { .rl-taburi { display: none; } .rl-corp { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .9fr); gap: 28px; padding: 24px 28px 40px; } .rl-col.rl-alt { display: grid; } .rl-col > h2 { display: block; margin: 0; font: 600 1.5rem/1.2 'Montserrat', sans-serif; letter-spacing: -.01em; } }
   /* „Firma azi” (#/firma): identitatea Madame, alb și negru. Culoarea apare numai la excepții. */
   .gm { --gm-accent: #0a0a0b; --gm-buton: #0a0a0b; --gm-fond: #f5f5f6; --gm-text: #0a0a0b; --gm-titlu: 'Montserrat', sans-serif; --gm-font: 'Roboto', sans-serif; background: var(--gm-fond); color: var(--gm-text); font-family: var(--gm-font); font-weight: 400; min-height: 70vh; }
   .gm .gm-band { background: var(--gm-accent); border-radius: 0; text-align: left; padding: 22px 0 24px; } .gm-band .wrap { display: block; max-width: none; padding-inline: 16px; } .gm-band h1 { margin: 0; font: 600 1.6rem/1.2 var(--gm-titlu); letter-spacing: 0; } .gm-band p { margin: 8px 0 0; color: #fff; font-size: 1rem; }
@@ -2060,6 +2072,9 @@
 
   // ----- Bara „Date inventate”, codul QR simulat, paginile din afara probei -----
   const PAGINI = new Set(['acum', 'tura', 'pontaj', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'scrie', 'rebut', 'pl', 'comanda-agent', 'clienti', 'cifre', 'firma', 'b2b', 'agenda']), stari = {};
+=======
+  const PAGINI = new Set(['acum', 'tura', 'pontaj', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'scrie', 'rebut', 'pl', 'comanda-agent', 'clienti', 'cifre', 'agenda', 'firma']), stari = {};
+>>>>>>> theirs
   const D = window.DEMO = {
     // Legăturile se urmează prin hash: într-un iframe fără adresă proprie, replace și replaceState ar duce în altă parte.
     mergi(h) { if (location.hash !== h) location.hash = h; },
@@ -11940,6 +11955,118 @@ function cfLaborator() {
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-cf=reia]')) cfIncarca(); });
 document.addEventListener('change', e => { if (e.target.id === 'cfAlege') location.hash = cfUrl(e.target.value, document.getElementById('cfCorp').dataset.u); });
+
+=======
+// ---------- Ecranul responsabilului de locație: ordinea, grupele și cuvintele ----------
+// Funcții pure, fără pagină: node tools/banc/test_rl.js. Ce e gata, de azi sau în urmă hotărăște baza (rl_ecran, migrarea 0074); aici numai se aranjează.
+const RL_ZILE = ['', 'luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă', 'duminică'], RL_COMENZI = ['comanda_prajituri', 'comanda_biscuiti', 'comanda_paine'], RL_PROGRAM = ['program', 'program_artizan'];
+const rlZi = z => new Intl.DateTimeFormat('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(z + 'T12:00:00Z'));
+const rlDeAzi = t => t.stare === 'azi' || t.stare === 'intarziata', rlOri = t => t.tinta_max > t.tinta ? `${t.tinta}-${t.tinta_max} ori` : t.tinta > 1 ? `${t.tinta} ori` : 'o dată';
+// Ordinea zilei: vitrina când îi vine ora, apoi ce e în urmă, ce a sunat, ce nu are oră și la urmă ce vine mai târziu.
+const rlRang = t => t.suna && t.dovada && t.de_la ? 0 : t.stare === 'intarziata' ? 1 : t.suna ? 2 : !t.ora ? 3 : 4;
+function rlAziLista(d) {
+  const L = (d.tab_azi || []).filter(rlDeAzi).map((t, i) => [t, i]).sort(([a, i], [b, j]) => rlRang(a) - rlRang(b) || (a.ora || '').localeCompare(b.ora || '') || i - j).map(x => x[0]);
+  const acum = L[0] && rlRang(L[0]) < 4 ? L[0] : null;
+  return { acum, alarma: !!acum && rlRang(acum) === 0, apoi: acum ? L.slice(1) : L, facute: (d.tab_azi || []).filter(t => !rlDeAzi(t)) };
+}
+// Când se face, pe scurt.
+function rlCand(t, azi) {
+  const pus = (t.date || []).find(x => x.zi >= azi), zile = (t.plan && t.plan.zile) || [];
+  if (pus) return `${pus.zi === azi ? 'azi' : rlZi(pus.zi)}${pus.ora ? ', ' + pus.ora : ''}`;
+  if (t.ritm === 'zilnic') return t.ora ? `la ${t.ora}` : 'în fiecare zi';
+  if (t.ritm === 'la_nevoie') return 'când se schimbă ceva';
+  if (t.termen) return rlZi(t.termen);
+  if (t.ritm === 'lunar') return 'o dată pe lună';
+  if (zile.length) return zile.map(z => RL_ZILE[z]).join(', ');
+  return `${t.la_cerere ? 'după cerere, ' : ''}${rlOri(t)} pe săptămână`;
+}
+// Semnul din dreapta: numai starea din bază. „După cerere” nu are restanță.
+function rlSemn(t) {
+  if (t.stare === 'gata') return ['gata', 'gata']; if (t.stare === 'intarziata') return ['în urmă', 'rau']; if (t.stare === 'azi') return ['azi', 'azi'];
+  if (t.ritm === 'la_nevoie') return t.bifat_azi ? ['gata', 'gata'] : ['', '']; if (t.ritm === 'saptamanal' && t.tinta > 1) return [`${Math.min(t.facute, t.tinta)} din ${t.tinta}`, ''];
+  return ['', ''];
+}
+const rlDovada = t => !t.dovada || typeof t.dovada !== 'object' ? null : { text: t.dovada.text, stare: t.dovada.stare, lista: (t.dovada.lista || []).map(x => 'ce' in x ? { ce: x.ce, val: `${String(x.cat).replace('.', ',')} ${x.um}`, rau: x.cat <= 0 } : { ce: `${x.numar || 'fără număr'}${x.catre ? ', ' + x.catre : ''}`, val: x.linii === 1 ? '1 produs' : `${x.linii} produse` }) };
+function rlSaptamana(d) {
+  const L = d.tab_saptamana || [], comanda = t => RL_COMENZI.includes(t.fel) || t.ritm === 'la_nevoie' && t.unde === '#/comenzi', program = t => RL_PROGRAM.includes(t.fel);
+  return [['Comenzi, seara', L.filter(comanda)], ['Verificări', L.filter(t => !comanda(t) && !program(t))], ['Programul de săptămâna viitoare', L.filter(program)]].filter(g => g[1].length);
+}
+// Ce se poate apăsa: Done, legătura (bifa vine singură) sau nimic, cu motivul.
+function rlApasa(t, acum) {
+  if (t.auto) return { fel: 'leg', text: 'Deschide' };
+  if (t.bifat_azi) return { fel: 'facut' };
+  if (t.stare === 'gata' && t.ritm !== 'saptamanal') return { fel: 'facut' };
+  if (t.de_la && acum < t.de_la) return { fel: 'nu', text: `Se verifică de la ${t.de_la}.` };
+  return { fel: 'done' };
+}
+if (typeof module !== 'undefined') module.exports = { rlZi, rlRang, rlAziLista, rlCand, rlSemn, rlDovada, rlSaptamana, rlApasa };
+
+// ---------- Ecranul responsabilului de locație: Azi, Săptămâna, Lună ----------
+// O singură citire (rl_ecran) și un singur Done (rl_done). Baza hotărăște cine are voie, ce e de azi și ce e gata; ordinea: src/rl-motor.js.
+let RLD = null, RL_T = 0, RL_TAB = 'azi', RL_ALES = 0;
+const RL_DESCHISE = new Set(), RL_ERORI = {}, RL_PLEACA = new Set();
+const rlVede = () => !!ME && ME.role_code === 'RL' && AGENDA_AM, rlLoc = params => { const L = D.spatii.filter(s => s.tip === 'magazin'); return (L.find(s => s.id === params.s) || L.find(s => s.id === locCurenta()) || L[0] || {}).id || ''; };
+function viewRl(params) {
+  const loc = rlLoc(params); if (RLD && (RLD.uid !== SB_USER_ID || RLD.space_id !== loc)) { RLD = null; RL_TAB = 'azi'; RL_ALES = 0; RL_DESCHISE.clear(); }
+  setTimeout(() => rlIncarca(), 0);
+  return `<div class="rl" id="rl" data-loc="${esc(loc)}"><section class="band rl-band"><div class="wrap"><h1>${esc(loc ? numeLoc(loc) : 'Agenda')}</h1><p id="rlZi">${loc ? 'Se încarcă…' : 'Contul tău nu e legat de niciun magazin.'}</p></div></section>
+    <div class="rl-taburi" role="tablist" aria-label="Agenda magazinului">${[['azi', 'Azi'], ['sapt', 'Săptămâna'], ['luna', 'Lună']].map(([k, n]) => `<button type="button" role="tab" id="rlT-${k}" aria-controls="rlC-${k}" aria-selected="${RL_TAB === k}" data-rl-tab="${k}">${n}</button>`).join('')}</div>
+    <div class="rl-corp">${[['azi', 'Azi'], ['sapt', 'Săptămâna'], ['luna', 'Lună']].map(([k, n]) => `<section class="rl-col ${RL_TAB === k ? '' : 'rl-alt'}" id="rlC-${k}" role="tabpanel" aria-labelledby="rlT-${k}"><h2>${n}</h2><div class="rl-col" data-rl-col="${k}"></div></section>`).join('')}</div></div>`;
+}
+async function rlIncarca() {
+  clearTimeout(RL_T); const cutie = document.getElementById('rl'), loc = cutie && cutie.dataset.loc; if (!loc) return;
+  if (RLD) rlDeseneaza();
+  const uid = SB_USER_ID; let d = null;
+  try { d = await clCheama('rl_ecran', { p_space: loc }); } catch (e) {
+    if (/PGRST20|42883|schema cache|does not exist/i.test((e.code || '') + ' ' + (e.message || ''))) return DEMO.mergi('#/agenda?lista=1&s=' + enc(loc));   // baza nu are încă migrarea 0074
+    console.error('Ecranul responsabilului:', e); }
+  const acum = document.getElementById('rl'); if (!acum || acum.dataset.loc !== loc || uid !== SB_USER_ID) return;
+  RLD = d ? { ...d, uid, la: Date.now() } : RLD && { ...RLD, veche: true };
+  rlDeseneaza(); RL_T = setTimeout(rlIncarca, 60000);
+}
+const rlSemnHtml = t => { const [x, c] = rlSemn(t); return x ? `<span class="rl-semn ${c}">${x}</span>` : ''; };
+const rlDovHtml = t => { const v = rlDovada(t); return v ? `<div class="rl-dov ${v.stare}">${esc(v.text)}${v.lista.length ? `<ul>${v.lista.map(x => `<li><span>${esc(x.ce)}</span><b class="${x.rau ? 'rau' : ''}">${esc(x.val)}</b></li>`).join('')}</ul>` : ''}</div>` : ''; };
+// Partea de lucru, aceeași în card și în rândul deschis: ce știe portalul, un buton, apoi legăturile.
+function rlLucru(t) {
+  const a = rlApasa(t, oraLocala(new Date())), pleaca = RL_PLEACA.has(t.id), leg = (t.unde || '').startsWith('#/'), ziua = t.la_cerere || t.ritm === 'la_nevoie', facutDeOm = a.fel === 'facut' && t.bifat_om;
+  return `${rlDovHtml(t)}${RL_ERORI[t.id] ? `<p class="rl-err" role="alert">${esc(RL_ERORI[t.id])}</p>` : ''}
+    ${a.fel === 'done' ? `<button class="ac-btn" type="button" data-rl-done="${t.id}" ${pleaca ? 'disabled' : ''}>${pleaca ? 'Se salvează…' : 'Done'}</button>` : a.fel === 'leg' ? `<a class="ac-btn" href="${esc(t.unde)}">${a.text}</a>` : a.fel === 'nu' ? `<p>${esc(a.text)}</p>` : ''}
+    <div class="rl-sub">${leg && a.fel !== 'leg' ? `<a class="rl-leg" href="${esc(t.unde)}">${RL_COMENZI.includes(t.fel) || t.unde === '#/comenzi' ? 'Deschide comenzile' : 'Deschide pagina'}</a>` : ''}${ziua && !t.bifat_azi ? `<button class="rl-leg" type="button" data-rl-zi="${t.id}">Alege o zi</button>` : ''}${facutDeOm ? `<button class="rl-leg" type="button" data-rl-inapoi="${t.id}" ${pleaca ? 'disabled' : ''}>Scoate bifa de azi</button>` : ''}</div>`;
+}
+const rlText = t => `${t.detaliu ? `<p>${esc(t.detaliu)}</p>` : ''}${t.unde && !t.unde.startsWith('#/') && !(t.titlu + t.detaliu).includes(t.unde) ? `<p>Se face în ${esc(t.unde)}.</p>` : ''}`;
+const rlCard = (t, alarma) => `<article class="ac-bloc rl-card ${alarma ? 'rl-alarma' : ''}" data-rl-card="${t.id}">${t.stare === 'intarziata' || t.ora ? `<span class="rl-cand">${t.stare === 'intarziata' ? 'În urmă' : `La ${esc(t.ora)}`}</span>` : ''}<h3>${esc(t.titlu)}</h3>${rlText(t)}${rlLucru(t)}</article>`;
+const rlRand = (t, col, azi) => `<details class="rl-rand" data-rl="${col}-${t.id}" ${RL_DESCHISE.has(`${col}-${t.id}`) ? 'open' : ''}><summary><span class="rl-ce"><strong>${esc(t.titlu)}</strong><small>${esc(rlCand(t, azi))}</small></span>${col === 'azi' && t.stare === 'azi' ? '' : rlSemnHtml(t)}</summary><div class="rl-in">${rlText(t)}${rlLucru(t)}</div></details>`;
+const rlGrup = (titlu, L, col, azi) => L.length ? `<section class="rl-grup"><h2>${titlu}</h2><div class="ac-bloc">${L.map(t => rlRand(t, col, azi)).join('')}</div></section>` : '';
+const rlMesaj = (titlu, text) => `<article class="ac-bloc rl-card"><h3>${esc(titlu)}</h3>${text ? `<p>${esc(text)}</p>` : ''}</article>`;
+function rlDeseneaza() {
+  const col = k => document.querySelector(`[data-rl-col="${k}"]`), cutie = document.getElementById('rl'); if (!cutie) return;
+  cutie.querySelectorAll('details[data-rl]').forEach(x => RL_DESCHISE[x.open ? 'add' : 'delete'](x.dataset.rl));
+  if (!RLD) { document.getElementById('rlZi').textContent = 'Fără legătură'; col('azi').innerHTML = rlMesaj('Agenda nu s-a putut încărca', 'Verifică internetul și încearcă din nou.') + '<button class="ac-btn" type="button" data-rl-reia>Încearcă din nou</button>'; return; }
+  const d = RLD, z = rlAziLista(d), f = document.activeElement, foc = f && cutie.contains(f) && f.tagName === 'SUMMARY' ? f.parentNode.dataset.rl : '', zi = rlZi(d.azi);
+  document.getElementById('rlZi').textContent = `${zi[0].toUpperCase()}${zi.slice(1)}${d.veche ? `. Fără legătură; lista este de la ${oraLocala(new Date(d.la))}.` : ''}`;
+  const prima = z.apoi[0], cardul = z.acum ? rlCard(z.acum, z.alarma) : prima ? rlMesaj(`Gata până la ${prima.ora}`, '') : d.inchis ? rlMesaj('Azi este închis', 'Nimic de bifat și nicio alarmă.') : rlMesaj('Ziua e gata', '');
+  col('azi').innerHTML = `${cardul}${rlGrup('Urmează', z.apoi, 'azi', d.azi)}${rlGrup('Făcute azi', z.facute, 'azi', d.azi)}`;
+  col('sapt').innerHTML = rlSaptamana(d).map(([t, L]) => rlGrup(t, L, 'sapt', d.azi)).join('') || rlMesaj('Nimic săptămâna asta', '');
+  col('luna').innerHTML = `${rlGrup('Luna asta', d.tab_luna, 'luna', d.azi) || rlMesaj('Nimic luna asta', '')}<a class="rl-leg" href="#/agenda?lista=1&s=${enc(d.space_id)}">Adaugă sau programează o sarcină</a>`;
+  if (foc) { const x = [...cutie.querySelectorAll('details[data-rl]')].find(y => y.dataset.rl === foc); if (x) x.firstElementChild.focus({ preventScroll: true }); }
+}
+const rlTask = id => ['tab_azi', 'tab_saptamana', 'tab_luna'].flatMap(k => (RLD || {})[k] || []).find(t => t.id === id);
+// Butonul spune că se salvează; la eroare revine Done, cu motivul lângă el.
+async function rlSalveaza(id, fa, gata) {
+  if (RL_PLEACA.has(id)) return; const loc = RLD.space_id; RL_PLEACA.add(id); delete RL_ERORI[id]; vibreaza(); rlDeseneaza();
+  try { await cuTimp(fa(loc)); RL_PLEACA.delete(id); for (const k of ['azi', 'sapt', 'luna']) RL_DESCHISE.delete(`${k}-${id}`); document.querySelectorAll(`#rl details[data-rl$="-${id}"]`).forEach(x => { x.open = false; }); toast(gata); await rlIncarca(); }
+  catch (e) { RL_PLEACA.delete(id); RL_ERORI[id] = textEroare(e); rlDeseneaza(); }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#rl [data-rl-tab], #rl [data-rl-done], #rl [data-rl-inapoi], #rl [data-rl-zi], #rl [data-rl-reia]'); if (!b) return; const x = b.dataset;
+  if (x.rlTab) { RL_TAB = x.rlTab; document.querySelectorAll('#rl [data-rl-tab]').forEach(t => { const da = t.dataset.rlTab === RL_TAB; t.setAttribute('aria-selected', da); document.getElementById('rlC-' + t.dataset.rlTab).classList.toggle('rl-alt', !da); }); return; }
+  if (x.rlDone) return rlSalveaza(+x.rlDone, loc => acRpc('rl_done', { p_sarcina: +x.rlDone, p_space: loc }), 'Done. Se vede și la conducere.');
+  if (x.rlInapoi) return rlSalveaza(+x.rlInapoi, loc => acRpc('agenda_bifeaza', { p_sarcina: +x.rlInapoi, p_space: loc, p_facut: false, p_nota: '' }), 'Bifa de azi e scoasă.');
+  if (x.rlZi) { const t = rlTask(+x.rlZi); if (t) agProgrameaza(t, RLD.space_id, rlIncarca); return; }
+  rlIncarca();
+});
+document.addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.rl; if (k) RL_DESCHISE[e.target.open ? 'add' : 'delete'](k); }, true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('rl')) rlIncarca(); });
 
 // ---------- „Firma azi” (#/firma): socoteala ecranului ----------
 // Funcții pure, probate cu node tools/banc/test_gm.js. Cifrele vin gata din bază (gm_azi); aici se aleg numai cuvintele, ordinea și ce cere atenție.
