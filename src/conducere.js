@@ -10,12 +10,13 @@ const cdZiua = t => new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'l
 
 function viewConducere(params) {
   if (CD.uid !== SB_USER_ID) CD = { uid: SB_USER_ID, lista: null, facute: 0, erori: [], asteapta: new Map(), eroare: '', faraMigrare: false, pus: 0, t: 0, urgente: null, cifre: null };
-  setTimeout(() => { if (!document.getElementById('cdCoada')) return; cdIncarcaCifre(); cdIncarca(); cdUrgente(); cdWire(); }, 0);
+  setTimeout(() => { if (!document.getElementById('cdCoada')) return; cdIncarcaCifre(); cdIncarca(); cdUrgente(); cdWire(); ntDeseneaza(); ntIncarcaAcum(); }, 0);
   return `${acBanda(numeScurt(), '', 'h1')}<div class="ac cd">
     ${poatePL() ? `<div id="cdCifre">${cdCifreHtml()}</div>` : ''}
     <div id="cdAlarma">${prAlarmaHtml(CD.probleme || [])}</div>
     <div id="cdCoada" aria-live="polite">${cdCoadaHtml()}</div>
     <div id="cdUndo">${cdUndoHtml()}</div>
+    ${ntAcum()}
     <div id="cdProbleme">${prProblemeHtml(CD.probleme || [])}</div>
     <div class="ac-lista cd-jos" id="cdJos">${cdJosHtml()}</div></div>`;
 }
@@ -137,7 +138,7 @@ function cdAnuleaza() { const a = [...CD.asteapta.values()].filter(y => !y.pleac
 // Telefonul închis imediat după apăsare: decizia pleacă atunci, nu se pierde.
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { for (const a of CD.asteapta.values()) cdTrimite(a); return; }
-  if (document.getElementById('cdCoada') && Date.now() - CD.t > 60000 && !CD.asteapta.size && !document.querySelector('.ac-voal')) { cdIncarca(); cdUrgente(); }
+  if (document.getElementById('cdCoada') && Date.now() - CD.t > 60000 && !CD.asteapta.size && !document.querySelector('.ac-voal')) { cdIncarca(); cdUrgente(); ntIncarcaAcum(); }
 });
 
 function cdApasa(ce, spre) {

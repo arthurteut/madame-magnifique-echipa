@@ -1809,6 +1809,19 @@
   .ac-lista .acp-r { min-height: 52px; gap: 12px; text-decoration: none; } .acp-r > b { flex: 0 0 4.2em; font-weight: 500; font-variant-numeric: tabular-nums; } .acp-r > i { flex: 1; display: flex; gap: 6px; } .acp-r u { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); } .acp-r u.gol { background: none; box-shadow: inset 0 0 0 2px var(--rosu); }
   .ac-lista .acp-r > span { flex: none; text-align: right; color: var(--ink); font-size: 1rem; font-variant-numeric: tabular-nums; } .acp-r span small { display: block; color: var(--muted); font-size: .86rem; } .acp-r.rau span small { color: var(--rosu); font-weight: 500; }
   .acp-nec summary { min-height: 48px; display: flex; align-items: center; font-weight: 500; cursor: pointer; } .acp-nec .ac-lista { margin-bottom: 14px; } .acp-sterge { min-height: 48px; border: 0; background: none; color: var(--muted); font: inherit; }
+  /* „Cifre” din Gesto, notele și Academia, la conducere */
+  .gs { max-width: 720px; display: grid; gap: 14px; } .gs > * { margin: 0; min-width: 0; } .gs .gs-card { margin: 0; } .gs-card h2 small { color: var(--muted); font-weight: 400; } .gs-card { padding: 20px; border-radius: var(--r); background: #fff; box-shadow: var(--umbra); } .gs-card h2 { margin: 0 0 10px; font: 600 1.02rem/1.3 'Montserrat', sans-serif; }
+  .gs-doi { display: grid; gap: 14px; } .gs-lei { display: block; font: 600 1.9rem/1.15 'Montserrat', sans-serif; font-variant-numeric: tabular-nums; } .gs-zi dl { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 14px 0 0; } .gs-zi dt { color: var(--muted); font-size: .92rem; } .gs-zi dd { margin: 0; font-size: 1.12rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .gs-nota { margin: 12px 0 0; color: var(--muted); font-size: .92rem; } .gs-gol { margin: 0; color: var(--muted); } .gs-spune { margin: 14px 0 0; font-size: 1.05rem; } .gs-tip { min-height: 1.5em; margin: 10px 0 0; font-size: 1rem; font-variant-numeric: tabular-nums; }
+  .gs-mag { overflow: hidden; } .gs-cap, .gs-mag .ac-rand { display: grid; grid-template-columns: minmax(0, 1fr) 6.2rem 6.2rem 12px; gap: 8px; align-items: center; } .gs-cap { padding: 12px 16px 0; color: var(--muted); font-size: .88rem; } .gs-mag span { text-align: right; } .gs-mag .ac-rand span { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .gs-bare { display: flex; align-items: flex-end; gap: 2px; margin-top: 16px; } .gs-b { flex: 1; min-width: 0; display: grid; grid-template-rows: 20px 120px 24px; align-items: end; justify-items: center; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; } .gs-b span { font-size: .8rem; font-variant-numeric: tabular-nums; white-space: nowrap; } .gs-b i { width: 100%; max-width: 24px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--ink); } .gs-b small { align-self: center; color: var(--muted); font-size: .78rem; white-space: nowrap; }
+  .gs-b.gol span { color: var(--muted); } .gs-b.gol i { background: var(--line); } .gs-bare.ore .gs-b i { background: #a1a1a8; } .gs-bare.ore .gs-b.top i { background: var(--ink); } .gs-bare.ore .gs-b { grid-template-rows: 0 120px 24px; } .gs-b.on small { color: var(--ink); font-weight: 700; } .gs-b:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+  .gs-fel { display: grid; grid-template-columns: 1fr 1.7fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--fond); } .gs-fel button { min-height: 48px; border: 0; border-radius: 11px; background: none; color: var(--ink); font: 500 .95rem 'Montserrat', sans-serif; cursor: pointer; } .gs-fel [aria-pressed=true] { background: var(--ink); color: #fff; }
+  .gs-top { margin: 0; padding: 0; list-style: none; } .gs-top li { display: grid; grid-template-columns: minmax(0, 1fr) auto 6em; gap: 12px; align-items: baseline; padding: 11px 0; } .gs-top li + li { border-top: 1px solid var(--line); } .gs-top b { font-weight: 400; overflow-wrap: anywhere; } .gs-top :is(small, span) { text-align: right; font-variant-numeric: tabular-nums; } .gs-top small { color: var(--muted); font-size: .95rem; }
+  .gs-dif summary { min-height: 48px; display: flex; align-items: center; margin: -10px 0; cursor: pointer; } .gs-dif div { display: grid; gap: 2px; padding: 12px 0; border-top: 1px solid var(--line); } .gs-dif summary + div { margin-top: 18px; } .gs-dif b { font-weight: 500; } .gs-dif span { color: var(--muted); font-size: .95rem; }
+  #ntAcum:empty, #azAcum:empty { display: none; } #ntAcum { margin: 16px 0; } #azAcum { margin-top: 16px; } .nt-text { white-space: pre-wrap; overflow-wrap: anywhere; } .nt-card .ac-titlu { font-size: 1.25rem; } .nt-rand .nt-text { margin: 0; } .nt-rand .ac-btn { margin-top: 14px; }
+  .az-om + .az-om { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); } .az-om b { font-weight: 500; } .az-om > span { display: block; color: var(--muted); font-size: .92rem; } .az-om p { margin: 6px 0 0; } .az-om p small { color: var(--muted); font-size: .92rem; }
+  @media (min-width: 700px) { .gs-doi { grid-template-columns: 1fr 1fr; } }
 
 </style>
 </head>
@@ -2108,8 +2121,8 @@ function route() {
   else if (a === 'ghid' && poate('ghid')) { html = viewGuide(); nav = 'ghid'; }
   else if (a === 'd' && DOCS.id[b]) { html = viewDoc(DOCS.id[b]); nav = 'proceduri'; }
   else if (a === 'brutar' && poate('brutar')) { html = viewBrutar(parts); nav = 'cursuri'; }
-  else if (a === 'cursuri' && poateAcademia()) { html = viewCursuri(); nav = 'cursuri'; }
-  else if (a === 'c' && /^\d+$/.test(b || '') && poate('cursuri')) { html = viewCurs(+b, params); nav = 'cursuri'; }
+  else if (a === 'cursuri' && poateAcademia()) { html = viewCursuri(); nav = 'cursuri'; academieIntrare(); }
+  else if (a === 'c' && /^\d+$/.test(b || '') && poate('cursuri')) { html = viewCurs(+b, params); nav = 'cursuri'; academieIntrare(); }
   else if (a === 'pl' && poatePL()) { html = viewPL(params); nav = 'pl'; }
   else if (a === 'jurnal' && poateJurnal()) { html = viewJurnal(parts); nav = 'cursuri'; }
   else if (a === 'tura' && ME && !areTura() && !doarBrutar()) { location.replace('#/acum'); return; }
@@ -2146,6 +2159,9 @@ function route() {
   else if (a === 'standardul' && faraPuncte()) { location.replace(gmVede() ? '#/firma' : '#/tablou'); return; }
   else if (a === 'standardul' && ME && !doarBrutar()) { html = viewCupa(params); nav = 'tablou'; }
   else if (a === 'tablou' && !params.cifre && gmVede()) { location.replace('#/firma'); return; }   // „Acum” e începutul, „Firma azi” detaliul
+  else if (a === 'tablou' && gmVede()) { html = viewGesto(); nav = 'tablou'; }
+  else if (a === 'note' && gmVede()) { html = viewNote(); nav = 'tablou'; }
+  else if (a === 'academia-azi' && gmVede()) { html = viewAcademiaAzi(); nav = 'tablou'; }
   else if (a === 'tablou' && ME && !doarBrutar()) { html = viewTablou(params); nav = 'tablou'; }
   else if (a === 'bilant' && ME && ME.vedeTot) { html = viewBilant(params); nav = 'echipa'; }
   else if (a === 'orarul-meu') { html = viewOrarulMeu(params); nav = areTura() ? 'tura' : 'echipa'; }
@@ -2183,7 +2199,7 @@ function route() {
 // ---------- Meniul din stânga și locația în care lucrezi ----------
 // Navigarea are trei locuri: Acum, Calendar, Academia (sus pe calculator, bara de jos pe telefon). Restul stă sub „…”
 // (deschideToate): meniul întreg, Magazine, Roluri, P&L, Admin, căutarea. Pe calculator, paginile de lucru au și meniul din stânga.
-const MENIU_PAGINI = new Set(['b2b', 'contabilitate', 'firma', 'cifre', 'fabrica', 'scrie', 'rebut', 'comanda-agent', 'clienti', 'tablou', 'standardul', 'evenimente', 'pl-meu', 'pontaje', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'marfa', 'necesar', 'documente', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
+const MENIU_PAGINI = new Set(['note', 'academia-azi', 'b2b', 'contabilitate', 'firma', 'cifre', 'fabrica', 'scrie', 'rebut', 'comanda-agent', 'clienti', 'tablou', 'standardul', 'evenimente', 'pl-meu', 'pontaje', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'marfa', 'necesar', 'documente', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
 function locCurenta() {
   const L = locatiiOperative(); let ales = ''; try { ales = localStorage.getItem('mm-loc') || ''; } catch (e) {}
   return (L.find(x => x.id === ales) || L.find(x => x.tip === 'magazin') || L[0] || {}).id || '';
@@ -2228,7 +2244,7 @@ function meniuLegaturi(a, params) {
     const aj = []; if (loc) aj.push(['Reguli și proceduri', '#/s/' + enc(loc), a === 's']); aj.push(['Contacte', '#/contacte', a === 'contacte']); if (poateAcademia()) aj.push(['Academia', '#/cursuri', a === 'cursuri']);
     return { loc, G: [['', [['Azi', '#/tura', peAzi], ['Scrie un mesaj', '#/scrie', a === 'scrie'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]],
       [eProductie() ? 'Laboratorul, zi de zi' : 'Magazinul, zi de zi', [...(AGENDA_AM ? [['Agenda', '#/agenda' + q, a === 'agenda']] : []), ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ...fbMeniu(a), ...gmMeniu(a), ...cbMeniu(a), ...mfMeniu(a), ...cfMeniu(a), ...ctMeniu(a), ...rbMeniu(a), ...dpMeniu(a), ['Semnalări', '#/semnalari' + q, a === 'semnalari'],
-        [eProductie() ? 'Stocul de azi' : 'Încasări și nota zilei', '#/zi' + q, a === 'zi'], [eProductie() ? 'Cifrele zilei' : 'Cifrele magazinului', '#/tablou?cifre=1', a === 'tablou']]],
+        [eProductie() ? 'Stocul de azi' : 'Nota zilei', '#/zi' + q, a === 'zi'], [eProductie() ? 'Cifrele zilei' : 'Cifrele magazinului', '#/tablou?cifre=1', a === 'tablou']]],
       ['Echipa', [['Echipa azi', '#/echipa?tab=azi' + (loc ? '&s=' + enc(loc) : ''), a === 'echipa' && tab !== 'oameni'], ORAR_SEF ? ['Orar general', '#/orar', a === 'orar'] : ['Program pe ture', '#/echipa?tab=program' + (loc ? '&s=' + enc(loc) : ''), false],
         ['Pontaj', '#/pontaje', a === 'pontaje'], ['Oameni și puncte', '#/echipa?tab=oameni', a === 'echipa' && tab === 'oameni']]],
       ['Mai rar', rar], ['Eu', eu], ['Ajutor', aj]] };
@@ -2236,7 +2252,7 @@ function meniuLegaturi(a, params) {
   const G = [['', [...(gmVede() ? [] : [ME.vedeTot ? ['Azi', '#/tablou', a === 'tablou' && !params.cifre] : ['Tabloul de bord', '#/tablou', a === 'tablou']]), ...(ME.vedeTot ? [['Cifre', '#/tablou?cifre=1', a === 'tablou' && !!params.cifre]] : []), ...(faraPuncte() ? [] : [['Standardul Madame', '#/standardul', a === 'standardul']])]]];
   const azi = []; if (areTura()) azi.push(['Tura', '#/tura', a === 'tura' || a === 'pontaj' || a === 'fisa'], ['Orarul meu', '#/orarul-meu', a === 'orarul-meu']);
   if (AGENDA_AM) azi.push(['Agenda', '#/agenda' + q, a === 'agenda']);   // agenda e a responsabilului; conducerea ajunge la ea din „Echipa azi”, nu din meniu
-  if (loc && !(gmVede() && (SP[loc] || {}).tip === 'magazin')) azi.push([(SP[loc] || {}).tip === 'productie' ? 'Stocul de azi' : 'Încasări și nota zilei', '#/zi' + q, a === 'zi']);
+  if (loc && ((SP[loc] || {}).tip !== 'magazin' || vedeEchipa() && !gmVede())) azi.push([(SP[loc] || {}).tip === 'productie' ? 'Stocul de azi' : 'Nota zilei', '#/zi' + q, a === 'zi']);
   if (areTura() && !vedeEchipa()) azi.push(['Pontajul meu', '#/pontaje?tab=luna', a === 'pontaje']);
   if (azi.length) G.push(['Azi', azi]);
   G.push(['Lucru', [...(VT_ROL === 'agent' ? [['Comanda magazinelor', '#/comanda-agent', a === 'comanda-agent']] : []), ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ...fbMeniu(a), ...gmMeniu(a), ...cbMeniu(a), ...mfMeniu(a), ...cfMeniu(a), ...ctMeniu(a), ...rbMeniu(a), ...dpMeniu(a), ['Standarde', '#/standarde', a === 'standarde'], ['Evenimente', '#/evenimente', a === 'evenimente'],
@@ -2246,7 +2262,7 @@ function meniuLegaturi(a, params) {
     e.push(['Echipa azi', '#/echipa?tab=azi' + (loc ? '&s=' + enc(loc) : ''), a === 'echipa' && (tab === 'azi' || (!multe && !tab))]);
     e.push(ORAR_SEF ? ['Orar general', '#/orar', a === 'orar'] : ['Program pe ture', '#/echipa?tab=program' + (loc ? '&s=' + enc(loc) : ''), a === 'echipa' && tab === 'program']);
     e.push(['Pontaj', '#/pontaje', a === 'pontaje'], ['Câți oameni pe oră', '#/acoperire' + q, a === 'acoperire'], ['Oameni și puncte', '#/echipa?tab=oameni', a === 'echipa' && tab === 'oameni'], ['Activitate', '#/activitate', a === 'activitate']);
-    if (ME.vedeTot) e.push(['Bilanțul zilei', '#/bilant', a === 'bilant']);
+    if (ME.vedeTot) e.push(['Bilanțul zilei', '#/bilant', a === 'bilant']); if (gmVede()) e.push(['Notele zilei', '#/note', a === 'note'], ['Academia, 7 zile', '#/academia-azi', a === 'academia-azi']);
     G.push(['Echipa', e]); }
   const m = []; if (loc) m.push(['Reguli și proceduri', '#/s/' + enc(loc), a === 's']); m.push(['Contacte', '#/contacte', a === 'contacte']);
   if (plMeuAm()) m.push([areRol('CB2B') && !areRol('RL') ? 'P&L B2B' : 'P&L-ul magazinului', '#/pl-meu', a === 'pl-meu']);
@@ -5590,7 +5606,7 @@ async function incarcaTura() {
   if (AGENDA_AM) setTimeout(() => turaAgenda(loc), 0);
   setTimeout(turaOrar, 0);
   box.innerHTML = `${tr ? `<div class="tura-card"><span class="eyebrow">${esc(tr.et)}</span><h2>${esc(tr.titlu)}</h2><p>${esc(tr.text)}</p></div>` : ''}${stare}<div id="turaOrar"></div>${AGENDA_AM ? '<div id="turaAgenda"></div>' : ''}${ba && ba.pot_nota ? notaCard(ba) : ''}
-    <div class="tura-scurt"><a class="btn ghost sm" href="#/zi${loc ? '?s=' + enc(loc) : ''}">${(SP[loc] || {}).tip === 'productie' ? 'Stocul de azi' : 'Încasările zilei'}</a><a class="btn ghost sm" href="#/semnalari?nou=1${loc ? '&s=' + enc(loc) : ''}">Semnalează o problemă</a>
+    <div class="tura-scurt">${(SP[loc] || {}).tip === 'productie' || vedeEchipa() ? `<a class="btn ghost sm" href="#/zi${loc ? '?s=' + enc(loc) : ''}">${(SP[loc] || {}).tip === 'productie' ? 'Stocul de azi' : 'Nota zilei'}</a>` : ''}<a class="btn ghost sm" href="#/semnalari?nou=1${loc ? '&s=' + enc(loc) : ''}">Semnalează o problemă</a>
       <a class="btn ghost sm" href="#/mesaje">Mesaje${joc && joc.de_confirmat ? ` · ${joc.de_confirmat} de confirmat` : ''}</a></div>
     ${loc ? `<h2 class="section-title" style="margin-top:36px">Fișele de azi · ${esc(numeLoc(loc))}</h2>
       ${!t.deschis ? '<p class="muted" style="margin:-8px 0 14px">Le poți citi; ca să bifezi, fă întâi clock-in.</p>' : ''}
@@ -6978,8 +6994,8 @@ function panCard(x, tip, scor, std, ag) {
     ${magazin ? sectiune('Vitrina · nota dată de cine vinde', x.vitrina ? `<p class="pan-mare">${nota1(x.vitrina.nota)} <small>din 10${x.vitrina.cate > 1 ? ` · ${x.vitrina.cate} note` : ''}</small></p>${(x.vitrina.observatii || []).map(o => `<p class="pan-obs">„${esc(o)}”</p>`).join('')}` : '<p class="muted mic">Nicio notă dată azi.</p>') : ''}
     ${magazin ? sectiune('Încasări', i ? `<div class="pan-3"><div><b>${panLei(i.incasari)}</b><small>încasări ${panFata(i.incasari, sapt && sapt.incasari)}</small></div><div><b>${Number(i.bonuri).toLocaleString('ro-RO')}</b><small>bonuri ${panFata(i.bonuri, sapt && sapt.bonuri)}</small></div>
           <div><b>${i.medie == null ? '—' : plIn(i.medie) + ' lei'}</b><small>media bonului ${panFata(i.medie, sapt && sapt.medie)}</small></div></div>
-          <p class="muted mic">Scrise de ${esc(i.de || '—')} la ${oraLocala(i.la)}${sapt ? ' · procentele sunt față de aceeași zi de săptămâna trecută' : ''}.${i.nota ? ` Notă: ${esc(i.nota)}` : ''}</p>`
-        : `<p class="muted mic">Încă nescrise azi.${ieri ? ` Ieri: <b>${panLei(ieri.incasari)}</b>, ${ieri.bonuri} bonuri, media ${ieri.medie == null ? '—' : plIn(ieri.medie) + ' lei'}.` : ''}</p>`) : ''}
+          <p class="muted mic">${i.sursa === 'gesto' ? 'Citite din Gesto' : `Scrise de ${esc(i.de || '—')}`} la ${oraLocala(i.la)}${sapt ? ' · procentele sunt față de aceeași zi de săptămâna trecută' : ''}.${i.nota ? ` Notă: ${esc(i.nota)}` : ''}</p>`
+        : `<p class="muted mic">Nu știm încă, Gesto nu a fost citit azi.${ieri ? ` Ieri: <b>${panLei(ieri.incasari)}</b>, ${ieri.bonuri} bonuri, media ${ieri.medie == null ? '—' : plIn(ieri.medie) + ' lei'}.` : ''}</p>`) : ''}
     ${magazin && ag ? sectiune('Agenda responsabilului', `<div class="pan-3"><div><b>${ag.azi_gata} din ${ag.azi_toate}</b><small>azi</small></div><div><b>${ag.sapt_gata} din ${ag.sapt_toate}</b><small>săptămâna asta</small></div><div><b>${ag.luna_gata} din ${ag.luna_toate}</b><small>luna asta</small></div></div>
         ${ag.intarziate.length ? `<p class="pan-rosu">Rămase în urmă: ${ag.intarziate.map(esc).join(' · ')}</p>` : ''}${ag.de_azi.length ? `<p class="muted mic">De făcut azi: ${ag.de_azi.map(esc).join(' · ')}</p>` : ''}
         <p class="mic"><a href="#/agenda?s=${enc(x.space_id)}">Vezi agenda</a></p>`) : ''}
@@ -6992,7 +7008,7 @@ function panCard(x, tip, scor, std, ag) {
       ${x.livrari && x.livrari.toate ? `<a href="#/livrari" class="pill ${x.livrari.probleme ? 'crit' : ''}">Marfa de azi: ${x.livrari.livrate} din ${x.livrari.toate} livrate${x.livrari.probleme ? ' · cu probleme' : ''}</a>` : ''}
       ${x.feedback && (x.feedback.aprecieri || x.feedback.imbunatatiri) ? `<span class="pill" title="${x.feedback.ultimul ? esc(`${x.feedback.ultimul.de} către ${x.feedback.ultimul.catre}: ${x.feedback.ultimul.text}`) : ''}">Feedback săptămâna asta: ${x.feedback.aprecieri} aprecieri · ${x.feedback.imbunatatiri} de îmbunătățit</span>` : ''}
       ${scor && scor.saptamana && scor.saptamana.scor != null ? `<span class="pill">Nota săptămânii: ${scor.saptamana.scor} din 100</span>` : ''}</div>
-    <div class="calc-act"><a class="btn ghost sm" href="#/echipa?tab=azi&s=${enc(x.space_id)}">Detalii</a><a class="btn ghost sm" href="#/zi?s=${enc(x.space_id)}">${magazin ? 'Încasări și nota zilei' : 'Stocul de azi'}</a></div></article>`;
+    <div class="calc-act"><a class="btn ghost sm" href="#/echipa?tab=azi&s=${enc(x.space_id)}">Detalii</a><a class="btn ghost sm" href="#/zi?s=${enc(x.space_id)}">${magazin ? 'Nota zilei' : 'Stocul de azi'}</a></div></article>`;
 }
 async function incarcaPanou() {
   const box = document.getElementById('echipaBody'); if (!box) return;
@@ -7441,7 +7457,7 @@ async function incarcaCupa(params) {
         ${E.length ? `<ul class="ag-l">${E.map(o => `<li class="rol-ag-r ${o.eu ? 'cp-eu' : ''}"><div class="ag-t"><b>${esc(o.nume)}${o.eu ? ' (tu)' : ''}</b><small>${esc(o.rol)}${o.serie ? ` · serie de ${o.serie} ${o.serie === 1 ? 'zi' : 'zile'}` : ''}</small></div>
           <div class="cp-om">${o.azi ? `<span class="pill ${+o.azi.facute === +o.azi.toate ? 'st-rezolvata' : ''}">azi ${o.azi.facute} din ${o.azi.toate}</span>` : ''}<b>${o.inchise} din ${o.zile}</b><small>zile închise</small></div></li>`).join('')}</ul>` : '<p class="muted mic">Nimeni în orar la magazinul tău în săptămâna asta.</p>'}</div>` : '<p class="muted">Nu ești legat de un magazin, așa că vezi doar scorurile.</p>'}
     <details class="calc-card ag-grup cp-cum"><summary><span class="eyebrow">Cum se face scorul</span></summary>
-      <p><b>Ziua completă, 35%.</b> Ture începute la timp, fișe terminate la termen, pași bifați, probleme rezolvate, agenda zilnică, încasările scrise în fiecare seară.</p>
+      <p><b>Ziua completă, 35%.</b> Ture începute la timp, fișe terminate la termen, pași bifați, probleme rezolvate, agenda zilnică.</p>
       <p><b>Vânzări, 25%.</b> Încasările și bonul mediu față de media ultimelor patru săptămâni, pe aceleași zile. La fel ca media: 50. Cu 20% peste: 100.</p>
       <p><b>Calitate, 25%.</b> Produsele găsite în standard și nota vitrinei. Fiecare semnalare urgentă rămasă deschisă scade 10 puncte.</p>
       <p><b>Creștere, 15%.</b> Cursurile cerute fiecărui om din echipă, terminate.</p>
@@ -7469,7 +7485,7 @@ function tbLuni(d) {
   if (!d) return '';
   const nume = z => LUNI_RO[+z.slice(5, 7) - 1], zi = x => x && Number(x.zile) ? Number(x.incasari) / Number(x.zile) : null, bon = x => x && Number(x.bonuri) ? Number(x.incasari) / Number(x.bonuri) : null;
   const lei = v => v == null ? '—' : panLei(Math.round(v)), lei2 = v => v == null ? '—' : plIn(Math.round(v * 100) / 100) + ' lei';
-  const t = d.total || {}, a = t.acum, b = t.inainte, zile = x => x && Number(x.zile) ? `${x.zile} ${Number(x.zile) === 1 ? 'zi cu încasări' : 'zile cu încasări'}` : 'nicio zi scrisă';
+  const t = d.total || {}, a = t.acum, b = t.inainte, zile = x => x && Number(x.zile) ? `${x.zile} ${Number(x.zile) === 1 ? 'zi cu încasări' : 'zile cu încasări'}` : 'nicio zi citită';
   const L = d.locatii || [];
   return `<h2 class="tb-h">Luna asta față de luna trecută</h2><div class="tb-grid">
       ${tbTile(`Media pe zi · ${nume(d.luna)}`, lei(zi(a)), `${zile(a)} · față de ${nume(d.luna_trecuta)} ${panFata(zi(a), zi(b)) || '—'}`)}
@@ -7478,7 +7494,7 @@ function tbLuni(d) {
       ${tbTile(`Valoarea medie pe bon · ${nume(d.luna_trecuta)}`, lei2(bon(b)), b && Number(b.bonuri) ? Number(b.bonuri).toLocaleString('ro-RO') + ' bonuri' : 'niciun bon')}</div>
     ${L.length > 1 ? `<div class="tbl-wrap" style="margin-top:12px"><table class="tbl tb-tab"><thead><tr><th>Magazin</th><th>Media pe zi · ${nume(d.luna)}</th><th>${nume(d.luna_trecuta)}</th><th>Diferență</th><th>Bon mediu · ${nume(d.luna)}</th><th>${nume(d.luna_trecuta)}</th><th>Diferență</th></tr></thead><tbody>
       ${L.map(l => `<tr><td>${esc(l.nume)}</td><td>${lei(zi(l.acum))}</td><td>${lei(zi(l.inainte))}</td><td>${panFata(zi(l.acum), zi(l.inainte)) || '—'}</td><td>${lei2(bon(l.acum))}</td><td>${lei2(bon(l.inainte))}</td><td>${panFata(bon(l.acum), bon(l.inainte)) || '—'}</td></tr>`).join('')}</tbody></table></div>` : ''}
-    <p class="muted mic" style="margin-top:8px">Media pe zi: încasările lunii împărțite la zilele în care s-au scris încasări. Luna asta e până azi; luna trecută e întreagă.</p>`;
+    <p class="muted mic" style="margin-top:8px">Media pe zi: încasările lunii împărțite la zilele cu încasări. Luna asta e până azi; luna trecută e întreagă.</p>`;
 }
 const tbTile = (titlu, mare, mic, o = {}) => `<${o.h ? `a href="${o.h}"` : 'div'} class="tb-t ${o.cls || ''}"><span class="eyebrow">${titlu}</span><b>${mare}</b><small>${mic || '&nbsp;'}</small></${o.h ? 'a' : 'div'}>`;
 async function incarcaTablou(params) {
@@ -7509,14 +7525,14 @@ async function incarcaTablou(params) {
     const liv = L.reduce((o, l) => ({ t: o.t + l.livrari.toate, g: o.g + l.livrari.livrate, p: o.p + l.livrari.probleme }), { t: 0, g: 0, p: 0 });
     const Z = d.zile, max = Math.max(1, ...Z.map(z => Number(z.incasari) || 0));
     h += `<h2 class="tb-h">Vânzări${ME.vedeTot ? '' : ' · ' + esc(numeLoc(loc))}</h2><div class="tb-grid">
-        ${tbTile('Încasări azi', scrise('incasari') ? panLei(azi) : '—', scrise('incasari') ? `${scrise('incasari') < mag.length ? `${scrise('incasari')} din ${mag.length} magazine · ` : ''}față de săptămâna trecută ${fata('incasari', 'incasari_sapt', 'incasari') || '—'}` : 'încă nescrise', { h: '#/zi' })}
-        ${tbTile('Încasări ieri', scrise('incasari_ieri') ? panLei(ieri) : '—', scrise('incasari_ieri') ? `${scrise('incasari_ieri') < mag.length ? `${scrise('incasari_ieri')} din ${mag.length} magazine · ` : ''}față de săptămâna trecută ${fata('incasari_ieri', 'incasari_ieri_sapt', 'incasari') || '—'}` : 'nescrise', { cls: scrise('incasari_ieri') < mag.length ? 'atent' : '' })}
+        ${tbTile('Încasări azi', scrise('incasari') ? panLei(azi) : '—', scrise('incasari') ? `${scrise('incasari') < mag.length ? `${scrise('incasari')} din ${mag.length} magazine · ` : ''}față de săptămâna trecută ${fata('incasari', 'incasari_sapt', 'incasari') || '—'}` : 'nu știm încă')}
+        ${tbTile('Încasări ieri', scrise('incasari_ieri') ? panLei(ieri) : '—', scrise('incasari_ieri') ? `${scrise('incasari_ieri') < mag.length ? `${scrise('incasari_ieri')} din ${mag.length} magazine · ` : ''}față de săptămâna trecută ${fata('incasari_ieri', 'incasari_ieri_sapt', 'incasari') || '—'}` : 'nu știm')}
         ${tbTile('Bonuri', scrise('incasari') ? bon.toLocaleString('ro-RO') : scrise('incasari_ieri') ? bonIeri.toLocaleString('ro-RO') : '—', scrise('incasari') ? 'azi' : scrise('incasari_ieri') ? 'ieri' : '')}
         ${tbTile('Media bonului', scrise('incasari') && bon ? plIn(Math.round(azi / bon * 100) / 100) + ' lei' : scrise('incasari_ieri') && bonIeri ? plIn(Math.round(ieri / bonIeri * 100) / 100) + ' lei' : '—', scrise('incasari') ? 'azi' : scrise('incasari_ieri') ? 'ieri' : '')}</div>
       <div class="calc-card tb-graf"><span class="eyebrow">Încasări, ultimele 7 zile</span>
         <div class="tb-bare" role="img" aria-label="Încasările pe ultimele 7 zile">${Z.map(z => { const v = Number(z.incasari) || 0; return `<div class="tb-bara ${z.zi === d.azi ? 'azi' : ''}" tabindex="0"><span class="tb-val">${v ? panLei(v) : '—'}</span>
           <i style="height:${Math.round(v / max * 100)}%"></i><small>${z.zi === d.azi ? 'azi' : ziScurta(z.zi)}</small>
-          <span class="tb-tip">${ziScurta(z.zi)} · ${v ? `${panLei(v)}, ${Number(z.bonuri).toLocaleString('ro-RO')} bonuri${mag.length > 1 ? ` · ${z.magazine} din ${mag.length} magazine` : ''}` : 'nescris'}</span></div>`; }).join('')}</div></div>
+          <span class="tb-tip">${ziScurta(z.zi)} · ${v ? `${panLei(v)}, ${Number(z.bonuri).toLocaleString('ro-RO')} bonuri${mag.length > 1 ? ` · ${z.magazine} din ${mag.length} magazine` : ''}` : 'nu știm'}</span></div>`; }).join('')}</div></div>
       ${tbLuni(luni)}
       <h2 class="tb-h">Oameni</h2><div class="tb-grid">
         ${tbTile('În tură acum', inTura, L.filter(l => l.in_tura.length).map(l => `${esc(l.nume)} ${l.in_tura.length}`).join(' · ') || 'nimeni', { h: ORAR_SEF ? '#/orar?acum=1' : '#/echipa?tab=azi' })}
@@ -7528,7 +7544,7 @@ async function incarcaTablou(params) {
         ${tbTile('Refuzate azi', refuz, refuz ? 'rânduri de comandă refuzate de secții' : 'niciuna', { cls: refuz ? 'rosu' : '', h: '#/comenzi' })}
         ${tbTile('Livrările de azi', liv.t ? `${liv.g} din ${liv.t}` : '—', liv.p ? `${liv.p} cu probleme` : liv.t ? 'livrate' : 'nimic de livrat', { cls: liv.p ? 'rosu' : '', h: '#/livrari' })}</div>
       ${L.length > 1 ? `<h2 class="tb-h">Pe locații</h2><div class="tbl-wrap"><table class="tbl tb-tab"><thead><tr><th>Locația</th><th>Încasări azi</th><th>Ieri</th><th>Bonuri</th><th>În tură</th><th>Lipsesc</th><th>Semnalări</th><th>De confirmat</th></tr></thead><tbody>
-        ${L.map(l => `<tr><td><a href="#/s/${enc(l.id)}">${esc(l.nume)}</a></td><td>${l.incasari ? panLei(l.incasari.incasari) : l.tip === 'magazin' ? '<span class="muted">nescris</span>' : ''}</td><td>${l.incasari_ieri ? panLei(l.incasari_ieri.incasari) : l.tip === 'magazin' ? '<span class="pan-rosu">nescris</span>' : ''}</td>
+        ${L.map(l => `<tr><td><a href="#/s/${enc(l.id)}">${esc(l.nume)}</a></td><td>${l.incasari ? panLei(l.incasari.incasari) : l.tip === 'magazin' ? '<span class="muted">nu știm</span>' : ''}</td><td>${l.incasari_ieri ? panLei(l.incasari_ieri.incasari) : l.tip === 'magazin' ? '<span class="muted">nu știm</span>' : ''}</td>
           <td>${l.incasari ? l.incasari.bonuri : ''}</td><td>${l.in_tura.length}</td><td class="${l.lipsesc.length ? 'pan-rosu' : ''}">${l.lipsesc.length || ''}</td><td class="${l.semnalari.urgente ? 'pan-rosu' : ''}">${l.semnalari.deschise || ''}</td><td>${l.comenzi.de_confirmat || ''}</td></tr>`).join('')}</tbody></table></div>` : ''}
       <p class="muted mic" style="margin-top:12px">Ora ${d.acum}. ${ME.vedeTot ? 'Toate locațiile.' : `Doar ${esc(numeLoc(loc))}; schimbi locația din meniu.`} Detalii: <a href="#/echipa">Echipa</a>${ME.vedeTot ? ' · <a href="#/bilant">Bilanțul zilei</a>' : ''}.</p>`;
   } else if (sef && tb && tb.error) h += `<p class="err">${/PGRST20|42883|schema cache|does not exist/i.test((tb.error.code || '') + ' ' + (tb.error.message || '')) ? 'Cifrele apar după ce rulezi în Supabase migrarea 0041_tablou_de_bord.sql.' : esc(tb.error.message || 'Cifrele nu s-au putut încărca.')}</p>`;
@@ -7568,7 +7584,7 @@ async function incarcaBilant(params) {
         ${ag && ag.toate ? `<p class="${ag.nefacute.length ? 'pan-rosu' : ''}">Agenda responsabilului: ${ag.gata} din ${ag.toate} zilnice${ag.nefacute.length ? ` · nefăcute: ${ag.nefacute.map(esc).join(' · ')}` : ''}</p>` : ''}
         ${std && std.verificate ? `<p class="${std.sub.length ? 'pan-rosu' : ''}">Standarde: ${std.in_standard} din ${std.verificate} în standard${std.sub.length ? ` · sub standard: ${std.sub.map(esc).join(', ')}` : ''}</p>` : l.tip === 'magazin' ? '<p class="muted mic">Nicio verificare de standard.</p>' : ''}`)}
       ${l.tip === 'magazin' ? s('Cifrele', i ? `<div class="pan-3"><div><b>${panLei(i.incasari)}</b><small>încasări ${panFata(i.incasari, w && w.incasari)}</small></div><div><b>${Number(i.bonuri).toLocaleString('ro-RO')}</b><small>bonuri ${panFata(i.bonuri, w && w.bonuri)}</small></div>
-          <div><b>${i.medie == null ? '—' : plIn(i.medie) + ' lei'}</b><small>media bonului ${panFata(i.medie, w && w.medie)}</small></div></div>${i.nota ? `<p class="muted mic">Notă: ${esc(i.nota)}</p>` : ''}` : '<p class="pan-rosu">Încasările nu sunt scrise.</p>') : ''}
+          <div><b>${i.medie == null ? '—' : plIn(i.medie) + ' lei'}</b><small>media bonului ${panFata(i.medie, w && w.medie)}</small></div></div>${i.nota ? `<p class="muted mic">Notă: ${esc(i.nota)}</p>` : ''}` : '<p class="muted">Nu știm: încasările nu au venit din Gesto.</p>') : ''}
       ${s('Problemele', `${sm.noi || sm.deschise ? `<p class="${sm.urgente ? 'pan-rosu' : ''}"><a href="#/semnalari?s=${enc(l.id)}">${sm.deschise} semnalări deschise</a>${sm.urgente ? ` · ${sm.urgente} urgente` : ''}${sm.noi ? ` · ${sm.noi} noi în ziua asta` : ''}</p>${sm.lista.map(x => `<p class="pan-obs">„${esc(x)}”</p>`).join('')}` : ''}
         ${l.refuzate.length ? `<p class="pan-rosu">Comenzi refuzate: ${l.refuzate.map(esc).join('; ')}</p>` : ''}${l.livrari_probleme.length ? `<p class="pan-rosu">Livrări cu probleme: ${l.livrari_probleme.map(esc).join('; ')}</p>` : ''}
         ${!sm.noi && !sm.deschise && !l.refuzate.length && !l.livrari_probleme.length ? '<p class="muted mic">Nimic de semnalat.</p>' : ''}`)}</article>`; };
@@ -7853,7 +7869,7 @@ async function prezentareRol(nr) {
   const unde = [['Tura', 'Clock-in cu codul QR, fișele de deschidere și închidere, ce ai de făcut acum.', '#/tura'],
     ['Agenda', 'Sarcinile tale pe zi, săptămână și lună. Bifezi când e gata.', '#/agenda'],
     ['Comenzi', 'Marfa de a doua zi și comenzile clienților, direct către producție. Ora-limită e scrisă în pagină.', '#/comenzi'],
-    ['Ziua locației', 'Seara scrii încasările, numărul de bonuri și nota zilei.', '#/zi'],
+    ['Ziua locației', 'Seara scrii nota zilei: ce a mers, ce nu a mers, ce ai nevoie.', '#/zi'],
     ['Standarde', 'Dimineața verifici produsele față de poza-etalon.', '#/standarde'],
     ['Echipa', 'Programul pe ture, acoperirea pe ore, feedback pentru oameni, activitatea echipei.', '#/echipa'],
     ['Semnalări', 'Orice problemă: echipament, marfă, oameni. Ajunge pe loc la cine o rezolvă.', '#/semnalari'],
@@ -7998,12 +8014,12 @@ async function incarcaAgenda(params) {
     const { error } = await SB.rpc('agenda_pune', { p: { titlu: el.titlu.value.trim(), detaliu: el.detaliu.value.trim(), ritm: el.ritm.value, tinta: el.tinta.value, zi_sapt: el.zi_sapt.value, zi_luna: el.zi_luna.value, ora: el.ora.value, unde: el.unde.value.trim() } });
     if (error) return toast(error.message || 'Nu s-a salvat.', true); toast('Sarcina e în agendă.'); reia(); };
 }
-// ----- Ziua locației: încasările, nota zilei, stocul -----
+// ----- Ziua locației: nota zilei la magazin, stocul la laborator. Încasările vin din Gesto (0085) -----
 function viewZi(params) {
   setTimeout(() => incarcaZi(params), 0);
   return `<section class="band tura-band"><div class="wrap lat">
       <span class="eyebrow">Se scrie o dată pe zi</span><h1>Ziua locației</h1>
-      <p class="sub">Încasările serii, nota zilei și stocul laboratorului. Șefii le văd pe toate într-un loc.</p>
+      <p class="sub">Nota zilei la magazin, stocul la laborator.</p>
     </div></section>
     <section class="block"><div class="wrap tura lat">${tabsOm('zi')}<div id="ziBody"><p class="muted">Se încarcă…</p></div></div></section>`;
 }
@@ -8017,25 +8033,16 @@ async function incarcaZi(params) {
   if (!document.getElementById('ziBody')) return;
   if (error) { console.error('Ziua:', error); box.innerHTML = `<p class="err">${esc(panEroare(error, 'Ziua nu s-a putut încărca.'))}</p>`; return; }
   try { localStorage.setItem('mm-loc-zi', loc); } catch (e) {}
-  const magazin = (locuri.find(s => s.id === loc) || {}).tip === 'magazin', i = d.incasari, sapt = d.incasari_sapt, ieri = d.incasari_ieri;
+  const magazin = (locuri.find(s => s.id === loc) || {}).tip === 'magazin';
   const grupe = {}; for (const p of d.stoc) (grupe[p.grupa || 'Stoc'] = grupe[p.grupa || 'Stoc'] || []).push(p);
   box.innerHTML = `<div class="echipa-sus">${locuri.length > 1 ? `<label class="pl-sel"><span class="eyebrow">Locația</span><select class="field" data-zi-loc>${locuri.map(s => `<option value="${esc(s.id)}" ${s.id === loc ? 'selected' : ''}>${esc(numeLoc(s.id))}</option>`).join('')}</select></label>` : ''}
       <label class="pl-sel"><span class="eyebrow">Ziua</span><input class="field" type="date" data-zi-zi value="${zi}" max="${d.azi}"></label></div>
     <div class="zi-grid">
-    ${magazin ? `<form class="calc-card frm" id="ziInc" autocomplete="off"><span class="eyebrow">Încasările zilei · ${esc(numeLoc(loc))}</span>
-      <p class="muted mic">De pe raportul casei, la închidere: totalul încasat (cu TVA) și numărul de bonuri. Media bonului se calculează singură.</p>
-      <div class="frm-2"><label>Încasări (lei)<input class="field zi-mare" name="incasari" inputmode="decimal" required value="${i ? esc(plIn(i.incasari)) : ''}" placeholder="0" ${d.pot_incasari ? '' : 'disabled'}></label>
-        <label>Număr de bonuri<input class="field zi-mare" name="bonuri" inputmode="numeric" required value="${i ? i.bonuri : ''}" placeholder="0" ${d.pot_incasari ? '' : 'disabled'}></label></div>
-      <p class="zi-medie" id="ziMedie"></p>
-      <label>Ceva de spus despre zi (opțional)<input class="field" name="nota" maxlength="1000" value="${esc(i ? i.nota : '')}" placeholder="Ex.: ploaie toată ziua; eveniment în zonă" ${d.pot_incasari ? '' : 'disabled'}></label>
-      ${i ? `<p class="muted mic">Scrise de ${esc(i.de || '—')} la ${oraLocala(i.la)}. Le poți corecta.</p>` : ''}
-      ${d.pot_incasari ? `<div class="calc-act"><button class="btn" type="submit">${i ? 'Corectează' : 'Salvează încasările'}</button></div>` : '<p class="muted mic">Pentru zile mai vechi de ieri, încasările le scrie responsabilul.</p>'}
-      <p class="muted mic">${ieri ? `Ieri: ${panLei(ieri.incasari)}, ${ieri.bonuri} bonuri, media ${ieri.medie == null ? '—' : plIn(ieri.medie) + ' lei'}. ` : ''}${sapt ? `Aceeași zi, săptămâna trecută: ${panLei(sapt.incasari)}, ${sapt.bonuri} bonuri, media ${sapt.medie == null ? '—' : plIn(sapt.medie) + ' lei'}.` : ''}</p></form>` : ''}
     ${d.sef ? `<form class="calc-card frm" id="ziNota"><span class="eyebrow">Nota zilei · de la responsabil</span>
       <label>Cum a fost ziua<textarea class="field" name="text" rows="5" maxlength="3000" required minlength="3" placeholder="Ce a mers, ce nu a mers, ce ai nevoie de la conducere sau de la producție.">${esc(d.nota ? d.nota.text : '')}</textarea></label>
       ${d.nota ? `<p class="muted mic">Scrisă de ${esc(d.nota.de || '—')} la ${oraLocala(d.nota.la)}.</p>` : ''}
       <div class="calc-act"><button class="btn" type="submit">${d.nota ? 'Schimbă nota' : 'Salvează nota'}</button></div></form>`
-      : d.nota ? `<div class="calc-card"><span class="eyebrow">Nota zilei · de la responsabil</span><p>${esc(d.nota.text)}</p></div>` : ''}
+      : d.nota ? `<div class="calc-card"><span class="eyebrow">Nota zilei · de la responsabil</span><p>${esc(d.nota.text)}</p></div>` : magazin ? '<p class="muted">Nota zilei o scrie responsabilul.</p>' : ''}
     ${!magazin || d.stoc.length ? `<form class="calc-card frm zi-stoc" id="ziStoc" autocomplete="off"><span class="eyebrow">Stocul de azi · ${esc(numeLoc(loc))}</span>
       ${d.stoc.length ? `<p class="muted mic">Scrii ce e acum în laborator. Lași gol ce nu ai numărat. Sub cifră vezi ultima valoare scrisă.</p>
         ${Object.entries(grupe).map(([g, ps]) => `<h3>${esc(g)}</h3>${ps.map(p => `<label class="zi-st"><span>${esc(p.nume)}${p.minim != null ? ` <small class="muted">minim ${cmdNr(p.minim)}</small>` : ''}${d.tine_lista ? ` <button class="rez-anul" type="button" data-stoc-scoate="${p.id}">scoate</button>` : ''}</span>
@@ -8053,15 +8060,6 @@ async function incarcaZi(params) {
   const reia = () => incarcaZi({ s: loc, zi });
   const selLoc = box.querySelector('[data-zi-loc]'); if (selLoc) selLoc.onchange = () => { location.hash = `#/zi?s=${enc(selLoc.value)}${zi !== d.azi ? '&zi=' + zi : ''}`; };
   box.querySelector('[data-zi-zi]').onchange = e => { if (e.target.value) location.hash = `#/zi?s=${enc(loc)}&zi=${e.target.value}`; };
-  const fInc = box.querySelector('#ziInc');
-  if (fInc) {
-    const medie = () => { const a = plNr(fInc.elements.incasari.value), b = plNr(fInc.elements.bonuri.value); box.querySelector('#ziMedie').innerHTML = a > 0 && b > 0 ? `Media bonului: <b>${plIn(Math.round(a / b * 100) / 100)} lei</b>${sapt && sapt.medie ? ` · săptămâna trecută: ${plIn(sapt.medie)} lei` : ''}` : ''; };
-    fInc.addEventListener('input', medie); medie();
-    fInc.onsubmit = async e => { e.preventDefault(); const a = plNr(fInc.elements.incasari.value), b = plNr(fInc.elements.bonuri.value);
-      if (!(a >= 0) || !(b >= 0) || !Number.isInteger(b)) return toast('Scrie încasările în lei și numărul de bonuri, întreg.', true);
-      const { error: er } = await SB.rpc('incasari_pune', { p_space: loc, p_zi: zi, p_incasari: a, p_bonuri: b, p_nota: fInc.elements.nota.value.trim() });
-      if (er) return toast(er.message || 'Încasările nu s-au salvat.', true); toast('Încasările sunt salvate. Mulțumim.'); reia(); };
-  }
   const fNota = box.querySelector('#ziNota');
   if (fNota) fNota.onsubmit = async e => { e.preventDefault(); const { error: er } = await SB.rpc('nota_zilei_pune', { p_space: loc, p_zi: zi, p_text: fNota.elements.text.value });
     if (er) return toast(er.message || 'Nota nu s-a salvat.', true); toast('Nota zilei e salvată.'); reia(); };
@@ -10516,12 +10514,13 @@ const cdZiua = t => new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'l
 
 function viewConducere(params) {
   if (CD.uid !== SB_USER_ID) CD = { uid: SB_USER_ID, lista: null, facute: 0, erori: [], asteapta: new Map(), eroare: '', faraMigrare: false, pus: 0, t: 0, urgente: null, cifre: null };
-  setTimeout(() => { if (!document.getElementById('cdCoada')) return; cdIncarcaCifre(); cdIncarca(); cdUrgente(); cdWire(); }, 0);
+  setTimeout(() => { if (!document.getElementById('cdCoada')) return; cdIncarcaCifre(); cdIncarca(); cdUrgente(); cdWire(); ntDeseneaza(); ntIncarcaAcum(); }, 0);
   return `${acBanda(numeScurt(), '', 'h1')}<div class="ac cd">
     ${poatePL() ? `<div id="cdCifre">${cdCifreHtml()}</div>` : ''}
     <div id="cdAlarma">${prAlarmaHtml(CD.probleme || [])}</div>
     <div id="cdCoada" aria-live="polite">${cdCoadaHtml()}</div>
     <div id="cdUndo">${cdUndoHtml()}</div>
+    ${ntAcum()}
     <div id="cdProbleme">${prProblemeHtml(CD.probleme || [])}</div>
     <div class="ac-lista cd-jos" id="cdJos">${cdJosHtml()}</div></div>`;
 }
@@ -10643,7 +10642,7 @@ function cdAnuleaza() { const a = [...CD.asteapta.values()].filter(y => !y.pleac
 // Telefonul închis imediat după apăsare: decizia pleacă atunci, nu se pierde.
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { for (const a of CD.asteapta.values()) cdTrimite(a); return; }
-  if (document.getElementById('cdCoada') && Date.now() - CD.t > 60000 && !CD.asteapta.size && !document.querySelector('.ac-voal')) { cdIncarca(); cdUrgente(); }
+  if (document.getElementById('cdCoada') && Date.now() - CD.t > 60000 && !CD.asteapta.size && !document.querySelector('.ac-voal')) { cdIncarca(); cdUrgente(); ntIncarcaAcum(); }
 });
 
 function cdApasa(ce, spre) {
@@ -12136,6 +12135,152 @@ function gmDeseneaza() {
 document.addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.gm; if (k) GM_DESCHISE[e.target.open ? 'add' : 'delete'](k); }, true);
 document.addEventListener('click', e => { if (e.target.closest('[data-gm-reia]')) gmIncarca(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('gm')) gmIncarca(); });
+
+// ---------- „Cifre” din Gesto, partea fără pagină (probe: node tools/banc/test_gesto.js) ----------
+// Baza dă sumele (cifre_gesto, migrarea 0085). Aici se aleg numai cuvintele și intervalele. Ce lipsește nu devine zero.
+const gsMag = (cu, din) => cu < din ? `${cu} din ${din} magazine` : '';
+// Ce scrie sub o zi: închis, necitit, din câte magazine. {gol} = nu există sumă de arătat.
+function gsStare(z, azi) {
+  if (!z || z.stare === 'lipsa') return { gol: true, text: azi ? 'Nu știm încă. Gesto nu a fost citit azi.' : 'Nu știm. Ziua nu a venit din Gesto.' };
+  if (z.stare === 'inchis') return { gol: true, inchis: true, text: 'Închis' };
+  return { gol: false, text: gsMag(z.cu, z.deschise) };
+}
+// Cele mai bune trei ore, lipite în intervale: [[10, 12], [15, 16]].
+function gsIntervale(ore) {
+  const top = [...(ore || [])].filter(x => x.lei > 0).sort((a, b) => b.lei - a.lei || a.h - b.h).slice(0, 3).map(x => x.h).sort((a, b) => a - b), r = [];
+  for (const h of top) { const u = r[r.length - 1]; if (u && u[1] === h) u[1] = h + 1; else r.push([h, h + 1]); }
+  return r;
+}
+const gsSpune = L => { const t = L.map(([a, b]) => `între ${a} și ${b}`); return t.length < 2 ? t.join('') : t.slice(0, -1).join(', ') + ' și ' + t[t.length - 1]; };
+// Orele fără nicio vânzare din mijlocul zilei se văd ca bară goală; marginile zilei nu se întind.
+function gsOre(ore) {
+  const L = ore || []; if (!L.length) return [];
+  const a = Math.min(...L.map(x => x.h)), b = Math.max(...L.map(x => x.h)), max = Math.max(...L.map(x => +x.lei), 1);
+  return Array.from({ length: b - a + 1 }, (_, k) => { const x = L.find(y => y.h === a + k) || { h: a + k, lei: 0, bonuri: 0 }; return { ...x, pct: Math.max(0, Math.round(x.lei / max * 100)) }; });
+}
+function gsZile(zile) {   // cele 7 zile încheiate, de la cea mai veche
+  const L = (zile || []).slice(1).reverse(), max = Math.max(...L.map(z => +z.lei || 0), 1);
+  return L.map(z => ({ ...z, pct: z.lei == null ? null : Math.max(0, Math.round(z.lei / max * 100)) }));
+}
+if (typeof module !== 'undefined') module.exports = { gsMag, gsStare, gsIntervale, gsSpune, gsOre, gsZile };
+
+// ---------- „Cifre”, la conducere (#/tablou?cifre=1, migrarea 0085) ----------
+// Numai din Gesto, numai de citit: azi, ieri, 7 zile, orele, produsele. Cuvintele și intervalele: src/gesto-motor.js.
+let GS = null, GS_T = 0, GS_LOC = 'toate', GS_ORE = 'azi';
+function viewGesto() {
+  if (GS && GS.uid !== SB_USER_ID) GS = null;
+  setTimeout(gsIncarca, 0);
+  return `<section class="band tura-band"><div class="wrap lat"><h1>Cifre</h1><p class="sub">Din Gesto, lei cu TVA.</p></div></section>
+    <section class="block"><div class="wrap tura lat"><div id="gsCorp" class="ot gs">${GS ? '' : '<p class="muted">Se încarcă…</p>'}</div></div></section>`;
+}
+async function gsIncarca() {
+  clearTimeout(GS_T); if (!document.getElementById('gsCorp')) return; if (GS) gsDeseneaza();
+  const uid = SB_USER_ID, r = await SB.rpc('cifre_gesto').then(x => x, e => ({ error: e })); if (uid !== SB_USER_ID || !document.getElementById('gsCorp')) return;
+  if (r.error) { console.error('Cifre:', r.error); if (GS) GS.veche = true; } else GS = { ...r.data, uid };
+  gsDeseneaza(); GS_T = setTimeout(gsIncarca, 300000);
+}
+const gsBon = z => `${Number(z.bonuri || 0).toLocaleString('ro-RO')} ${+z.bonuri === 1 ? 'bon' : 'bonuri'}`, gsMedie = v => v == null ? '—' : Number(v).toLocaleString('ro-RO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' lei';
+function gsZi(et, z, azi) {
+  const s = gsStare(z, azi);
+  return `<section class="gs-card gs-zi${azi ? ' gs-azi' : ''}"><h2>${et}${s.gol ? '' : ' <small>cu TVA</small>'}</h2>${s.gol ? `<p class="gs-gol">${s.text}</p>` : `<b class="gs-lei">${panLei(z.lei)}</b><dl><div><dt>Bonuri</dt><dd>${Number(z.bonuri || 0).toLocaleString('ro-RO')}</dd></div><div><dt>Media bonului</dt><dd>${gsMedie(z.medie)}</dd></div></dl>`}
+    ${!s.gol && (z.stare === 'pana_acum' && z.la || s.text) ? `<p class="gs-nota">${[z.stare === 'pana_acum' && z.la ? `Citit la ${oraLocala(z.la)}` : '', s.text].filter(Boolean).join(' · ')}</p>` : ''}</section>`;
+}
+const gsBara = (et, x, val, tip, gol) => `<button type="button" class="gs-b${gol ? ' gol' : ''}" data-gs-tip="${esc(tip)}" aria-label="${esc(tip)}"><span>${val}</span><i style="height:${x || 0}%"></i><small>${et}</small></button>`;
+const gsScurt = v => v == null ? '' : v >= 1000 ? (Math.round(v / 100) / 10).toLocaleString('ro-RO') + 'k' : String(Math.round(v));
+function gsOreHtml(g) {
+  const o = (g.ore || {})[GS_ORE], L = o ? gsOre(o.ore) : [], top = o ? gsIntervale(o.ore) : [], in3 = h => top.some(([a, b]) => h >= a && h < b), mag = GS_LOC === 'toate' && o ? gsMag(o.magazine, GS.magazine) : '';
+  return `<section class="gs-card"><h2>Pe ore</h2><div class="gs-fel" role="group" aria-label="Perioada">${[['azi', 'Azi'], ['perioada', 'Ultimele 4 săptămâni']].map(([k, t]) => `<button type="button" data-gs-ore="${k}" aria-pressed="${GS_ORE === k}">${t}</button>`).join('')}</div>
+    ${L.length ? `<p class="gs-spune">Cel mai mult se vinde ${gsSpune(top)}.</p><div class="gs-bare ore" role="group" aria-label="Vânzările pe ore">${L.map(x => gsBara(x.h, x.pct, '', `${x.h}–${x.h + 1}: ${panLei(x.lei)}, ${gsBon(x)}`).replace('class="gs-b', `class="gs-b${in3(x.h) ? ' top' : ''}`)).join('')}</div><p class="gs-tip" aria-live="polite"></p>${mag ? `<p class="gs-nota">${mag}</p>` : ''}`
+      : `<p class="gs-gol">Nu știm încă. ${GS_ORE === 'azi' ? 'Gesto nu a fost citit azi.' : 'Orele nu au venit din Gesto.'}</p>`}</section>`;
+}
+function gsDeseneaza() {
+  const box = document.getElementById('gsCorp'); if (!box) return;
+  if (!GS) { box.innerHTML = '<div class="gs-card"><p class="gs-gol">Cifrele nu s-au putut încărca. Verifică internetul și încearcă din nou.</p><button class="ac-btn" type="button" data-gs-reia>Încearcă din nou</button></div>'; return; }
+  const G = GS.grupe || [], g = G.find(x => x.id === GS_LOC) || G[0]; if (!g) { box.innerHTML = '<div class="gs-card"><p class="gs-gol">Niciun magazin nu este legat la Gesto.</p></div>'; return; } GS_LOC = g.id;
+  const [azi, ieri] = g.zile, Z = gsZile(g.zile), s = g.sapte || {}, foc = document.activeElement && box.contains(document.activeElement) && document.activeElement.dataset.gsOre, val = z => { const q = gsStare(z, z === undefined); return q.gol ? q.inchis ? 'închis' : 'nu știm' : panLei(z.lei); };
+  box.innerHTML = `${GS.veche ? '<p class="gs-nota">Fără legătură acum. Vezi ce s-a citit ultima dată.</p>' : ''}
+    ${G.length > 2 ? `<select class="field ot-loc" id="gsLoc" aria-label="Magazinul">${G.map(x => `<option value="${esc(x.id)}" ${x.id === g.id ? 'selected' : ''}>${esc(x.nume)}</option>`).join('')}</select>` : ''}
+    <div class="gs-doi">${gsZi('Azi', azi, true)}${gsZi('Ieri', ieri)}</div>
+    ${g.id === 'toate' ? `<div class="ac-lista gs-mag"><div class="gs-cap" aria-hidden="true"><b></b><span>Azi</span><span>Ieri</span></div>${G.filter(x => x.id !== 'toate').map(x => `<button type="button" class="ac-rand" data-gs-loc="${esc(x.id)}"><b>${esc(x.nume)}</b><span>${val(x.zile[0])}</span><span>${val(x.zile[1])}</span></button>`).join('')}</div>` : ''}
+    <section class="gs-card"><h2>Ultimele 7 zile</h2>${s.lei == null ? '<p class="gs-gol">Nu știm. Zilele nu au venit din Gesto.</p>' : `<b class="gs-lei">${panLei(s.lei)}</b><div class="gs-bare" role="group" aria-label="Încasările pe zile">${Z.map(z => { const q = gsStare(z); return gsBara(ziScurta(z.zi), z.pct, q.gol ? q.inchis ? 'închis' : '?' : gsScurt(z.lei), `${ziUman(z.zi)}: ${q.gol ? q.text : `${panLei(z.lei)}, ${gsBon(z)}${q.text ? `, ${q.text}` : ''}`}`, q.gol); }).join('')}</div><p class="gs-tip" aria-live="polite"></p>${s.lipsa ? `<p class="gs-nota">${s.lipsa === 1 ? 'O zi nu este întreagă' : `${s.lipsa} zile nu sunt întregi`}: suma este numai din ce s-a citit.</p>` : ''}`}</section>
+    ${gsOreHtml(g)}
+    <section class="gs-card"><h2>Cele mai vândute, ultimele 7 zile</h2>${(g.produse || []).length ? `<ol class="gs-top">${g.produse.map(p => `<li><b>${esc(p.nume)}</b><small>${cmdNr(p.cant)}</small><span>${panLei(p.lei)}</span></li>`).join('')}</ol>` : '<p class="gs-gol">Nu știm. Produsele nu au venit din Gesto.</p>'}</section>
+    ${(g.diferente || []).length ? `<details class="gs-card gs-dif"><summary>Scris de mână altfel decât în Gesto: ${g.diferente.length}</summary>${g.diferente.map(d => `<div><b>${esc(d.nume)}, ${esc(ziScurta(d.zi))}</b><span>scris ${plIn(d.scris)} lei, ${d.bonuri_scrise} bonuri</span><span>Gesto ${plIn(d.gesto)} lei, ${d.bonuri_gesto ?? '—'} bonuri</span></div>`).join('')}</details>` : ''}`;
+  if (foc) { const b = box.querySelector(`[data-gs-ore="${foc}"]`); if (b) b.focus({ preventScroll: true }); }
+}
+document.addEventListener('change', e => { if (e.target.id === 'gsLoc') { GS_LOC = e.target.value; gsDeseneaza(); document.getElementById('gsLoc').focus(); } });
+document.addEventListener('click', e => {
+  const q = s => e.target.closest('#gsCorp ' + s); let b;
+  if (b = q('[data-gs-loc]')) { GS_LOC = b.dataset.gsLoc; gsDeseneaza(); scrollTo(0, 0); }
+  else if (b = q('[data-gs-ore]')) { GS_ORE = b.dataset.gsOre; gsDeseneaza(); }
+  else if (b = q('[data-gs-tip]')) { const c = b.closest('.gs-card'); c.querySelectorAll('.gs-b.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); c.querySelector('.gs-tip').textContent = b.dataset.gsTip; }
+  else if (q('[data-gs-reia]')) gsIncarca();
+});
+document.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') { const b = e.target.closest && e.target.closest('#gsCorp [data-gs-tip]'); if (b) b.closest('.gs-card').querySelector('.gs-tip').textContent = b.dataset.gsTip; } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('gsCorp')) gsIncarca(); });
+
+// ---------- Notele zilei și Academia, la conducere (migrările 0086 și 0087) ----------
+// Pe „Acum”: câte o notă necitită, cu „Am citit”, și un rând cu Academia de azi. Fără notificare. Dacă baza nu are migrarea, nu apare nimic.
+let NT_T = 0;   // al doilea clic dintr-un dublu-clic nu trece peste nota următoare
+let NT = { uid: null, L: null }, AZ = { uid: null, d: null };
+const ntCheie = x => x.space_id + '|' + x.zi, ntCate = n => n === 1 ? 'Încă o notă necitită' : `Încă ${n}${n > 19 ? ' de' : ''} note necitite`;
+const ntAcum = () => gmVede() ? '<div id="ntAcum"></div><div id="azAcum"></div>' : '';
+async function ntIncarcaAcum() {
+  if (!gmVede()) return; const uid = SB_USER_ID, un = f => SB.rpc(f).then(r => { if (r.error && uid === SB_USER_ID && !cdLipsaMigrare(r.error)) console.warn(f + ':', r.error); return r.error ? null : r.data; }, () => null);
+  const [n, a] = await Promise.all([un('note_conducere'), un('academie_conducere')]); if (uid !== SB_USER_ID) return;
+  if (n) NT = { uid, L: n }; if (a) AZ = { uid, d: a }; ntDeseneaza();
+}
+const ntCap = x => `${x.loc}, ${ziUman(x.zi)}`;
+function ntDeseneaza() {
+  const el = document.getElementById('ntAcum'), az = document.getElementById('azAcum'), L = NT.uid === SB_USER_ID && NT.L || [], x = L[0];
+  if (el) el.innerHTML = x ? `<article class="ac-card nt-card" data-nt="${esc(ntCheie(x))}"><span class="ac-et">Nota zilei</span><h2 class="ac-titlu">${esc(ntCap(x))}</h2><p class="ac-text nt-text">${esc(x.text)}</p>${x.eroare ? '<div class="ac-stare ac-atent" role="alert">Încă nu s-a salvat. Apasă din nou.</div>' : ''}<button class="ac-btn" type="button" data-nt-citit>Am citit</button></article>
+    ${L.length > 1 ? `<a class="ac-btn2" href="#/note">${ntCate(L.length - 1)}</a>` : ''}` : '';
+  if (az) { const d = AZ.uid === SB_USER_ID && AZ.d; az.innerHTML = d ? `<div class="ac-lista"><a class="ac-rand" href="#/academia-azi"><b>Academia azi<small>${esc(azRezumat(d))}</small></b></a></div>` : ''; }
+}
+function azRezumat(d) {
+  const L = d.oameni.filter(o => o.zi === d.azi), n = f => L.reduce((s, o) => s + f(o), 0), t = n(o => o.terminate.length), q = n(o => o.teste.length); if (!L.length) return 'nu a intrat nimeni';
+  return [`${L.length} ${L.length === 1 ? 'om' : 'oameni'}`, t ? `${t} ${t === 1 ? 'lecție terminată' : 'lecții terminate'}` : '', q ? `${q} ${q === 1 ? 'test' : 'teste'}` : ''].filter(Boolean).join(', ');
+}
+async function ntCitita(x) {   // dispare pe loc; la eroare se întoarce, cu motivul
+  const uid = SB_USER_ID; NT.L = NT.L.filter(y => y !== x); x.eroare = false; ntDeseneaza();
+  const r = await SB.rpc('nota_citita', { p_space: x.space_id, p_zi: x.zi, p_la: x.la }).then(y => y, e => ({ error: e })); if (uid !== SB_USER_ID) return !r.error;
+  if (r.error) { console.error('Nota:', r.error); x.eroare = true; if (!NT.L.includes(x)) NT.L.unshift(x); ntDeseneaza(); if (!document.getElementById('ntAcum') && !document.getElementById('ntLista')) toast('O notă nu s-a salvat ca citită. O găsești din nou pe „Acum”.', true); return false; }
+  if (r.data === false) ntIncarcaAcum();   // nota s-a schimbat între timp: vine cu textul nou
+  return true;
+}
+function viewNote() {
+  setTimeout(async () => {
+    const uid = SB_USER_ID, r = await SB.rpc('note_conducere', { p_toate: true }).then(x => x, e => ({ error: e })), box = document.getElementById('ntLista'); if (!box || uid !== SB_USER_ID) return;
+    if (r.error) { console.error('Notele:', r.error); box.innerHTML = '<p class="gs-gol">Notele nu s-au putut încărca. Reîncarcă pagina.</p>'; return; }
+    const L = r.data, pune = () => { box.innerHTML = L.length ? L.map((x, k) => `<article class="gs-card nt-rand${x.citita ? '' : ' nou'}"><h2>${esc(ntCap(x))}</h2><p class="nt-text">${esc(x.text)}</p><p class="gs-nota">${esc(x.de || 'fără nume')}, la ${oraLocala(x.la)}</p>${x.citita ? '' : `<button class="ac-btn" type="button" data-nt-k="${k}">Am citit</button>`}</article>`).join('') : '<div class="gs-card"><p class="gs-gol">Nicio notă încă.</p></div>'; }; pune();
+    box.onclick = async e => { const b = e.target.closest('[data-nt-k]'); if (!b) return; const x = L[+b.dataset.ntK]; x.citita = true; pune(); const s = await SB.rpc('nota_citita', { p_space: x.space_id, p_zi: x.zi, p_la: x.la }).then(y => y, er => ({ error: er })); if (s.error) { x.citita = false; if (box.isConnected) pune(); toast('Încă nu s-a salvat. Apasă din nou.', true); } else if (s.data === false && box.isConnected) route(); };
+  }, 0);
+  return `<section class="band tura-band"><div class="wrap lat"><h1>Notele zilei</h1></div></section><section class="block"><div class="wrap tura lat"><div id="ntLista" class="ot gs"><p class="muted">Se încarcă…</p></div></div></section>`;
+}
+// ----- Academia, ultimele 7 zile -----
+function viewAcademiaAzi() {
+  setTimeout(async () => {
+    const uid = SB_USER_ID, r = await SB.rpc('academie_conducere').then(x => x, e => ({ error: e })), box = document.getElementById('azLista'); if (!box || uid !== SB_USER_ID) return;
+    if (r.error) { console.error('Academia:', r.error); box.innerHTML = '<p class="gs-gol">Academia nu s-a putut încărca. Reîncarcă pagina.</p>'; return; }
+    box.innerHTML = azHtml(r.data);
+  }, 0);
+  return `<section class="band tura-band"><div class="wrap lat"><h1>Academia, ultimele 7 zile</h1></div></section><section class="block"><div class="wrap tura lat"><div id="azLista" class="ot gs"><p class="muted">Se încarcă…</p></div></div></section>`;
+}
+function azHtml(d) {
+  const zile = Array.from({ length: 7 }, (_, k) => plusZile(d.azi, -k)), lista = (et, L) => L.length ? `<p><small>${et}</small> ${L.map(esc).join(', ')}</p>` : '';
+  return zile.filter(z => z >= d.din || d.oameni.some(o => o.zi === z)).map(z => { const L = d.oameni.filter(o => o.zi === z);
+    return `<section class="gs-card az-zi"><h2>${z === d.azi ? 'Azi' : z === plusZile(d.azi, -1) ? 'Ieri' : esc(ziUman(z))}</h2>${L.length ? L.map(o => `<div class="az-om"><b>${esc(o.nume)}</b>${o.intrat ? `<span>prima intrare la ${oraLocala(o.intrat)}</span>` : ''}
+      ${lista('Lecții terminate:', o.terminate.map(x => x.titlu))}${lista('Lecții deschise:', o.deschise.map(x => x.titlu))}${lista('Teste:', o.teste.map(x => `${x.curs}, ${x.scor} din ${x.din}, ${x.trecut ? 'trecut' : 'de reluat'}`))}</div>`).join('') : '<p class="gs-gol">Nu a intrat nimeni.</p>'}</section>`; }).join('')
+    + (d.din > plusZile(d.azi, -6) ? `<p class="gs-nota">Intrările și lecțiile deschise se înregistrează din ${esc(ziUman(d.din))}. Înainte se vedeau numai lecțiile terminate și testele.</p>` : '');
+}
+// Intrarea în Academie: un rând pe om și zi, scris în spate. Omul nu vede nimic, iar o eroare nu îl oprește.
+const AZ_SCRIS = new Set();
+function academieIntrare(lectie) {
+  if (!SB_USER_ID || (typeof gmVede === 'function' && gmVede())) return; const k = `${SB_USER_ID}|${ziLocala()}|${lectie || ''}`; if (AZ_SCRIS.has(k)) return; AZ_SCRIS.add(k);
+  SB.rpc('academie_intrare', { p_lectie: lectie || null }).then(r => { if (r.error) AZ_SCRIS.delete(k); }, () => AZ_SCRIS.delete(k));
+}
+document.addEventListener('toggle', e => { const m = e.target.open && /^lectie-(\d+)$/.exec(e.target.id || ''); if (m && document.getElementById('cursPagina')) academieIntrare(+m[1]); }, true);
+document.addEventListener('click', e => { const b = e.target.closest('[data-nt-citit]'); if (!b || Date.now() - NT_T < 500) return; NT_T = Date.now(); const k = b.closest('[data-nt]').dataset.nt, x = (NT.L || []).find(y => ntCheie(y) === k); if (x) ntCitita(x); });
 
 // ---------- Comenzile B2B (#/b2b): ce e de făcut acum și cu ce cuvinte ----------
 // Funcții pure, probate cu node tools/banc/test_b2b.js. Starea, valoarea și pasul fiecărei comenzi vin gata din bază (cb2b_ecran); aici se aleg numai ordinea și cuvintele.
