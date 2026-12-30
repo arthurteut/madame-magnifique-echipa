@@ -43,7 +43,7 @@ Roluri care lucrează în ecranele de mai sus: `BRT`, `PBR`, `PPT`, `PCF` în se
 
 | Pas | Cine | Azi | Țintă |
 |---|---|---|---|
-| Comanda magazinului | `RL` | `[azi: manual]` | `[țintă: automatizat]` pleacă singură la 19:00 din comanda fixă; `[gata de pornire]` |
+| Comanda magazinului | `RL` | `[azi: manual]` | `[țintă: automatizat]` pleacă singură la 19:00 din comanda fixă; `[gata de pornire]`. Ținta nouă: 2–3 comenzi pe săptămână, vezi 5.1 |
 | Propunere din vânzări (`vanz` → `cmag`) | sistemul | în probă, păstrează comanda fixă | `[țintă: automatizat]` diferențe propuse; `[gata de pornire]`, lipsesc setările |
 | Aprobarea diferențelor | `GM`, până la 19:00 | nu este cazul cât timp e în probă | rămâne decizie de om |
 | Planul ajunge la secții | `SP` | `[azi: manual]` | `[țintă: automatizat]` |
@@ -340,7 +340,7 @@ Stare la 30 decembrie 2026.
 |---|---|---|
 | Pontaj QR, orar, fișe, agendă, Academia, mesaje | `[live]` | pontaj și ture la toate locurile |
 | „Ghidul rolului meu”, cu „Pe cine anunț” | `[în lucru]` construit în [PR 6](https://github.com/arthurteut/madame-magnifique-echipa/pull/6), cu migrarea 0078; neîmbinat, nepublicat | confirmarea matricei din capitolul 3 |
-| Comanda magazinelor | `[gata de pornire]` în probă | `RL` și `SP` verifică cantitățile fixe, apoi `GM` pornește înainte de 6 ianuarie 2027, ora 19:00; atunci pleacă singură prima comandă, pentru 7 ianuarie, numai dacă modulul este pornit, fără confirmare din magazin |
+| Comanda magazinelor | `[gata de pornire]` în probă | `RL` și `SP` verifică cantitățile fixe, apoi `GM` pornește înainte de 6 ianuarie 2027, ora 19:00; atunci pleacă singură prima comandă, pentru 7 ianuarie, numai dacă modulul este pornit, fără confirmare din magazin. Acesta este modulul instalat, cu plecare zilnică; ținta este de 2–3 comenzi pe săptămână, iar recomandarea de la 5.1 nu este încă legată de el |
 | Propunerea din vânzări (`vanz` → `cmag`) | `[gata de pornire]` în probă, oprită separat | `de_stabilit`: câte săptămâni se compară, minimele, vitrina plină |
 | Recomandarea de comandă pentru magazine | `[în lucru]` draft neverificat, PR 12, migrarea 0083; nimic pe live | zilele de livrare; detalii la 5.1 |
 | Lanțul producției | `[gata de pornire]` oprit | după comenzi, cel devreme pe 11 ianuarie 2027 |
@@ -366,11 +366,13 @@ Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (
 
 Stare la 30 decembrie 2026: `[în lucru]`, draft neverificat, în [PR 12](https://github.com/arthurteut/madame-magnifique-echipa/pull/12), cu migrarea 0083. Neaplicată pe live, fără ecran, oprită din start.
 
-- Ce face: la fiecare comandă, de 2–3 ori pe săptămână, propune magazinului cantitatea pe produs pentru zilele până la livrarea următoare. Zilele de livrare: `de_stabilit`.
-- Prognoza: aceeași zi a săptămânii 50%, trend 20%, săptămâna trecută 15%, anul trecut 10%, meteo 5%. Ponderea unui factor lipsă se împarte proporțional la ceilalți.
-- Recomandarea: max(0, prognoza + 15% − stoc − marfa pe drum). Dacă lipsește stocul sau marfa pe drum, rezultatul este `de_stabilit` și aprobarea este blocată.
+- Ce face: la fiecare comandă, de 2–3 ori pe săptămână, propune magazinului cantitatea pe produs pentru zilele până la livrarea următoare. Nu comandă zilnic la 19:00.
+- Prognoza: aceeași zi a săptămânii 50%, trend 20%, săptămâna trecută 15%, anul trecut 10% (inactiv), meteo 5%. Ponderea unui factor lipsă se împarte proporțional la ceilalți. Ajustarea de personal este separată și oprită, până există definiția vânzătoarei top.
+- Recomandarea: cel mai mare dintre minimul de vitrină, dacă este setat, și max(0, prognoza + buffer − stoc − marfa pe drum). Dacă lipsește stocul sau marfa pe drum, rezultatul este `de_stabilit` și aprobarea este blocată.
+- Bufferul: îl adaugă numai `RL`, ca procent sau cantitate, cu motiv obligatoriu; se salvează separat. +15% este doar o sugestie.
 - Cine: `RL` decide și răspunde (R și A): aprobă, modifică cu motiv sau respinge cu motiv. `GM` este informat, numai citire, și nu blochează.
 - Legături: decizia `RL` → comanda magazinelor, prognoza Gesto → portal, meteo, evenimente, anul trecut: toate `[legătură lipsă]`.
+- `de_stabilit`: zilele de livrare, definiția vânzătoarei top, minimele de vitrină și cine le scrie.
 <!-- sfârșit: recomandarea de comandă -->
 
 <!-- început: costul rețetelor -->
