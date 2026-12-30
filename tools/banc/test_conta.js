@@ -1,0 +1,25 @@
+// Contabilitatea, partea fără pagină: node tools/banc/test_conta.js
+const assert = require('assert'), M = require('../../src/conta-motor.js'); let n = 0; const e = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
+const P = (pas, gata, cer, validate, acces = true) => ({ pas, gata, cer, validate, acces }), loc = (fel, pas, stare, x = {}) => ({ fel, nume: fel, pas, stare, sursa: 'softpro', pe: 'firma', multiplu: false, acces: true, cont: null, magazin: null, eticheta: '', termen: 'de_stabilit', ...x });
+const D = (x = {}) => ({ drept: 'EC', luna: '2026-11-01', azi: '2026-12-10', inchisa: null, pasi: [P('balanta', true, 1, 1), P('extrase', false, 2, 1), P('salarii', false, 1, 0), P('inventare', false, 1, 0), P('inchisa', false, 0, 0)], locuri: [], istoric: [], conturi: [{ id: 1 }], gatekeeper: { linii: 0, bonuri: 0, documente: 0, stare: 'curat' }, ...x });
+const gata4 = ['balanta', 'extrase', 'salarii', 'inventare'].map(p => P(p, true, 1, 1)).concat([P('inchisa', false, 0, 0)]);
+// Luni, fișiere
+e(M.ctLuna('2026-11-01'), 'noiembrie 2026'); e(M.ctUrmatoarea('2026-12-01'), '2027-01-01'); e(M.ctUrmatoarea('2026-09-01'), '2026-10-01'); e(M.ctLunaBuna('2026-13-01', '2027-01-12'), false); e(M.ctLunaBuna('2027-02-01', '2027-01-12'), false); e(M.ctLunaBuna('2027-01-01', '2027-01-12'), true); e(M.ctLunaBuna('', '2027-01-12'), false);
+e(M.ctFisier('a.exe', 9).rau, 'Se primesc PDF, Excel, CSV și XML.'); e(M.ctFisier('fara', 9).rau, 'Se primesc PDF, Excel, CSV și XML.'); e(M.ctFisier('a.pdf', 0).rau, 'Fișierul este gol.'); e(M.ctFisier('a.pdf', 52428801).rau, 'Fișierul are peste 50 MB.'); e(M.ctFisier('A.PDF', 9), { tip: 'application/pdf', nume: 'A.PDF' }); e(M.ctFisier('x'.repeat(300) + '.pdf', 9).nume.length, 174);
+// Pasul de acum: primul neterminat la care ai acces; închiderea numai la urmă.
+e(M.ctUrmator(D()).pas, 'extrase'); e(M.ctUrmator(D({ pasi: [P('balanta', true, 1, 1), P('extrase', false, 2, 1, false), P('salarii', false, 1, 0, false), P('inventare', false, 1, 0), P('inchisa', false, 0, 0)] })).pas, 'inventare');
+e(M.ctUrmator(D({ pasi: [P('balanta', false, 1, 0, false), P('extrase', true, 1, 1), P('salarii', true, 1, 1), P('inventare', true, 1, 1), P('inchisa', false, 0, 0)] })), null, 'nu sare la închidere peste un pas închis'); e(M.ctUrmator(D({ pasi: gata4 })).pas, 'inchisa'); e(M.ctUrmator(D({ inchisa: {} })), null);
+// Locurile închise se strâng într-un rând, fără fișier și fără cont.
+const ext = (id, stare, acces) => loc('extras', 'extrase', stare, { pe: 'cont', cont: id, acces, eticheta: acces ? 'Banca ' + id : '' }), ist = [{ id: 'k', fel: 'extras', cont: 1, magazin: null, stare: 'validat' }, { id: 'v', fel: 'extras', cont: 1, magazin: null, stare: 'inlocuit' }];
+const inc = M.ctLocuri(D({ locuri: [ext(1, 'validat', false), ext(2, 'incarcat', false)], istoric: ist }), () => true); e(inc.length, 1); e(M.ctStareaInchis(inc[0]), '1 din 2 validate'); e(inc[0].documente, []); e('cont' in inc[0], false);
+e(M.ctLocuri(D({ locuri: [ext(1, 'validat', true), ext(2, 'lipseste', true)], istoric: ist }), () => true).map(r => [r.titlu, r.documente.map(k => k.id)]), [['Banca 1', ['k']], ['Banca 2', []]]);
+e(M.ctLocuri(D({ locuri: [loc('extras', 'extrase', 'lipseste', { pe: 'cont' })] }), () => true), [], 'fără listă de conturi nu se cere un document fără cont');
+// Done
+e(M.ctDone(D({ locuri: [ext(1, 'validat', true), ext(2, 'incarcat', true)] }), 'extrase'), { fel: 'nu', text: 'Mai trebuie validat: Banca 2.' }); e(M.ctDone(D({ locuri: [ext(1, 'validat', true)] }), 'extrase'), { fel: 'done' }); e(M.ctDone(D({ conturi: [] }), 'extrase').text, 'Adaugă întâi conturile bancare.'); e(M.ctDone(D(), 'balanta'), { fel: 'gata' });
+e(M.ctDone(D({ azi: '2026-11-30' }), 'extrase').text, 'Se închide după ce se termină luna noiembrie 2026.'); e(M.ctDone(D({ drept: 'GM' }), 'extrase'), { fel: 'nu', text: '' }); e(M.ctDone(D({ pasi: [P('salarii', false, 1, 1, false)] }), 'salarii').text, 'Pasul îl termină cine are acces la documentele lui.');
+e(M.ctDone(D(), 'inchisa').text, 'Mai trebuie: extrasele de cont, salariile și D112, inventarele.'); e(M.ctDone(D({ pasi: gata4 }), 'inchisa'), { fel: 'done' }); e(M.ctDone(D({ pasi: gata4, gatekeeper: { linii: 1, bonuri: 1, documente: 1 } }), 'inchisa').text, 'Mai sunt 3 rânduri de lămurit.'); e(M.ctDone(D({ inchisa: {} }), 'inchisa'), { fel: 'gata' });
+// Gatekeeper: nerulat nu înseamnă curat.
+e(M.ctGate(D())[1], 'gata'); e(M.ctGate(D({ gatekeeper: { linii: 0, bonuri: 0, documente: 0, stare: 'nerulat' } }))[1], 'galben'); e(M.ctGate(D({ gatekeeper: { linii: 1, stare: 'deschis' } })), ['Un rând de lămurit', 'rau']);
+// Termene: numai ce nu e validat; fără dată rămâne de stabilit.
+e(M.ctTermene(D({ locuri: [loc('d300', null, 'lipseste', { sursa: 'spv' }), loc('d112', 'salarii', 'incarcat', { sursa: 'spv', termen: '2026-12-09' }), loc('d394', null, 'validat', { sursa: 'spv' }), loc('balanta', 'balanta', 'lipseste')] })), [{ fel: 'd112', nume: 'd112', termen: '2026-12-09', tarziu: true }, { fel: 'd300', nume: 'd300', termen: null, tarziu: false }]);
+console.log(`contabilitatea: ${n} probe trecute`);
