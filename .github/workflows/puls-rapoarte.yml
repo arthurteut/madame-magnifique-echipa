@@ -8,6 +8,11 @@ on:
     - cron: '47 16 * * *'
     - cron: '17 20 * * *'
   workflow_dispatch:
+    inputs:
+      proba:
+        description: Cade intenționat, ca să se vadă cine primește e-mailul
+        type: boolean
+        default: false
 permissions: {}
 jobs:
   puls:
@@ -17,8 +22,10 @@ jobs:
       - name: Întreabă baza
         env:
           PROGRAM: ${{ github.event.schedule }}
+          PROBA: ${{ inputs.proba }}
         run: |
           set -euo pipefail
+          if [ "$PROBA" = true ]; then echo "::error::Probă: nu s-a stricat nimic. Așa arată mesajul când un raport nu ajunge."; exit 1; fi
           # cât a trecut de la întrebarea dinainte, plus o oră, fiindcă GitHub poate întârzia
           case "$PROGRAM" in '47 8 * * *') ORE=14;; '47 16 * * *') ORE=9;; '17 20 * * *') ORE=5;; *) ORE=24;; esac
           cere() { curl -fsS --retry 3 --retry-delay 20 --retry-all-errors --max-time 60 "$@"; }
