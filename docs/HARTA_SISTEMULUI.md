@@ -35,7 +35,7 @@ Regula: P&L complet are numai `GM`. `EC` vede numai ce are de corectat, fără v
 
 Dreptul la P&L este verificat de baza de date, nu de pagină `[live]`: `GM` primește varianta completă, `EC` pe cea de control, coordonatorul de producție (`DP`) numai cantități, ceilalți nimic. Restul coloanei „Ce vede în plus” este ținta. Diferențele față de ea se urmăresc în specificația fiecărui rol, nu aici.
 
-Roluri care lucrează în ecranele de mai sus: `BRT`, `PBR`, `PPT`, `PCF` în secții, `PP + B` (artizani) în secții și magazine, `V` și `BAR` în magazine. `ADM` (administrativ, contabilitate internă) intră în fluxul facturilor și folosește același ecran de contabilitate ca `EC` `[în lucru]`, cu P&L zero.
+Roluri care lucrează în ecranele de mai sus: `BRT`, `PBR`, `PPT`, `PCF` în secții, `PP + B` (artizani) în secții și magazine, `V` și `BAR` în magazine. `BRT` vede numai secția lui, fără bani și fără alt loc `[în lucru]`. `ADM` (administrativ, contabilitate internă) intră în fluxul facturilor și folosește același ecran de contabilitate ca `EC` `[în lucru]`, cu P&L zero.
 
 ## 2. Fluxurile dintre roluri
 
@@ -215,13 +215,15 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/RZkbkZpbV
 |---|---|
 | Ecranul fabricii: Azi, Stoc, Plan, Rebut, Predare | `[în lucru]` construit în [PR 10](https://github.com/arthurteut/madame-magnifique-echipa/pull/10), cu migrarea 0076; probat local, neîmbinat, nepublicat; publicarea așteaptă aprobarea `GM` |
 | Tableta comună a secției: Done cu numele omului din tură | `[în lucru]` construit în PR 10 |
+| Rolul `BRT` vede laboratorul Peciu Nou și deschide ecranul fabricii | `[în lucru]` hotărât și construit în PR 10, migrarea 0076; nu este pe live |
+| Fiecare șef de producție vede și apasă numai în secția lui | `[în lucru]` hotărât, probat local; se aplică la publicare, odată cu datele de pornire; tot atunci, întrebările de capacitate la comenzile clienților ajung numai la șeful secției |
 | Laminare și formare numai marți și vineri | `[în lucru]` construit în PR 10 |
 | Semnalul de oboseală: galben de la 10 ore, roșu de la 12 | `[în lucru]` construit în PR 10; gri fără pontaj |
 | Pontajul QR la laboratorul Peciu Nou | `[gata de pornire]` coduri existente, niciun pontaj |
 | Turele de la redeschidere, 7–10 ianuarie | lipsesc din orar, la toate locațiile |
 | Plan din comenzile magazinelor | `[gata de pornire]` în probă |
 
-`de_stabilit`: zilele lucrătoare pe secție; lista și minimele pentru aluaturi, foi și baze; programul turei de patiserie în zilele fără laminare; dacă un șef vede numai secția lui; cine produce și livrează pe 1–3 ianuarie; turele de producție și livrare din 4–6 ianuarie (în orar este numai trainingul, 08:00–13:00).
+`de_stabilit`: zilele lucrătoare pe secție; lista și minimele pentru aluaturi, foi și baze; programul turei de patiserie în zilele fără laminare; cine produce și livrează pe 1–3 ianuarie; turele de producție și livrare din 4–6 ianuarie (în orar este numai trainingul, 08:00–13:00).
 <!-- sfârșit: SP Brutărie și Patiserie -->
 
 <!-- început: SP Cofetărie -->
@@ -232,6 +234,7 @@ Stare la 30 decembrie 2026. Fără specificație.
 | Modul | Stare |
 |---|---|
 | Ecranul secției | `[urmează]`; structura fabricii este gândită să o primească prin date |
+| Fiecare șef de producție vede și apasă numai în secția lui | `[în lucru]` hotărât, probat local; se aplică la publicare, ca la 4.4 |
 | Pontajul QR la Laboratorul Fructus | `[live]`, fără tură planificată |
 | Planul de producție | `de_stabilit` |
 
