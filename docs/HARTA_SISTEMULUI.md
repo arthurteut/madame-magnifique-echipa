@@ -179,12 +179,12 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/K6ca5ytNP
 | Comanda B2B, răspunsul secțiilor, livrarea | `[live]`, nefolosite în decembrie |
 | Calendarul de evenimente | `[gata de pornire]`, gol |
 | Ecranul „Azi”, stările comenzii, confirmarea, Done pe secții, sarcinile de la GM | `[în lucru]` construit în [PR 5](https://github.com/arthurteut/madame-magnifique-echipa/pull/5), cu migrarea 0073; neîmbinat, nepublicat |
-| Avansul la confirmarea comenzii B2B | `[în lucru]` PR 5, migrarea 0073: fără avansul minim din setări nu confirmă nimeni, nici `GM`; un client B2B nu poate fi trecut ca o comandă de client la magazin. Limită: secțiile văd comanda înainte de avans și o pot pregăti |
+| Avansul la confirmarea comenzii B2B | `[în lucru]` PR 5, migrarea 0073: fără avansul minim din setări nu confirmă nimeni, nici `GM`; clienții cu program zilnic îl plătesc la fiecare comandă, fără scutiri; un client B2B nu poate fi trecut ca o comandă de client la magazin. Limită: secțiile văd comanda înainte de avans și o pot pregăti |
 | Lista de prețuri, valoarea comenzii, capacitatea | `[în lucru]` structură propusă, fără valori |
 | Predarea la facturare | `[legătură lipsă]` |
 | Comanda din portal și avizul din Gesto | `[legătură lipsă]` |
 
-`de_stabilit`: lista de prețuri B2B; maximul pe zi al fiecărei secții; datele de facturare ale clienților; de când trec toate comenzile prin portal; dacă clienții cu program zilnic plătesc avans la fiecare comandă.
+`de_stabilit`: lista de prețuri B2B; maximul pe zi al fiecărei secții; datele de facturare ale clienților; de când trec toate comenzile prin portal.
 <!-- sfârșit: AE + CB2B -->
 
 <!-- început: RL -->
