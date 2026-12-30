@@ -111,7 +111,7 @@ Același produs nu poate fi deschis pe ambele căi fără un motiv scris.
 | Validarea și închiderea lunii | `EC` sau `ADM`; redeschide numai `GM`, cu motiv | `[azi: manual]` | cinci pași, câte un Done `[în lucru]`; semnalarea este automată, validarea rămâne la om |
 | Facturile din SPV | `ADM` / `DEP` | `[azi: manual]` | propunere de import, validată de om `[urmează]` |
 | Recepția în portal | `DEP`, `RL` | modul oprit `[gata de pornire]` | poză, linii citite, cantitate numărată de om |
-| Vânzările din Gesto | sistemul | `[live]`, zile încheiate, numai citire | vânzările de azi pe oră `[urmează]` |
+| Vânzările din Gesto | sistemul | `[live]`, zile încheiate, numai citire | vânzările de azi și orele, citite cam la 15 minute în program `[în lucru]` |
 | Verificatorul (gatekeeper) | sistemul, apoi `EC` | `[live]` la vânzări; fără surse de cost | bon de corecție de cel mult 3 rânduri |
 | P&L 4+1 | sistemul | motor instalat, nerulat `[gata de pornire]`; lipsesc costurile | patru unități și consolidatul |
 | Break-even și ROI | sistemul | zilele deschise `[live]`; investițiile lipsesc | `[urmează]` |
@@ -163,7 +163,8 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/Rjk12G2Xx
 | Digestul de la 18:00 | `[live]` |
 | Alertele critice, cel mult 3 pe zi | `[gata de pornire]` verificarea rulează, dar nu poate suna fără praguri |
 | Raportul de la 20:43 | `[urmează]`; azi `GM` primește deschiderea la 10:00, digestul la 18:00 și bilanțul la 21:30 |
-| Vânzările de azi pe oră, scadențar, P&L, break-even, ROI, evaluări | `[urmează]`; pe ecran apar „Nu știm” |
+| Pe „Acum”: nota zilei scrisă de `RL` și mersul oamenilor în Academia; pagina „Cifre” cu vânzările de azi și orele | `[în lucru]` construite pe ramură, migrările 0085–0087; nepublicate |
+| Scadențar, P&L, break-even, ROI, evaluări | `[urmează]`; pe ecran apar „Nu știm” |
 
 `de_stabilit`: ingredientele critice; pragul pierderii zilnice; minutele după care o locație este „închisă neanunțat”; cine introduce scadențele până pornește SPV; investițiile și costurile lunare; dacă raportul de la 20:43 înlocuiește bilanțul de la 21:30.
 <!-- sfârșit: GM -->
@@ -354,7 +355,9 @@ Stare la 30 decembrie 2026.
 | Recomandarea de comandă pentru magazine | `[în lucru]` draft neverificat, PR 12, migrarea 0083; ecran construit pe ramură, nepublicat, nimic pe live | aplicarea după 0076; zilele de livrare la Brutărie și Patiserie; detalii la 5.1 |
 | Lanțul producției | `[gata de pornire]` oprit | după comenzi, cel devreme pe 11 ianuarie 2027 |
 | „Comenzile clienților” | `[în lucru]`, ascuns | lipsesc funcțiile din bază |
-| Vânzări din Gesto | `[live]`, numai citire | vânzările zilei în curs |
+| Vânzări din Gesto | `[live]`, numai citire, zilele încheiate, noaptea | `[în lucru]`, migrarea 0085: azi și orele, cam la 15 minute în program, pentru „Cifre” la `GM`, bilanțul de seară și scorul magazinelor. O zi necitită este „nu știm”, nu zero. `RL` și vânzătorii nu mai scriu încasările |
+| Nota zilei | `[în lucru]` construită pe ramură, migrarea 0086; nepublicată | `RL` scrie, `GM` o vede pe „Acum” ca necitită până apasă „Am citit”, fiecare `GM` separat; fără notificare pe telefon |
+| Academia la conducere | `[în lucru]` construită pe ramură, migrarea 0087; nepublicată | numai `GM` vede, pe „Acum”, intrările, lecțiile deschise și terminate și testele din ultimele 7 zile |
 | Rebut în cantități | `[live]`, fără înregistrări | folosire în teren |
 | Bilanțul de seară și zilele închise | `[legătură lipsă]`; într-o zi închisă scrie „încasări nescrise” | să țină cont de programul magazinelor |
 | Rebut în bani (`rebut` → `rez`) | `[legătură lipsă]` | cost pe produs |
@@ -363,10 +366,10 @@ Stare la 30 decembrie 2026.
 | SoftPro | `[legătură lipsă]` | `de_stabilit` |
 | Trecerea gestiunii din SoftPro în Gesto | `[în lucru]` variantă aleasă de `GM`, nimic pornit încă | în paralel din 11 ianuarie 2027; verificarea din 28 ianuarie; detalii la 5.3 |
 | Paznicul rapoartelor și zilele oprite din Gesto | `[live]` paznicul și zilele din Gesto, migrarea 0079; martorul din GitHub și raportul de diferență sunt `[în lucru]` | ecranul raportului de diferență; detalii la 5.4 |
-| Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR | verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
+| Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR; meniul `GM` începe cu „Acum”, fără „Azi” și fără „Încasări și nota zilei”; orarul are formă de telefon, iar „Câți oameni pe oră” duce în orar | fără acces nou pentru alte roluri; verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Ordinea propusă a structurilor noi: 0071 (`GM`, deja aplicată), 0072 (deja aplicată) și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0076 (fabrica, cere 0057–0075 înainte), 0077 (`DEP`, cere 0075 și vine după 0076), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor, deja aplicată), 0081 (curățenie în comenzile clienților: rămâne numai drumul prin `CB2B`, deja aplicată), 0082 (`EC`), 0083 (recomandarea de comandă și oprirea modulului zilnic, vine după 0076), 0084 (avansul la comanda din magazin). Lanțul 0071–0079, 0081 și 0082 trece local, împreună.
+Ordinea propusă a structurilor noi: 0071 (`GM`, deja aplicată), 0072 (deja aplicată) și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0076 (fabrica, cere 0057–0075 înainte), 0077 (`DEP`, cere 0075 și vine după 0076), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor, deja aplicată), 0081 (curățenie în comenzile clienților: rămâne numai drumul prin `CB2B`, deja aplicată), 0082 (`EC`), 0083 (recomandarea de comandă și oprirea modulului zilnic, vine după 0076), 0084 (avansul la comanda din magazin), 0085 (vânzările de azi din Gesto), 0086 (nota zilei la `GM`), 0087 (Academia la `GM`). Lanțul 0071–0079, 0081 și 0082 trece local, împreună.
 
 <!-- sfârșit: module comune -->
 
