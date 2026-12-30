@@ -6113,6 +6113,7 @@ function cmdFeluri(d) {
   if (locatiiOperative().length) f.push('client', 'magazin', 'intern');
   return f;
 }
+const cmdDinCatalog = (cat, nume) => { const k = t => plNorm(t).replace(/\s+/g, ' '); return ((cat || {}).produse || []).find(x => x.activ && k(x.nume) === k(nume)); };
 function cmdRandLinie(l, cat, i) {
   const p = l.produs_id ? cat.produse.find(x => x.id === l.produs_id) : null;
   return `<div class="cmd-rand" data-rand="${i}">
@@ -6226,6 +6227,9 @@ function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
       const cant = plNr(l.cantitate);
       if (!(cant > 0)) return toast(`Scrie cantitatea pentru „${l.produs || 'produs'}”.`, true);
       if (!l.produs_id && !String(l.produs || '').trim()) return toast('Scrie numele produsului.', true);
+      // B2B: un produs scris liber, ajuns între timp în catalog, se leagă de el, altfel nu ar primi niciodată preț. Pleacă drept linie nouă: baza nu schimbă legătura unei linii cu același nume.
+      const leg = F.fel === 'b2b' && !l.produs_id ? cmdDinCatalog(cat, l.produs) : null;
+      if (leg) { linii.push({ id: null, produs_id: leg.id, produs_nume: null, sectie: leg.sectie, cantitate: cant, unitate: l.unitate, detalii: (l.detalii || '').trim() }); continue; }
       linii.push({ id: l.id || null, produs_id: l.produs_id || null, produs_nume: l.produs_id ? null : String(l.produs).trim(), sectie: l.sectie, cantitate: cant, unitate: l.unitate, detalii: (l.detalii || '').trim() });
     }
     if (!linii.length) return toast('Adaugă cel puțin un produs.', true);
