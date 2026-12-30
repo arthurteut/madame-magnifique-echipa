@@ -367,12 +367,12 @@ Ordinea propusă a structurilor noi: 0071 (`GM`, deja aplicată), 0072 (deja apl
 Stare la 30 decembrie 2026: `[în lucru]`, draft neverificat, în [PR 12](https://github.com/arthurteut/madame-magnifique-echipa/pull/12), cu migrarea 0083. Neaplicată pe live, fără ecran, oprită din start.
 
 - Ce face: la fiecare comandă, de 2–3 ori pe săptămână, propune magazinului cantitatea pe produs pentru zilele până la livrarea următoare. Nu comandă zilnic la 19:00.
-- Prognoza: aceeași zi a săptămânii 50%, trend 20%, săptămâna trecută 15%, anul trecut 10% (inactiv), meteo 5%. Ponderea unui factor lipsă se împarte proporțional la ceilalți. Ajustarea de personal este separată și oprită, până există definiția vânzătoarei top.
-- Recomandarea: cel mai mare dintre minimul de vitrină, dacă este setat, și max(0, prognoza + buffer − stoc − marfa pe drum). Dacă lipsește stocul sau marfa pe drum, rezultatul este `de_stabilit` și aprobarea este blocată.
+- Prognoza: aceeași zi a săptămânii 50%, trend 20%, săptămâna trecută 15%, anul trecut 10% (inactiv acum), meteo 5%. Ponderea unui factor lipsă se împarte proporțional la ceilalți. Ajustarea de personal este separată și oprită, până există definiția vânzătoarei top.
+- Recomandarea: max(0, prognoza + buffer − stoc − marfa pe drum). Dacă lipsește stocul sau marfa pe drum, rezultatul este `de_stabilit` și aprobarea este blocată.
 - Bufferul: îl adaugă numai `RL`, ca procent sau cantitate, cu motiv obligatoriu; se salvează separat. +15% este doar o sugestie.
 - Cine: `RL` decide și răspunde (R și A): aprobă, modifică cu motiv sau respinge cu motiv. `GM` este informat, numai citire, și nu blochează.
-- Legături: decizia `RL` → comanda magazinelor, prognoza Gesto → portal, meteo, evenimente, anul trecut: toate `[legătură lipsă]`.
-- `de_stabilit`: zilele de livrare, definiția vânzătoarei top, minimele de vitrină și cine le scrie.
+- Legături: decizia `RL` → comanda magazinelor, prognoza Gesto → portal, meteo, anul trecut: toate `[legătură lipsă]`.
+- `de_stabilit`: zilele de livrare și definiția vânzătoarei top.
 <!-- sfârșit: recomandarea de comandă -->
 
 <!-- început: costul rețetelor -->
