@@ -343,6 +343,7 @@ Stare la 30 decembrie 2026.
 | Vânzări din Gesto | `[live]`, numai citire | vânzările zilei în curs |
 | Rebut în cantități | `[live]`, fără înregistrări | folosire în teren |
 | Rebut în bani (`rebut` → `rez`) | `[legătură lipsă]` | cost pe produs |
+| Costul rețetelor și prețul simulat | `[în lucru]` structură și script probate local, nimic pornit | aprobarea; detalii la 5.2 |
 | SPV → recepție | `[urmează]` | propunere validată de om |
 | SoftPro | `[legătură lipsă]` | `de_stabilit` |
 | Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR | verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
@@ -365,6 +366,25 @@ Stare la 30 decembrie 2026: `[în lucru]`, propunere. Ciornă probată local; ni
 - Întoarcere: modul umbră; comanda fixă nu depinde de motor.
 - Legături: `vanz` → motor `[în lucru]`; motor → comanda magazinelor `[în lucru]`; `rebut` → motor `[legătură lipsă]`.
 <!-- sfârșit: motorul de propuneri -->
+
+<!-- început: costul rețetelor -->
+### 5.2 Costul rețetelor și prețul simulat
+
+Stare la 30 decembrie 2026: structura și scriptul sunt livrate și probate local, așteaptă aprobarea. Nimic nu este pornit.
+
+| Pas | Cine | Azi | Țintă | Stare |
+|---|---|---|---|---|
+| Facturile din SPV / SoftPro | `EC` | `[azi: manual]`, în SoftPro | script cu mod de probă, apoi import în carantină, acceptat de om | `[în lucru]` |
+| Cod de furnizor → materie primă, cu unitatea ei | `DEP` propune, `EC` confirmă (de aprobat) | `[legătură lipsă]` | o singură dată pe cod și unitate | `[în lucru]` |
+| Rețetele din Gesto | `GM` aprobă corecțiile | gramele sunt scrise pe kg | corectate la citire, apoi în Gesto | `[în lucru]` |
+| Costul pe produs | calculat | estimare | din facturi, numai când rețeta e completă | `[în lucru]` |
+| Scumpirile peste prag | `GM`, un singur mesaj galben la 18:00 | `[legătură lipsă]` | automat | `[în lucru]` |
+| Prețul simulat | numai `GM`; prețul se schimbă de om în casele de marcat | `[legătură lipsă]` | simulare | `[în lucru]` |
+| Diferențele de facturi și rebutul la cost | `EC` și `GM`; `EC` fără marje și prețuri de vânzare | `[legătură lipsă]` | în ecranul `EC` | `[în lucru]` |
+| Stocul rămas în SoftPro până la inventarul zero | `EC` | `[legătură lipsă]` | jurnal care nu se modifică | `[în lucru]` |
+
+Reguli: o singură sursă a costului pe produs, `horeca.costuri_estimate`; pragurile numai în `horeca.parametri`; un cost lipsă rămâne `de_stabilit`, niciodată zero; nimic nu se scrie în Gesto.
+<!-- sfârșit: costul rețetelor -->
 
 ## 6. Standardele Operaționale Madame Magnifique
 
