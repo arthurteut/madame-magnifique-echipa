@@ -339,7 +339,6 @@ Stare la 30 decembrie 2026.
 | Propunerea din vânzări (`vanz` → `cmag`) | `[gata de pornire]` în probă, oprită separat | `de_stabilit`: câte săptămâni se compară, minimele, vitrina plină |
 | Motorul de propuneri de comandă | `[în lucru]` ciornă probată local, nimic pe live | aprobarea ciornei; detalii la 5.1 |
 | Lanțul producției | `[gata de pornire]` oprit | după comenzi, cel devreme pe 11 ianuarie 2027 |
-| Pâinea clienților, introdusă de brutărie | `[gata de pornire]` oprită, amânată | contrazice regula „orice comandă prin `CB2B`” |
 | „Comenzile clienților” | `[în lucru]`, ascuns | lipsesc funcțiile din bază |
 | Vânzări din Gesto | `[live]`, numai citire | vânzările zilei în curs |
 | Rebut în cantități | `[live]`, fără înregistrări | folosire în teren |
@@ -353,7 +352,7 @@ Stare la 30 decembrie 2026.
 | Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR | verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor, deja aplicată). Fabrica și `DEP` iau următoarele numere libere.
+Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor, deja aplicată), 0081 (curățenie în comenzile clienților: rămâne numai drumul prin `CB2B`, deja aplicată). Fabrica și `DEP` iau următoarele numere libere.
 
 <!-- sfârșit: module comune -->
 
