@@ -351,7 +351,7 @@ Stare la 30 decembrie 2026.
 | „Ghidul rolului meu”, cu „Pe cine anunț” | `[în lucru]` construit în [PR 6](https://github.com/arthurteut/madame-magnifique-echipa/pull/6), cu migrarea 0078; neîmbinat, nepublicat | confirmarea matricei din capitolul 3 |
 | Comanda magazinelor | `[azi: manual]` în ecranul „Comenzi” din portal, folosit rar | decizia `RL` din recomandarea de la 5.1 intră direct în planul secțiilor; până la publicarea ei rămâne ecranul „Comenzi” |
 | Modulul zilnic cu plecare la 19:00 și propunerea lui (`cmag`) | `[în lucru]` se scoate din flux: pe live este încă în probă și nu a trimis nicio comandă | se oprește, fără ștergere, la aplicarea migrării 0083; nu se mai pornește |
-| Recomandarea de comandă pentru magazine | `[în lucru]` draft neverificat, PR 12, migrarea 0083; nimic pe live | aplicarea după 0076; zilele de livrare la Brutărie și Patiserie; detalii la 5.1 |
+| Recomandarea de comandă pentru magazine | `[în lucru]` draft neverificat, PR 12, migrarea 0083; ecran construit pe ramură, nepublicat, nimic pe live | aplicarea după 0076; zilele de livrare la Brutărie și Patiserie; detalii la 5.1 |
 | Lanțul producției | `[gata de pornire]` oprit | după comenzi, cel devreme pe 11 ianuarie 2027 |
 | „Comenzile clienților” | `[în lucru]`, ascuns | lipsesc funcțiile din bază |
 | Vânzări din Gesto | `[live]`, numai citire | vânzările zilei în curs |
@@ -373,14 +373,14 @@ Ordinea propusă a structurilor noi: 0071 (`GM`, deja aplicată), 0072 (deja apl
 <!-- început: recomandarea de comandă -->
 ### 5.1 Recomandarea de comandă pentru magazine
 
-Stare la 30 decembrie 2026: `[în lucru]`, draft neverificat, în [PR 12](https://github.com/arthurteut/madame-magnifique-echipa/pull/12), cu migrarea 0083. Neaplicată pe live, fără ecran, oprită din start. Se aplică după 0076.
+Stare la 30 decembrie 2026: `[în lucru]`, draft neverificat, în [PR 12](https://github.com/arthurteut/madame-magnifique-echipa/pull/12), cu migrarea 0083. Neaplicată pe live. Ecranul este construit pe ramură, peste PR 4, nepublicat. Pornirea se face pe magazin și secție și este oprită din start. Se aplică după 0076.
 
 - Ce face: la fiecare comandă, de 2–3 ori pe săptămână, propune magazinului cantitatea pe produs pentru zilele până la livrarea următoare. La Cofetărie: luni, miercuri și vineri, confirmat de `GM` pe 30 decembrie 2026.
 - Prognoza: aceeași zi a săptămânii 50%, trend 20%, săptămâna trecută 15%, anul trecut 10% (inactiv până la 18 iunie 2027), meteo 5%. Ponderea unui factor lipsă se împarte proporțional la ceilalți. Ajustarea de personal este separată și oprită, până există criteriul pentru vânzătoarea top.
 - Recomandarea: cel mai mare dintre necesarul de vitrină și max(0, prognoza + buffer − stoc − marfa pe drum). Necesarul de vitrină este max(0, minimul de vitrină − stoc − marfa pe drum), numai dacă minimul este setat. Dacă lipsește stocul sau marfa pe drum, rezultatul este `de_stabilit` și aprobarea este blocată.
 - Bufferul: îl adaugă numai `RL`, ca procent sau cantitate, cu motiv obligatoriu; se salvează separat. +15% este doar o sugestie.
-- Cine: `RL` decide și răspunde (R și A): aprobă, modifică cu motiv sau respinge cu motiv. `GM` este informat, numai citire, și nu blochează.
-- Legătura cu secțiile: decizia `RL` → comanda magazinului → planul secției, o singură dată, și pentru zilele viitoare, fără modulul zilnic. `[în lucru]`, probat local. Prognoza Gesto → portal, meteo, evenimente, anul trecut: toate `[legătură lipsă]`.
+- Cine: `RL` decide și răspunde (R și A): aprobă, modifică cu motiv sau respinge cu motiv. `GM` vede aceeași pagină, numai citire, și nu blochează. Pagina se deschide din Agenda `RL`; tot acolo `RL` scrie stocul și minimul de vitrină.
+- Legătura cu secțiile: decizia `RL` → comanda magazinului → planul secției, o singură dată, și pentru zilele viitoare, fără modulul zilnic. `[în lucru]`, probat local împreună cu PR 4 și PR 10. Cofetăria nu poate porni până nu există lista sortimentelor; prima pornire propusă este Patiseria, într-un singur magazin. Prognoza Gesto → portal, meteo, evenimente, anul trecut: toate `[legătură lipsă]`.
 - `de_stabilit`, de la `RL`, `SP` și `LOG`: zilele de livrare la Brutărie și Patiserie, rotunjirile la bax sau tavă, minimul de vitrină pe produs și magazin, maximele secțiilor, lista sortimentelor Cofetăriei, criteriul pentru vânzătoarea top, sursele pentru stoc, meteo și evenimente.
 <!-- sfârșit: recomandarea de comandă -->
 
