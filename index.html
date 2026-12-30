@@ -1514,6 +1514,19 @@
   .cf-rand small { display: block; font-size: .85rem; color: var(--muted); } .cf-bon h3 { margin: 12px 0 2px; font-weight: 500; font-size: 1.1rem; } .cf-bon ol { margin: 10px 0 0; padding-left: 20px; } .cf-bon li { margin: 8px 0; overflow-wrap: anywhere; } .cf-lab h3 { display: block; margin: 20px 0 0; }
   .rt { margin-top: 24px; } .rt-lista { padding: 0; list-style: none; } .rt-lista li + li { border-top: 1px solid var(--line); } .rt-lista .ac-rand { flex-wrap: wrap; } .rt-lista .ac-rand b { flex: 1 1 190px; } .rt-alege { display: flex; gap: 8px; } .rt-alege button { min-width: 76px; min-height: 44px; padding: 0 12px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font: 500 .85rem 'Montserrat', sans-serif; } .rt-alege button[aria-pressed=true] { background: var(--ink); color: #fff; }
   .cf-card2 { padding: 6px 20px 16px; } .cf-card2 .cf-tabel { margin-top: 0; border-bottom: 0; } .cf-card2 .cf-rand:first-child { border-top: 0; } .cf-lab + .cf-lab { margin-top: 16px; } .cf-luna select { min-height: 44px; padding: 4px 30px 4px 10px; border: 1px solid var(--line); border-radius: 0; background-color: #fff; color: var(--ink); font: 500 1rem 'Montserrat', sans-serif; }
+  /* „Firma azi” (#/firma): identitatea Madame, alb și negru. Culoarea apare numai la excepții. */
+  .gm { --gm-accent: #0a0a0b; --gm-buton: #0a0a0b; --gm-fond: #f5f5f6; --gm-text: #0a0a0b; --gm-titlu: 'Montserrat', sans-serif; --gm-font: 'Roboto', sans-serif; background: var(--gm-fond); color: var(--gm-text); font-family: var(--gm-font); font-weight: 400; min-height: 70vh; }
+  .gm .gm-band { background: var(--gm-accent); border-radius: 0; text-align: left; padding: 22px 0 24px; } .gm-band .wrap { display: block; max-width: none; padding-inline: 16px; } .gm-band h1 { margin: 0; font: 600 1.6rem/1.2 var(--gm-titlu); letter-spacing: 0; } .gm-band p { margin: 8px 0 0; color: #fff; font-size: 1rem; }
+  .gm-corp { display: grid; gap: 28px; padding: 20px 16px 32px; } .gm-dr, .gm-st { display: grid; gap: 28px; align-content: start; min-width: 0; } .gm-st, .gm-dr { display: contents; } .gm-sus { order: -1; }
+  .gm-bloc { display: grid; gap: 8px; min-width: 0; align-content: start; } .gm-bloc h2 { margin: 0 0 2px; font: 600 1.15rem/1.3 var(--gm-titlu); letter-spacing: 0; color: var(--gm-accent); }
+  .gm-rand, .gm-exc { display: block; border-radius: 16px; background: #fff; color: var(--gm-text); text-decoration: none; } .gm-rand > summary, .gm-exc > summary, a.gm-rand, div.gm-rand { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; box-sizing: border-box; } .gm summary { cursor: pointer; list-style: none; } .gm summary::-webkit-details-marker { display: none; }
+  .gm-ce { min-width: 0; } .gm strong, .gm b { font-weight: 500; } .gm strong { overflow-wrap: anywhere; } .gm-ce small { display: block; color: #4a4a50; font-size: .92rem; line-height: 1.4; }
+  .gm-semn { flex: none; display: inline-block; padding: 3px 9px; border: 1px solid transparent; border-radius: 8px; font-size: .82rem; font-weight: 500; line-height: 1.4; white-space: nowrap; } .gm-verde { padding-inline: 0; color: #0a0a0b; } .gm-verde::before { content: '✓ '; } .gm-galben { background: #fbebc2; color: #7a4b00; } .gm-rosu { background: #f9dedb; color: #a3211a; } .gm-gri { background: #f0f0f2; color: #55555c; border: 1px dashed #85858c; } .gm-urmeaza, .gm-inchis { background: #f0f0f2; color: #4a4a50; }
+  .gm-e-rosu { background: #f9dedb; } .gm-e-galben { background: #fbebc2; } .gm-exc .gm-semn { background: #fff; }
+  .gm-in { padding: 0 14px 12px; } .gm-linie { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 40px; padding: 6px 0; box-sizing: border-box; border-top: 1px solid #e3e3e6; color: inherit; text-decoration: none; font-size: .98rem; line-height: 1.4; } a.gm-linie { min-height: 48px; } .gm-linie span:first-child { min-width: 0; overflow-wrap: anywhere; } .gm-linie b { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 8px; text-align: right; font-variant-numeric: tabular-nums; }
+  .gm-in h3 { margin: 14px 0 6px; font: 500 .95rem/1.4 var(--gm-font); } .gm dl { margin: 0; } .gm dl div { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; padding: 4px 0; } .gm dt { color: #4a4a50; } .gm dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; } .gm-in ul { margin: 0; padding: 0; list-style: none; } .gm-in li { padding: 8px 0; border-top: 1px solid #e3e3e6; } .gm-in li small { display: block; color: #4a4a50; font-size: .92rem; }
+  .gm-leg { display: inline-flex; align-items: center; min-height: 48px; margin-top: 4px; color: var(--gm-accent); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; } .gm-exc .gm-leg { color: var(--gm-text); } .gm-btn { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 18px; border: 0; border-radius: 16px; background: var(--gm-buton); color: #fff; font: 500 1rem var(--gm-font); text-decoration: none; cursor: pointer; } .gm :focus-visible { outline: 3px solid var(--gm-text); outline-offset: 2px; }
+  @media (min-width: 1100px) { .gm-corp { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); padding: 24px 28px 40px; } .gm-st, .gm-dr { display: grid; } .gm-band .wrap { padding-inline: 28px; } .gm-band h1 { font-size: 2rem; } }
 
   /* ---------- Suprafețele portalului: alb și negru (decembrie 2026) ----------
      Aceleași fonturi (Montserrat, Roboto) și același logo, pe două culori: negrul ține antetul, butonul și bara de jos, albul ține lucrul de făcut.
@@ -1999,6 +2012,7 @@ function route() {
   else if (a === 'comenzi') { html = viewComenzi(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'comanda-agent' && VT_ROL === 'agent') { html = viewComandaAgent(); nav = 'acum'; }
   else if (a === 'clienti' && clVede()) { html = viewClienti(params); nav = 'acum'; }
+  else if (a === 'firma' && gmVede()) { html = viewFirma(); nav = 'tablou'; }
   else if (a === 'cifre' && CF_DREPT) { html = viewCifre(params); nav = 'tablou'; }
   else if (a === 'livrari') { html = viewLivrari(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'zi') { html = viewZi(params); nav = areTura() ? 'tura' : 'echipa'; }
@@ -2045,7 +2059,7 @@ function route() {
 // ---------- Meniul din stânga și locația în care lucrezi ----------
 // Navigarea are trei locuri: Acum, Calendar, Academia (sus pe calculator, bara de jos pe telefon). Restul stă sub „…”
 // (deschideToate): meniul întreg, Magazine, Roluri, P&L, Admin, căutarea. Pe calculator, paginile de lucru au și meniul din stânga.
-const MENIU_PAGINI = new Set(['cifre', 'scrie', 'rebut', 'comanda-agent', 'clienti', 'tablou', 'standardul', 'evenimente', 'pl-meu', 'pontaje', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
+const MENIU_PAGINI = new Set(['firma', 'cifre', 'scrie', 'rebut', 'comanda-agent', 'clienti', 'tablou', 'standardul', 'evenimente', 'pl-meu', 'pontaje', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
 function locCurenta() {
   const L = locatiiOperative(); let ales = ''; try { ales = localStorage.getItem('mm-loc') || ''; } catch (e) {}
   return (L.find(x => x.id === ales) || L.find(x => x.tip === 'magazin') || L[0] || {}).id || '';
@@ -2075,7 +2089,7 @@ function meniuLegaturi(a, params) {
     mag.push(['Contacte', '#/contacte', a === 'contacte'], ['Evenimente', '#/evenimente', a === 'evenimente'], ['Standardul Madame', '#/standardul', a === 'standardul']);
     if (poateAcademia()) mag.push(['Academia', '#/cursuri', a === 'cursuri']);
     return { loc, G: [['', [['Azi', '#/tura', a === 'tura' || a === 'fisa' || a === 'pontaj'], ['Scrie un mesaj', '#/scrie', a === 'scrie'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]],
-      ['Lucru', [['Semnalări', '#/semnalari' + (loc ? '?s=' + enc(loc) : ''), a === 'semnalari'], ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ...cfMeniu(a), ...rbMeniu(a), ['Standarde', '#/standarde', a === 'standarde']]],
+      ['Lucru', [['Semnalări', '#/semnalari' + (loc ? '?s=' + enc(loc) : ''), a === 'semnalari'], ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ...gmMeniu(a), ...cfMeniu(a), ...rbMeniu(a), ['Standarde', '#/standarde', a === 'standarde']]],
       ['Eu', eu], ['Magazinul', mag]] };
   }
   if (eSimpluLog()) { const aj = []; if (loc) aj.push(['Reguli și proceduri', '#/s/' + enc(loc), a === 's']); aj.push(['Contacte', '#/contacte', a === 'contacte'], ['Evenimente', '#/evenimente', a === 'evenimente']); if (poateAcademia()) aj.push(['Academia', '#/cursuri', a === 'cursuri']);
@@ -2089,7 +2103,7 @@ function meniuLegaturi(a, params) {
     if (plMeuAm()) rar.push(['P&L-ul magazinului', '#/pl-meu', a === 'pl-meu']); rar.push(['Standardul Madame', '#/standardul', a === 'standardul']);
     const aj = []; if (loc) aj.push(['Reguli și proceduri', '#/s/' + enc(loc), a === 's']); aj.push(['Contacte', '#/contacte', a === 'contacte']); if (poateAcademia()) aj.push(['Academia', '#/cursuri', a === 'cursuri']);
     return { loc, G: [['', [['Azi', '#/tura', peAzi], ['Scrie un mesaj', '#/scrie', a === 'scrie'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]],
-      [eProductie() ? 'Laboratorul, zi de zi' : 'Magazinul, zi de zi', [...(AGENDA_AM ? [['Agenda', '#/agenda' + q, a === 'agenda']] : []), ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ...cfMeniu(a), ...rbMeniu(a), ['Semnalări', '#/semnalari' + q, a === 'semnalari'],
+      [eProductie() ? 'Laboratorul, zi de zi' : 'Magazinul, zi de zi', [...(AGENDA_AM ? [['Agenda', '#/agenda' + q, a === 'agenda']] : []), ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ...gmMeniu(a), ...cfMeniu(a), ...rbMeniu(a), ['Semnalări', '#/semnalari' + q, a === 'semnalari'],
         [eProductie() ? 'Stocul de azi' : 'Încasări și nota zilei', '#/zi' + q, a === 'zi'], [eProductie() ? 'Cifrele zilei' : 'Cifrele magazinului', '#/tablou?cifre=1', a === 'tablou']]],
       ['Echipa', [['Echipa azi', '#/echipa?tab=azi' + (loc ? '&s=' + enc(loc) : ''), a === 'echipa' && tab !== 'oameni'], ORAR_SEF ? ['Orar general', '#/orar', a === 'orar'] : ['Program pe ture', '#/echipa?tab=program' + (loc ? '&s=' + enc(loc) : ''), false],
         ['Pontaj', '#/pontaje', a === 'pontaje'], ['Oameni și puncte', '#/echipa?tab=oameni', a === 'echipa' && tab === 'oameni']]],
@@ -2101,7 +2115,7 @@ function meniuLegaturi(a, params) {
   if (loc) azi.push([(SP[loc] || {}).tip === 'productie' ? 'Stocul de azi' : 'Încasări și nota zilei', '#/zi' + q, a === 'zi']);
   if (areTura() && !vedeEchipa()) azi.push(['Pontajul meu', '#/pontaje?tab=luna', a === 'pontaje']);
   if (azi.length) G.push(['Azi', azi]);
-  G.push(['Lucru', [...(VT_ROL === 'agent' ? [['Comanda magazinelor', '#/comanda-agent', a === 'comanda-agent']] : []), ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ...cfMeniu(a), ...rbMeniu(a), ['Standarde', '#/standarde', a === 'standarde'], ['Evenimente', '#/evenimente', a === 'evenimente'],
+  G.push(['Lucru', [...(VT_ROL === 'agent' ? [['Comanda magazinelor', '#/comanda-agent', a === 'comanda-agent']] : []), ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ...gmMeniu(a), ...cfMeniu(a), ...rbMeniu(a), ['Standarde', '#/standarde', a === 'standarde'], ['Evenimente', '#/evenimente', a === 'evenimente'],
     ['Semnalări', '#/semnalari' + q, a === 'semnalari'], ['Scrie un mesaj', '#/scrie', a === 'scrie'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]]);
   if (vedeEchipa()) { const e = [];
     if (multe) e.push(['Toate locațiile, acum', '#/echipa?tab=toate', a === 'echipa' && (tab === 'toate' || !tab)]);
@@ -11478,6 +11492,138 @@ function cfLaborator() {
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-cf=reia]')) cfIncarca(); });
 document.addEventListener('change', e => { if (e.target.id === 'cfAlege') location.hash = cfUrl(e.target.value, document.getElementById('cfCorp').dataset.u); });
+
+// ---------- „Firma azi” (#/firma): socoteala ecranului ----------
+// Funcții pure, probate cu node tools/banc/test_gm.js. Cifrele vin gata din bază (gm_azi); aici se aleg numai cuvintele, ordinea și ce cere atenție.
+// Ce lipsește este „gri”, cu motivul scris; niciodată verde și niciodată 0.
+const GM_STARI = { verde: 'În regulă', galben: 'De văzut', rosu: 'Acum', gri: 'Nu știm', urmeaza: 'Urmează', inchis: 'Închis', info: '' };
+const gmNr = v => v === null || v === undefined || v === '' || !isFinite(+v) ? null : +v;
+const gmN = (v, z = 2) => gmNr(v) === null ? 'de stabilit' : (+v).toLocaleString('ro-RO', { maximumFractionDigits: z, useGrouping: 'always' }).replace('-', '−');
+const gmLei = v => gmNr(v) === null ? 'de stabilit' : gmN(v, 0) + ' lei';
+const gmCate = (n, unu, multe) => n === 1 ? unu : `${n}${n % 100 === 0 || n % 100 > 19 ? ' de' : ''} ${multe}`;
+const gmZi = (z, f = { day: 'numeric', month: 'long' }) => new Intl.DateTimeFormat('ro-RO', { ...f, timeZone: 'UTC' }).format(new Date(z + 'T00:00:00Z'));
+const gmFata = p => gmNr(p) === null ? '' : +p === 0 ? 'cât media' : `cu ${gmN(Math.abs(p), 1)}% ${p > 0 ? 'peste' : 'sub'} medie`;
+const GM_RANG = { rosu: 0, galben: 1, gri: 2, info: 3, urmeaza: 3, inchis: 3, verde: 4 };
+const gmCeaMaiGrea = L => L.reduce((a, b) => GM_RANG[b] < GM_RANG[a] ? b : a, 'verde');
+
+// ----- Ce cere atenție: cine, unde, de ce și unde se rezolvă -----
+function gmExceptii(d) {
+  const E = [], pune = (cheie, stare, titlu, cine, unde, dece, href = '') => E.push({ cheie, stare, titlu, cine, unde, dece, href });
+  ((d.alerte || {}).critice || []).slice(0, 3).forEach((a, i) => pune('critic' + i, 'rosu', a.ce, '', a.unde, `alertă de la ${a.la}`));
+  for (const b of d.prezenta || []) {
+    const href = b.magazin ? '#/echipa?tab=azi&s=' + b.bloc : '#/pontaje', cine = b.lipsesc.map(o => `${o.nume} (${o.de_la})`).join(', ');
+    if (b.stare === 'rosu') pune('inchis-' + b.bloc, 'rosu', `${b.nume}: niciun pontaj la deschidere`, cine || 'nimeni în orar', b.nume, `programul a început la ${b.deschide}`, href);
+    else if (b.lipsesc.length) pune('lipsa-' + b.bloc, 'galben', `${b.nume}: ${b.lipsesc.length === 1 ? 'un om nepontat' : gmCate(b.lipsesc.length, '', 'oameni nepontați')}`, cine, b.nume, 'tura a început și nu există pontaj', href);
+    else if (b.stare === 'galben' && !b.iesiri.length && !b.in_orar) pune('orar-' + b.bloc, 'galben', `${b.nume}: nimeni în orarul de azi`, 'de stabilit', b.nume, b.primul ? `magazinul e deschis; primul pontaj la ${b.primul}` : 'magazinul e deschis, dar nu are ture scrise', '#/orar');
+    else if (b.stare === 'galben' && !b.iesiri.length && b.primul > b.deschide) pune('tarziu-' + b.bloc, 'galben', `${b.nume}: deschis mai târziu`, '', b.nume, `program de la ${b.deschide}, primul pontaj la ${b.primul}`, href);
+    if (b.iesiri.length) pune('iesire-' + b.bloc, 'galben', `${b.nume}: ${b.iesiri.length === 1 ? 'o ieșire nepontată' : gmCate(b.iesiri.length, '', 'ieșiri nepontate')}`, b.iesiri.map(o => `${o.nume} (din ${o.de_la})`).join(', '), b.nume, 'pontajul a rămas deschis peste 14 ore', '#/pontaje');
+  }
+  const l = d.livrari || {}, soferi = L => [...new Set(L.map(x => x.sofer || 'fără șofer'))].join(', '), locuri = L => [...new Set(L.map(x => x.loc))].join(', ');
+  if ((l.probleme || []).length) pune('liv-azi', 'rosu', l.probleme.length === 1 ? 'O livrare de azi are o problemă' : `${gmCate(l.probleme.length, '', 'livrări')} de azi au probleme`, soferi(l.probleme), locuri(l.probleme), l.probleme.map(x => x.ce).filter(Boolean).join('; ') || 'motivul nu e scris', '#/livrari');
+  if ((l.vechi || []).length) pune('liv-vechi', 'galben', l.vechi.length === 1 ? 'O livrare veche a rămas deschisă' : `${gmCate(l.vechi.length, '', 'livrări')} vechi au rămas deschise`, soferi(l.vechi), locuri(l.vechi), `fără Done, cea mai veche din ${gmZi(l.vechi[0].zi)}`, '#/livrari?zi=' + l.vechi[0].zi);
+  const c = l.comanda || {}; if (gmNr(c.diferente) > 0) pune('comanda', 'galben', `Comanda de mâine: ${gmCate(+c.diferente, 'o diferență de aprobat', 'diferențe de aprobat')}`, 'Conducerea', 'Comanda magazinelor', `se închide la ${c.ora_limita}`, '#/acum');
+  if ((d.vanzari || {}).stare === 'galben') pune('vanzari', 'galben', `Vânzări ${gmFata(d.vanzari.pct)}`, '', d.vanzari.magazine.filter(m => gmNr(m.pct) < 0).map(m => `${m.nume}, ${gmFata(m.pct)}`).join('; '), `${gmZi(d.vanzari.zi)}, față de ultimele zile la fel`);
+  const g = d.date || {};
+  for (const z of g.zile_lipsa || []) pune('zile-' + z.nume, 'rosu', `${z.nume}: ${gmCate(z.zile, 'o zi fără vânzări citite', 'zile fără vânzări citite')}`, '', z.nume, 'citirea din Gesto nu a adus ziua întreagă');
+  (g.probleme || []).forEach((p, i) => pune('date' + i, 'galben', p.titlu, '', p.zi ? gmZi(p.zi) : '', p.text));
+  if (g.bonuri > 0) pune('bonuri', 'galben', gmCate(g.bonuri, 'Un bon de corecție deschis', 'bonuri de corecție deschise'), 'Contabilitatea', '', 'fișierele trebuie reparate și trimise din nou', '#/cifre');
+  return E.map((e, i) => [e, i]).sort((a, b) => GM_RANG[a[0].stare] - GM_RANG[b[0].stare] || a[1] - b[1]).map(x => x[0]);
+}
+
+// ----- Cele patru blocuri: rândurile cu date și, separat, ce nu se știe încă -----
+function gmBlocuri(d) {
+  const bloc = titlu => ({ titlu, randuri: [], gri: [] }), P = bloc('Pulsul de azi'), B = bloc('Sănătatea financiară'), O = bloc('Comenzi, evenimente și echipă');
+  const rand = (b, cheie, ce, sub, stare, linii = [], href = '') => b.randuri.push({ cheie, ce, sub, stare, linii, href }), gri = (b, ce, dece) => b.gri.push({ ce, dece }), li = (ce, val, stare = 'info', href = '') => ({ ce, val, stare, href });
+  // Prezența: blocurile fără date stau la „nu știm”, ca restul să poată fi verde.
+  const pr = d.prezenta || [], st = pr.filter(b => b.stare !== 'gri'), fara = pr.filter(b => b.stare === 'gri' && b.bloc !== 'de_stabilit'), sec = pr.find(b => b.bloc === 'de_stabilit'), inT = pr.reduce((n, b) => n + b.in_tura, 0);
+  if (st.length) rand(P, 'prezenta', 'Prezență', `${inT ? gmCate(inT, 'un om', 'oameni') : 'Nimeni'} în tură acum`, gmCeaMaiGrea(st.map(b => b.stare)), st.map(b => li(b.nume, b.stare === 'inchis' ? b.motiv || '' : b.stare === 'urmeaza' ? (b.deschide ? 'de la ' + b.deschide : gmCate(b.in_orar, 'un om în orar', 'oameni în orar')) : b.in_orar ? `${b.in_orar - b.lipsesc.length} din ${b.in_orar} veniți` : `${b.in_tura} în tură, fără orar`, b.stare)), '#/echipa?tab=toate');
+  if (fara.length) gri(P, 'Prezența: ' + fara.map(b => b.nume).join(', '), 'fără ture scrise și fără niciun pontaj azi');
+  if (sec) gri(P, `Secția: ${gmCate(sec.in_tura || sec.in_orar, 'un om', 'oameni')} în tură`, 'șeful de producție nu are secția trecută');
+  const v = d.vanzari || {};
+  if (gmNr(v.total) !== null) rand(P, 'vanzari', `Vânzări, ${gmZi(v.zi, { weekday: 'long', day: 'numeric', month: 'long' })}`, `${gmLei(v.total)} cu TVA${gmFata(v.pct) ? ', ' + gmFata(v.pct) : ''}`, v.stare, [...v.magazine.map(m => li(m.nume, m.lei === null || m.lei === undefined ? (m.inchis ? 'închis' : 'de stabilit') : gmLei(m.lei) + (gmFata(m.pct) ? ` · ${gmFata(m.pct)}` : ''))), ...(v.inainte ? [li(`Înainte, ${gmZi(v.inainte.zi)}`, gmLei(v.inainte.total))] : [])]);
+  else gri(P, 'Vânzări, ziua încheiată', v.zi ? `${gmCate(v.fara, 'un magazin nu are', 'magazine nu au')} vânzări citite pe ${gmZi(v.zi)}` : 'nicio vânzare citită din Gesto');
+  gri(P, 'Vânzări, azi pe oră', 'Gesto se citește o singură dată, noaptea');
+  const pd = d.productie || [], cu = pd.filter(x => gmNr(x.plan) !== null), stiut = cu.filter(x => x.stare !== 'gri');
+  if (cu.length) rand(P, 'productie', 'Producție', stiut.length === cu.length ? 'planul și ce a plecat' : 'planul de azi; realizatul nu se știe', stiut.length === cu.length ? gmCeaMaiGrea(cu.map(x => x.stare)) : 'gri', cu.map(x => li(x.nume, gmNr(x.realizat) !== null ? `${gmN(x.realizat)} din ${gmN(x.plan)} ${x.unitate}` : `plan ${gmN(x.plan)} ${x.unitate}`, x.stare === 'gri' ? 'info' : x.stare)));
+  const fp = pd.filter(x => gmNr(x.plan) === null).map(x => x.nume); if (fp.length) gri(P, 'Producție: ' + fp.join(', '), 'niciun plan pentru azi');
+  gri(P, 'Stocul de semifabricate', 'nu sunt numărate și nu au minim stabilit');
+  const l = d.livrari || {}, c = l.comanda || {};
+  if (l.azi || (l.vechi || []).length) rand(P, 'livrari', 'Livrări', l.azi ? `${l.livrate} din ${l.azi} livrate` : 'nicio livrare azi', (l.probleme || []).length ? 'rosu' : (l.vechi || []).length ? 'galben' : 'verde', [li('Pe drum', String(l.pe_drum || 0)), li('Rămase din urmă', String((l.vechi || []).length))], '#/livrari');
+  else gri(P, 'Livrări', 'nicio livrare scrisă pentru azi');
+  if (c.vizibila) rand(P, 'comanda', 'Comanda de mâine', +c.diferente ? `${gmCate(+c.diferente, 'o diferență', 'diferențe')}, până la ${c.ora_limita}` : 'fără diferențe', +c.diferente ? 'galben' : 'verde', [], '#/acum'); else gri(P, 'Comanda de mâine, diferențe', 'propunerea rulează în probă, fără să fie arătată');
+
+  gri(B, 'De plătit', 'facturile și scadențele nu se introduc încă');
+  const z = d.zile || {}, zm = z.magazine || [], conf = [...new Set(zm.flatMap(m => m.de_confirmat))].sort();
+  if (zm.length && zm.every(m => !m.fara_program)) rand(B, 'zile', `Zile deschise în ${gmZi(z.luna, { month: 'long' })}`, zm.map(m => `${m.nume} ${m.deschise}`).join(', '), conf.length ? 'galben' : 'info', conf.map(q => li(gmZi(q), 'deschis sau închis?')));
+  else if (zm.length) gri(B, 'Zile deschise', 'un magazin nu are programul scris');
+  const pl = d.pnl || [], cun = pl.filter(x => x.stare !== 'gri');
+  if (cun.length) rand(B, 'pnl', 'P&L 4 + 1', cun.length === pl.length ? 'luna aceasta' : `${cun.length} din ${pl.length} calculate`, cun.length === pl.length ? gmCeaMaiGrea(pl.map(x => x.stare)) : 'gri', pl.map(x => li(x.nume, x.stare === 'gri' ? 'de stabilit' : gmLei(x.rezultat) + (gmNr(x.progres) !== null ? ` · ${gmN(x.progres, 0)}% din prag` : ''), x.stare === 'gri' ? 'info' : x.stare)), '#/cifre'); else gri(B, 'P&L 4 + 1 și pragul de rentabilitate', 'lipsesc costurile, deci calculul nu a rulat');
+  if (!z.investitii) gri(B, 'ROI', 'nicio investiție trecută'); else if (!pl.some(x => gmNr(x.roi) !== null)) gri(B, 'ROI', 'apare după primul calcul complet');
+  const rb = d.rebut || []; if (rb.length) rand(B, 'rebut', 'Rebut azi', `${gmCate(rb.length, 'un produs', 'produse')}; valoarea e de stabilit, lipsește costul`, 'gri', rb.map(x => li(`${x.ce}, ${x.loc}`, `${gmN(x.cantitate, 3)} ${x.unitate}`)), '#/rebut'); else gri(B, 'Rebut azi', 'nimic înregistrat; nu înseamnă că nu a fost');
+  const g = d.date || {}, dl = (g.probleme || []).length + (g.bonuri || 0) + (g.zile_lipsa || []).length;
+  if (dl || g.stare === 'verde') rand(B, 'date', 'Starea datelor', dl ? gmCate(dl, 'un lucru de lămurit', 'lucruri de lămurit') : 'tot ce a venit se leagă', g.stare, []);
+  if ((g.surse_goale || []).length) gri(B, 'Surse care nu au trimis nimic', g.surse_goale.join('; '));
+
+  const C = d.calendar || [], azi = (d.citit_zi || ''), in7 = C.filter(x => gmPeste(azi, x.zi) <= 7), CE = { eveniment: 'Eveniment', comanda: 'Comandă', training: 'Training', program: 'Program' };
+  rand(O, 'calendar', 'Următoarele 7 zile', in7.length ? gmCate(in7.length, 'un lucru programat', 'lucruri programate') : 'nimic programat', C.some(x => x.de_confirmat) ? 'galben' : 'info', C.map(x => ({ ...li(`${gmZi(x.zi, { weekday: 'short', day: 'numeric', month: 'short' })}${x.ora ? ', ' + x.ora : ''} · ${x.fel === 'program' ? '' : CE[x.fel] + ': '}${x.titlu}`, [x.unde, x.fel === 'comanda' && x.cine ? 'preluată de ' + x.cine : x.cine].filter(Boolean).join(' · '), x.de_confirmat ? 'galben' : 'info', x.fel === 'comanda' ? `#/comenzi?zi=${x.zi}&c=${x.id}` : ''), tarziu: gmPeste(azi, x.zi) > 7 })), '#/evenimente');
+  gri(O, 'Valoarea comenzilor și capacitatea', 'nu se introduc încă'); gri(O, 'Evaluările la 30 și 90 de zile', 'nu există data angajării');
+  const r = d.repeta || []; if (r.length) rand(O, 'repeta', 'Se repetă', gmCate(r.length, 'un pas nefăcut de cel puțin 3 ori în 14 zile', 'pași nefăcuți de cel puțin 3 ori în 14 zile'), 'info', r.map(x => li(`${x.unde}: ${x.pas}`, `de ${x.ori} ori${x.motiv ? ' · ' + x.motiv : ''}`)), '#/activitate');
+  return [P, B, O];
+}
+const gmPeste = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+
+// Verdictul de sus. „Totul e în regulă” apare numai când nu e nimic de văzut și nimic necunoscut.
+function gmVerdict(E, blocuri, alerte) {
+  const nec = blocuri.reduce((n, b) => n + b.gri.length + b.randuri.filter(r => r.stare === 'gri').length, 0) + ((alerte || {}).nesetate || []).length, r = E.filter(e => e.stare === 'rosu').length;
+  const rest = nec ? `${gmCate(nec, 'Un lucru nu se știe', 'lucruri nu se știu')} încă.` : 'Restul e în regulă.';
+  if (E.length) return { stare: r ? 'rosu' : 'galben', titlu: E.length === 1 ? 'Un lucru cere atenția' : `${gmCate(E.length, '', 'lucruri')} cer atenția`, sub: rest };
+  return nec ? { stare: 'gri', titlu: 'Nimic de rezolvat acum', sub: rest } : { stare: 'verde', titlu: 'Totul e în regulă', sub: 'Poți închide pagina.' };
+}
+function gmPagina(d) { const exceptii = gmExceptii(d), blocuri = gmBlocuri(d); return { exceptii, blocuri, nesetate: (d.alerte || {}).nesetate || [], verdict: gmVerdict(exceptii, blocuri, d.alerte) }; }
+if (typeof module !== 'undefined') module.exports = { gmPagina, gmExceptii, gmBlocuri, gmVerdict, gmCate, gmLei, gmFata };
+
+// ---------- „Firma azi” (#/firma): o pagină comună a conducerii ----------
+// Baza hotărăște cine o primește (gm_azi); pagina numai citește și arată. Socoteala: src/gm-motor.js.
+let GMD = null, GM_T = 0;
+const GM_DESCHISE = new Set(), gmVede = () => CF_DREPT === 'complet', gmMeniu = a => gmVede() ? [['Firma azi', '#/firma', a === 'firma']] : [];
+function viewFirma() {
+  if (GMD && GMD.uid !== SB_USER_ID) { GMD = null; GM_DESCHISE.clear(); }
+  setTimeout(gmIncarca, 0);
+  return '<div class="gm" id="gm"><div id="gmSus" aria-live="polite"><section class="band gm-band"><div class="wrap"><h1>Firma azi</h1><p>Se încarcă…</p></div></section></div><div class="gm-corp" id="gmCorp"></div></div>';
+}
+async function gmIncarca() {
+  clearTimeout(GM_T); if (!document.getElementById('gm')) return;
+  if (GMD) gmDeseneaza();
+  const uid = SB_USER_ID; let d = null; try { d = await clCheama('gm_azi', {}); } catch (e) { console.error('Firma azi:', e); }
+  if (!document.getElementById('gm') || uid !== SB_USER_ID) return;
+  GMD = d ? { ...d, uid, citit_zi: ziLocala(new Date(d.citit_la)) } : GMD && { ...GMD, veche: true };
+  gmDeseneaza(); GM_T = setTimeout(gmIncarca, 60000);
+}
+const gmSemn = s => GM_STARI[s] ? `<span class="gm-semn gm-${s}">${GM_STARI[s]}</span>` : '';
+const gmPliu = (cheie, cls, cap, corp) => `<details class="${cls}" data-gm="${esc(cheie)}" ${GM_DESCHISE.has(cheie) ? 'open' : ''}><summary>${cap}</summary><div class="gm-in">${corp}</div></details>`;
+const gmLinie = l => { const h = `<span>${esc(l.ce)}</span><b>${esc(l.val)}${l.stare === 'info' ? '' : gmSemn(l.stare)}</b>`; return l.href ? `<a class="gm-linie" href="${esc(l.href)}">${h}</a>` : `<div class="gm-linie">${h}</div>`; };
+function gmRand(r) {
+  const cap = `<span class="gm-ce"><strong>${esc(r.ce)}</strong><small>${esc(r.sub)}</small></span>${gmSemn(r.stare)}`, acum = r.linii.filter(l => !l.tarziu), apoi = r.linii.filter(l => l.tarziu);
+  if (!r.linii.length) return r.href ? `<a class="gm-rand" href="${esc(r.href)}">${cap}</a>` : `<div class="gm-rand">${cap}</div>`;
+  return gmPliu(r.cheie, 'gm-rand', cap, `${acum.map(gmLinie).join('')}${apoi.length ? `<h3>Până la 30 de zile</h3>${apoi.map(gmLinie).join('')}` : ''}${r.href ? `<a class="gm-leg" href="${esc(r.href)}">Deschide</a>` : ''}`);
+}
+const gmExc = e => gmPliu('x-' + e.cheie, `gm-exc gm-e-${e.stare}`, `<strong>${esc(e.titlu)}</strong>${gmSemn(e.stare)}`, `<dl>${[['Cine', e.cine], ['Unde', e.unde], ['De ce', e.dece]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v || 'de stabilit')}</dd></div>`).join('')}</dl>${e.href ? `<a class="gm-leg" href="${esc(e.href)}">Deschide</a>` : ''}`);
+const gmBloc = b => `<section class="gm-bloc"><h2>${esc(b.titlu)}</h2>${b.randuri.map(gmRand).join('')}${b.gri.length ? gmPliu('g-' + b.titlu, 'gm-rand gm-nec', `<span class="gm-ce"><strong>${gmCate(b.gri.length, 'Un lucru nu se știe încă', 'lucruri nu se știu încă')}</strong></span>${gmSemn('gri')}`, `<ul>${b.gri.map(g => `<li><b>${esc(g.ce)}</b><small>${esc(g.dece)}</small></li>`).join('')}</ul>`) : ''}</section>`;
+function gmDeseneaza() {
+  const sus = document.getElementById('gmSus'), corp = document.getElementById('gmCorp'); if (!sus || !corp) return;
+  corp.querySelectorAll('details').forEach(x => GM_DESCHISE[x.open ? 'add' : 'delete'](x.dataset.gm));   // evenimentul „toggle” vine cu întârziere
+  if (!GMD) { sus.innerHTML = '<section class="band gm-band"><div class="wrap"><h1>Firma azi</h1></div></section>'; corp.innerHTML = '<div class="gm-rand"><span class="gm-ce"><strong>Datele nu s-au putut încărca</strong><small>Verifică internetul și încearcă din nou.</small></span><button class="gm-btn" type="button" data-gm-reia>Încearcă din nou</button></div>'; return; }
+  const p = gmPagina(GMD), ora = new Intl.DateTimeFormat('ro-RO', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Bucharest' }).format(new Date(GMD.citit_la)), foc = document.activeElement && document.activeElement.closest('#gmCorp details') && document.activeElement.tagName === 'SUMMARY' ? document.activeElement.parentNode.dataset.gm : '';
+  const antet = `<section class="band gm-band"><div class="wrap"><h1>${esc(p.verdict.titlu)}</h1><p>${esc(p.verdict.sub)} ${GMD.veche ? `Fără legătură; datele sunt de la ${ora}.` : `Citit la ${ora}.`}</p></div></section>`;
+  if (sus.innerHTML !== antet) sus.innerHTML = antet;
+  const alerte = p.nesetate.length ? gmPliu('g-alerte', 'gm-rand gm-nec', `<span class="gm-ce"><strong>${p.nesetate.length === 3 ? 'Alertele critice nu pot suna' : 'O parte din alertele critice nu poate suna'}</strong></span>${gmSemn('gri')}`, `<ul>${p.nesetate.map(x => `<li><b>${esc(x)}</b><small>nu este setată</small></li>`).join('')}</ul>`) : '';
+  corp.innerHTML = `<div class="gm-st">${gmBloc(p.blocuri[0])}${gmBloc(p.blocuri[1])}</div>
+    <div class="gm-dr"><section class="gm-bloc gm-sus"><h2>Excepții și alerte</h2>${p.exceptii.map(gmExc).join('') || '<div class="gm-rand"><span class="gm-ce"><strong>Nimic de rezolvat acum</strong></span></div>'}${alerte}</section>${gmBloc(p.blocuri[2])}<a class="gm-btn" href="#/comenzi">Adaugă o comandă B2B</a></div>`;
+  if (foc) { const s = [...corp.querySelectorAll('details')].find(x => x.dataset.gm === foc); if (s) s.firstElementChild.focus({ preventScroll: true }); }
+}
+document.addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.gm; if (k) GM_DESCHISE[e.target.open ? 'add' : 'delete'](k); }, true);
+document.addEventListener('click', e => { if (e.target.closest('[data-gm-reia]')) gmIncarca(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('gm')) gmIncarca(); });
 
 </script>
 </body>
