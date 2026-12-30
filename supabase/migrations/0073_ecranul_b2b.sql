@@ -20,10 +20,11 @@ alter table public.cmd_setari add column avans_b2b_pct numeric(5,2) not null def
 create table public.cmd_avansuri (id bigint generated always as identity primary key, organization_id uuid not null references horeca.organizations(id), comanda_id bigint not null references public.cmd_comenzi(id) on delete cascade, suma numeric(12,2) not null check (suma > 0),
   de uuid not null default auth.uid(), la timestamptz not null default now(), anulat_de uuid, anulat_la timestamptz, check ((anulat_de is null) = (anulat_la is null)));
 create index on public.cmd_avansuri (comanda_id) where anulat_la is null;
--- Scutirea de avans, pe client: o dă și o retrage numai un GM. Rândurile nu se șterg, deci se vede cine și când. Niciun client nu e scutit din start.
-create table public.cmd_avans_scutiri (id bigint generated always as identity primary key, organization_id uuid not null references horeca.organizations(id), client_id bigint not null references public.cmd_clienti(id),
-  de uuid not null default auth.uid(), la timestamptz not null default now(), retras_de uuid, retras_la timestamptz, check ((retras_de is null) = (retras_la is null)));
-create unique index on public.cmd_avans_scutiri (client_id) where retras_la is null;
+-- Cine nu plătește avans: clientul cu contract ȘI program zilnic, inclusiv la comenzile în plus. Le scrie B2B, le confirmă un GM; nescris sau neconfirmat înseamnă că se cere avans.
+-- Un rând nou îl închide pe cel vechi, nimic nu se șterge: se vede cine a scris, cine a confirmat și când.
+create table public.cmd_client_conditii (id bigint generated always as identity primary key, organization_id uuid not null references horeca.organizations(id), client_id bigint not null references public.cmd_clienti(id), contract boolean not null, program_zilnic boolean not null,
+  de uuid not null default auth.uid(), la timestamptz not null default now(), confirmat_de uuid, confirmat_la timestamptz, inchis_de uuid, inchis_la timestamptz, check ((confirmat_de is null) = (confirmat_la is null)), check ((inchis_de is null) = (inchis_la is null)), check (confirmat_la is null or contract and program_zilnic));
+create unique index on public.cmd_client_conditii (client_id) where inchis_la is null;
 
 -- Prețuri: client_id gol = preț standard. Orice preț nou așteaptă aprobarea GM.
 create table public.cmd_preturi (
@@ -42,7 +43,7 @@ alter table public.agenda_sarcini drop constraint agenda_sarcini_ritm_check, add
   add check (ritm <> 'o_data' or (termen is not null and num_nonnulls(pentru, sectie) = 1));
 
 do $$ declare t text; begin
-  foreach t in array array['public.cmd_preturi','public.cmd_urmarire','public.cmd_avansuri','public.cmd_avans_scutiri'] loop
+  foreach t in array array['public.cmd_preturi','public.cmd_urmarire','public.cmd_avansuri','public.cmd_client_conditii'] loop
     execute format('alter table %s enable row level security', t); execute format('revoke all on %s from public, anon, authenticated', t);   -- fără politici: se intră numai prin funcțiile de mai jos
   end loop; end $$;
 
@@ -66,13 +67,14 @@ create function horeca.cb2b_amprenta(p_id bigint) returns text language sql stab
   select md5(jsonb_build_array(c.zi, c.ora, c.livrare, (select jsonb_agg(jsonb_build_array(l.produs_nume, l.cantitate, l.unitate, l.detalii) order by l.produs_nume, l.id) from public.cmd_linii l where l.comanda_id = c.id),
     horeca.cb2b_valoare(c.id))::text) from public.cmd_comenzi c where c.id = p_id $f$;
 
--- Avansul cerut și cel primit. Fără valoare nu există minim, deci nici confirmare. O scutire retrasă rămâne valabilă pentru comanda confirmată cât era în vigoare; dacă aceea se schimbă, cere avans.
+-- Avansul cerut și cel primit. Fără valoare nu există minim, deci nici confirmare. Dacă un contract se încheie, comanda confirmată cât era în vigoare rămâne confirmată; dacă aceea se schimbă, cere avans.
 create function horeca.cb2b_avans(p_id bigint) returns jsonb language sql stable security definer set search_path to '' as $f$
   with x as (select s.avans_b2b_pct pct, round(ceil((horeca.cb2b_valoare(p_id)->>'cu_tva')::numeric * s.avans_b2b_pct) / 100, 2) minim, (select coalesce(sum(a.suma), 0) from public.cmd_avansuri a where a.comanda_id = p_id and a.anulat_la is null) primit,
-    (select jsonb_build_object('de', public.nume_om(u.de), 'la', (u.la at time zone 'Europe/Bucharest')::date) from public.cmd_comenzi c join public.cmd_avans_scutiri u on u.client_id = c.client_id where c.id = p_id
-      and (u.retras_la is null or c.confirmat_la between u.la and u.retras_la and c.confirmat_amprenta = horeca.cb2b_amprenta(c.id)) order by u.id desc limit 1) scutit
+    (select jsonb_build_object('de', public.nume_om(u.confirmat_de), 'la', (u.confirmat_la at time zone 'Europe/Bucharest')::date) from public.cmd_comenzi c join public.cmd_client_conditii u on u.client_id = c.client_id where c.id = p_id and u.confirmat_la is not null
+      and (u.inchis_la is null or c.confirmat_la between u.confirmat_la and u.inchis_la and c.confirmat_amprenta = horeca.cb2b_amprenta(c.id)) order by u.id desc limit 1) scutit,
+    (select jsonb_build_object('contract', u.contract, 'program_zilnic', u.program_zilnic, 'confirmat', u.confirmat_la is not null) from public.cmd_comenzi c join public.cmd_client_conditii u on u.client_id = c.client_id and u.inchis_la is null where c.id = p_id) conditii
     from public.cmd_setari s where s.id = 1)
-  select jsonb_build_object('pct', pct, 'minim', minim, 'primit', primit, 'scutit', scutit, 'lipsa', case when scutit is null then greatest(minim - primit, 0) else 0 end, 'ok', minim is not null and (scutit is not null or primit >= minim)) from x $f$;
+  select jsonb_build_object('pct', pct, 'minim', minim, 'primit', primit, 'scutit', scutit, 'conditii', conditii, 'lipsa', case when scutit is null then greatest(minim - primit, 0) else 0 end, 'ok', minim is not null and (scutit is not null or primit >= minim)) from x $f$;
 
 create function horeca.cb2b_stare(p_id bigint, p_acum timestamptz default now()) returns text language sql stable security definer set search_path to '' as $f$
   select case when c.stare = 'anulata' then 'anulat' when v.stare = 'livrat' then 'livrat' when v.stare = 'problema' then 'problema'
@@ -145,6 +147,7 @@ begin
   return jsonb_build_object('citit_la', p_acum, 'azi', azi, 'drept', public.cb2b_drept(), 'ora_limita', (select to_char(ora_limita, 'HH24:MI') from public.cmd_setari where id = 1),
     'preturi', (select coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'produs_id', x.produs_id, 'produs', q.nume, 'client_id', x.client_id, 'client', k.nume, 'unitate', x.unitate, 'pret', x.pret_fara_tva, 'cota', x.cota_tva, 'de_la', x.valabil_de_la, 'motiv', x.motiv, 'propus_de', public.nume_om(x.propus_de)) order by x.id), '[]')
       from public.cmd_preturi x join public.cmd_produse q on q.id = x.produs_id left join public.cmd_clienti k on k.id = x.client_id where x.status = 'propus'),
+    'conditii', (select coalesce(jsonb_agg(jsonb_build_object('id', u.id, 'client_id', u.client_id, 'client', k.nume, 'de', public.nume_om(u.de)) order by u.id), '[]') from public.cmd_client_conditii u join public.cmd_clienti k on k.id = u.client_id where u.inchis_la is null and u.confirmat_la is null and u.contract and u.program_zilnic),
     'oameni', case when public.cb2b_drept() = 'gm' then (select coalesce(jsonb_agg(jsonb_build_object('id', p.user_id, 'nume', p.full_name) order by p.full_name), '[]') from public.profiles p where p.active and p.user_id <> auth.uid() and 'CB2B' in (select public.rolurile_omului(p.user_id))) else '[]' end, 'comenzi', horeca.cb2b_comenzi(p_acum),
     'sarcini', coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'titlu', s.titlu, 'detaliu', s.detaliu, 'termen', s.termen, 'de_la', public.nume_om(s.creat_de)) order by s.termen, s.id) from public.agenda_sarcini s
       where s.activ and s.ritm = 'o_data' and s.pentru = auth.uid() and not exists (select 1 from public.agenda_bife b where b.sarcina_id = s.id)), '[]'),
@@ -183,16 +186,32 @@ begin
   perform public.cb2b_anunta('GM', 'important', 'Avans scos · ' || c.client_nume, 'Comanda pentru ' || public.cmd_zi_text(c.zi) || ' nu mai este confirmată.', '#/b2b?c=' || p_id);
 end $f$;
 
-create function public.cmd_avans_scuteste(p_client bigint, p_da boolean) returns void language plpgsql security definer set search_path to '' as $f$
-declare n text := (select nume from public.cmd_clienti where id = p_client);
+-- B2B scrie dacă clientul are contract și program zilnic. Cu amândouă, un GM confirmă; scrise direct de un GM, sunt confirmate. Fără una din ele, avansul se cere pe loc.
+create function public.cmd_client_conditii_scrie(p_client bigint, p_contract boolean, p_program boolean) returns void language plpgsql security definer set search_path to '' as $f$
+declare n text; gm boolean := public.cb2b_drept() = 'gm'; da boolean := p_contract and p_program; v public.cmd_client_conditii;
 begin
-  if public.cb2b_drept() is distinct from 'gm' then raise exception 'Scutirea de avans o dă numai conducerea.' using errcode = '42501'; end if;
-  if n is null then raise exception 'Clientul nu mai e în listă.'; end if;
-  if p_da then insert into public.cmd_avans_scutiri (organization_id, client_id) values (public.cmag_org(), p_client) on conflict do nothing;
-  else update public.cmd_avans_scutiri set retras_de = auth.uid(), retras_la = now() where client_id = p_client and retras_la is null; end if;
-  if not found then return; end if;
-  perform public.act(auth.uid(), null, 'client', case when p_da then 'a scutit de avans clientul ' else 'a retras scutirea de avans pentru ' end || n, '#/b2b');
-  perform public.cb2b_anunta('CB2B', 'comanda', case when p_da then 'Fără avans · ' else 'Cere din nou avans · ' end || n, '', '#/b2b');
+  if public.cb2b_drept() is null then raise exception 'Contractul și programul le scrie B2B.' using errcode = '42501'; end if;
+  if da is null then raise exception 'Spune dacă are contract și dacă are program zilnic.'; end if;
+  select nume into n from public.cmd_clienti where id = p_client for update; if n is null then raise exception 'Clientul nu mai e în listă.'; end if;
+  select * into v from public.cmd_client_conditii where client_id = p_client and inchis_la is null;
+  if (v.contract, v.program_zilnic) = (p_contract, p_program) and (v.confirmat_la is not null or not da or not gm) then return; end if;   -- nimic nou
+  update public.cmd_client_conditii set inchis_de = auth.uid(), inchis_la = now() where id = v.id;
+  insert into public.cmd_client_conditii (organization_id, client_id, contract, program_zilnic, confirmat_de, confirmat_la) values (public.cmag_org(), p_client, p_contract, p_program, case when gm and da then auth.uid() end, case when gm and da then now() end);
+  perform public.act(auth.uid(), null, 'client', 'a scris la ' || n || ': ' || case when p_contract then 'cu contract' else 'fără contract' end || ', ' || case when p_program then 'cu program zilnic' else 'fără program zilnic' end, '#/b2b');
+  if gm then perform public.cb2b_anunta('CB2B', 'comanda', case when da then 'Fără avans · ' else 'Se cere avans · ' end || n, '', '#/b2b');
+  elsif da then perform public.cb2b_anunta('GM', 'important', 'De confirmat: contract și program zilnic · ' || n, 'După confirmare, clientul nu mai plătește avans.', '#/b2b'); end if;
+end $f$;
+create function public.cmd_client_conditii_decide(p_id bigint, p_da boolean) returns void language plpgsql security definer set search_path to '' as $f$
+declare v public.cmd_client_conditii; n text;
+begin
+  if public.cb2b_drept() is distinct from 'gm' then raise exception 'Contractul și programul le confirmă conducerea.' using errcode = '42501'; end if;
+  select * into v from public.cmd_client_conditii where id = p_id for update; n := (select nume from public.cmd_clienti where id = v.client_id);
+  if p_da and v.confirmat_la is not null and v.inchis_la is null then return; end if;
+  if p_da is null or v.id is null or v.inchis_la is not null or v.confirmat_la is not null or not (v.contract and v.program_zilnic) then raise exception 'Datele clientului s-au schimbat între timp. Uită-te din nou.'; end if;
+  if p_da then update public.cmd_client_conditii set confirmat_de = auth.uid(), confirmat_la = now() where id = p_id;
+  else update public.cmd_client_conditii set inchis_de = auth.uid(), inchis_la = now() where id = p_id; end if;
+  perform public.act(auth.uid(), null, 'client', case when p_da then 'a confirmat contractul și programul zilnic la ' else 'nu a confirmat contractul și programul zilnic la ' end || n, '#/b2b');
+  perform public.cb2b_anunta('CB2B', 'comanda', case when p_da then 'Fără avans · ' else 'Neconfirmat, se cere avans · ' end || n, '', '#/b2b');
 end $f$;
 
 -- Un client B2B nu se servește din stocul magazinului, prin comanda de magazin: comanda lui o ia numai CB2B.
@@ -310,8 +329,8 @@ do $$ declare x record; d text; n text; begin
     if n = d then raise exception '% s-a schimbat; verifică de mână.', x.f; end if; execute n; end loop; end $$;
 
 do $$ declare f regprocedure; begin
-  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('horeca','public') and (p.proname ~ '^(cb2b_|gm_ca)' or p.proname in ('incarcare_sectii','cmd_client_confirmat','cmd_avans_scoate','cmd_avans_scuteste','cmd_completeaza','cmd_linii_gata','cmd_linie_schimbata','cmd_pret_propune','cmd_pret_decide','cmd_urmarire_pune','sarcina_da','sarcina_gata')) loop
+  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('horeca','public') and (p.proname ~ '^(cb2b_|gm_ca)' or p.proname in ('incarcare_sectii','cmd_client_confirmat','cmd_avans_scoate','cmd_client_conditii_scrie','cmd_client_conditii_decide','cmd_completeaza','cmd_linii_gata','cmd_linie_schimbata','cmd_pret_propune','cmd_pret_decide','cmd_urmarire_pune','sarcina_da','sarcina_gata')) loop
     execute format('revoke all on function %s from public, anon, authenticated', f); end loop; end $$;
-grant execute on function public.cb2b_ecran(timestamptz), public.cmd_client_confirmat(bigint, text, numeric), public.cmd_avans_scoate(bigint), public.cmd_avans_scuteste(bigint, boolean), public.cmd_completeaza(bigint, jsonb), public.cmd_linii_gata(bigint[], boolean), public.cmd_pret_propune(bigint, bigint, text, numeric, numeric, date, text), public.cmd_pret_decide(bigint, boolean),
+grant execute on function public.cb2b_ecran(timestamptz), public.cmd_client_confirmat(bigint, text, numeric), public.cmd_avans_scoate(bigint), public.cmd_client_conditii_scrie(bigint, boolean, boolean), public.cmd_client_conditii_decide(bigint, boolean), public.cmd_completeaza(bigint, jsonb), public.cmd_linii_gata(bigint[], boolean), public.cmd_pret_propune(bigint, bigint, text, numeric, numeric, date, text), public.cmd_pret_decide(bigint, boolean),
   public.cmd_urmarire_pune(bigint, boolean, text), public.sarcina_da(jsonb), public.sarcina_gata(bigint, text) to authenticated;
 commit;
