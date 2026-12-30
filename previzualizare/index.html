@@ -6810,6 +6810,7 @@ function cmdFeluri(d) {
   if (locatiiOperative().length) f.push('client', 'magazin', 'intern');
   return f;
 }
+const cmdDinCatalog = (cat, nume) => { const k = t => plNorm(t).replace(/\s+/g, ' '); return ((cat || {}).produse || []).find(x => x.activ && k(x.nume) === k(nume)); };
 function cmdRandLinie(l, cat, i) {
   const p = l.produs_id ? cat.produse.find(x => x.id === l.produs_id) : null;
   return `<div class="cmd-rand" data-rand="${i}">
@@ -6923,6 +6924,9 @@ function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
       const cant = plNr(l.cantitate);
       if (!(cant > 0)) return toast(`Scrie cantitatea pentru „${l.produs || 'produs'}”.`, true);
       if (!l.produs_id && !String(l.produs || '').trim()) return toast('Scrie numele produsului.', true);
+      // B2B: un produs scris liber, ajuns între timp în catalog, se leagă de el, altfel nu ar primi niciodată preț. Pleacă drept linie nouă: baza nu schimbă legătura unei linii cu același nume.
+      const leg = F.fel === 'b2b' && !l.produs_id ? cmdDinCatalog(cat, l.produs) : null;
+      if (leg) { linii.push({ id: null, produs_id: leg.id, produs_nume: null, sectie: leg.sectie, cantitate: cant, unitate: l.unitate, detalii: (l.detalii || '').trim() }); continue; }
       linii.push({ id: l.id || null, produs_id: l.produs_id || null, produs_nume: l.produs_id ? null : String(l.produs).trim(), sectie: l.sectie, cantitate: cant, unitate: l.unitate, detalii: (l.detalii || '').trim() });
     }
     if (!linii.length) return toast('Adaugă cel puțin un produs.', true);
@@ -12193,7 +12197,7 @@ function cbCard(p, inComanda) {
     h = forma(Object.keys(CB_LIPSA).filter(k => c.lipsa.includes(k)).map(k => cbCamp(p, k, CB_LIPSA[k], T[k])).join('') + cbCamp(p, 'pentru_sofer', 'Pentru șofer, dacă e ceva de știut', 'maxlength="200" autocomplete="off"', c.pentru_sofer)); }
   else if (p.fel === 'cere_pret' && p.asteapta) h = '<p class="ac-text">Conducerea a primit propunerea. După aprobare, comanda se confirmă cu clientul.</p>';
   else if (p.fel === 'cere_pret') h = p.produs.produs_id ? forma(`<div class="frm-2">${cbCamp(p, 'pret', `Preț fără TVA, pe ${p.produs.unitate}`, 'inputmode="decimal" autocomplete="off"')}${cbCamp(p, 'cota', 'TVA, în %', 'inputmode="decimal" autocomplete="off"')}</div>
-      ${c.client_id ? `<fieldset class="cd-bife"><legend>Pentru cine?</legend>${cbBifa(p, 'cui', 'client', 'Numai ' + c.client)}${cbBifa(p, 'cui', 'toti', 'Toți clienții B2B')}</fieldset>` : ''}${cbCamp(p, 'motiv', 'De ce acest preț', 'maxlength="200" autocomplete="off"')}`) : `<p class="ac-text">Produsul nu este în catalog, deci nu poate avea preț.</p>${drum(`#/comenzi?zi=${c.zi}&v=catalog`, 'Adaugă-l în catalog')}`;
+      ${c.client_id ? `<fieldset class="cd-bife"><legend>Pentru cine?</legend>${cbBifa(p, 'cui', 'client', 'Numai ' + c.client)}${cbBifa(p, 'cui', 'toti', 'Toți clienții B2B')}</fieldset>` : ''}${cbCamp(p, 'motiv', 'De ce acest preț', 'maxlength="200" autocomplete="off"')}`) : cmdDinCatalog(CMD.cat, p.produs.produs) ? `<p class="ac-text">Produsul este acum în catalog. Salvează comanda din nou, ca să poată primi preț.</p>${drum(`#/comenzi?zi=${c.zi}&c=${c.id}`, 'Deschide comanda')}` : `<p class="ac-text">Produsul nu este în catalog, deci nu poate avea preț.</p>${drum(`#/comenzi?zi=${c.zi}&v=catalog`, 'Adaugă-l în catalog')}`;
   else if (p.fel === 'confirma_clientul') { h = `<p class="cb-mesaj" id="cbMesaj">${esc(cbMesaj(c, CBD))}</p><button class="ac-btn2 cb-copie" type="button" data-cb="copiaza">Copiază mesajul</button>` + forma(`${(c.avans || {}).ok ? '' : cbCamp(p, 'avans', `Avans primit, în lei (minim ${cbLei((c.avans || {}).lipsa)})`, 'inputmode="decimal" autocomplete="off"')}<p class="ac-text">Apasă după ce clientul a răspuns da${(c.avans || {}).ok ? '' : ' și avansul a intrat'}.</p>`); jos = cbTel(c); }
   return `<article class="ac-card" data-cb-pas="${esc(p.id)}">${cap}${h}${jos}${c && !inComanda ? `<a class="ac-btn2" href="#/b2b?c=${c.id}">Vezi comanda</a>` : ''}</article>`;
 }
