@@ -23,7 +23,7 @@ Regula: P&L complet are numai `GM`. `EC` vede numai ce are de corectat, fără v
 
 | Rol | Ce ține | P&L | Ce vede în plus | Starea ecranului propriu |
 |---|---|---|---|---|
-| `GM` | Conducere, decizii, aprobări | Complet, 4+1 și consolidat | Tot | `[în lucru]`, PR 2 |
+| `GM` | Conducere, decizii, aprobări | Complet, 4+1 și consolidat | Tot | `[gata de pornire]`, PR 2 |
 | `AE + CB2B` | Suport executiv, comenzi B2B, evenimente | Zero | Comenzi, clienți B2B, calendar, livrări, sarcinile primite de la GM | `[în lucru]` |
 | `RL` | Un magazin: echipă, comenzi, stoc, documente | Zero | Numai magazinul propriu | `[în lucru]` |
 | `SP` Brutărie | Producția secției, semifabricate, rebut, predare | Zero | Numai cantități | `[în lucru]` |
@@ -158,7 +158,7 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/Rjk12G2Xx
 
 | Modul | Stare |
 |---|---|
-| Ecranul „Firma azi”, etapa 1, migrarea 0071 | `[în lucru]` construit și probat local; neîmbinat, nepublicat |
+| Ecranul „Firma azi”, etapa 1, migrarea 0071 | `[gata de pornire]` migrarea este aplicată pe live și PR 2 este îmbinat; pagina așteaptă să ajungă pe site |
 | Prezența în magazine, vânzările ultimei zile încheiate, zilele deschise | sursele `[live]` |
 | Digestul de la 18:00 | `[live]` |
 | Alertele critice, cel mult 3 pe zi | `[gata de pornire]` verificarea rulează, dar nu poate suna fără praguri |
@@ -357,7 +357,7 @@ Stare la 30 decembrie 2026.
 | Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR | verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0076 (fabrica, cere 0057–0075 înainte), 0077 (`DEP`, cere 0075 și vine după 0076), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor, deja aplicată), 0081 (curățenie în comenzile clienților: rămâne numai drumul prin `CB2B`, deja aplicată), 0082 (`EC`), 0083 (recomandarea de comandă). Lanțul 0071–0079, 0081 și 0082 trece local, împreună.
+Ordinea propusă a structurilor noi: 0071 (`GM`, deja aplicată), 0072 (deja aplicată) și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0076 (fabrica, cere 0057–0075 înainte), 0077 (`DEP`, cere 0075 și vine după 0076), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor, deja aplicată), 0081 (curățenie în comenzile clienților: rămâne numai drumul prin `CB2B`, deja aplicată), 0082 (`EC`), 0083 (recomandarea de comandă). Lanțul 0071–0079, 0081 și 0082 trece local, împreună.
 
 <!-- sfârșit: module comune -->
 
