@@ -235,7 +235,10 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/AMiaEZeqa
 | Modul | Stare |
 |---|---|
 | Ecranul secției | `[urmează]` specificație draft; aceleași cinci pagini ca la 4.4 (PR 10), fără ecran paralel; neconstruit |
-| Ritmul secției | glazurare luni, miercuri, vineri; montare marți, joi, vineri; blaturi și inserturi luni, miercuri; stocul congelat se ține `[azi: manual]` |
+| Ritmul secției | glazurare luni, miercuri, vineri; montare marți, joi, vineri; blaturi și inserturi luni, miercuri; tartele în zilele de trimitere; torturile odată cu monoporțiile; choux-urile se umplu în ziua livrării; comenzile de client cu 1–2 zile înainte; stocul congelat se ține `[azi: manual]` |
+| Trimiterea la magazine | luni, miercuri, vineri, zile confirmate de `GM` pe 30 decembrie 2026 |
+| Termenul la congelator | `[urmează]` prăjiturile montate se țin de pe o săptămână pe alta; pe ecran, prag propus de 7 zile, de confirmat de `SP` |
+| Contul secției | `[urmează]` rămâne numai cu rolul `SP`, hotărât de `GM` pe 30 decembrie 2026; `DP` se scoate la publicarea ecranului, pe live este încă neschimbat |
 | Fiecare șef de producție vede și apasă numai în secția lui | `[în lucru]` hotărât, probat local; se aplică la publicare, ca la 4.4 |
 | Pontajul QR la Laboratorul Fructus | `[live]`, fără tură planificată |
 | Planul în avans și „De montat” | `[urmează]` cod nou: max(0, minimul congelat + ce se cere până la următoarea montare − stocul congelat); ce lipsește este `de_stabilit`, nu 0 |
@@ -243,7 +246,7 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/AMiaEZeqa
 | Decizia `RL` despre comandă, către secție | `[legătură lipsă]`, în lucru la PR 12 |
 | Sortimentele secției în portal | `[legătură lipsă]`; fără ele nu există plan de cofetărie |
 
-`de_stabilit`: zilele de trimitere; sortimentele active; minimele și termenul la congelator; cât iese la o montare; zilele de pregătire pentru clienți; când se fac tartele; weekendul; turele din 7–10 ianuarie; cine face cremele.
+`de_stabilit`: sortimentele active; minimele congelate; cât iese la o montare; unitatea pentru blaturi și inserturi; cine face cremele; turele din 7–10 ianuarie; primirea directă la magazinul Fructus, fără șofer.
 <!-- sfârșit: SP Cofetărie -->
 
 <!-- început: DEP -->
