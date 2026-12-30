@@ -15,8 +15,11 @@ alter table public.cmd_comenzi add column ora_predare time, add column if not ex
   add check ((confirmat_la is null) = (confirmat_amprenta is null));
 -- Linia: Done-ul secției, lângă răspunsul ei.
 alter table public.cmd_linii add column gata_de uuid references public.profiles(user_id) on delete set null, add column gata_la timestamptz;
--- Clientul cu program fix confirmă o dată programul, nu fiecare comandă de zi cu zi.
-alter table public.cmd_clienti add column program_confirmat_la date;
+-- Avansul: fără minimul din setări (cel puțin 20% din total, cu TVA) comanda B2B nu se confirmă. Coloana veche cmd_comenzi.avans rămâne a comenzilor din magazin; formularul B2B o golește la fiecare salvare.
+alter table public.cmd_setari add column avans_b2b_pct numeric(5,2) not null default 20 check (avans_b2b_pct between 20 and 100);
+create table public.cmd_avansuri (id bigint generated always as identity primary key, organization_id uuid not null references horeca.organizations(id), comanda_id bigint not null references public.cmd_comenzi(id) on delete cascade, suma numeric(12,2) not null check (suma > 0),
+  de uuid not null default auth.uid(), la timestamptz not null default now(), anulat_de uuid, anulat_la timestamptz, check ((anulat_de is null) = (anulat_la is null)));
+create index on public.cmd_avansuri (comanda_id) where anulat_la is null;
 
 -- Prețuri: client_id gol = preț standard. Orice preț nou așteaptă aprobarea GM.
 create table public.cmd_preturi (
@@ -35,7 +38,7 @@ alter table public.agenda_sarcini drop constraint agenda_sarcini_ritm_check, add
   add check (ritm <> 'o_data' or (termen is not null and num_nonnulls(pentru, sectie) = 1));
 
 do $$ declare t text; begin
-  foreach t in array array['public.cmd_preturi','public.cmd_urmarire'] loop
+  foreach t in array array['public.cmd_preturi','public.cmd_urmarire','public.cmd_avansuri'] loop
     execute format('alter table %s enable row level security', t); execute format('revoke all on %s from public, anon, authenticated', t);   -- fără politici: se intră numai prin funcțiile de mai jos
   end loop; end $$;
 
@@ -55,6 +58,11 @@ create function horeca.cb2b_valoare(p_id bigint) returns jsonb language sql stab
   select case when count(*) = 0 or count(*) > count(pret_fara_tva) then jsonb_build_object('stare', 'de_stabilit', 'fara_pret', coalesce(jsonb_agg(jsonb_build_object('produs_id', produs_id, 'produs', produs_nume, 'unitate', unitate) order by produs_nume) filter (where pret_fara_tva is null), '[]'))
     else jsonb_build_object('stare', 'ok', 'fara_tva', round(sum(round(cantitate * pret_fara_tva, 2)), 2), 'cu_tva', round(sum(round(cantitate * pret_fara_tva * (1 + cota_tva / 100), 2)), 2)) end from l $f$;
 
+-- Avansul cerut și cel primit. Fără valoare nu există minim, deci nici confirmare.
+create function horeca.cb2b_avans(p_id bigint) returns jsonb language sql stable security definer set search_path to '' as $f$
+  with x as (select s.avans_b2b_pct pct, round(ceil((horeca.cb2b_valoare(p_id)->>'cu_tva')::numeric * s.avans_b2b_pct) / 100, 2) minim, (select coalesce(sum(a.suma), 0) from public.cmd_avansuri a where a.comanda_id = p_id and a.anulat_la is null) primit from public.cmd_setari s where s.id = 1)
+  select jsonb_build_object('pct', pct, 'minim', minim, 'primit', primit, 'lipsa', greatest(minim - primit, 0), 'ok', coalesce(primit >= minim, false)) from x $f$;
+
 create function horeca.cb2b_amprenta(p_id bigint) returns text language sql stable security definer set search_path to '' as $f$
   select md5(jsonb_build_array(c.zi, c.ora, c.livrare, (select jsonb_agg(jsonb_build_array(l.produs_nume, l.cantitate, l.unitate, l.detalii) order by l.produs_nume, l.id) from public.cmd_linii l where l.comanda_id = c.id),
     horeca.cb2b_valoare(c.id))::text) from public.cmd_comenzi c where c.id = p_id $f$;
@@ -62,11 +70,11 @@ create function horeca.cb2b_amprenta(p_id bigint) returns text language sql stab
 create function horeca.cb2b_stare(p_id bigint, p_acum timestamptz default now()) returns text language sql stable security definer set search_path to '' as $f$
   select case when c.stare = 'anulata' then 'anulat' when v.stare = 'livrat' then 'livrat' when v.stare = 'problema' then 'problema'
     when k.refuzate > 0 then 'refuzat' when k.total = 0 or k.noi > 0 then 'asteapta_productia'
-    when not (coalesce(c.confirmat_amprenta = horeca.cb2b_amprenta(c.id), false) or coalesce(q.program_confirmat_la <= c.zi, false) and not exists (select 1 from public.evenimente e where e.comanda_id = c.id)) then 'de_confirmat_client'
+    when c.confirmat_amprenta is distinct from horeca.cb2b_amprenta(c.id) or not (horeca.cb2b_avans(c.id)->>'ok')::boolean then 'de_confirmat_client'
     when k.gata = k.total then 'pregatit'
     when p_acum at time zone 'Europe/Bucharest' >= c.zi - 1 + s.ora_limita then 'in_productie'   -- planul zilei s-a închis la ora-limită din ziua dinainte
     else 'confirmat' end
-  from public.cmd_comenzi c join public.cmd_setari s on s.id = 1 left join public.livrari v on v.comanda_id = c.id left join public.cmd_clienti q on q.id = c.client_id
+  from public.cmd_comenzi c join public.cmd_setari s on s.id = 1 left join public.livrari v on v.comanda_id = c.id
   cross join lateral (select count(*) total, count(*) filter (where l.stare = 'refuzata') refuzate, count(*) filter (where l.stare = 'noua') noi, count(*) filter (where l.gata_la is not null) gata from public.cmd_linii l where l.comanda_id = c.id) k
   where c.id = p_id $f$;
 
@@ -115,8 +123,8 @@ create function horeca.cb2b_comenzi(p_acum timestamptz) returns jsonb language s
   s as (select b.*, case when etapa = 'problema' and not urmarit then 'suna_clientul' when etapa = 'refuzat' then 'alege_altceva' when zi < azi and etapa not in ('livrat','problema') then 'lamureste_livrarea' when etapa = 'asteapta_productia' and zi <= azi + 1 then 'intreaba_sectia'
       when etapa = 'de_confirmat_client' and cardinality(lipsa) > 0 then 'completeaza' when etapa = 'de_confirmat_client' and val->>'stare' <> 'ok' then 'cere_pret' when etapa = 'de_confirmat_client' then 'confirma_clientul'
       when etapa = 'livrat' and eveniment_id is not null and not urmarit and p_acum >= facut_la + interval '24 hours' then 'intreaba_cum_a_fost' end pas from b)
-  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'client', client_nume, 'zi', zi, 'ora', ora, 'loc', livrare, 'contact', contact, 'telefon', telefon, 'pentru_sofer', pentru_sofer, 'nota', nota, 'preluata_de', public.nume_om(created_by), 'client_id', client_id, 'program_fix', client_id is not null and eveniment_id is null, 'ora_predare', to_char(ora_predare, 'HH24:MI'), 'eveniment_id', eveniment_id,
-      'etapa', etapa, 'pas', pas, 'lipsa', to_jsonb(lipsa), 'valoare', val, 'amprenta', horeca.cb2b_amprenta(id), 'reconfirmare', confirmat_la is not null and etapa = 'de_confirmat_client', 'livrare', jsonb_build_object('stare', liv, 'sofer', public.nume_om(sofer), 'la', facut_la, 'problema', problema),
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'client', client_nume, 'zi', zi, 'ora', ora, 'loc', livrare, 'contact', contact, 'telefon', telefon, 'pentru_sofer', pentru_sofer, 'nota', nota, 'preluata_de', public.nume_om(created_by), 'client_id', client_id, 'ora_predare', to_char(ora_predare, 'HH24:MI'), 'eveniment_id', eveniment_id,
+      'etapa', etapa, 'pas', pas, 'lipsa', to_jsonb(lipsa), 'valoare', val, 'avans', horeca.cb2b_avans(id), 'amprenta', horeca.cb2b_amprenta(id), 'reconfirmare', confirmat_amprenta <> horeca.cb2b_amprenta(id) and etapa = 'de_confirmat_client', 'livrare', jsonb_build_object('stare', liv, 'sofer', public.nume_om(sofer), 'la', facut_la, 'problema', problema),
       'termen_intrebare', case when pas = 'intreaba_cum_a_fost' then facut_la + interval '48 hours' end,
       'sectii', (select jsonb_agg(jsonb_build_object('sectie', x.sectie, 'raspuns', x.raspuns, 'gata', x.gata, 'linii', x.linii) order by x.sectie) from (
          select case when l.sectie = 'patiserie' and s.pregatit_la is not null then 'artizani' else l.sectie end sectie, case when bool_or(l.stare = 'refuzata') then 'refuzata' when bool_or(l.stare = 'noua') then 'noua' else 'confirmata' end raspuns, bool_and(l.gata_la is not null) gata,
@@ -138,21 +146,43 @@ begin
 end $f$;
 
 -- ===== 6. Done-urile. Fiecare scrie în jurnal și anunță omul următor. =====
--- Clientul a răspuns „da” la mesajul trimis de B2B. Portalul nu trimite nimic clientului.
-create function public.cmd_client_confirmat(p_id bigint, p_amprenta text, p_program boolean default false) returns void language plpgsql security definer set search_path to '' as $f$
-declare c public.cmd_comenzi; v jsonb;
+-- Clientul a răspuns „da” la mesajul trimis de B2B și avansul a intrat. Portalul nu trimite nimic clientului. p_avans = cât a intrat acum.
+create function public.cmd_client_confirmat(p_id bigint, p_amprenta text, p_avans numeric default null) returns void language plpgsql security definer set search_path to '' as $f$
+declare c public.cmd_comenzi; v jsonb; a jsonb;
 begin
   if public.cb2b_drept() is null then raise exception 'Confirmarea o scrie B2B.' using errcode = '42501'; end if;
   select * into c from public.cmd_comenzi where id = p_id and fel = 'b2b' and stare = 'trimisa' for update; if not found then raise exception 'Comanda nu mai este activă.'; end if;
   if exists (select 1 from public.cmd_linii where comanda_id = p_id and stare <> 'confirmata') then raise exception 'Întâi răspunde producția, apoi confirmăm clientului.'; end if;
   if p_amprenta is distinct from horeca.cb2b_amprenta(p_id) then raise exception 'Comanda s-a schimbat între timp. Uită-te din nou.'; end if;
   v := horeca.cb2b_valoare(p_id); if v->>'stare' <> 'ok' then raise exception 'Lipsește un preț aprobat: %.', (select string_agg(x->>'produs', ', ') from jsonb_array_elements(v->'fara_pret') x); end if;
-  if c.confirmat_amprenta = p_amprenta then return; end if;
+  a := horeca.cb2b_avans(p_id); if c.confirmat_amprenta = p_amprenta and (a->>'ok')::boolean then return; end if;   -- aceeași apăsare, trimisă de două ori, nu scrie avansul de două ori
+  if p_avans is not null then
+    if (a->>'primit')::numeric + p_avans > (v->>'cu_tva')::numeric then raise exception 'Avansul e mai mare decât totalul comenzii. Verifică suma.'; end if;
+    insert into public.cmd_avansuri (organization_id, comanda_id, suma) values (public.cmag_org(), p_id, p_avans); a := horeca.cb2b_avans(p_id); end if;
+  if not (a->>'ok')::boolean then raise exception 'Avansul este prea mic: mai trebuie % lei până la minimul de % lei.', replace(a->>'lipsa', '.', ','), replace(a->>'minim', '.', ','); end if;
   update public.cmd_comenzi set confirmat_la = now(), confirmat_de = auth.uid(), confirmat_amprenta = p_amprenta, valoare = (v->>'cu_tva')::numeric where id = p_id;
-  if p_program and c.client_id is not null and not exists (select 1 from public.evenimente where comanda_id = p_id and not anulat) then update public.cmd_clienti set program_confirmat_la = least(program_confirmat_la, c.zi) where id = c.client_id; end if;
   perform public.act(auth.uid(), null, 'comanda', 'a confirmat cu clientul comanda ' || c.client_nume || ' pentru ' || to_char(c.zi, 'DD.MM'), '#/comenzi?zi=' || c.zi || '&c=' || p_id);
   perform public.cb2b_anunta('LOG', 'livrare', 'Livrare B2B · ' || public.cmd_zi_text(c.zi), c.client_nume || ' · ' || c.livrare || coalesce(' · predare ' || to_char(c.ora_predare, 'HH24:MI'), ''), '#/livrari?zi=' || c.zi);
 end $f$;
+
+-- Un avans scris greșit se scoate, cu urmă; comanda se întoarce la „de confirmat” până intră minimul.
+create function public.cmd_avans_scoate(p_id bigint) returns void language plpgsql security definer set search_path to '' as $f$
+declare c public.cmd_comenzi;
+begin
+  if public.cb2b_drept() is null then raise exception 'Avansul îl scrie B2B.' using errcode = '42501'; end if;
+  select * into c from public.cmd_comenzi where id = p_id and fel = 'b2b' and stare = 'trimisa' for update; if not found then raise exception 'Comanda nu mai este activă.'; end if;
+  update public.cmd_avansuri set anulat_de = auth.uid(), anulat_la = now() where comanda_id = p_id and anulat_la is null; if not found then return; end if;
+  perform public.act(auth.uid(), null, 'comanda', 'a scos avansul scris la comanda ' || c.client_nume || ' pentru ' || to_char(c.zi, 'DD.MM'), '#/comenzi?zi=' || c.zi || '&c=' || p_id);
+  perform public.cb2b_anunta('GM', 'important', 'Avans scos · ' || c.client_nume, 'Comanda pentru ' || public.cmd_zi_text(c.zi) || ' nu mai este confirmată.', '#/b2b?c=' || p_id);
+end $f$;
+
+-- Un client B2B nu se servește din stocul magazinului, prin comanda de magazin: comanda lui o ia numai CB2B.
+create function public.cb2b_nu_din_magazin() returns trigger language plpgsql security definer set search_path to '' as $f$
+begin
+  if new.fel = 'client' and (tg_op = 'INSERT' or (new.client_id, new.client_nume) is distinct from (old.client_id, old.client_nume))
+    and exists (select 1 from public.cmd_clienti k where k.activ and (k.id = new.client_id or lower(trim(k.nume)) = lower(trim(new.client_nume)))) then
+    raise exception '% este client B2B. Comanda o ia coordonatorul B2B, nu se dă din stocul magazinului.', new.client_nume; end if; return new; end $f$;
+create trigger cb2b_nu_din_magazin before insert or update on public.cmd_comenzi for each row execute function public.cb2b_nu_din_magazin();
 
 -- Ce mai lipsește de pe comandă: ora la client, locul, telefonul, ora predării la șofer. Restul comenzii se schimbă tot din pagina Comenzi.
 create function public.cmd_completeaza(p_id bigint, p jsonb) returns void language plpgsql security definer set search_path to '' as $f$
@@ -261,8 +291,8 @@ do $$ declare x record; d text; n text; begin
     if n = d then raise exception '% s-a schimbat; verifică de mână.', x.f; end if; execute n; end loop; end $$;
 
 do $$ declare f regprocedure; begin
-  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('horeca','public') and (p.proname ~ '^(cb2b_|gm_ca)' or p.proname in ('incarcare_sectii','cmd_client_confirmat','cmd_completeaza','cmd_linii_gata','cmd_linie_schimbata','cmd_pret_propune','cmd_pret_decide','cmd_urmarire_pune','sarcina_da','sarcina_gata')) loop
+  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('horeca','public') and (p.proname ~ '^(cb2b_|gm_ca)' or p.proname in ('incarcare_sectii','cmd_client_confirmat','cmd_avans_scoate','cmd_completeaza','cmd_linii_gata','cmd_linie_schimbata','cmd_pret_propune','cmd_pret_decide','cmd_urmarire_pune','sarcina_da','sarcina_gata')) loop
     execute format('revoke all on function %s from public, anon, authenticated', f); end loop; end $$;
-grant execute on function public.cb2b_ecran(timestamptz), public.cmd_client_confirmat(bigint, text, boolean), public.cmd_completeaza(bigint, jsonb), public.cmd_linii_gata(bigint[], boolean), public.cmd_pret_propune(bigint, bigint, text, numeric, numeric, date, text), public.cmd_pret_decide(bigint, boolean),
+grant execute on function public.cb2b_ecran(timestamptz), public.cmd_client_confirmat(bigint, text, numeric), public.cmd_avans_scoate(bigint), public.cmd_completeaza(bigint, jsonb), public.cmd_linii_gata(bigint[], boolean), public.cmd_pret_propune(bigint, bigint, text, numeric, numeric, date, text), public.cmd_pret_decide(bigint, boolean),
   public.cmd_urmarire_pune(bigint, boolean, text), public.sarcina_da(jsonb), public.sarcina_gata(bigint, text) to authenticated;
 commit;
