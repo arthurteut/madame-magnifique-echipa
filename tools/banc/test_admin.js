@@ -6,8 +6,7 @@ const pune = (a, b) => { assert.equal(H.split(a).length, 2, 'locul din previzual
 // Previzualizarea obișnuită nu arată Admin și orarul; aici se deschid, cu conturi și ture inventate.
 pune('  if (DEMO.pagina()) return;\n', '');
 pune("rolD('GM', 'Patron', 1, { is_admin: false, sees_all: true })", "rolD('GM', 'Patron', 1, { is_admin: true, sees_all: true })");
-pune('orar_sef: () => false', `orar_sef: () => ['GM', 'AE', 'RL'].includes(rol), acoperire: ({ p_space, p_luni }) => { const l = p_luni || luniDin(zi(0)); return { azi: zi(0), luni: l, necesar: [], zile: [...Array(7).keys()].map(i => ({ zi: plusZile(l, i), ore: [8, 12, 16].map(h => ({ h, pusi: T.shifts.filter(t => t.space_id === p_space && t.day === plusZile(l, i) && +t.starts.slice(0, 2) <= h && +t.ends.slice(0, 2) > h).length, necesar: 0 })) })) }; },
-    orar_saptamana: ({ p_luni }) => { const l = p_luni || luniDin(zi(0)), z = [...Array(7).keys()].map(i => plusZile(l, i)); return { luni: l, azi: zi(0), acum: '09:30', locatii: T.spaces.map(s => ({ id: s.id, nume: s.title })), pontaj: [], oameni: T.profiles.filter(p => !['GM', 'AE'].includes(p.role_code)).map(p => ({ user_id: p.user_id, nume: p.full_name, rol: p.role_code, acasa: 'centru' })), ture: T.shifts.filter(t => z.includes(t.day)).map(t => ({ ...t, starts: t.starts.slice(0, 5), ends: t.ends.slice(0, 5), de: '' })) }; }`);
+require('./orar_proba.js')(pune);
 pune('functions: { invoke: async () => ras(null, { message: \'Nu este în previzualizare.\' }) }', `functions: { invoke: async (n, { body: b }) => { const refuz = (status, error) => ({ data: null, error: { context: { status, json: async () => ({ error }) } } }); window.CERERI = (window.CERERI || []).concat(b);
       if (b.action === 'create') { if (T.profiles.some(p => p.username === b.username)) return refuz(409, 'Utilizatorul „' + b.username + '” există deja.'); T.profiles.push({ user_id: 'nou-' + ++nr, username: b.username, full_name: b.full_name, role_code: b.role_code, active: true }); }
       if (b.action === 'delete') T.profiles = T.profiles.filter(p => p.user_id !== b.user_id); return ras({ ok: true }); } }`);
@@ -28,15 +27,17 @@ if (SCRIE) fs.writeFileSync(SCRIE, H);
     const p = await deschide(w, h); await rol(p, 'GM');
     // ----- Meniul: puține sus, nimic pierdut -----
     let m = await meniu(p); await poza(p, n + '-meniu');
-    assert.deepEqual(m.sus, ['Azi', 'Echipa azi', 'Orar general', 'Cifre', 'Scrie un mesaj', 'Mesaje']); assert.ok(!m.deschis);
+    assert.deepEqual(m.sus, ['Firma azi', 'Echipa azi', 'Orar general', 'Cifre', 'Scrie un mesaj', 'Mesaje']); assert.ok(!m.deschis);
     const vechi = await p.evaluate(() => { const t = meniuLegaturi('acum', {}).G.flatMap(g => g[1]); return t.map(x => x[1]); });
-    for (const x of ['#/comenzi', '#/livrari', '#/standarde', '#/evenimente', '#/semnalari', '#/echipa?tab=toate', '#/pontaje', '#/echipa?tab=oameni', '#/activitate', '#/bilant', '#/contacte', '#/', '#/roluri', '#/pl', '#/admin', '#/cifre', '#/rebut', '#/zi', '#/s/']) assert.ok(vechi.some(v => v === x || v.startsWith(x + '?') || (x === '#/s/' && v.startsWith(x))), 'lipsește din meniu: ' + x);
+    for (const x of ['#/comenzi', '#/livrari', '#/standarde', '#/evenimente', '#/semnalari', '#/echipa?tab=toate', '#/pontaje', '#/echipa?tab=oameni', '#/activitate', '#/bilant', '#/contacte', '#/', '#/roluri', '#/pl', '#/admin', '#/cifre', '#/rebut', '#/s/']) assert.ok(vechi.some(v => v === x || v.startsWith(x + '?') || (x === '#/s/' && v.startsWith(x))), 'lipsește din meniu: ' + x);
+    assert.ok(!vechi.some(v => v === '#/tablou' || v.startsWith('#/zi')), '„Azi” și încasările au ieșit din meniu'); await p.evaluate(() => acInchideFoaia()); await mergi(p, '#/tablou', '#view h1'); await p.waitForFunction(() => location.hash === '#/firma'); await p.evaluate(() => deschideToate());
     assert.equal(new Set(vechi).size, vechi.length, 'o intrare apare de două ori');
     await p.evaluate(() => acInchideFoaia()); await mergi(p, '#/evenimente', '#evBody'); assert.ok((await meniu(p)).deschis, 'pagina din „Mai rar” se vede în meniu'); await p.evaluate(() => acInchideFoaia());
     // ----- Un singur orar -----
-    await mergi(p, '#/echipa?tab=program&s=parc&sapt=2027-01-18', '.or-tab'); assert.equal(await p.evaluate(() => location.hash), '#/orar?luni=2027-01-18&s=parc');
-    await mergi(p, '#/orar', '.or-tab'); await poza(p, n + '-orar'); await incape(p, 'orarul'); await p.click('nav[aria-label="Orarul"] a:text("Acoperire")'); await p.waitForSelector('.ac-t'); assert.ok(!/Program pe ture/.test(await p.innerText('#view')));
-    if (w > 900) assert.equal(await p.innerText('#meniuLat a.on'), 'Orar general'); await p.click('nav[aria-label="Orarul"] a:text("Turele")'); await p.waitForSelector('.or-tab');
+    const T1 = w > 900 ? '.or-tab' : '.ot-zile';
+    await mergi(p, '#/echipa?tab=program&s=parc&sapt=2027-01-18', T1); assert.equal(await p.evaluate(() => location.hash), '#/orar?luni=2027-01-18&s=parc');
+    await mergi(p, '#/orar', T1); await poza(p, n + '-orar'); await incape(p, 'orarul'); await p.click('nav[aria-label="Orarul"] a:text("Câți oameni pe oră")'); await p.waitForSelector('.acp-r'); assert.ok(!/Program pe ture/.test(await p.innerText('#view')));
+    if (w > 900) assert.equal(await p.innerText('#meniuLat a.on'), 'Orar general'); await p.click('nav[aria-label="Orarul"] a:text("Turele")'); await p.waitForSelector(T1);
     // ----- Conturile -----
     await mergi(p, '#/admin', '#utLista [data-om]'); await poza(p, n + '-conturi'); await incape(p, 'conturile');
     const vaz = () => p.locator('#utLista [data-om]:visible').count(), rand = q => p.locator(`#utLista [data-om="${q}"]`), foaie = p.locator('.ac-foaie');
@@ -60,7 +61,7 @@ if (SCRIE) fs.writeFileSync(SCRIE, H);
     await rand('x1').click(); await foaie.locator('[data-activ]').click(); await p.waitForFunction(() => !/dezactivat/.test(document.querySelector('[data-om=x1]').textContent)); await foaie.locator('.ut-sterge summary').click(); await foaie.locator('[data-sterge]').click(); await p.click('.qr-modal [type=submit]'); await p.waitForFunction(() => !document.querySelector('[data-om=x1]'));
     await p.click('#multi summary'); await p.fill('#multiText', 'Dan Probă\tV\tParc\tdan.v'); await p.click('#multiVerifica'); p.once('dialog', d => d.accept()); await p.click('#multiCreeaza'); await p.waitForFunction(() => /dan\.v/.test(document.getElementById('utLista').textContent));
     // Ceilalți: meniul lor nu se schimbă.
-    await rol(p, 'RL'); m = await meniu(p); assert.ok(m.sus.includes('Acoperire pe ore') && m.sus.includes('Orar general') && !m.rar.length); await p.evaluate(() => acInchideFoaia());
+    await rol(p, 'RL'); m = await meniu(p); assert.ok(m.sus.includes('Câți oameni pe oră') && m.sus.includes('Orar general') && !m.rar.length); await p.evaluate(() => acInchideFoaia());
     await rol(p, 'V'); m = await meniu(p); assert.ok(!m.rar.length && !m.sus.includes('Admin') && !m.sus.includes('Orar general')); await p.evaluate(() => { acInchideFoaia(); location.hash = '#/admin'; }); await p.waitForTimeout(300); assert.equal(await p.locator('#utLista').count(), 0);
     await rol(p, 'AE'); m = await meniu(p); assert.equal(m.sus[1], 'Comanda magazinelor'); assert.ok(!m.rar.includes('P&L'));
     console.log('  ' + n + ': în regulă');

@@ -185,7 +185,7 @@ async function cdFoaie(x) {
       ${x.cere_iesire ? `<div class="frm-2">${camp('Ziua ieșirii', 'zi', zi, 'type="date"')}${camp('Ora ieșirii', 'ora', '', 'type="time"')}</div>` : ''}
       <div class="cd-motive">${['A uitat să iasă', 'A fost la locație', 'Telefon fără GPS', 'Livrare în altă parte'].map(m => `<button type="button" data-motiv>${m}</button>`).join('')}</div>
       ${camp('Motivul', 'nota', '', 'maxlength="300" autocomplete="off"')}${jos('Acceptă tura', 'Respinge tura')}</form>`);
-    f.el.addEventListener('click', e => { const b = e.target.closest('[data-motiv]'); if (b) f.el.querySelector('[name=nota]').value = b.textContent; });
+    f.el.addEventListener('click', e => { const b = e.target.closest('[data-motiv]'); if (b) { f.el.querySelector('[name=nota]').value = b.textContent; f.el.querySelector('.err').textContent = ''; } });
     return porneste(f, (el, nu) => { const n = el.nota.value.trim(); if (n.length < 3) return 'Scrie motivul.'; let iesire = null;
       if (!nu && x.cere_iesire) { if (!el.zi.value || !el.ora.value) return 'Completează ora reală de ieșire.'; iesire = laOra(el.zi.value, el.ora.value); if (Date.parse(iesire) <= Date.parse(x.intrare) || Date.parse(iesire) > Date.now()) return 'Ora de ieșire nu este corectă.'; }
       trimite(f, nu ? 'respinge' : iesire ? 'ajusteaza' : 'aproba', n, iesire ? { iesire } : null); });
@@ -241,7 +241,7 @@ function cdUrgenteHtml() {
 }
 function cdJosHtml() {
   const n = !CD.faraMigrare && CD.urgente && CD.urgente.randuri ? CD.urgente.randuri.reduce((s, r) => s + r[0], 0) : 0;
-  return `${VT_ROL === 'agent' ? '<a class="ac-rand" href="#/comanda-agent"><b>Comanda magazinelor</b></a>' : ''}${clVede() ? '<a class="ac-rand" href="#/clienti"><b>Comenzile clienților</b></a>' : ''}<a class="ac-rand" href="#/tablou"><b>Locațiile, acum</b>${n ? `<i class="cd-nr" aria-label="${n} de rezolvat">${n}</i>` : ''}</a>${typeof deschideToate === 'function' ? '<button class="ac-rand" type="button" data-cd="toate"><b>Toate paginile</b></button>' : ''}`;
+  return `${VT_ROL === 'agent' ? '<a class="ac-rand" href="#/comanda-agent"><b>Comanda magazinelor</b></a>' : ''}${clVede() ? '<a class="ac-rand" href="#/clienti"><b>Comenzile clienților</b></a>' : ''}<a class="ac-rand" href="${gmVede() ? '#/firma' : '#/tablou'}"><b>${gmVede() ? 'Firma azi' : 'Locațiile, acum'}</b>${n ? `<i class="cd-nr" aria-label="${n} de rezolvat">${n}</i>` : ''}</a>${typeof deschideToate === 'function' ? '<button class="ac-rand" type="button" data-cd="toate"><b>Toate paginile</b></button>' : ''}`;
 }
 // Ieșirea din cont în cele 5 secunde: ce s-a hotărât pleacă înainte.
 document.addEventListener('click', e => { if (e.target.closest('#logout')) for (const a of CD.asteapta.values()) cdTrimite(a); }, true);

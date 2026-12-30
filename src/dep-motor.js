@@ -1,0 +1,75 @@
+// ---------- Depozitul: ce e de făcut azi, ce acoperă stocul și ce lipsește dintr-o foaie ----------
+// Funcții pure, fără pagină și fără rețea: node tools/banc/test_dep.js. Ce e cerut, comandat, sosit și plecat hotărăște baza (dep_ecran, migrarea 0077).
+const dpCat = (n, u) => String(Math.round(+n * 1000) / 1000).replace('.', ',') + ' ' + u, dpZi = z => z ? z.slice(8, 10) + '.' + z.slice(5, 7) : '', dpCate = (n, unu, multe) => n === 1 ? unu : `${n} ${n % 100 > 19 || (n && n % 100 === 0) ? 'de ' : ''}${multe}`;
+const DP_FEL = { factura: 'Factura', aviz: 'Avizul', bon_fiscal: 'Bonul fiscal' }, dpDoc = x => `${DP_FEL[x.fel]} ${x.numar}`;
+const dpLoc = (space, sectie) => space + '|' + (sectie || '');
+
+// Ce acoperă stocul numărat merge direct la predare; restul cere o hotărâre: furnizor sau șofer.
+// Marfa sosită pentru alții stă tot în stoc, deci nu se promite de două ori. Stocul nenumărat nu se socotește.
+function dpImparte(d) {
+  const tinut = {}, hot = [], stoc = [];
+  for (const p of d.de_predat) tinut[p.articol] = (tinut[p.articol] || 0) + +p.cantitate;
+  for (const h of d.de_hotarat) {
+    const liber = h.stoc === null || h.stoc === undefined ? null : Math.max(0, h.stoc - (tinut[h.articol] || 0)), alDepozitului = h.locuri.some(l => l.sectie === 'depozit');
+    if (liber !== null && !alDepozitului && liber >= h.total) stoc.push(...h.locuri.map(l => ({ necesar: l.necesar, articol: h.articol, nume: h.nume, cantitate: l.cantitate, unitate: h.unitate, catre: l.space, sectie: l.sectie || null, loc: l.loc, urgent: l.urgent })));
+    else hot.push({ ...h, liber });
+  }
+  return { hot, stoc };
+}
+// O predare este un loc și un bon, oricâte produse pleacă într-acolo.
+function dpPredari(d) {
+  const m = new Map();
+  for (const p of [...d.de_predat, ...dpImparte(d).stoc]) { const k = dpLoc(p.catre, p.sectie), g = m.get(k) || { cheie: k, space: p.catre, sectie: p.sectie || null, loc: p.loc, urgent: false, linii: [] }; g.linii.push(p); g.urgent = g.urgent || !!p.urgent; m.set(k, g); }
+  return [...m.values()].sort((a, b) => b.urgent - a.urgent);
+}
+// Calea aleasă se bate cu ce e deja pe drum? Atunci baza cere motivul, ca același produs să nu se cumpere de două ori.
+const dpDublu = (h, cale) => !!h.deja && (h.deja === 'comandat' || h.deja_cale !== cale);
+const dpDeja = h => !h.deja ? '' : h.deja === 'comandat' ? `vine de la furnizor pe ${dpZi(h.deja_zi)}` : h.deja_cale === 'sofer' ? 'e deja pe lista șoferilor' : 'e deja pe comanda către furnizor';
+
+// Cele patru blocuri ale zilei. Un rând = un pas, cu un singur Done în foaia lui; ce nu cere nimic nu apare.
+function dpBlocuri(d) {
+  const { hot } = dpImparte(d), ziua = +d.zi.slice(8), sub = d.stoc.sub_minim.filter(s => !s.in_drum), cerute = d.cumparaturi.filter(c => c.stare === 'cerut'), urg = n => n ? `${n === 1 ? 'una urgentă' : n + ' urgente'}` : '';
+  const faraLunar = ziua >= 25 ? (d.necesar_lunar || []).filter(n => !n.trimis_la) : [];
+  return [
+    { cheie: 'documente', titlu: 'Recepții și documente', randuri: [
+      ...d.receptii.map(r => ({ ce: 'primeste', id: r.comanda, titlu: `Marfa de la ${r.furnizor}`, sub: [r.intarziata ? 'trebuia să vină pe ' + dpZi(r.zi) : '', dpCate((r.linii || []).length, 'un produs', 'produse')].filter(Boolean).join(' · '), semn: r.intarziata ? 'galben' : '' })),
+      ...d.documente.filter(x => x.status === 'neconcordanta').map(x => ({ ce: 'corecteaza', id: x.id, titlu: `De corectat: ${dpDoc(x)}`, sub: `${x.furnizor} · ${x.nota}`, semn: 'rosu' })),
+      ...(d.cumparaturi_fara_bon.length ? [{ ce: 'bon', id: '', titlu: 'Bonul fiscal al cumpărăturilor', sub: dpCate(d.cumparaturi_fara_bon.length, 'un produs fără bon', 'produse fără bon') }] : []),
+      ...d.documente.filter(x => x.status !== 'neconcordanta' && !x.softpro_nr).map(x => ({ ce: 'softpro', id: x.id, titlu: `De trecut în SoftPro: ${dpDoc(x)}`, sub: [x.furnizor, x.diferente].filter(Boolean).join(' · ') }))] },
+    { cheie: 'stoc', titlu: 'Stoc și necesare', randuri: [
+      ...d.de_lamurit.map(n => ({ ce: 'lamureste', id: n.necesar, titlu: n.articol ? `Cât are 1 ${n.unitate}: ${n.nume}` : `Ce produs este: ${n.nume}`, sub: `${n.loc} · ${dpCat(n.cantitate, n.unitate)}`, semn: n.urgent ? 'rosu' : '' })),
+      ...(hot.length ? [{ ce: 'imparte', id: '', titlu: 'De unde vin cererile', sub: [dpCate(hot.length, 'un produs', 'produse'), urg(hot.filter(h => h.urgent).length)].filter(Boolean).join(' · '), semn: hot.some(h => h.urgent) ? 'rosu' : '' }] : []),
+      ...(d.de_comandat.length ? [{ ce: 'comanda', id: '', titlu: 'De comandat la furnizor', sub: dpCate(d.de_comandat.length, 'un produs', 'produse') }] : []),
+      ...sub.map(s => ({ ce: 'completeaza', id: s.articol, titlu: s.nume, sub: `au rămas ${dpCat(s.cantitate, s.unitate)}, minimul este ${dpCat(s.minim, s.unitate)}`, semn: s.stare === 'rosu' ? 'rosu' : 'galben' })),
+      ...faraLunar.map(n => ({ ce: '', id: n.loc, titlu: `Necesarul lunar de la ${n.loc}`, sub: 'nu a venit încă', semn: 'galben' })),
+      ...(d.stoc.in_lista ? [{ ce: 'numara', id: '', titlu: 'Numără stocul', sub: d.stoc.nenumarate ? dpCate(d.stoc.nenumarate, 'un produs nenumărat', 'produse nenumărate') : '' }] : [])] },
+    { cheie: 'cumparaturi', titlu: 'Cumpărături șoferi', randuri: [
+      ...(cerute.length ? [{ ce: 'aloca', id: '', titlu: 'De dat șoferului', sub: dpCate(cerute.length, 'un produs', 'produse') }] : []),
+      ...d.cumparaturi.map(c => ({ ce: c.stare === 'cumparat' ? '' : 'linie', id: c.linie, titlu: `${c.nume}, ${dpCat(c.stare === 'cumparat' ? c.sosit : c.cantitate, c.unitate)}`, stare: { cerut: 'Cerut', alocat: 'Alocat', cumparat: 'Cumpărat' }[c.stare],
+        sub: [c.stare === 'cerut' ? '' : c.sofer, c.stare === 'alocat' && c.zi !== d.zi ? dpZi(c.zi) : '', c.stare === 'cumparat' ? '' : dpPentru(c.pentru)].filter(Boolean).join(' · '), semn: c.stare !== 'cumparat' && (c.pentru || []).some(p => p.urgent) ? 'rosu' : c.stare === 'cumparat' ? 'gata' : '' }))] },
+    { cheie: 'predari', titlu: 'Predări din depozit', randuri: [
+      ...dpPredari(d).map(g => ({ ce: 'preda', id: g.cheie, titlu: g.loc, sub: dpCate(g.linii.length, 'un produs', 'produse'), semn: g.urgent ? 'rosu' : '' })),
+      ...d.predari_azi.map(p => ({ ce: '', id: p.bon, titlu: `${p.catre}, bon ${p.bon}`, sub: dpCate(p.produse, 'un produs', 'produse'), stare: p.primit_la ? 'Primit' : p.preluat_la ? 'Pe drum' : p.cu_sofer ? 'Așteaptă șoferul' : 'Predat', semn: 'gata' }))] }
+  ];
+}
+const dpPentru = L => (L || []).map(p => p.loc).filter((x, i, a) => a.indexOf(x) === i).join(', ');
+
+// Ce lipsește; gol = poate pleca. Textul spune ce urmează, fără vină.
+const dpBonBun = s => /^\d{3,20}$/.test(String(s || '').replace(/[\s.]/g, ''));
+function dpLipsaDoc(v) {
+  if (!v.fel) return ['Alege ce document este.', 'fel'];
+  if (String(v.furnizor || '').trim().length < 2) return ['Scrie furnizorul.', 'furnizor'];
+  if (v.fel !== 'bon_fiscal' && !/^(ro)?\d{2,10}$/i.test(String(v.cui || '').replace(/\s/g, ''))) return ['Scrie codul fiscal al furnizorului. Este pe document.', 'cui'];
+  if (!String(v.numar || '').trim()) return ['Scrie numărul documentului.', 'numar'];
+  if (!v.data) return ['Alege data documentului.', 'data'];
+  if (v.fel !== 'aviz' && !v.total) return ['Scrie totalul cu TVA.', 'total'];
+  return null;
+}
+const dpLipsaPrimire = linii => { const l = linii.find(x => x.primit === null || !(x.primit >= 0)); return l ? [`Scrie cât a venit: ${l.nume}. Dacă nu a venit, scrie 0.`, 'q-' + l.linie] : null; };
+const dpLipsaPreda = (linii, bon) => !linii.length ? ['Alege ce pleacă.', ''] : (l => l ? [`Scrie cât pleacă: ${l.nume}.`, 'q-' + l.cheie] : !dpBonBun(bon) ? ['Scrie numărul bonului de transfer. Fără bon nu pleacă nimic.', 'bon'] : null)(linii.find(x => !(x.cantitate > 0)));
+// O cerere: ce, cât, în ce unitate și până când. Cea lunară nu are termen.
+const nsLipsa = (l, fel) => String(l.nume || '').trim().length < 2 ? ['Scrie ce îți trebuie.', 'nume'] : !(l.cantitate > 0) ? [`Scrie cât: ${l.nume}.`, 'cantitate'] : !l.unitate ? ['Alege unitatea.', 'unitate'] : fel !== 'lunar' && !l.pana_la ? ['Alege până când îți trebuie.', 'pana_la'] : null;
+const nsStare = n => n.stadiu === 'trimis' ? 'Trimis' : n.stadiu === 'preluat' ? 'Preluat' : n.stadiu === 'plecat' ? 'Plecat' + (n.bon ? ', bon ' + n.bon : '') : n.stadiu === 'în depozit' ? 'În depozit' : (n.stadiu === 'la șofer' ? 'La șofer' : 'La furnizor') + (n.zi ? ', ' + dpZi(n.zi) : '');
+// Același produs scris de două ori pe cerere se adună numai dacă are aceeași unitate; altfel rămâne cum l-a scris omul.
+function nsAdauga(L, l) { const k = x => String(x.nume).trim().toLowerCase() + '|' + x.unitate, i = L.findIndex(x => k(x) === k(l)); return i < 0 ? [...L, l] : L.map((x, j) => j === i ? { ...x, ...l, cantitate: Math.round((x.cantitate + l.cantitate) * 1000) / 1000, urgent: x.urgent || l.urgent } : x); }
+if (typeof module !== 'undefined') module.exports = { dpCat, dpCate, dpImparte, dpPredari, dpDublu, dpDeja, dpBlocuri, dpLipsaDoc, dpLipsaPrimire, dpLipsaPreda, dpBonBun, nsLipsa, nsStare, nsAdauga };

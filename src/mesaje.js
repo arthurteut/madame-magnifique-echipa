@@ -12,9 +12,10 @@ const mjTinut = () => { let x = MJ_TINUT; if (!x) try { x = JSON.parse(sessionSt
 const mjSterge = text => { if (MJ_TEXT.trim() !== text) return false; MJ_TEXT = ''; const t = document.getElementById('mjText'); if (t) { t.value = ''; t.placeholder = 'Scrie'; mjInalt(); } return true; };
 function viewScrie(params) {
   if (MJ) MJ.raspund = MJ.p = null;                                                 // un răspuns început nu rămâne agățat de următorul mesaj
+  const gh = ghCatre(params);                                                       // venit din ghid: mesajul are deja oamenii lui
   setTimeout(() => mjIncarca(params), 0);
   return `${acBanda('Mesaj', '', 'h1')}<div class="ac mj" id="mj"><div class="mj-fir" id="mjFir"><p class="ac-text">Se încarcă…</p></div><div id="mjCard" aria-live="polite" tabindex="-1"></div>
-    <form class="mj-jos" id="mjForm"><label class="sr-only" for="mjText">Mesajul tău</label><textarea id="mjText" rows="1" maxlength="2000" placeholder="Scrie" enterkeyhint="send">${esc(MJ_TEXT)}</textarea><button type="submit" aria-label="Mai departe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>`;
+    <form class="mj-jos" id="mjForm"><label class="sr-only" for="mjText">Mesajul tău</label><textarea id="mjText" rows="1" maxlength="2000" placeholder="${gh ? 'Scrie lui ' + esc(gh.oameni.length > 1 ? 'unuia dintre ei' : mjScurt(gh.oameni[0].nume)) : 'Scrie'}" enterkeyhint="send">${esc(MJ_TEXT)}</textarea><button type="submit" aria-label="Mai departe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>`;
 }
 async function mjIncarca(params = {}) {
   let d = null; try { d = await clCheama('mesaj_start', {}); } catch (e) {
@@ -83,7 +84,7 @@ const mjTimp = x => Promise.race([x, new Promise((_, nu) => setTimeout(() => nu(
 // După o trimitere fără răspuns: întâi se citește dacă mesajul a ajuns, ca să nu plece de două ori.
 async function mjAjuns(p) { MJ.fir = (await mjTimp(clCheama('mesaj_start', {}))).fir; return MJ.fir.find(m => m.cheie === p.cheie); }
 // Firul se deschide la mesajul trimis; dacă era deja acolo, la cel existent.
-async function mjGataTrimis(p, id) { if (MJ.p === p) MJ.p = null; mjTine(null); mjSterge(p.text); await mjIncarca({ m: id }); if (MJ.p) return; mjCard(); const el = document.getElementById('mj-' + id); if (el) el.scrollIntoView({ block: 'center' }); }
+async function mjGataTrimis(p, id) { if (MJ.p === p) MJ.p = null; mjTine(null); GH_CATRE = null; mjSterge(p.text); await mjIncarca({ m: id }); if (MJ.p) return; mjCard(); const el = document.getElementById('mj-' + id); if (el) el.scrollIntoView({ block: 'center' }); }
 // Mesajul din bază spune același lucru ca și cardul?
 const mjLaFel = (m, p) => { const f = L => JSON.stringify(L.map(l => [String(l.cod || l.id || l.nume).trim().slice(0, 60), l.cantitate ?? null, p.fel === 'neconform' ? l.unitate : null])); return m.fel === p.fel && (p.fel === 'om' ? !p.catre || m.catre.includes(mjOm(p.catre)) : m.space_id === p.loc) && f(m.linii) === f(mjLinii(p)); };
 // Omul a corectat cardul după ce prima variantă ajunsese: cea veche se retrage. Numai un refuz al bazei închide cardul; o eroare de rețea îl lasă deschis.
@@ -106,7 +107,7 @@ async function mjTrimite() {
     await mjGataTrimis(p, id);
   } catch (e) { console.error('Mesaj, trimitere:', e); p.pleaca = false; p.incercat = true; vibreaza([40, 60, 40]); p.er = ''; mjCard(); toast(acEroare(e), true); }
 }
-document.addEventListener('submit', e => { if (e.target.id !== 'mjForm') return; e.preventDefault(); const t = document.getElementById('mjText'), v = t.value.trim(); if (!v || !MJ) { t.focus(); return; } t.blur(); const r = MJ.raspund; MJ.raspund = null; mjCiteste(v, r ? { fel: 'om', propus: 'om', catre: r, dintre: [], raspund: r } : {}); });
+document.addEventListener('submit', e => { if (e.target.id !== 'mjForm') return; e.preventDefault(); const t = document.getElementById('mjText'), v = t.value.trim(); if (!v || !MJ) { t.focus(); return; } t.blur(); const r = MJ.raspund; MJ.raspund = null; mjCiteste(v, r ? { fel: 'om', propus: 'om', catre: r, dintre: [], raspund: r } : ghPentruMesaj() || {}); });
 document.addEventListener('input', e => { if (e.target.id === 'mjText') { MJ_TEXT = e.target.value; mjInalt(); } const i = e.target.dataset && e.target.dataset.mjNr; if (i !== undefined && MJ && MJ.p) { const v = e.target.value.trim().replace(',', '.'), l = mjLinii(MJ.p)[+i], n = /^\d{1,4}(\.\d{1,3})?$/.test(v) && +v > 0 ? +v : null; l.cantitate = mjRebut(MJ.p) && l.unitate === 'buc' && n % 1 ? null : n; const b = document.querySelector('[data-mj=trimite]'); if (b) b.disabled = MJ.p.pleaca || !mjCompleta(MJ.p); }
   if (e.target.id === 'mjProd') { MJ.p.scris = e.target.value.trim(); const b = document.querySelector('[data-mj=trimite]'); if (b) b.disabled = MJ.p.pleaca || !mjCompleta(MJ.p); document.getElementById('mjGasite').innerHTML = mjGasite(e.target.value); } });
 // Căutarea deschisă și lăsată goală se închide când omul trece la alt rând.
@@ -122,7 +123,7 @@ document.addEventListener('click', async e => {
     MJ.raspund = p.raspund || null; MJ.p = null; mjCard(); const t = document.getElementById('mjText'); t.focus(); mjInalt(); return; }
   if (k === 'fel' || k === 'schimba' || k === 'plus' || k === 'cauta') p.scris = '';
   if (k === 'schimba') { p.alege = p.schimba = true; mjCard(); return; }
-  if (k === 'fel') { p.fel = v; p.alege = false; if (v === 'om') { p.catre = null; p.rol = null; } mjPropune(); return; }
+  if (k === 'fel') { GH_CATRE = null; p.dintre = []; p.fel = v; p.alege = false; if (v === 'om') { p.catre = null; p.rol = null; } mjPropune(); return; }
   if (k === 'om') { p.catre = v; mjPropune(); return; }
   if (k === 'loc') { p.loc = MJ.loc = v; mjPropune(); return; }
   if (k === 'prod' && mjRebut(p)) { const [i, cod] = v.split(':'), l = p.scoase[+i], a = l.variante.find(x => x.cod === cod); p.scoase[+i] = { ...a, q: l.q, cantitate: msCat(l.q, a.unitate) }; mjCard(); return; }
