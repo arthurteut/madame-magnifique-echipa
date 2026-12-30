@@ -13,7 +13,7 @@ function viewAcum(params) {
   if (!AC || AC.om !== SB_USER_ID || AC.zi !== ziLocala()) { AC = acNou(); AC.amanari = acCitesteAmanari(); }
   AC.html = ''; AC.tine = null; AC.ocupat = false;
   setTimeout(() => { if (AC && AC.s) acDeseneaza(); incarcaAcum(); }, 0);
-  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div class="ac-bloc"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><a class="ac-scrie" href="#/scrie">${picto('mesaje')}<span>Scrie un mesaj</span></a><div id="acZi"></div><div id="acPush"></div></div><div id="acUndo"></div><div id="acMarfa"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
+  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div class="ac-bloc"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><a class="ac-scrie" href="#/scrie">${picto('mesaje')}<span>Scrie un mesaj</span></a><div id="acFab"></div><div id="acZi"></div><div id="acPush"></div></div><div id="acUndo"></div><div id="acMarfa"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
 }
 // Antetul negru al ecranelor de lucru: data, salutul la mijloc, fără poză. Pe „Acum” are deasupra un cadran din linii, care se aprinde cu pașii făcuți.
 const CADRAN = 45;
@@ -102,7 +102,7 @@ async function acDate() {
   const [t] = await Promise.all([dateTura(), oreLocatii()]), azi = t.azi, loc = t.deschis ? t.deschis.space_id : '';
   const b2b = areRol('CB2B'), sofer = areRol('LOG');
   if (!AC.sectii) AC.sectii = (await tacut(SB.rpc('cmd_sectiile_mele'))) || [];
-  const s = { azi, t, loc, b2b, fise: [], runs: [], marks: [], colegi: [], comenzi: [], deGatit: [], livrari: null, agenda: [], semnalari: [], evenimente: [], vitrina: null, productie: null, clienti: null, teren: null, mesaje: null };
+  const s = { azi, t, loc, b2b, fise: [], runs: [], marks: [], colegi: [], comenzi: [], deGatit: [], livrari: null, agenda: [], semnalari: [], evenimente: [], vitrina: null, productie: null, clienti: null, teren: null, mesaje: null, fabrica: null };
   const comenzi = async () => {
     const zile = (await tacut(SB.rpc('cmd_zile', { p_de: azi, p_pana: plusZile(azi, 7) }))) || [];
     const d = await Promise.all(zile.filter(z => z.de_confirmat || z.refuzate).slice(0, 4).map(z => tacut(SB.rpc('cmd_zi', { p_zi: z.zi }))));
@@ -119,6 +119,7 @@ async function acDate() {
     if (s.runs.length) s.marks = (await un(SB.from('checklist_marks').select('*').in('run_id', s.runs.map(r => r.id)))) || [];
   };
   await Promise.all([
+    FB_AM && loc && loc === FB_AM.space_id && tacut(SB.rpc('fabrica_ecran', {})).then(d => { s.fabrica = d; }),
     loc && fise(), loc && tacut(SB.from('shifts').select('*').eq('space_id', loc).eq('day', azi)).then(x => { s.colegi = x || []; }),
     (b2b || (loc && (AC.sectii.length || areRol('RL')))) && comenzi(), (b2b || sofer) && livrari(),
     // Artizanul vede comenzile clienților care se pregătesc azi în magazinul în care e pontat.
@@ -147,7 +148,7 @@ function acCuOptimist(s) {
 }
 const acCtx = (s0, now = Date.now(), s = acCuOptimist(s0)) => ({ now, azi: s.azi, moment: (zi, ora) => Date.parse(laOra(zi, ora)), eu: { id: SB_USER_ID, areTura: areTura() }, pontaj: s.t.pontaj, ture: s.t.ture, colegi: s.colegi,
   ore: s.loc ? { opens: oraLocatie(s.loc, s.azi, 'opens'), closes: oraLocatie(s.loc, s.azi, 'closes') } : {}, fise: s.fise, runs: s.runs, marks: s.marks, comenzi: s.comenzi, deGatit: s.deGatit, sectii: s.loc ? AC.sectii : [], livrari: s.livrari,
-  agenda: s.agenda, semnalari: s.semnalari, mesaje: s.mesaje, evenimente: s.evenimente, vitrina: s.vitrina, productie: s.productie, clienti: s.clienti && clHotarari(s.clienti, clTimp()), b2b: s.b2b, amanari: AC.amanari });
+  agenda: s.agenda, semnalari: s.semnalari, mesaje: s.mesaje, fabrica: s.fabrica, evenimente: s.evenimente, vitrina: s.vitrina, productie: s.productie, clienti: s.clienti && clHotarari(s.clienti, clTimp()), b2b: s.b2b, amanari: AC.amanari });
 async function incarcaAcum() {
   if (!document.getElementById('acum') || AC.ocupat) return;
   if (AC.zi !== ziLocala()) { route(); return; }     // a trecut miezul nopții
@@ -197,7 +198,7 @@ function acDeseneaza(mutat) {
   const box = document.getElementById('acCorp'); if (!box || !AC.s || (AC.ocupat && !mutat) || (!mutat && acScrie())) return;
   const r = AC.r = acCalculeaza(), tel = !r.curent || (r.curent.id === 'intrare' && !r.curent.intarziat) ? acTelefon() : '', pasul = tel ? 'telefon-' + tel : r.curent ? r.curent.id : r.stare, html = tel ? acTelefonCard(tel) : r.curent ? acCard(r) : acLiniste(r), nou = html !== AC.html, alt = pasul !== AC.pas;
   AC.tine = r.curent ? r.curent.id : null;
-  $('#acProg').innerHTML = tel ? '' : acProgres(r); if (r.tura.deschis) AC_ZIUA = r.tura.uitata ? null : { ...r.facute, om: SB_USER_ID, zi: ziLocala() }; acAprinde(r.stare === 'incheiat' && acFinal() ? (acFinal().tot ? 100 : Math.min(96, acFinal().total / acFinal().din * 100)) : tel || !r.cadran.total ? 0 : r.cadran.gata / r.cadran.total * 100); acStareNet(); acLocul(); $('#acMarfa').innerHTML = rtRandAcum(AC.s); acZiua(r); $('#acPush').innerHTML = !tel && (eIOS() || /android/i.test(navigator.userAgent)) ? pushCard() : '';
+  $('#acProg').innerHTML = tel ? '' : acProgres(r); if (r.tura.deschis) AC_ZIUA = r.tura.uitata ? null : { ...r.facute, om: SB_USER_ID, zi: ziLocala() }; acAprinde(r.stare === 'incheiat' && acFinal() ? (acFinal().tot ? 100 : Math.min(96, acFinal().total / acFinal().din * 100)) : tel || !r.cadran.total ? 0 : r.cadran.gata / r.cadran.total * 100); acStareNet(); acLocul(); $('#acFab').innerHTML = AC.s.fabrica && !(r.curent && /^fab:/.test(r.curent.id)) ? `<a class="ac-scrie" href="#/fabrica">${picto('lista')}<span>${esc(AC.s.fabrica.nume)}</span></a>` : ''; $('#acMarfa').innerHTML = rtRandAcum(AC.s); acZiua(r); $('#acPush').innerHTML = !tel && (eIOS() || /android/i.test(navigator.userAgent)) ? pushCard() : '';
   if (!nou) return;
   AC.html = html; AC.pas = pasul;
   const pune = () => {

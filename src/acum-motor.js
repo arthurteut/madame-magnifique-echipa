@@ -3,7 +3,7 @@
 // Fără DOM și fără rețea, ca să poată fi probate cu node (tools/banc/test_motor.js).
 //
 // ctx: { now, azi, moment(zi, ora) → ms, eu: { id, areTura }, pontaj, ture, colegi, ore: { opens, closes }, fise, runs, marks,
-//        comenzi, sectii, livrari: { sofer, birou, lista }, agenda, semnalari, mesaje: { mie, cu_drum }, evenimente, productie: { responsabili, stari }, clienti: din clHotarari, b2b, amanari, disparute, fortat }
+//        comenzi, sectii, livrari: { sofer, birou, lista }, agenda, semnalari, mesaje: { mie, cu_drum }, fabrica, evenimente, productie: { responsabili, stari }, clienti: din clHotarari, b2b, amanari, disparute, fortat }
 const AC_MIN = 60000;
 const AC_INAINTE = 15 * AC_MIN;         // un pas cu oră devine curent cu 15 minute înainte
 const AC_TOLERANTA = 15 * AC_MIN;       // și e „în urmă” la 15 minute după ora lui
@@ -53,7 +53,7 @@ function pasiiZilei(c) {
   const pune = p => { out.push({ gata: false, rang: 5, deLa: null, termen: null, cat: 1, facut: p.gata ? 1 : 0, tip: 'pas', ...p, ord: out.length }); };
   if (T.deschis && T.uitata) pune({ id: 'iesire', fel: 'pontaj', ce: 'iesire', uitata: true, etapa: 'Tura', rang: 0, space_id: T.deschis.space_id, titlu: 'Încheie tura' });
   if (!T.deschis && T.tura) pune({ id: 'intrare', fel: 'pontaj', ce: 'intrare', etapa: 'Tura', rang: 0, space_id: T.tura.space_id, tura: T.tura, deLa: T.tura.inceput - AC_VENIRE, ora: String(T.tura.starts).slice(0, 5), titlu: 'Începe tura' });
-  if (T.deschis && !T.uitata) { acFise(c, T, pune); acVitrina(c, T, pune); acProductie(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acDeGatit(c, pune); acSemnalari(c, pune); acMesaje(c, pune); }
+  if (T.deschis && !T.uitata) { acFise(c, T, pune); acVitrina(c, T, pune); acProductie(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acDeGatit(c, pune); acSemnalari(c, pune); acMesaje(c, pune); acFabrica(c, T, pune); }
   else if (c.b2b || (c.livrari && c.livrari.sofer)) acProductie(c, T, pune);   // șoferul și biroul lucrează și fără tură pusă
   acLivrari(c, pune); if (T.deschis || c.b2b) acB2B(c, pune);
   // Ce a dispărut din liste (o comandă confirmată, o livrare preluată de altul) rămâne numărat ca făcut, ca numerele să nu sară înapoi.
@@ -115,6 +115,12 @@ function acFise(c, T, pune) {
         space_id: T.deschis.space_id, etapa, tip: s.tip, titlu: s.t, u: s.u || '', sec: ora ? '' : s.sec || '', text: s.i || '', detalii: s.d || [], fisa: f.titlu, gata: !!m, de: m ? (m.status === 'nefacut' ? 'nefacut' : m.marked_by === c.eu.id ? 'eu' : 'altul') : '', inchidere: fel === 'inchidere' });
     });
   }
+}
+// Secția din fabrică: sarcinile sunt ale tuturor din tură și merg în paralel, deci pe „Acum” stă un singur pas, spre ecranul secției. După ultimul Done nu mai apare.
+function acFabrica(c, T, pune) {
+  const f = c.fabrica; if (!f || !f.pot_apasa || T.deschis.space_id !== f.space_id) return;
+  const L = f.sarcini.filter(s => !s.gata_la && (!s.de_la || c.moment(f.zi, s.de_la.slice(0, 5)) <= c.now)); if (!L.length) return;
+  pune({ id: 'fab:' + f.sectie, fel: 'link', etapa: 'Secția', titlu: f.nume, text: L.map(s => s.titlu).join(', '), href: '#/fabrica', buton: 'Deschide', auto: true, rang: 4 });
 }
 // Vitrina: dimineața ce a venit, seara ce a rămas. Le face responsabilul; când nu e în tură, cine deschide, respectiv cine închide.
 function acVitrina(c, T, pune) {   // v.inchide: ora zilei acesteia, când diferă de programul obișnuit (31 decembrie)
@@ -249,4 +255,4 @@ function facuteAzi(P, inTura) {
   return { eu: eu + start, total: L.length + start, pontaj: L.filter(p => p.fel === 'pontaj').length + start, din: plan.length + start, tot: plan.every(p => L.includes(p)) };
 }
 const facuteText = f => !f || !f.total ? '' : f.total === f.pontaj ? 'Primul pas e făcut' : f.eu === f.total ? `Ai făcut ${f.eu}` : `Împreună ați făcut ${f.total}`;
-if (typeof module !== 'undefined') module.exports = { facuteAzi, facuteText, acMoment, pasiiZilei, pasulCurent, acTura, acOraDin };
+if (typeof module !== 'undefined') module.exports = { facuteAzi, facuteText, acMoment, pasiiZilei, pasulCurent, acTura, acOraDin, acFabrica };

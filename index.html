@@ -1514,6 +1514,20 @@
   .cf-rand small { display: block; font-size: .85rem; color: var(--muted); } .cf-bon h3 { margin: 12px 0 2px; font-weight: 500; font-size: 1.1rem; } .cf-bon ol { margin: 10px 0 0; padding-left: 20px; } .cf-bon li { margin: 8px 0; overflow-wrap: anywhere; } .cf-lab h3 { display: block; margin: 20px 0 0; }
   .rt { margin-top: 24px; } .rt-lista { padding: 0; list-style: none; } .rt-lista li + li { border-top: 1px solid var(--line); } .rt-lista .ac-rand { flex-wrap: wrap; } .rt-lista .ac-rand b { flex: 1 1 190px; } .rt-alege { display: flex; gap: 8px; } .rt-alege button { min-width: 76px; min-height: 44px; padding: 0 12px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font: 500 .85rem 'Montserrat', sans-serif; } .rt-alege button[aria-pressed=true] { background: var(--ink); color: #fff; }
   .cf-card2 { padding: 6px 20px 16px; } .cf-card2 .cf-tabel { margin-top: 0; border-bottom: 0; } .cf-card2 .cf-rand:first-child { border-top: 0; } .cf-lab + .cf-lab { margin-top: 16px; } .cf-luna select { min-height: 44px; padding: 4px 30px 4px 10px; border: 1px solid var(--line); border-radius: 0; background-color: #fff; color: var(--ink); font: 500 1rem 'Montserrat', sans-serif; }
+  /* Fabrica (#/fabrica): cinci liste, un rând deschis, un singur Done. */
+  .fb-taburi { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 0 0 14px; padding: 4px; border-radius: 14px; background: #e9e9ec; } .fb-taburi button { min-width: 0; min-height: 48px; padding: 0 2px; border: 0; border-radius: 11px; background: none; color: var(--ink); font: 600 .84rem 'Montserrat', sans-serif; cursor: pointer; } .fb-taburi [aria-pressed=true] { background: var(--ink); color: #fff; }
+  .fb-sectii { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0 0; } .fb-sectii button { min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .14); color: #fff; font: 600 .92rem 'Montserrat', sans-serif; cursor: pointer; } .fb-sectii [aria-pressed=true] { background: #fff; color: var(--ink); }
+  #fbSus .ac-prog-t { justify-content: center; margin: 6px 0 0; } #fbSus .salv { color: #c7c7cc; } #fbSus .ac-atent { color: #ff9d94; }
+  .fb-r + .fb-r, .fb-r + :is(.ac-rand, .fb-gol), .fb-bloc > .ac-rand + .ac-rand { border-top: 1px solid #ececef; } .fb-bloc .ac-rand { min-height: 64px; padding: 10px 20px; } .fb-bloc .ac-rand b { font-weight: 500; } .fb-bloc .ac-rand b small { font-weight: 400; } .fb-bloc .ac-rand > span { flex: none; color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .fb-bloc button[data-fb-r]::after { content: none; } .fb-r.on { background: #fafafb; scroll-margin: 90px 0 110px; } .fb-r.gata .ac-rand b { color: var(--muted); } .fb-rau { color: var(--rosu) !important; font-weight: 500 !important; } .fb-galben { color: #7a4b00 !important; }
+  .fb-bifa { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid #b9b9bf; border-radius: 50%; box-sizing: border-box; } .fb-r.gata .fb-bifa { border-color: var(--ink); background: var(--ink); color: #fff; } .fb-bifa svg { width: 16px; height: 16px; }
+  .fb-corp { padding: 2px 20px 18px; } .fb-corp .ac-btn { margin-top: 12px; } .fb-corp .ac-btn2 { background: rgba(10, 10, 12, .055); color: var(--ink); margin-top: 8px; } .fb-nota { margin: 0; color: var(--muted); overflow-wrap: anywhere; } .fb-cap { padding: 16px 20px 2px; } .fb-gol { margin: 0; padding: 20px; color: var(--muted); }
+  .fb-cat { display: flex; align-items: center; gap: 14px; } .fb-cat .cnt { max-width: none; flex: 1; grid-template-columns: 64px minmax(48px, 1fr) 64px; background: #ececef; } .fb-cat .q-b { width: 64px; height: 56px; } .fb-cat .q-n { height: 56px; } .fb-cat .q-n:focus { height: 72px; } .fb-cat b { flex: none; min-width: 32px; font: 500 1.05rem 'Montserrat', sans-serif; }
+  .fb-motiv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; } .fb-motiv button { min-height: 58px; padding: 0 4px; border: 0; border-radius: 14px; background: var(--ink); color: #fff; font: 600 .95rem 'Montserrat', sans-serif; cursor: pointer; } .fb-motiv button:active { background: var(--apasat); } .fb-motiv [aria-pressed=false] { background: #e4e4e7; color: var(--ink); }
+  .fb-cine { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; } .fb-camp { display: grid; gap: 6px; margin: 4px 0 10px; font: 500 .95rem 'Montserrat', sans-serif; color: var(--ink); } .fb-camp .field { width: 100%; min-height: 56px; padding: 0 16px; box-sizing: border-box; border-radius: 14px; background-color: #fff; font: 500 1.15rem 'Montserrat', sans-serif; font-variant-numeric: tabular-nums; }
+  .fb-mic { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; } .fb-mic span { min-width: 0; overflow-wrap: anywhere; } .fb-mic .ac-btn2 { flex: none; width: auto; margin: 0; } .fb-alt .field { flex: 0 1 58%; min-width: 0; min-height: 48px; border-radius: 14px; font-size: 16px; } .fb-tab-c { display: flex; align-items: center; gap: 12px; min-height: 56px; margin: 14px 4px 0; cursor: pointer; } .fb-tab-c input { width: 24px; height: 24px; accent-color: var(--ink); }
+  .fb-bloc > h2 { margin: 0; padding: 20px 20px 8px; font-size: 1.2rem; } .fb-prog { overflow-x: auto; padding: 0 20px 20px; } .fb-prog table { width: 100%; min-width: 860px; border-collapse: collapse; font-variant-numeric: tabular-nums; } .fb-prog :is(th, td) { padding: 12px 12px 12px 0; border-top: 1px solid #ececef; text-align: left; vertical-align: top; font-weight: 400; } .fb-prog thead th { border-top: 0; color: var(--muted); font-size: .88rem; } .fb-prog tbody th { font-weight: 500; } .fb-prog small { display: block; color: var(--muted); }
+  @media (min-width: 700px) { .fb-ac { max-width: 860px; } } @media (min-width: 1100px) { .fb-ac:has(.fb-lat) { max-width: none; padding-left: 28px; padding-right: 28px; } .fb-lat { columns: 2; column-gap: 20px; } .fb-lat .fb-bloc { display: inline-block; width: 100%; box-sizing: border-box; margin: 0 0 20px; } }
 
   /* ---------- Suprafețele portalului: alb și negru (decembrie 2026) ----------
      Aceleași fonturi (Montserrat, Roboto) și același logo, pe două culori: negrul ține antetul, butonul și bara de jos, albul ține lucrul de făcut.
@@ -1769,7 +1783,7 @@ function showApp() {
   puncteNoiCurand(); mesajeDeConfirmat();
 }
 function showLock(msg) {
-  D = ME = null; BONUS_LOC = []; AGENDA_AM = false; ORAR_SEF = false; VT_ROL = PR_ROL = ''; VT = VT_PR = CL = null;
+  D = ME = null; BONUS_LOC = []; AGENDA_AM = false; ORAR_SEF = false; VT_ROL = PR_ROL = ''; VT = VT_PR = CL = null; FB = FB_AM = null;
   document.getElementById('app').classList.add('hidden');
   document.getElementById('lock').classList.remove('hidden');
   if (msg) showErr(msg);
@@ -1870,7 +1884,7 @@ async function deschideSesiunea(user) {
   AGENDA_AM = await SB.rpc('agenda_am').then(r => r.data === true, () => false);   // vine cu migrarea 0030
   ORAR_SEF = await SB.rpc('orar_sef').then(r => r.data === true, () => false);       // vine cu migrarea 0036
   VT = VT_PR = CL = null; [VT_ROL, PR_ROL] = await Promise.all(['vitrina_rol', 'productie_rol'].map(f => SB.rpc(f).then(r => (r.error ? '' : r.data || ''), () => '')));   // comanda magazinelor; fără funcție în bază, nimic nu se vede
-  await Promise.all([clVerifica(), cfVerifica()]);
+  await Promise.all([clVerifica(), cfVerifica(), fbVerifica()]);
   showApp();
   prezentareLaIntrare();
 }
@@ -2000,6 +2014,7 @@ function route() {
   else if (a === 'comanda-agent' && VT_ROL === 'agent') { html = viewComandaAgent(); nav = 'acum'; }
   else if (a === 'clienti' && clVede()) { html = viewClienti(params); nav = 'acum'; }
   else if (a === 'cifre' && CF_DREPT) { html = viewCifre(params); nav = 'tablou'; }
+  else if (a === 'fabrica' && fbVede()) { html = viewFabrica(params); nav = 'acum'; }
   else if (a === 'livrari') { html = viewLivrari(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'zi') { html = viewZi(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'standarde') { html = viewStandarde(params); nav = areTura() ? 'tura' : 'echipa'; }
@@ -2045,7 +2060,7 @@ function route() {
 // ---------- Meniul din stânga și locația în care lucrezi ----------
 // Navigarea are trei locuri: Acum, Calendar, Academia (sus pe calculator, bara de jos pe telefon). Restul stă sub „…”
 // (deschideToate): meniul întreg, Magazine, Roluri, P&L, Admin, căutarea. Pe calculator, paginile de lucru au și meniul din stânga.
-const MENIU_PAGINI = new Set(['cifre', 'scrie', 'rebut', 'comanda-agent', 'clienti', 'tablou', 'standardul', 'evenimente', 'pl-meu', 'pontaje', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
+const MENIU_PAGINI = new Set(['cifre', 'fabrica', 'scrie', 'rebut', 'comanda-agent', 'clienti', 'tablou', 'standardul', 'evenimente', 'pl-meu', 'pontaje', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
 function locCurenta() {
   const L = locatiiOperative(); let ales = ''; try { ales = localStorage.getItem('mm-loc') || ''; } catch (e) {}
   return (L.find(x => x.id === ales) || L.find(x => x.tip === 'magazin') || L[0] || {}).id || '';
@@ -2075,7 +2090,7 @@ function meniuLegaturi(a, params) {
     mag.push(['Contacte', '#/contacte', a === 'contacte'], ['Evenimente', '#/evenimente', a === 'evenimente'], ['Standardul Madame', '#/standardul', a === 'standardul']);
     if (poateAcademia()) mag.push(['Academia', '#/cursuri', a === 'cursuri']);
     return { loc, G: [['', [['Azi', '#/tura', a === 'tura' || a === 'fisa' || a === 'pontaj'], ['Scrie un mesaj', '#/scrie', a === 'scrie'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]],
-      ['Lucru', [['Semnalări', '#/semnalari' + (loc ? '?s=' + enc(loc) : ''), a === 'semnalari'], ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ...cfMeniu(a), ...rbMeniu(a), ['Standarde', '#/standarde', a === 'standarde']]],
+      ['Lucru', [['Semnalări', '#/semnalari' + (loc ? '?s=' + enc(loc) : ''), a === 'semnalari'], ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ...fbMeniu(a), ...cfMeniu(a), ...rbMeniu(a), ['Standarde', '#/standarde', a === 'standarde']]],
       ['Eu', eu], ['Magazinul', mag]] };
   }
   if (eSimpluLog()) { const aj = []; if (loc) aj.push(['Reguli și proceduri', '#/s/' + enc(loc), a === 's']); aj.push(['Contacte', '#/contacte', a === 'contacte'], ['Evenimente', '#/evenimente', a === 'evenimente']); if (poateAcademia()) aj.push(['Academia', '#/cursuri', a === 'cursuri']);
@@ -2089,7 +2104,7 @@ function meniuLegaturi(a, params) {
     if (plMeuAm()) rar.push(['P&L-ul magazinului', '#/pl-meu', a === 'pl-meu']); rar.push(['Standardul Madame', '#/standardul', a === 'standardul']);
     const aj = []; if (loc) aj.push(['Reguli și proceduri', '#/s/' + enc(loc), a === 's']); aj.push(['Contacte', '#/contacte', a === 'contacte']); if (poateAcademia()) aj.push(['Academia', '#/cursuri', a === 'cursuri']);
     return { loc, G: [['', [['Azi', '#/tura', peAzi], ['Scrie un mesaj', '#/scrie', a === 'scrie'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]],
-      [eProductie() ? 'Laboratorul, zi de zi' : 'Magazinul, zi de zi', [...(AGENDA_AM ? [['Agenda', '#/agenda' + q, a === 'agenda']] : []), ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ...cfMeniu(a), ...rbMeniu(a), ['Semnalări', '#/semnalari' + q, a === 'semnalari'],
+      [eProductie() ? 'Laboratorul, zi de zi' : 'Magazinul, zi de zi', [...(AGENDA_AM ? [['Agenda', '#/agenda' + q, a === 'agenda']] : []), ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ...fbMeniu(a), ...cfMeniu(a), ...rbMeniu(a), ['Semnalări', '#/semnalari' + q, a === 'semnalari'],
         [eProductie() ? 'Stocul de azi' : 'Încasări și nota zilei', '#/zi' + q, a === 'zi'], [eProductie() ? 'Cifrele zilei' : 'Cifrele magazinului', '#/tablou?cifre=1', a === 'tablou']]],
       ['Echipa', [['Echipa azi', '#/echipa?tab=azi' + (loc ? '&s=' + enc(loc) : ''), a === 'echipa' && tab !== 'oameni'], ORAR_SEF ? ['Orar general', '#/orar', a === 'orar'] : ['Program pe ture', '#/echipa?tab=program' + (loc ? '&s=' + enc(loc) : ''), false],
         ['Pontaj', '#/pontaje', a === 'pontaje'], ['Oameni și puncte', '#/echipa?tab=oameni', a === 'echipa' && tab === 'oameni']]],
@@ -2101,7 +2116,7 @@ function meniuLegaturi(a, params) {
   if (loc) azi.push([(SP[loc] || {}).tip === 'productie' ? 'Stocul de azi' : 'Încasări și nota zilei', '#/zi' + q, a === 'zi']);
   if (areTura() && !vedeEchipa()) azi.push(['Pontajul meu', '#/pontaje?tab=luna', a === 'pontaje']);
   if (azi.length) G.push(['Azi', azi]);
-  G.push(['Lucru', [...(VT_ROL === 'agent' ? [['Comanda magazinelor', '#/comanda-agent', a === 'comanda-agent']] : []), ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ...cfMeniu(a), ...rbMeniu(a), ['Standarde', '#/standarde', a === 'standarde'], ['Evenimente', '#/evenimente', a === 'evenimente'],
+  G.push(['Lucru', [...(VT_ROL === 'agent' ? [['Comanda magazinelor', '#/comanda-agent', a === 'comanda-agent']] : []), ...(clVede() ? [['Comenzile clienților', '#/clienti', a === 'clienti']] : []), ['Comenzi', '#/comenzi', a === 'comenzi'], ['Livrări', '#/livrari', a === 'livrari'], ...fbMeniu(a), ...cfMeniu(a), ...rbMeniu(a), ['Standarde', '#/standarde', a === 'standarde'], ['Evenimente', '#/evenimente', a === 'evenimente'],
     ['Semnalări', '#/semnalari' + q, a === 'semnalari'], ['Scrie un mesaj', '#/scrie', a === 'scrie'], ['Mesaje', '#/mesaje', a === 'mesaje', 'mesaje']]]);
   if (vedeEchipa()) { const e = [];
     if (multe) e.push(['Toate locațiile, acum', '#/echipa?tab=toate', a === 'echipa' && (tab === 'toate' || !tab)]);
@@ -9283,7 +9298,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 // Fără DOM și fără rețea, ca să poată fi probate cu node (tools/banc/test_motor.js).
 //
 // ctx: { now, azi, moment(zi, ora) → ms, eu: { id, areTura }, pontaj, ture, colegi, ore: { opens, closes }, fise, runs, marks,
-//        comenzi, sectii, livrari: { sofer, birou, lista }, agenda, semnalari, mesaje: { mie, cu_drum }, evenimente, productie: { responsabili, stari }, clienti: din clHotarari, b2b, amanari, disparute, fortat }
+//        comenzi, sectii, livrari: { sofer, birou, lista }, agenda, semnalari, mesaje: { mie, cu_drum }, fabrica, evenimente, productie: { responsabili, stari }, clienti: din clHotarari, b2b, amanari, disparute, fortat }
 const AC_MIN = 60000;
 const AC_INAINTE = 15 * AC_MIN;         // un pas cu oră devine curent cu 15 minute înainte
 const AC_TOLERANTA = 15 * AC_MIN;       // și e „în urmă” la 15 minute după ora lui
@@ -9333,7 +9348,7 @@ function pasiiZilei(c) {
   const pune = p => { out.push({ gata: false, rang: 5, deLa: null, termen: null, cat: 1, facut: p.gata ? 1 : 0, tip: 'pas', ...p, ord: out.length }); };
   if (T.deschis && T.uitata) pune({ id: 'iesire', fel: 'pontaj', ce: 'iesire', uitata: true, etapa: 'Tura', rang: 0, space_id: T.deschis.space_id, titlu: 'Încheie tura' });
   if (!T.deschis && T.tura) pune({ id: 'intrare', fel: 'pontaj', ce: 'intrare', etapa: 'Tura', rang: 0, space_id: T.tura.space_id, tura: T.tura, deLa: T.tura.inceput - AC_VENIRE, ora: String(T.tura.starts).slice(0, 5), titlu: 'Începe tura' });
-  if (T.deschis && !T.uitata) { acFise(c, T, pune); acVitrina(c, T, pune); acProductie(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acDeGatit(c, pune); acSemnalari(c, pune); acMesaje(c, pune); }
+  if (T.deschis && !T.uitata) { acFise(c, T, pune); acVitrina(c, T, pune); acProductie(c, T, pune); acAgenda(c, pune); acComenzi(c, pune); acDeGatit(c, pune); acSemnalari(c, pune); acMesaje(c, pune); acFabrica(c, T, pune); }
   else if (c.b2b || (c.livrari && c.livrari.sofer)) acProductie(c, T, pune);   // șoferul și biroul lucrează și fără tură pusă
   acLivrari(c, pune); if (T.deschis || c.b2b) acB2B(c, pune);
   // Ce a dispărut din liste (o comandă confirmată, o livrare preluată de altul) rămâne numărat ca făcut, ca numerele să nu sară înapoi.
@@ -9395,6 +9410,12 @@ function acFise(c, T, pune) {
         space_id: T.deschis.space_id, etapa, tip: s.tip, titlu: s.t, u: s.u || '', sec: ora ? '' : s.sec || '', text: s.i || '', detalii: s.d || [], fisa: f.titlu, gata: !!m, de: m ? (m.status === 'nefacut' ? 'nefacut' : m.marked_by === c.eu.id ? 'eu' : 'altul') : '', inchidere: fel === 'inchidere' });
     });
   }
+}
+// Secția din fabrică: sarcinile sunt ale tuturor din tură și merg în paralel, deci pe „Acum” stă un singur pas, spre ecranul secției. După ultimul Done nu mai apare.
+function acFabrica(c, T, pune) {
+  const f = c.fabrica; if (!f || !f.pot_apasa || T.deschis.space_id !== f.space_id) return;
+  const L = f.sarcini.filter(s => !s.gata_la && (!s.de_la || c.moment(f.zi, s.de_la.slice(0, 5)) <= c.now)); if (!L.length) return;
+  pune({ id: 'fab:' + f.sectie, fel: 'link', etapa: 'Secția', titlu: f.nume, text: L.map(s => s.titlu).join(', '), href: '#/fabrica', buton: 'Deschide', auto: true, rang: 4 });
 }
 // Vitrina: dimineața ce a venit, seara ce a rămas. Le face responsabilul; când nu e în tură, cine deschide, respectiv cine închide.
 function acVitrina(c, T, pune) {   // v.inchide: ora zilei acesteia, când diferă de programul obișnuit (31 decembrie)
@@ -9529,7 +9550,7 @@ function facuteAzi(P, inTura) {
   return { eu: eu + start, total: L.length + start, pontaj: L.filter(p => p.fel === 'pontaj').length + start, din: plan.length + start, tot: plan.every(p => L.includes(p)) };
 }
 const facuteText = f => !f || !f.total ? '' : f.total === f.pontaj ? 'Primul pas e făcut' : f.eu === f.total ? `Ai făcut ${f.eu}` : `Împreună ați făcut ${f.total}`;
-if (typeof module !== 'undefined') module.exports = { facuteAzi, facuteText, acMoment, pasiiZilei, pasulCurent, acTura, acOraDin };
+if (typeof module !== 'undefined') module.exports = { facuteAzi, facuteText, acMoment, pasiiZilei, pasulCurent, acTura, acOraDin, acFabrica };
 
 // ---------- Motorul producției: comenzi → total → creme → cumpărături → fișa artizanului ----------
 // Funcții pure, fără DOM și fără rețea, probate cu node tools/banc/test_productie.js. Rețetele, gramajele, stocul și setările vin din bază; aici sunt numai regulile.
@@ -9792,7 +9813,7 @@ function viewAcum(params) {
   if (!AC || AC.om !== SB_USER_ID || AC.zi !== ziLocala()) { AC = acNou(); AC.amanari = acCitesteAmanari(); }
   AC.html = ''; AC.tine = null; AC.ocupat = false;
   setTimeout(() => { if (AC && AC.s) acDeseneaza(); incarcaAcum(); }, 0);
-  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div class="ac-bloc"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><a class="ac-scrie" href="#/scrie">${picto('mesaje')}<span>Scrie un mesaj</span></a><div id="acZi"></div><div id="acPush"></div></div><div id="acUndo"></div><div id="acMarfa"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
+  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div class="ac-bloc"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><a class="ac-scrie" href="#/scrie">${picto('mesaje')}<span>Scrie un mesaj</span></a><div id="acFab"></div><div id="acZi"></div><div id="acPush"></div></div><div id="acUndo"></div><div id="acMarfa"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
 }
 // Antetul negru al ecranelor de lucru: data, salutul la mijloc, fără poză. Pe „Acum” are deasupra un cadran din linii, care se aprinde cu pașii făcuți.
 const CADRAN = 45;
@@ -9881,7 +9902,7 @@ async function acDate() {
   const [t] = await Promise.all([dateTura(), oreLocatii()]), azi = t.azi, loc = t.deschis ? t.deschis.space_id : '';
   const b2b = areRol('CB2B'), sofer = areRol('LOG');
   if (!AC.sectii) AC.sectii = (await tacut(SB.rpc('cmd_sectiile_mele'))) || [];
-  const s = { azi, t, loc, b2b, fise: [], runs: [], marks: [], colegi: [], comenzi: [], deGatit: [], livrari: null, agenda: [], semnalari: [], evenimente: [], vitrina: null, productie: null, clienti: null, teren: null, mesaje: null };
+  const s = { azi, t, loc, b2b, fise: [], runs: [], marks: [], colegi: [], comenzi: [], deGatit: [], livrari: null, agenda: [], semnalari: [], evenimente: [], vitrina: null, productie: null, clienti: null, teren: null, mesaje: null, fabrica: null };
   const comenzi = async () => {
     const zile = (await tacut(SB.rpc('cmd_zile', { p_de: azi, p_pana: plusZile(azi, 7) }))) || [];
     const d = await Promise.all(zile.filter(z => z.de_confirmat || z.refuzate).slice(0, 4).map(z => tacut(SB.rpc('cmd_zi', { p_zi: z.zi }))));
@@ -9898,6 +9919,7 @@ async function acDate() {
     if (s.runs.length) s.marks = (await un(SB.from('checklist_marks').select('*').in('run_id', s.runs.map(r => r.id)))) || [];
   };
   await Promise.all([
+    FB_AM && loc && loc === FB_AM.space_id && tacut(SB.rpc('fabrica_ecran', {})).then(d => { s.fabrica = d; }),
     loc && fise(), loc && tacut(SB.from('shifts').select('*').eq('space_id', loc).eq('day', azi)).then(x => { s.colegi = x || []; }),
     (b2b || (loc && (AC.sectii.length || areRol('RL')))) && comenzi(), (b2b || sofer) && livrari(),
     // Artizanul vede comenzile clienților care se pregătesc azi în magazinul în care e pontat.
@@ -9926,7 +9948,7 @@ function acCuOptimist(s) {
 }
 const acCtx = (s0, now = Date.now(), s = acCuOptimist(s0)) => ({ now, azi: s.azi, moment: (zi, ora) => Date.parse(laOra(zi, ora)), eu: { id: SB_USER_ID, areTura: areTura() }, pontaj: s.t.pontaj, ture: s.t.ture, colegi: s.colegi,
   ore: s.loc ? { opens: oraLocatie(s.loc, s.azi, 'opens'), closes: oraLocatie(s.loc, s.azi, 'closes') } : {}, fise: s.fise, runs: s.runs, marks: s.marks, comenzi: s.comenzi, deGatit: s.deGatit, sectii: s.loc ? AC.sectii : [], livrari: s.livrari,
-  agenda: s.agenda, semnalari: s.semnalari, mesaje: s.mesaje, evenimente: s.evenimente, vitrina: s.vitrina, productie: s.productie, clienti: s.clienti && clHotarari(s.clienti, clTimp()), b2b: s.b2b, amanari: AC.amanari });
+  agenda: s.agenda, semnalari: s.semnalari, mesaje: s.mesaje, fabrica: s.fabrica, evenimente: s.evenimente, vitrina: s.vitrina, productie: s.productie, clienti: s.clienti && clHotarari(s.clienti, clTimp()), b2b: s.b2b, amanari: AC.amanari });
 async function incarcaAcum() {
   if (!document.getElementById('acum') || AC.ocupat) return;
   if (AC.zi !== ziLocala()) { route(); return; }     // a trecut miezul nopții
@@ -9976,7 +9998,7 @@ function acDeseneaza(mutat) {
   const box = document.getElementById('acCorp'); if (!box || !AC.s || (AC.ocupat && !mutat) || (!mutat && acScrie())) return;
   const r = AC.r = acCalculeaza(), tel = !r.curent || (r.curent.id === 'intrare' && !r.curent.intarziat) ? acTelefon() : '', pasul = tel ? 'telefon-' + tel : r.curent ? r.curent.id : r.stare, html = tel ? acTelefonCard(tel) : r.curent ? acCard(r) : acLiniste(r), nou = html !== AC.html, alt = pasul !== AC.pas;
   AC.tine = r.curent ? r.curent.id : null;
-  $('#acProg').innerHTML = tel ? '' : acProgres(r); if (r.tura.deschis) AC_ZIUA = r.tura.uitata ? null : { ...r.facute, om: SB_USER_ID, zi: ziLocala() }; acAprinde(r.stare === 'incheiat' && acFinal() ? (acFinal().tot ? 100 : Math.min(96, acFinal().total / acFinal().din * 100)) : tel || !r.cadran.total ? 0 : r.cadran.gata / r.cadran.total * 100); acStareNet(); acLocul(); $('#acMarfa').innerHTML = rtRandAcum(AC.s); acZiua(r); $('#acPush').innerHTML = !tel && (eIOS() || /android/i.test(navigator.userAgent)) ? pushCard() : '';
+  $('#acProg').innerHTML = tel ? '' : acProgres(r); if (r.tura.deschis) AC_ZIUA = r.tura.uitata ? null : { ...r.facute, om: SB_USER_ID, zi: ziLocala() }; acAprinde(r.stare === 'incheiat' && acFinal() ? (acFinal().tot ? 100 : Math.min(96, acFinal().total / acFinal().din * 100)) : tel || !r.cadran.total ? 0 : r.cadran.gata / r.cadran.total * 100); acStareNet(); acLocul(); $('#acFab').innerHTML = AC.s.fabrica && !(r.curent && /^fab:/.test(r.curent.id)) ? `<a class="ac-scrie" href="#/fabrica">${picto('lista')}<span>${esc(AC.s.fabrica.nume)}</span></a>` : ''; $('#acMarfa').innerHTML = rtRandAcum(AC.s); acZiua(r); $('#acPush').innerHTML = !tel && (eIOS() || /android/i.test(navigator.userAgent)) ? pushCard() : '';
   if (!nou) return;
   AC.html = html; AC.pas = pasul;
   const pune = () => {
@@ -11478,6 +11500,209 @@ function cfLaborator() {
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-cf=reia]')) cfIncarca(); });
 document.addEventListener('change', e => { if (e.target.id === 'cfAlege') location.hash = cfUrl(e.target.value, document.getElementById('cfCorp').dataset.u); });
+
+// ---------- Fabrica: ce e pe ecranul secției, cu apăsările care încă nu au ajuns la bază ----------
+// Funcții pure, fără pagină și fără rețea: node tools/banc/test_fabrica.js. Sarcinile, planul și minimele vin din bază (fabrica_ecran, migrarea 0076).
+const fbNr = x => Math.round(Number(x) * 1000) / 1000;
+// Lista din bază rămâne neatinsă; ce s-a apăsat și se salvează se vede ca făcut. La eroare apăsarea iese din listă, iar ecranul e iar cel dinainte.
+function fbAplica(d0, coada) {
+  const d = JSON.parse(JSON.stringify(d0));
+  for (const a of coada || []) {
+    const s = d.sarcini.find(x => x.id === a.sarcina), p = d.productie.find(x => x.produs === a.produs && x.unitate === a.unitate);
+    if (a.fel === 'gata' && s && !s.gata_la) Object.assign(s, { gata_de: a.de, gata_la: a.la, pot_anula: true });
+    if (a.fel === 'anuleaza' && s) Object.assign(s, { gata_de: null, gata_la: null });
+    if (a.fel === 'data') d.date_o_data = d.date_o_data.filter(x => x.id !== a.sarcina);
+    if (a.fel === 'stoc') { const x = d.semifabricate.find(y => y.cod === a.cod); if (x) Object.assign(x, { cantitate: a.cantitate, numarat_la: a.la, numarat_de: a.de, stare: x.minim === null ? 'gri' : a.cantitate < x.minim ? 'rosu' : 'verde' }); }
+    if (a.fel === 'productie') { if (p) { p.realizat = fbNr((Number(p.realizat) || 0) + a.cantitate); p.stare = p.plan === null ? 'in_plus' : p.realizat < p.plan ? 'sub_plan' : 'gata'; } else d.productie.push({ produs: a.produs, unitate: a.unitate, magazine: null, clienti: null, plan: null, realizat: a.cantitate, stare: 'in_plus' }); }
+    if (a.fel === 'rebut') d.rebut.unshift({ nume: a.produs, unitate: a.unitate, cantitate: a.cantitate, motiv: a.motiv, de: a.de, la: a.la, cheie: a.cheie, pot_anula: true });
+    if (a.fel === 'rebut_inapoi') d.rebut = d.rebut.filter(x => x.cheie !== a.cheie);
+    if (a.fel === 'predare') d.predari.unshift({ id: null, destinatie: a.destinatie, bon: a.bon, de: a.de, la: a.la, preluat_la: null, primit_la: null, pot_anula: false });
+    if (a.fel === 'predare_inapoi') d.predari = d.predari.filter(x => x.id !== a.id);
+  }
+  return d;
+}
+// Baza scrie rolul după nume („Nume (ROL)”); în secție toți se știu, deci rămâne numele.
+const fbNume = n => String(n || '').replace(/\s*\([^)]*\)$/, '');
+const fbCurat = d => { for (const o of d.in_tura) o.nume = fbNume(o.nume); for (const s of d.sarcini) if (s.gata_de) s.gata_de = fbNume(s.gata_de); for (const p of d.program) { p.nume = fbNume(p.nume); p.motiv = fbNume(p.motiv); } return d; };
+// Pasul deschis singur: prima sarcină nefăcută a cărei oră a venit. Ce începe mai târziu așteaptă la rândul lui.
+const fbInceput = (s, zi, acum, moment) => !s.de_la || moment(zi, s.de_la.slice(0, 5)) <= acum;
+const fbCurent = (d, acum, moment) => d.sarcini.find(s => !s.gata_la && fbInceput(s, d.zi, acum, moment)) || null;
+const fbFacute = d => { const n = d.sarcini.filter(s => s.gata_la).length; return !n ? '' : n === d.sarcini.length ? 'Tot ce era de făcut e făcut' : n === 1 ? 'O sarcină e făcută' : `${n} sarcini sunt făcute`; };
+// Planul: cât a cerut fiecare parte și cât mai e de scos. Fără plan nu se inventează nimic.
+const fbPlanText = p => [p.magazine ? `${fbScrie(p.magazine)} magazine` : '', p.clienti ? `${fbScrie(p.clienti)} clienți` : ''].filter(Boolean).join(', ') || (p.plan === null ? 'nu este în plan' : '');
+const fbRest = p => p.plan === null ? null : Math.max(0, fbNr(p.plan - (Number(p.realizat) || 0))) || null;
+const fbScrie = x => String(fbNr(x)).replace('.', ',');
+const fbProgText = p => p.stare === 'orar_nefacut' ? 'orarul nu e făcut' : p.stare === 'lipseste_din_orar' ? 'nu este în orar' : p.stare === 'alta_ora' ? 'în orar ' + p.in_orar : '';
+const fbBon = s => String(s || '').replace(/[\s.]/g, '');
+// Ce lipsește; gol = se poate trimite.
+const fbLipsa = a => a.fel === 'stoc' ? (a.cantitate === null || !(a.cantitate >= 0) ? 'Scrie cât este acum.' : '') : a.fel === 'productie' ? (a.cantitate > 0 ? '' : 'Scrie cât a ieșit.')
+  : a.fel === 'rebut' ? (!(a.cantitate > 0) ? 'Scrie cât s-a pierdut.' : !a.motiv ? 'Alege motivul.' : '') : a.fel === 'predare' ? (String(a.destinatie || '').trim().length < 2 ? 'Scrie numele de pe bon.' : !a.bon ? 'Scrie numărul bonului. Fără bon nu pleacă nimic.' : !/^\d{3,20}$/.test(a.bon) ? 'Bonul are numai cifre, cel puțin trei.' : '') : '';
+if (typeof module !== 'undefined') module.exports = { fbNume, fbCurat, fbAplica, fbCurent, fbInceput, fbFacute, fbPlanText, fbRest, fbScrie, fbProgText, fbBon, fbLipsa };
+
+// ---------- Fabrica (#/fabrica): secția pe un singur ecran: Azi, Stoc, Plan, Rebut, Predare ----------
+// Sarcina este a secției: cine o face apasă Done, iar baza ține cine și când (migrarea 0076). Un rând deschis are un singur Done. Regulile: src/fabrica-motor.js.
+let FB = null, FB_AM = null;      // FB_AM: secția omului; null = fără migrare sau fără drept, și atunci ecranul nu apare nicăieri
+const FB_TAB = [['azi', 'Azi'], ['stoc', 'Stoc'], ['plan', 'Plan'], ['rebut', 'Rebut'], ['predare', 'Predare']], FB_MOTIV = [['ars', 'Ars'], ['necopt', 'Necopt'], ['căzut', 'Căzut'], ['rupt', 'Rupt'], ['stricat', 'Stricat'], ['expirat', 'Expirat']];
+const fbVerifica = async () => { FB_AM = null; const d = await SB.rpc('fabrica_ecran', {}).then(r => r.error ? null : r.data, () => null); if (d) FB_AM = { sectie: d.sectie, nume: d.nume, space_id: d.space_id, apasa: d.pot_apasa }; };
+const fbVede = () => !!ME && !!FB_AM, fbMeniu = a => fbVede() ? [[ME.vedeTot ? 'Fabrica' : FB_AM.nume, '#/fabrica', a === 'fabrica']] : [];
+const fbCheie = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
+// Tableta comună a secției: la Done se alege omul din tură. Se pornește de pe tabletă și rămâne pe ea.
+const fbTableta = () => { try { return localStorage.getItem('mm-fb-tableta') === '1'; } catch (e) { return false; } };
+const fbLat = () => !fbTableta() && matchMedia('(min-width: 1100px)').matches && (ME.vedeTot || !!(FB && FB.d && FB.d.pot_lista));      // șeful de producție, pe calculator: toate cele cinci deodată
+const fbMom = (z, o) => Date.parse(laOra(z, o)), fbCand = t => ziLocala(new Date(t)) === ziLocala() ? oraLocala(t) : ziUman(ziLocala(new Date(t))) + ', ' + oraLocala(t);
+
+function viewFabrica(params) {
+  const sectie = params.sectie || (FB && FB.om === SB_USER_ID ? FB.sectie : '') || FB_AM.sectie;
+  if (!FB || FB.om !== SB_USER_ID || FB.sectie !== sectie) FB = { om: SB_USER_ID, sectie, d: null, dif: 0, tab: 'azi', sel: null, val: {}, extra: {}, coada: [], html: '' };
+  if (FB_TAB.some(t => t[0] === params.t)) FB.tab = params.t; FB.html = '';
+  setTimeout(() => { if (FB && FB.d) fbDeseneaza(); fbIncarca(); }, 0);
+  return `<div id="fb">${acBanda(FB.d ? FB.d.nume : 'Fabrica', '<div id="fbSus"></div>', 'h1')}<section class="ac fb-ac"><div id="fbCorp"><p class="ac-text">Se încarcă…</p></div></section></div>`;
+}
+async function fbIncarca() {
+  clearTimeout(fbIncarca.h); if (!document.getElementById('fb')) return; const f = FB, nr = f.nr || 0;
+  try {
+    const [d, dif] = await Promise.all([cuTimp(clCheama('fabrica_ecran', { p_sectie: f.sectie })), typeof LG_AM !== 'undefined' && LG_AM ? SB.rpc('log_diferente_deschise', {}).then(r => (r.data || []).filter(x => x.pot_lamuri).length, () => 0) : 0]);
+    if (f !== FB) return; if (!f.coada.length && nr === (f.nr || 0)) { f.d = fbCurat(d); f.dif = dif; f.veche = false; }      // altfel lista e mai veche decât ultima apăsare
+  } catch (e) { console.warn('Fabrica:', e.message || e); if (f !== FB) return; f.veche = true; if (!f.d) { const c = document.getElementById('fbCorp'); if (c) c.innerHTML = `<div class="ac-card"><p class="ac-text">${esc(faraSemnal(e) ? 'Semnalul e slab și secția nu s-a încărcat încă.' : e.message)}</p><button class="ac-btn" type="button" data-fb="reia">Încearcă din nou</button></div>`; } }
+  fbDeseneaza(); if (!f.coada.length) fbIncarca.h = setTimeout(fbIncarca, 60000);
+}
+
+// ----- Salvarea: se vede pe loc, pleacă în ordine, iar la eroare rândul revine și se poate relua -----
+const FB_RPC = {
+  gata: a => ['fabrica_gata', { p_sarcina: a.sarcina, p_om: a.om }], anuleaza: a => ['fabrica_anuleaza', { p_sarcina: a.sarcina }], data: a => ['sarcina_gata', { p_id: a.sarcina }],
+  stoc: a => ['fabrica_stoc', { p_semi: a.cod, p_cantitate: a.cantitate, p_om: a.om }], productie: a => ['fabrica_productie', { p_sectie: a.sectie, p_produs: a.produs, p_unitate: a.unitate, p_cantitate: a.cantitate, p_om: a.om, p_cheie: a.cheie }], productie_inapoi: a => ['fabrica_productie_inapoi', { p_sectie: a.sectie, p_produs: a.produs }],
+  rebut: a => ['fabrica_rebut', { p_sectie: a.sectie, p_nume: a.produs, p_unitate: a.unitate, p_cantitate: a.cantitate, p_motiv: a.motiv, p_om: a.om, p_cheie: a.cheie }], rebut_inapoi: a => ['fabrica_rebut_inapoi', { p_cheie: a.cheie }],
+  predare: a => ['fabrica_preda', { p_sectie: a.sectie, p_destinatie: a.destinatie, p_bon: a.bon, p_om: a.om }], predare_inapoi: a => ['fabrica_predare_inapoi', { p_id: a.id }] };
+function fbPune(a) {
+  const f = FB; a = { cheie: fbCheie(), la: new Date().toISOString(), sectie: f.d.sectie, om: null, ...a };
+  if (!a.de) a.de = a.om ? (f.d.in_tura.find(o => o.id === a.om) || {}).nume : (f.d.in_tura.find(o => o.eu) || {}).nume || '';
+  const rau = fbLipsa(a); if (rau) { toast(rau, true); return false; }
+  f.coada.push(a); f.nr = (f.nr || 0) + 1; f.sel = null; f.val = {}; vibreaza(); const t = document.getElementById('toast'); if (t) t.hidden = true;
+  fbDeseneaza(true); fbTrimite(f); return true;
+}
+async function fbTrimite(f) {
+  if (f.merge) return; f.merge = true;
+  while (f.coada.length) {
+    const a = f.coada[0];
+    try { if (!navigator.onLine) throw new Error('network'); const r = await cuTimp(clCheama(...FB_RPC[a.fel](a))); f.coada.shift(); if (f.d) f.d = fbAplica(f.d, [a]); if (a.fel === 'gata' && r && r.de && fbNume(r.de) !== a.de) toast(`Era deja făcut de ${fbNume(r.de)}.`); else fbInapoi(f, a, r); }
+    catch (e) { console.error('Fabrica, salvare:', e); f.coada.shift(); vibreaza([40, 60, 40]); toast(textEroare(e), true, f === FB && faraSemnal(e) ? { et: 'Reîncearcă', fa: () => fbPune(a) } : undefined); if (f === FB) fbDeseneaza(); }
+  }
+  f.merge = false; f.nr = (f.nr || 0) + 1; if (f === FB) { fbDeseneaza(); fbIncarca(); }
+}
+// „Anulează” stă câteva secunde, după ce s-a salvat; mai târziu se găsește în rândul lui.
+function fbInapoi(f, a, r) {
+  const inv = { gata: { fel: 'anuleaza', sarcina: a.sarcina }, productie: { fel: 'productie_inapoi', produs: a.produs, unitate: a.unitate }, rebut: { fel: 'rebut_inapoi', cheie: a.cheie }, predare: { fel: 'predare_inapoi', id: r } }[a.fel]; if (!inv || f !== FB || f.coada.length) return;
+  toast(({ gata: a.titlu, productie: `${a.produs}: ${fbScrie(a.cantitate)} ${a.unitate}`, rebut: `Rebut: ${a.produs}`, predare: `${a.destinatie}: șoferii află` })[a.fel], false, { et: 'Anulează', fa: () => fbPune({ ...inv, sectie: a.sectie }) });
+}
+
+// ----- Ce se vede -----
+const fbDone = (d, x = '') => fbTableta() ? `<div class="fb-cine">${d.in_tura.map(o => `<button class="ac-btn" type="button" data-fb="done" data-om="${esc(o.id)}" ${x}>Done, ${esc(o.nume.split(' ')[0])}</button>`).join('')}</div>` : `<button class="ac-btn" type="button" data-fb="done" ${x}>Done</button>`;
+const fbPot = d => d.pot_apasa && (fbTableta() ? d.in_tura.length > 0 : d.in_tura.some(o => o.eu));
+const fbNuPot = d => !d.pot_apasa ? '' : fbTableta() ? '<p class="fb-nota">Nimeni din secție nu este în tură.</p>' : '<a class="ac-btn2" href="#/acum">Începe tura, apoi apasă aici</a>';
+const fbInapoiBtn = (ce, x, et = 'Anulează') => `<button class="ac-btn2" type="button" data-fb="${ce}" ${x}>${et}</button>`;
+function fbRand(k, r, d) {      // k: tab; r: { id, t, s, v, gata, rau, corp }
+  const cheie = k + ':' + r.id, on = FB.sel === cheie || (!FB.sel && r.singur), corp = on ? r.corp() : '';
+  return `<div class="fb-r ${on ? 'on' : ''} ${r.gata ? 'gata' : ''}"><button type="button" class="ac-rand" data-fb-r="${esc(cheie)}" aria-expanded="${on}">${k === 'azi' ? `<i class="fb-bifa">${r.gata ? ICON.check : ''}</i>` : ''}<b>${esc(r.t)}${r.s ? `<small ${r.rau ? 'class="fb-rau"' : ''}>${esc(r.s)}</small>` : ''}</b>${r.v ? `<span>${esc(r.v)}</span>` : ''}</button>${corp ? `<div class="fb-corp" data-k="${k}" data-id="${esc(r.id)}">${corp}</div>` : ''}</div>`;
+}
+const fbCant = (k, id, implicit, um, nume) => { const v = FB.val[k + ':' + id]; return `<div class="fb-cat">${cantHtml(v !== undefined ? v : implicit === null ? '' : fbScrie(implicit), 'name="cat"', um, nume)}<b>${esc(um)}</b></div>`; };
+const fbCap = (k, d) => ({ azi: fbFacute(d), stoc: '', plan: '', rebut: '', predare: '' })[k];
+function fbTabHtml(k, d) {
+  const pot = fbPot(d), R = [], gol = t => `<p class="fb-gol">${t}</p>`; let jos = '';
+  if (k === 'azi') {
+    const c = fbCurent(d, Date.now(), fbMom), ore = s => s.de_la ? (s.pana_la ? `${s.de_la.slice(0, 5)}–${s.pana_la.slice(0, 5)}` : `de la ${s.de_la.slice(0, 5)}`) : '';
+    for (const s of d.sarcini) R.push({ id: s.id, t: s.titlu, gata: !!s.gata_la, s: s.gata_la ? `${s.gata_de}, ${oraLocala(s.gata_la)}` : ore(s), singur: pot && s === c,
+      corp: () => (s.detaliu ? `<p class="fb-nota">${esc(s.detaliu)}</p>` : '') + (s.gata_la ? (d.pot_apasa && s.pot_anula ? fbInapoiBtn('anuleaza', '') : '') : pot ? fbDone(d) : fbNuPot(d)) });
+    for (const s of d.date_o_data) R.push({ id: 'o' + s.id, t: s.titlu, s: s.termen ? 'până ' + ziUman(s.termen) : '', corp: () => (s.detaliu ? `<p class="fb-nota">${esc(s.detaliu)}</p>` : '') + (d.pot_apasa ? '<button class="ac-btn" type="button" data-fb="done">Done</button>' : '') });
+    if (!d.sarcini.length) jos = gol('Sarcinile secției nu sunt scrise încă.');
+  }
+  if (k === 'stoc') {
+    for (const s of d.semifabricate) R.push({ id: s.cod, t: s.nume, rau: s.stare === 'rosu', v: s.cantitate === null ? 'nescris' : `${fbScrie(s.cantitate)} ${s.unitate}`, s: [s.minim === null ? 'minim de stabilit' : s.stare === 'rosu' ? `sub minimul de ${fbScrie(s.minim)} ${s.unitate}` : `minim ${fbScrie(s.minim)} ${s.unitate}`, s.numarat_la ? 'numărat ' + fbCand(s.numarat_la) : ''].filter(Boolean).join(' · '),
+      corp: () => pot ? fbCant(k, s.cod, s.cantitate, s.unitate, s.nume) + fbDone(d) : fbNuPot(d) });
+    if (!R.length) jos = gol('Lista de semifabricate nu este scrisă încă.');
+    if (d.pot_lista) jos += '<button type="button" class="ac-rand" data-fb="semi"><b>Adaugă un semifabricat</b></button>';
+    if (d.pot_apasa && typeof nsVede === 'function' && nsVede()) jos += `<a class="ac-rand" href="#/necesar?s=${enc(d.space_id)}&sectie=${enc(d.sectie)}"><b>Cere la depozit</b></a>`;
+  }
+  if (k === 'plan' || k === 'rebut') {
+    const L = k === 'plan' ? d.productie.map(p => ({ ...p, nume: p.produs })) : [...d.productie.map(p => ({ nume: p.produs, unitate: p.unitate })), ...d.semifabricate.map(s => ({ nume: s.nume, unitate: s.unitate }))], are = x => L.some(y => y.nume === x.nume && y.unitate === x.unitate);
+    if (k === 'rebut') for (const r of d.rebut) if (!are(r)) L.push({ nume: r.nume, unitate: r.unitate });
+    const x = FB.extra[k] && d.produse.find(p => p.nume === FB.extra[k]); if (x && !are(x)) L.push({ ...x, plan: null, realizat: null });
+    for (const p of L) { const id = p.nume + '|' + p.unitate, azi = k === 'rebut' ? d.rebut.filter(r => r.nume === p.nume && r.unitate === p.unitate) : [];
+      if (k === 'plan') R.push({ id, t: p.nume, gata: p.stare === 'gata', s: fbPlanText(p), v: p.realizat === null || p.realizat === undefined ? (p.plan === null ? 'nescris' : `${fbScrie(p.plan)} ${p.unitate}`) : p.plan === null ? `${fbScrie(p.realizat)} ${p.unitate}` : `${fbScrie(p.realizat)} din ${fbScrie(p.plan)}`,
+        corp: () => (pot ? fbCant(k, id, fbRest(p), p.unitate, p.nume) + fbDone(d) : fbNuPot(d)) + (d.pot_apasa && p.realizat ? fbInapoiBtn('productie_inapoi', '', 'Scoate ultima cantitate') : '') });
+      else R.push({ id, t: p.nume, s: azi.length ? 'azi ' + azi.map(r => `${fbScrie(r.cantitate)} ${r.unitate} ${r.motiv}`).join(', ') : '',
+        corp: () => (pot ? fbCant(k, id, p.unitate === 'buc' ? 1 : null, p.unitate, p.nume) + `<div class="fb-motiv" role="group" aria-label="Motivul">${FB_MOTIV.map(([v, et]) => `<button type="button" data-fb="motiv" data-v="${v}" ${fbTableta() ? `aria-pressed="${FB.val['m:' + id] === v}"` : ''}>${et}</button>`).join('')}</div>` + (fbTableta() ? fbDone(d) : '') : fbNuPot(d))
+          + azi.filter(r => r.pot_anula && d.pot_apasa).map(r => `<div class="fb-mic"><span>${fbScrie(r.cantitate)} ${esc(r.unitate)}, ${esc(r.motiv)}, ${oraLocala(r.la)}</span>${fbInapoiBtn('rebut_inapoi', `data-c="${esc(r.cheie)}"`)}</div>`).join('') }); }
+    const alt = d.produse.filter(p => !are(p)); if (k === 'plan' && !d.productie.length && !x) jos = gol('Pentru azi nu este nicio comandă scrisă.');
+    if (alt.length && d.pot_apasa) jos += `<label class="ac-rand fb-alt"><b>Alt produs</b><select class="field" data-fb-alt="${k}" aria-label="Alt produs"><option value="">Alege</option>${alt.map(p => `<option>${esc(p.nume)}</option>`).join('')}</select></label>`;
+  }
+  if (k === 'predare') {
+    const bon = p => `bon ${p.bon}, ${p.primit_la ? 'primit ' + oraLocala(p.primit_la) : p.preluat_la ? 'la șofer de la ' + oraLocala(p.preluat_la) : 'așteaptă șoferul'}`, altii = [...new Set(d.predari.map(p => p.destinatie))].filter(x => !d.destinatii.includes(x));
+    const corp = (id, nume) => () => { const B = d.predari.filter(p => p.destinatie === id), v = x => esc(FB.val[x + ':' + id] || '');
+      return (pot ? (nume ? `<label class="fb-camp">Numele clientului, ca pe bon<input class="field" name="dest" maxlength="120" autocomplete="off" value="${v('dest')}"></label>` : '') + `<label class="fb-camp">Numărul bonului de transfer<input class="field" name="bon" inputmode="numeric" enterkeyhint="done" maxlength="24" autocomplete="off" value="${v('bon')}"></label>` + fbDone(d) : fbNuPot(d))
+        + B.filter(p => p.pot_anula && p.id && d.pot_apasa).map(p => `<div class="fb-mic"><span>bon ${esc(p.bon)}</span>${fbInapoiBtn('predare_inapoi', `data-i="${p.id}"`, 'Retrage bonul')}</div>`).join(''); };
+    for (const n of [...d.destinatii, ...altii]) R.push({ id: n, t: n, s: d.predari.filter(p => p.destinatie === n).map(bon).join(' · '), corp: corp(n) });
+    if (d.pot_apasa) R.push({ id: '+', t: 'Un client', s: '', corp: corp('+', true) });
+    if (FB.dif) jos = `<a class="ac-rand" href="#/marfa"><b>${FB.dif === 1 ? 'O diferență de lămurit' : `${FB.dif} diferențe de lămurit`}</b></a>`;
+  }
+  return R.map(r => fbRand(k, r, d)).join('') + jos;
+}
+// Săptămâna: programul-tip față de orar. Ecranul numai propune; tura o pune cine face orarul.
+function fbProgram(d) {
+  if (!d.program.length) return '<p class="fb-gol">Programul secției este de stabilit.</p>';
+  const zile = [...new Set(d.program.map(p => p.zi))].sort(), oameni = [...new Set(d.program.map(p => p.nume))], h = t => String(t).slice(0, 5);
+  return `<div class="fb-prog"><table><thead><tr><th scope="col"><span class="sr-only">Omul</span></th>${zile.map(z => `<th scope="col">${esc(new Intl.DateTimeFormat('ro-RO', { weekday: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(z + 'T12:00:00Z')))}</th>`).join('')}</tr></thead><tbody>${oameni.map(o => `<tr><th scope="row">${esc(o)}</th>${zile.map(z => { const p = d.program.find(x => x.nume === o && x.zi === z); return `<td>${p ? `${h(p.starts)}–${p.fara_final ? 'când termină' : h(p.ends)}${[p.motiv, fbProgText(p)].filter(Boolean).map(t => `<small ${p.stare === 'alta_ora' && t !== p.motiv ? 'class="fb-galben"' : ''}>${esc(t)}</small>`).join('')}` : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+const fbScriu = () => { const e = document.activeElement; return !!document.querySelector('.ac-voal') || !!(e && e.closest && e.closest('#fbCorp') && /^(INPUT|SELECT)$/.test(e.tagName)); };
+function fbDeseneaza(mutat) {
+  const box = document.getElementById('fbCorp'), f = FB; if (!box || !f || !f.d || (!mutat && fbScriu())) return;
+  const d = fbAplica(f.d, f.coada), lat = fbLat(), t = document.querySelector('#fb .ac-salut'); t.textContent = d.nume;
+  const ziua = d.zi === ziLocala() ? '' : ' Lucrezi pentru ' + ziUman(d.zi) + '.';
+  document.getElementById('fbSus').innerHTML = `<p class="ac-unde">${esc(d.in_tura.length ? 'În tură: ' + d.in_tura.map(o => o.nume).join(', ') + '.' : 'Nimeni în tură.')}${esc(ziua)}</p>${d.sectii.length > 1 ? `<div class="fb-sectii">${d.sectii.map(s => `<button type="button" data-fb="sectie" data-v="${esc(s.cod)}" aria-pressed="${s.cod === d.sectie}">${esc(s.nume)}</button>`).join('')}</div>` : ''}<p class="ac-prog-t"><small class="salv" ${f.coada.length ? '' : 'hidden'}>Se salvează</small></p>${f.veche && navigator.onLine === false ? '<p class="ac-stare ac-atent">Internetul lipsește o clipă. Lista este cea de dinainte.</p>' : ''}`;
+  const bloc = (k, et) => `<section class="ac-bloc fb-bloc" ${lat ? `aria-label="${et}"` : ''}>${lat ? `<h2>${et}</h2>` : ''}${fbCap(k, d) ? `<p class="fb-nota fb-cap">${esc(fbCap(k, d))}</p>` : ''}${fbTabHtml(k, d)}</section>`;
+  const html = lat ? `<div class="fb-lat">${FB_TAB.map(([k, et]) => bloc(k, k === 'azi' ? 'Sarcinile de azi' : k === 'plan' ? 'Producție față de plan' : k === 'stoc' ? 'Semifabricate' : et)).join('')}</div><section class="ac-bloc fb-bloc fb-tot" aria-label="Programul"><h2>Programul, șapte zile</h2>${fbProgram(d)}</section>`
+    : `<div class="fb-taburi" role="group" aria-label="Ecranele secției">${FB_TAB.map(([k, et]) => `<button type="button" data-fb="tab" data-v="${k}" aria-pressed="${k === f.tab}">${et}</button>`).join('')}</div>${bloc(f.tab, '')}${matchMedia('(min-width: 700px)').matches && d.pot_apasa ? `<label class="fb-tab-c"><input type="checkbox" data-fb-tableta ${fbTableta() ? 'checked' : ''}>Tableta comună a secției</label>` : ''}`;
+  if (html === f.html) return; f.html = html;
+  const pune = () => { if (!box.isConnected || f.html !== html) return; box.innerHTML = html; }, stai = mutat ? bravo(box.querySelector('.fb-r.on')) : 0; if (stai) setTimeout(pune, stai); else pune();
+}
+
+// ----- Butoanele -----
+const fbArata = () => { const r = document.querySelector('#fbCorp .fb-r.on'); if (r) r.scrollIntoView({ block: 'nearest', behavior: 'instant' }); };      // Done nu rămâne sub bara de jos
+document.addEventListener('input', e => { const c = e.target.closest && e.target.closest('#fbCorp .fb-corp'); if (c) FB.val[(e.target.name === 'cat' ? c.dataset.k : e.target.name) + ':' + c.dataset.id] = e.target.value; });
+document.addEventListener('change', e => {
+  const c = e.target.closest && e.target.closest('#fbCorp .fb-corp'); if (c && e.target.name === 'cat') FB.val[c.dataset.k + ':' + c.dataset.id] = e.target.value;
+  if (e.target.matches('[data-fb-tableta]')) { try { if (e.target.checked) localStorage.setItem('mm-fb-tableta', '1'); else localStorage.removeItem('mm-fb-tableta'); } catch (x) {} FB.sel = null; e.target.blur(); fbDeseneaza(true); }
+  if (e.target.matches('[data-fb-alt]') && e.target.value) { const k = e.target.dataset.fbAlt, p = FB.d.produse.find(x => x.nume === e.target.value); FB.extra[k] = p.nume; FB.sel = k + ':' + p.nume + '|' + p.unitate; e.target.blur(); fbDeseneaza(true); fbArata(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('#fbCorp .fb-corp input') && !fbTableta()) { e.preventDefault(); const b = e.target.closest('.fb-corp').querySelector('[data-fb=done]'); e.target.blur(); if (b) b.click(); } });
+document.addEventListener('click', e => {
+  const r = e.target.closest('#fb [data-fb-r]'); if (r) { const k = r.dataset.fbR, on = r.getAttribute('aria-expanded') === 'true'; FB.sel = on ? 'nimic' : k; fbDeseneaza(true); return fbArata(); }
+  const b = e.target.closest('#fb [data-fb]'); if (!b || b.disabled) return; const ce = b.dataset.fb;
+  if (ce === 'reia') return fbIncarca();
+  if (ce === 'tab') { Object.assign(FB, { tab: b.dataset.v, sel: null, val: {}, pus: 0 }); fbDeseneaza(true); return scrollTo({ top: 0, behavior: 'instant' }); }
+  if (ce === 'sectie') { if (b.dataset.v !== FB.sectie) location.hash = '#/fabrica?sectie=' + enc(b.dataset.v); return; }
+  if (ce === 'semi') return fbSemiNou();
+  if (!/_inapoi|anuleaza/.test(ce) && !(ce === 'motiv' && fbTableta())) { if (FB.pus && Date.now() - FB.pus < 350) return; FB.pus = Date.now(); }      // a doua atingere dintr-un dublu-clic nu cade pe rândul următor
+  const c = b.closest('.fb-corp'), k = c.dataset.k, id = c.dataset.id, om = b.dataset.om || null, camp = n => (c.querySelector(`[name=${n}]`) || {}).value || '', [produs, unitate] = id.split('|');
+  if (ce === 'anuleaza') return fbPune({ fel: 'anuleaza', sarcina: +id });
+  if (ce === 'productie_inapoi') return fbPune({ fel: 'productie_inapoi', produs, unitate });
+  if (ce === 'rebut_inapoi') return fbPune({ fel: 'rebut_inapoi', cheie: b.dataset.c });
+  if (ce === 'predare_inapoi') return fbPune({ fel: 'predare_inapoi', id: +b.dataset.i });
+  if (ce === 'motiv' && fbTableta()) { FB.val['m:' + id] = b.dataset.v; return fbDeseneaza(true); }
+  const cat = plNr(camp('cat')), n = cat === null || cat === undefined || camp('cat').trim() === '' ? null : cat;
+  if (k === 'azi') return id[0] === 'o' ? fbPune({ fel: 'data', sarcina: +id.slice(1) }) : fbPune({ fel: 'gata', sarcina: +id, titlu: FB.d.sarcini.find(s => s.id === +id).titlu + ': făcut', om });
+  if (k === 'stoc') return fbPune({ fel: 'stoc', cod: id, cantitate: n, om });
+  if (k === 'plan') return fbPune({ fel: 'productie', produs, unitate, cantitate: n, om });
+  if (k === 'rebut') return fbPune({ fel: 'rebut', produs, unitate, cantitate: n, motiv: ce === 'motiv' ? b.dataset.v : FB.val['m:' + id] || '', om });
+  if (k === 'predare') return fbPune({ fel: 'predare', destinatie: id === '+' ? camp('dest').trim() : id, bon: fbBon(camp('bon')), om });
+});
+function fbSemiNou() {
+  const sel = (n, et, L) => `<label class="fb-camp">${et}<select class="field" name="${n}"><option value="">Alege</option>${L.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;
+  const f = acFoaie('Semifabricat nou', `<form novalidate autocomplete="off"><label class="fb-camp">Numele folosit în secție<input class="field" name="nume" maxlength="80"></label>${sel('fel', 'Ce este', [['aluat', 'Aluat'], ['foi', 'Foi laminate'], ['baza', 'Bază'], ['crema', 'Cremă']])}${sel('um', 'Cum se numără', [['buc', 'bucăți'], ['kg', 'kilograme'], ['g', 'grame'], ['l', 'litri'], ['ml', 'mililitri']])}<button class="ac-btn" type="submit">Done</button></form>`), form = f.el.querySelector('form'), el = form.elements;
+  form.addEventListener('submit', async e => { e.preventDefault(); const b = form.querySelector('[type=submit]'); if (el.nume.value.trim().length < 3) return toast('Scrie numele.', true); if (!el.fel.value || !el.um.value) return toast('Alege ce este și cum se numără.', true); if (b.disabled) return; b.disabled = true;
+    try { await cuTimp(clCheama('fabrica_semi_nou', { p_nume: el.nume.value.trim(), p_sectie: FB.d.sectie, p_fel: el.fel.value, p_unitate: el.um.value })); f.inchide(); fbIncarca(); } catch (x) { console.error('Semifabricat:', x); b.disabled = false; toast(x.code === '23505' ? 'Este deja în listă.' : textEroare(x), true); } });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ME && document.getElementById('fb')) fbIncarca(); });
+addEventListener('resize', () => { if (document.getElementById('fb')) { clearTimeout(fbDeseneaza.h); fbDeseneaza.h = setTimeout(fbDeseneaza, 200); } });
 
 </script>
 </body>
