@@ -28,7 +28,7 @@ Regula: P&L complet are numai `GM`. `EC` vede numai ce are de corectat, fără v
 | `RL` | Un magazin: echipă, comenzi, stoc, documente | Zero | Numai magazinul propriu | `[în lucru]` |
 | `SP` Brutărie | Producția secției, semifabricate, rebut, predare | Zero | Numai cantități | `[în lucru]` |
 | `SP` Patiserie | Producția secției, semifabricate, rebut, predare | Zero | Numai cantități | `[în lucru]` |
-| `SP` Cofetărie | Producția secției | Zero | Numai cantități | `[urmează]`, fără specificație |
+| `SP` Cofetărie | Producția secției | Zero | Numai cantități | `[urmează]`, cu specificație draft |
 | `DEP` (în bază: `GD`) | Depozit, achiziții, documente primare | Zero | Stoc, recepții, necesare; totalul facturii, fără marje | `[în lucru]` |
 | `LOG` | Livrări, transferuri, cumpărături de teren | Zero | Numai opririle și cumpărăturile proprii | `[în lucru]` |
 | `EC` | Verificarea și corectarea datelor contabile | Zero valori | Numai `status_sursa ≠ ok`, `de_stabilit` și bonurile de corecție; în ecranul nou: și documentele contabile oficiale | `[în lucru]`, ecran construit pe ramură, nepublicat |
@@ -179,12 +179,12 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/K6ca5ytNP
 | Comanda B2B, răspunsul secțiilor, livrarea | `[live]`, nefolosite în decembrie |
 | Calendarul de evenimente | `[gata de pornire]`, gol |
 | Ecranul „Azi”, stările comenzii, confirmarea, Done pe secții, sarcinile de la GM | `[în lucru]` construit în [PR 5](https://github.com/arthurteut/madame-magnifique-echipa/pull/5), cu migrarea 0073; neîmbinat, nepublicat |
-| Avansul la confirmarea comenzii B2B | `[în lucru]` regula: clienții cu contract și program zilnic nu plătesc avans; avansul se cere persoanelor fizice care comandă în magazine. PR 5, cu migrarea 0073, are încă forma veche, cu avans obligatoriu la orice comandă B2B. Un client B2B nu poate fi trecut ca o comandă de client la magazin. Limită: secțiile văd comanda înainte de avans și o pot pregăti |
+| Avansul la confirmarea comenzii B2B | `[în lucru]` regula: clienții cu contract și program zilnic nu plătesc avans, nici la comenzile suplimentare; plătesc avans firmele fără contract, evenimentele ocazionale și persoanele fizice care comandă în magazine. PR 5, cu migrarea 0073, are încă forma veche, cu avans obligatoriu la orice comandă B2B. Un client B2B nu poate fi trecut ca o comandă de client la magazin. Limită: secțiile văd comanda înainte de avans și o pot pregăti |
 | Lista de prețuri, valoarea comenzii, capacitatea | `[în lucru]` structură propusă, fără valori |
 | Predarea la facturare | `[legătură lipsă]` |
 | Comanda din portal și avizul din Gesto | `[legătură lipsă]` |
 
-`de_stabilit`: lista de prețuri B2B; maximul pe zi al fiecărei secții; datele de facturare ale clienților; de când trec toate comenzile prin portal; dacă firmele fără contract și evenimentele ocazionale plătesc avans.
+`de_stabilit`: lista de prețuri B2B; maximul pe zi al fiecărei secții; datele de facturare ale clienților; de când trec toate comenzile prin portal.
 <!-- sfârșit: AE + CB2B -->
 
 <!-- început: RL -->
@@ -230,16 +230,20 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/RZkbkZpbV
 <!-- început: SP Cofetărie -->
 ### 4.5 SP: Cofetărie
 
-Stare la 30 decembrie 2026. Fără specificație.
+Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/AMiaEZeqaJQyYDozCRurxj), draft neverificat.
 
 | Modul | Stare |
 |---|---|
-| Ecranul secției | `[urmează]`; structura fabricii este gândită să o primească prin date |
+| Ecranul secției | `[urmează]` specificație draft; aceleași cinci pagini ca la 4.4 (PR 10), fără ecran paralel; neconstruit |
+| Ritmul secției | glazurare luni, miercuri, vineri; montare marți, joi, vineri; blaturi și inserturi luni, miercuri; stocul congelat se ține `[azi: manual]` |
 | Fiecare șef de producție vede și apasă numai în secția lui | `[în lucru]` hotărât, probat local; se aplică la publicare, ca la 4.4 |
 | Pontajul QR la Laboratorul Fructus | `[live]`, fără tură planificată |
-| Planul de producție | `de_stabilit` |
+| Planul în avans și „De montat” | `[urmează]` cod nou: max(0, minimul congelat + ce se cere până la următoarea montare − stocul congelat); ce lipsește este `de_stabilit`, nu 0 |
+| Felul „montat, congelat”, valabilitatea numărării pe produs, predarea către magazinul din aceeași clădire | `[urmează]` cod nou; la predarea în aceeași clădire este nevoie de bon, dar nu de șofer (de confirmat) |
+| Decizia `RL` despre comandă, către secție | `[legătură lipsă]`, în lucru la PR 12 |
+| Sortimentele secției în portal | `[legătură lipsă]`; fără ele nu există plan de cofetărie |
 
-`de_stabilit`: realitatea din teren, sarcinile, zilele, semifabricatele și planul secției.
+`de_stabilit`: zilele de trimitere; sortimentele active; minimele și termenul la congelator; cât iese la o montare; zilele de pregătire pentru clienți; când se fac tartele; weekendul; turele din 7–10 ianuarie; cine face cremele.
 <!-- sfârșit: SP Cofetărie -->
 
 <!-- început: DEP -->
@@ -482,7 +486,7 @@ Stare la 30 decembrie 2026. [Documentul complet](https://claude.ai/artifact/U5eJ
 | `EC` este intern | O cerere ulterioară vorbește de contabilitate externă pentru validarea lunară. `de_stabilit`. |
 | `EC` nu vede valori | Documentele contabile oficiale conțin sume. Pornesc închise pentru `EC` și `ADM`, până când conducerea confirmă separarea dintre cele două roluri; P&L-ul și marjele rămân închise. |
 | `DEP` | În baza de date rolul se numește `GD`. Este același rol. |
-| Trei secții `SP` | Brutăria și Patiseria au specificație; Cofetăria nu. |
+| Trei secții `SP` | Toate au acum specificație; cea pentru Cofetărie este draft. |
 
 <!-- sfârșit: diferențe -->
 
