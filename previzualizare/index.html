@@ -12492,7 +12492,8 @@ async function lgTrimite() {
   try {
     while (LG_COADA.length && om === SB_USER_ID) {
       const a = LG_COADA[0];
-      try { if (!navigator.onLine) throw new Error('network'); const r = await cuTimp(lgPleaca(a), 30000); if (om !== SB_USER_ID) return; LG_COADA.shift(); mers = true; if (r && r.stare === 'scrisa_deja') toast(`Era deja scrisă de ${r.de}: ${String(r.cantitate).replace('.', ',')} ${r.unitate}.`); }
+      try { if (!navigator.onLine) throw new Error('network'); const r = await cuTimp(lgPleaca(a), 30000); if (om !== SB_USER_ID) return; if (LG && LG.d) LG.d = lgAplica(LG.d, [a]); LG_COADA.shift(); mers = true;      // până vine lista nouă, ce s-a trimis rămâne făcut
+        if (r && r.stare === 'scrisa_deja') toast(`Era deja scrisă de ${r.de}: ${String(r.cantitate).replace('.', ',')} ${r.unitate}.`); }
       catch (e) {
         if (om !== SB_USER_ID) return; if (lgSemnal(e) || !navigator.onLine) break;
         console.error('Livrare:', e); const inainte = LG_COADA.length; LG_COADA = lgDupaRefuz(LG_COADA, a); mers = true; vibreaza([40, 60, 40]);
