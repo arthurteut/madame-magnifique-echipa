@@ -1,5 +1,4 @@
 -- Ecranul responsabilului de locație (0074): orele, zilele închise, dovezile, cine are acces. Rulează după 0071, 0072, 0073 și 0074, pe o bază de probă. Date inventate, totul se dă înapoi la final.
--- Proba „dimineața nu” cade dacă se rulează între 22:59 și miezul nopții.
 \set ON_ERROR_STOP 1
 \pset format unaligned
 \pset tuples_only on
@@ -83,7 +82,7 @@ select pg_temp.v('RL Porumbescu isi vede ecranul', public.rl_ecran('porumbescu')
 select pg_temp.v('RL Porumbescu nu vede Fructus', pg_temp.incerc($$select public.rl_ecran('fructus')$$), '42501');
 select pg_temp.v('Done la magazinul lui', pg_temp.incerc(format('select public.rl_done(%s,%L)', (select id from ids), 'porumbescu')), 'a mers');
 select pg_temp.v('Done la Fructus: refuz', pg_temp.incerc(format('select public.rl_done(%s,%L)', (select id from ids), 'fructus')), 'P0001');
-select pg_temp.v('stocul de seara, bifat dimineata: refuz', pg_temp.incerc(format('select public.rl_done(%s,%L)', (select id from stocul), 'porumbescu')), 'P0001');
+select pg_temp.v('stocul de seara: refuz inainte de ora lui, merge dupa', pg_temp.incerc(format('select public.rl_done(%s,%L)', (select id from stocul), 'porumbescu')), case when (now() at time zone 'Europe/Bucharest')::time < '22:59' then 'P0001' else 'a mers' end);
 select pg_temp.v('RL vede in agenda aceeasi ora', (select x->>'ora' from jsonb_array_elements(public.agenda_zi('porumbescu')->'sarcini') x where (x->>'id')::bigint = (select id from stocul)), '23:59');
 reset role; update public.agenda_plan set ora = '01:00' where space_id = 'porumbescu'; set local role authenticated;
 select pg_temp.v('stocul de seara, la ora lui: merge', pg_temp.incerc(format('select public.rl_done(%s,%L)', (select id from stocul), 'porumbescu')), 'a mers');
