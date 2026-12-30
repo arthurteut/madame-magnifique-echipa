@@ -248,15 +248,16 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/RvuaBprdM
 
 | Modul | Stare |
 |---|---|
-| Ecranul depozitului și cele două fluxuri de aprovizionare | `[în lucru]` specificație și structură probate local; așteaptă aprobarea |
-| Necesarul de la `RL` și `SP`, lista de cumpărături pentru `LOG` | `[în lucru]`, la fel |
-| Predarea cu bon către fabrică și magazine | `[în lucru]`, în tabelul comun de predări |
+| Ecranul depozitului și cele două fluxuri de aprovizionare | `[în lucru]` construit în [PR 13](https://github.com/arthurteut/madame-magnifique-echipa/pull/13), cu migrarea 0077; probat local, neîmbinat, nepublicat; se îmbină după PR 7 |
+| Necesarul de la `RL` și `SP`, lista de cumpărături pentru `LOG` | `[în lucru]` PR 13: `RL` și `SP` cer la `#/necesar`; ce acoperă stocul merge la predare, restul îl dă `DEP` o singură dată, la furnizor sau la șofer; baza refuză dublarea |
+| Predarea cu bon către fabrică și magazine | `[în lucru]` PR 13: cere numărul bonului; tabelul comun este `fabrica_predari` |
 | Recepția mărfii în portal | `[gata de pornire]` oprită, fără facturi |
-| Stocul depozitului și minimele | `[urmează]`; nu există numărători |
-| Validarea documentelor introduse de `DEP` | `[în lucru]` regulă hotărâtă: validează `EC`; `ADM` vede aceeași listă, fără drept de validare; cine a introdus un document nu îl validează |
+| Stocul depozitului și minimele | `[urmează]`; lista pornește goală, prima numărare o face `DEP` |
+| Validarea documentelor introduse de `DEP` | `[în lucru]` PR 13, la `#/documente`: `DEP` și `RL` introduc, `EC` validează; `ADM` vede fără poze și fără drept de validare; cine a introdus un document nu îl validează |
+| Reamintirea din 25 pentru `RL` | `[în lucru]` PR 13: numai o listă la `DEP`, cu cine nu a trimis; mesajul automat nu este pornit |
 | SoftPro | `[legătură lipsă]`; numărul documentului se scrie de mână `[azi: manual]` |
 
-`de_stabilit`: aprobarea structurii; lista de articole cu unități și minime; accesul la SoftPro.
+`de_stabilit`: aprobarea publicării; lista de articole cu unități și minime; accesul la SoftPro.
 <!-- sfârșit: DEP -->
 
 <!-- început: LOG -->
@@ -269,7 +270,7 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/4FHt3Efkk
 | Lista de livrări existentă | `[live]`, folosită rar |
 | Ecranul șoferului, etapa 1: ridicare, predare, transfer, primire confirmată de magazin | `[în lucru]` construit în [PR 7](https://github.com/arthurteut/madame-magnifique-echipa/pull/7), cu migrarea 0075; neîmbinat, nepublicat |
 | Diferență sau rebut la predare; semnalare pentru mașină | `[în lucru]` PR 7 |
-| Cumpărături de teren | `[în lucru]` lista este definită la `DEP` |
+| Cumpărături de teren | `[în lucru]` PR 13: Cerut → Alocat → Cumpărat; `LOG` le vede ca pas în ecranul lui, cu poza bonului |
 | Bonurile de transfer din Gesto către portal | `[legătură lipsă]`; citirea este pregătită în 0075, oprită |
 | Lista mașinilor, cu ITP și revizie | `[legătură lipsă]`; nu există în sistem |
 
@@ -285,7 +286,7 @@ Pașii, azi și după etapa 1:
 | Diferență sau rebut | `[azi: manual]` | Se scrie din oprire; o văd locul, cine a trimis marfa și, la clienți, biroul | `log_diferente`, `rebut_linii` |
 | Semnal de la mașină | `[azi: manual]` | Problemă, ITP, revizie; îl închide biroul | `log_masina_semne` |
 | Numărul bonului din Gesto | `[azi: manual]` | `[țintă: automatizat]`, pregătit în bază, oprit | `horeca.gesto_documente` |
-| Lista de cumpărături | `[azi: manual]` | Vine cu ecranul depozitului | `de_stabilit` |
+| Lista de cumpărături | `[azi: manual]` | Pas în ecranul șoferului, cu poza bonului (PR 13) | `aprov_linii` |
 
 Fără P&L, marje sau salarii.
 
@@ -356,7 +357,7 @@ Stare la 30 decembrie 2026.
 | Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR | verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0076 (fabrica, cere 0057–0075 înainte), 0077 (`DEP`), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor, deja aplicată), 0081 (curățenie în comenzile clienților: rămâne numai drumul prin `CB2B`, deja aplicată), 0082 (`EC`), 0083 (recomandarea de comandă).
+Ordinea propusă a structurilor noi: 0071 (`GM`), 0072 și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0076 (fabrica, cere 0057–0075 înainte), 0077 (`DEP`, cere 0075 și vine după 0076), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor, deja aplicată), 0081 (curățenie în comenzile clienților: rămâne numai drumul prin `CB2B`, deja aplicată), 0082 (`EC`), 0083 (recomandarea de comandă). 0082 nu este încă probată împreună cu 0077.
 
 <!-- sfârșit: module comune -->
 
