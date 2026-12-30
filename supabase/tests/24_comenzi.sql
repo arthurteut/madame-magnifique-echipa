@@ -63,7 +63,7 @@ insert into rez select 'Vânzătoarea nu schimbă catalogul', pg_temp.pica($q$in
 
 -- 3. Magazinul: necesarul zilnic și comanda unui client, cu telefon
 insert into k select 'nec', public.cmd_salveaza(jsonb_build_object('fel', 'magazin', 'space_id', 'porumbescu', 'zi', maine, 'linii', jsonb_build_array(jsonb_build_object('produs_id', pai, 'cantitate', 6)))) from t;
-insert into k select 'cli', public.cmd_salveaza(jsonb_build_object('fel', 'client', 'space_id', 'porumbescu', 'zi', maine, 'client_nume', 'Dna Test', 'telefon', '0700000000', 'avans', 100, 'ora', '16:00',
+insert into k select 'cli', public.cmd_salveaza(jsonb_build_object('fel', 'client', 'space_id', 'porumbescu', 'zi', maine, 'client_nume', 'Dna Test', 'telefon', '0700000000', 'avans', 100, 'total', 300, 'ora', '16:00',
   'linii', jsonb_build_array(jsonb_build_object('produs_nume', 'T24 Tort la comandă', 'sectie', 'cofetarie', 'cantitate', 1, 'unitate', 'kg', 'detalii', 'fără zahăr')))) from t;
 insert into rez select 'Magazinul pune necesarul și comanda unui client, cu produs în afara catalogului', pg_temp.c('nec') ->> 'fel' = 'magazin'
   and pg_temp.linie('cli', 'T24 Tort la comandă') ->> 'sectie' = 'cofetarie' and (pg_temp.c('cli') ->> 'avans')::numeric = 100;
