@@ -179,7 +179,8 @@ Stare la 30 decembrie 2026. [Specificația](https://claude.ai/artifact/K6ca5ytNP
 | Comanda B2B, răspunsul secțiilor, livrarea | `[live]`, nefolosite în decembrie |
 | Calendarul de evenimente | `[gata de pornire]`, gol |
 | Ecranul „Azi”, stările comenzii, confirmarea, Done pe secții, sarcinile de la GM | `[în lucru]` construit în [PR 5](https://github.com/arthurteut/madame-magnifique-echipa/pull/5), cu migrarea 0073; neîmbinat, nepublicat |
-| Avansul la confirmarea comenzii B2B | `[în lucru]` regula: clienții cu contract și program zilnic nu plătesc avans, nici la comenzile suplimentare; plătesc avans firmele fără contract, evenimentele ocazionale și persoanele fizice care comandă în magazine. PR 5, cu migrarea 0073, are încă forma veche, cu avans obligatoriu la orice comandă B2B. Un client B2B nu poate fi trecut ca o comandă de client la magazin. Limită: secțiile văd comanda înainte de avans și o pot pregăti |
+| Avansul la confirmarea comenzii B2B | `[în lucru]` regula: clienții cu contract și program zilnic nu plătesc avans, nici la comenzile suplimentare; plătesc firmele fără contract și evenimentele ocazionale. PR 5, migrarea 0073: contractul și programul zilnic stau în condițiile clientului, le scrie `AE + CB2B` și le confirmă un `GM`; nescrise sau neconfirmate înseamnă că se cere avansul minim. Un client B2B nu poate fi trecut ca o comandă de client la magazin. Limită: secțiile văd comanda înainte de avans și o pot pregăti |
+| Avansul la comanda unui client din magazin | `[în lucru]` PR 5, migrarea 0084, probată local; se aplică odată cu pagina ei și nu depinde de 0073. Persoana fizică plătește avans: comanda cere totalul spus clientului și avansul minim, altfel nu pleacă la secții. Le scrie vânzătorul care ia comanda; cine și când rămâne în urma comenzii. Dacă totalul crește, se cere diferența. Limită: portalul nu are prețuri, deci nu verifică totalul |
 | Lista de prețuri, valoarea comenzii, capacitatea | `[în lucru]` structură propusă, fără valori |
 | Predarea la facturare | `[legătură lipsă]` |
 | Comanda din portal și avizul din Gesto | `[legătură lipsă]` |
@@ -365,7 +366,7 @@ Stare la 30 decembrie 2026.
 | Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR | verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Ordinea propusă a structurilor noi: 0071 (`GM`, deja aplicată), 0072 (deja aplicată) și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0076 (fabrica, cere 0057–0075 înainte), 0077 (`DEP`, cere 0075 și vine după 0076), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor, deja aplicată), 0081 (curățenie în comenzile clienților: rămâne numai drumul prin `CB2B`, deja aplicată), 0082 (`EC`), 0083 (recomandarea de comandă și oprirea modulului zilnic, vine după 0076). Lanțul 0071–0079, 0081 și 0082 trece local, împreună.
+Ordinea propusă a structurilor noi: 0071 (`GM`, deja aplicată), 0072 (deja aplicată) și 0073 (`CB2B`), 0074 (`RL`), 0075 (`LOG`), 0076 (fabrica, cere 0057–0075 înainte), 0077 (`DEP`, cere 0075 și vine după 0076), 0078 (ghidul de rol), 0079 (zilele din Gesto și martorul rapoartelor, deja aplicată), 0081 (curățenie în comenzile clienților: rămâne numai drumul prin `CB2B`, deja aplicată), 0082 (`EC`), 0083 (recomandarea de comandă și oprirea modulului zilnic, vine după 0076), 0084 (avansul la comanda din magazin). Lanțul 0071–0079, 0081 și 0082 trece local, împreună.
 
 <!-- sfârșit: module comune -->
 
