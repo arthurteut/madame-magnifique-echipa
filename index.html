@@ -5745,6 +5745,7 @@ async function incarcaFisa(params) {
   } catch (e) { console.error('Fișa:', e); box.innerHTML = '<p class="err">Fișa nu s-a putut încărca.</p>'; return; }
   if (run) { pasi = run.steps; titlu = run.title; }
   let marks = run ? ((await SB.from('checklist_marks').select('*').eq('run_id', run.id)).data || []) : [];
+  await pzAfla(pasi.map(p => p.t));
   const echipa = vedeEchipa() ? ((await SB.rpc('echipa_mea')).data || []) : [];
   const cine = u => u === SB_USER_ID ? 'tu' : ((echipa.find(p => p.user_id === u) || {}).full_name || 'un coleg');
   const poateBifa = () => eInTura && run && !run.finished_at;
@@ -5758,7 +5759,7 @@ async function incarcaFisa(params) {
         <div class="pas-txt"><span>${esc(p.t)}</span>${p.d ? `<ul>${p.d.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
           ${p.tip === 'valoare' ? `<span class="pas-val"><input class="field" inputmode="decimal" enterkeyhint="done" data-val="${i}" value="${esc(m ? m.value : er ? er.value : '')}" placeholder="${esc(p.u || 'valoare')}" aria-label="${esc(p.t)}" ${da ? '' : 'disabled'}><button class="btn sm" type="button" data-salv="${i}" ${da ? '' : 'disabled'}>Notez</button></span>` : ''}
           ${p.tip === 'dans' ? `<span class="pas-da"><button type="button" class="${m && m.value === 'DA' ? 'on' : ''}" data-da="${i}" ${da ? '' : 'disabled'}>Da</button><button type="button" class="${m && m.value === 'NU' ? 'on' : ''}" data-nu="${i}" ${da ? '' : 'disabled'}>Nu</button></span>` : ''}
-          ${m ? `<small class="pas-cine">${st === 'nefacut' ? 'Nefăcut' : 'Făcut'} · ${esc(cine(m.marked_by))} · ${oraLocala(m.at)}${m.note ? ` · „${esc(m.note)}”` : ''}</small>` : ''}
+          ${m ? `<small class="pas-cine">${st === 'nefacut' ? 'Nefăcut' : 'Făcut'} · ${esc(cine(m.marked_by))} · ${oraLocala(m.at)}${m.note ? ` · „${esc(m.note)}”` : ''}${m.poza ? ` · <a href="#" data-pas-poza="${esc(m.poza)}">vezi poza</a>` : ''}</small>` : ''}
           ${er ? `<span class="pas-err" role="alert">${esc(er.text)}<button type="button" class="btn sm" data-pas-reia="${i}">Reîncearcă</button></span>` : ''}</div>
         ${da && !m && p.tip !== 'dans' ? `<button class="pas-ex" type="button" data-nefacut="${i}" aria-label="Nu s-a putut face: ${esc(p.t)}">!</button>` : ''}
       </div>`;
@@ -5798,12 +5799,12 @@ async function incarcaFisa(params) {
   if (antet) document.documentElement.style.setProperty('--antet', antet.offsetHeight + 'px');
   if (!run) return;
   // Bifa apare la atingere; dacă baza nu o primește, rândul revine la ce era, cu motivul și „Reîncearcă” chiar pe el.
-  const salveaza = async (i, rand, cerere) => {
+  const salveaza = async (i, rand, cerere, ms) => {
     if (PEND.has(i)) return;
     const vechi = marks.find(m => m.idx === i) || null;
     ESEC.delete(i); PEND.set(i, { rand }); marks = cuPend(marks.filter(m => m.idx !== i)); vibreaza(); improspateaza(i);
     let er = null;
-    try { if (!navigator.onLine) throw new Error('network'); const r = await cuTimp(cerere()); if (r.error) throw r.error; } catch (e) { console.error('Fișa:', e); er = e; }
+    try { if (!navigator.onLine) throw new Error('network'); const r = await cuTimp(cerere(), ms); if (r.error) throw r.error; } catch (e) { console.error('Fișa:', e); er = e; }
     PEND.delete(i);
     if (er) {
       marks = marks.filter(m => m.idx !== i).concat(vechi || []);
@@ -5815,8 +5816,13 @@ async function incarcaFisa(params) {
     improspateaza(i);
     if (rand) { if (rand.status === 'facut') zboaraPuncte(i, '+2 XP'); puncteNoiFisa(); if (marks.length === pasi.length && !PEND.size) setTimeout(reincarca, 600); }
   };
-  const marcheaza = (i, status, value = '', note = '') => { const rand = { run_id: run.id, idx: i, status, value, note, marked_by: SB_USER_ID, at: new Date().toISOString() }; return salveaza(i, rand, () => SB.from('checklist_marks').upsert(rand, { onConflict: 'run_id,idx' })); };
+  const marcheaza = (i, status, value = '', note = '') => {
+    const pune = z => { const rand = { run_id: run.id, idx: i, status, value, note, marked_by: SB_USER_ID, at: new Date().toISOString() };
+      return salveaza(i, rand, async () => { if (z) rand.poza = await pzUrca(z, spaceId); const r = await SB.from('checklist_marks').upsert(rand, { onConflict: 'run_id,idx' }); if (r.error) pzRefuz(r.error, pasi[i].t, z); else if (z) pzGata(z); return r; }, z ? 60000 : 15000); };
+    return status === 'facut' ? pzCuPoza(`${run.id}:${i}`, pasi[i].t, pune) : pune();
+  };
   const scoate = i => salveaza(i, null, () => SB.from('checklist_marks').delete().eq('run_id', run.id).eq('idx', i));
+  box.addEventListener('click', e => { const z = e.target.closest('[data-pas-poza]'); if (z) { e.preventDefault(); stdArataPoza(z.dataset.pasPoza, ''); } });
   const reincarca = async () => {
     const [r, mk] = await Promise.all([SB.from('checklist_runs').select('*').eq('id', run.id).single(), SB.from('checklist_marks').select('*').eq('run_id', run.id)]);
     if (r.data) run = r.data;
@@ -7057,10 +7063,18 @@ async function rolAgenda(cod) {
     ${ME && ME.role_code === cod ? `<p class="mic" style="margin:12px 0 36px"><a href="#/agenda">Le bifezi în Agendă</a>${cod === 'RL' ? ' · <a href="#" data-prez-arata>Vezi prezentarea rolului</a>' : ''}</p>` : '<p style="margin-bottom:36px"></p>'}`;
 }
 // Agenda pe pagina Tura: ce e de făcut acum, cu bifă pe loc. Lista întreagă e în tabul Agenda.
+async function agBifeaza(c, L, loc) {
+  const id = +c.closest('[data-ag]').dataset.ag, titlu = (L.find(t => t.id === id) || {}).titlu;
+  if (!c.checked) return SB.rpc('agenda_bifeaza', { p_sarcina: id, p_space: loc, p_facut: false, p_nota: '' });
+  let r = { error: { message: 'Sarcina aceasta cere o poză.' } };
+  await pzCuPoza('ag:' + id, titlu, async z => { try { r = z ? await SB.rpc('agenda_gata_cu_poza', { p_sarcina: id, p_space: loc, p_poza: await pzUrca(z, loc) }) : await SB.rpc('agenda_bifeaza', { p_sarcina: id, p_space: loc, p_facut: true, p_nota: '' }); } catch (e) { r = { error: { message: textEroare(e) } }; } if (r.error) pzRefuz(r.error, titlu, 'ag:' + id); else pzGata('ag:' + id); });
+  return r;
+}
 async function turaAgenda(locTura) {
   const mag = D.spatii.filter(s => s.tip === 'magazin'); let ultim = ''; try { ultim = localStorage.getItem('mm-loc-ag') || ''; } catch (e) {}
   const loc = (mag.find(s => s.id === locTura) || mag.find(s => s.id === ultim) || mag[0] || {}).id; if (!loc) return;
   const { data: d, error } = await SB.rpc('agenda_zi', { p_space: loc });
+  if (d) await pzAfla(d.sarcini.map(t => t.titlu));
   const box = document.getElementById('turaAgenda'); if (!box || error || !d || !d.sarcini.length) return;
   const act = d.sarcini.filter(t => t.activ), acum = act.filter(t => t.stare === 'azi' || t.stare === 'intarziata'), zi = act.filter(t => t.ritm === 'zilnic');
   const sapt = act.filter(t => t.ritm === 'saptamanal'), sg = sapt.reduce((n, t) => n + Math.min(t.facute, t.tinta), 0), st = sapt.reduce((n, t) => n + t.tinta, 0);
@@ -7070,7 +7084,7 @@ async function turaAgenda(locTura) {
     ${acum.length ? `<ul class="ag-l">${acum.map(t => agRand(t, '')).join('')}</ul>` : ''}
     <div class="calc-act"><a class="btn ghost sm" href="#/agenda?s=${enc(loc)}">Toată agenda</a></div></div>`;
   box.onchange = async e => { const c = e.target.closest('[data-ag-bifa]'); if (!c) return; vibreaza();
-    const { error } = await SB.rpc('agenda_bifeaza', { p_sarcina: +c.closest('[data-ag]').dataset.ag, p_space: loc, p_facut: c.checked, p_nota: '' });
+    const { error } = await agBifeaza(c, d.sarcini, loc);
     if (error) { c.checked = !c.checked; return toast(error.message || 'Nu s-a salvat.', true); } toast('Bifat.'); turaAgenda(loc); };
 }
 // ---------- Contacte (migrarea 0033) ----------
@@ -7969,6 +7983,7 @@ async function incarcaAgenda(params) {
   if (!document.getElementById('agBody')) return;
   if (error) { console.error('Agenda:', error); box.innerHTML = `<p class="err">${esc(/PGRST20|42883|schema cache|does not exist/i.test((error.code || '') + ' ' + (error.message || '')) ? 'Agenda se activează după ce rulezi în Supabase migrarea 0030_agenda.sql.' : error.message || 'Agenda nu s-a putut încărca.')}</p>`; return; }
   try { localStorage.setItem('mm-loc-ag', loc); } catch (e) {}
+  await pzAfla(d.sarcini.map(t => t.titlu)); if (!document.getElementById('agBody')) return;
   const S = d.sarcini, act = S.filter(t => t.activ), edit = d.pot_edita ? 'edit' : '';
   const acum = act.filter(t => t.stare === 'azi' || t.stare === 'intarziata'), zi = act.filter(t => t.ritm === 'zilnic');
   const grup = (titlu, lista, gol) => lista.length || gol ? `<div class="calc-card ag-grup"><span class="eyebrow">${titlu}</span>${lista.length ? `<ul class="ag-l">${lista.map(t => agRand(t, edit)).join('')}</ul>` : `<p class="muted mic">${gol}</p>`}</div>` : '';
@@ -8005,7 +8020,7 @@ async function incarcaAgenda(params) {
         <div class="calc-act"><button class="btn" type="submit">Adaugă în agendă</button></div></form>` : ''}`;
   const reia = () => incarcaAgenda(Object.assign({}, params, { s: loc }));
   box.onchange = async e => { const c = e.target.closest('[data-ag-bifa]'); if (!c) return; vibreaza();
-    const { error } = await SB.rpc('agenda_bifeaza', { p_sarcina: +c.closest('[data-ag]').dataset.ag, p_space: loc, p_facut: c.checked, p_nota: '' });
+    const { error } = await agBifeaza(c, S, loc);
     if (error) { c.checked = !c.checked; return toast(error.message || 'Nu s-a salvat.', true); } toast(c.checked ? 'Bifat.' : 'Bifa de azi e scoasă.'); reia(); };
   box.onclick = async e => {
     const n = e.target.closest('[data-ag-nota]'), k = e.target.closest('[data-ag-comuta]'), pg = e.target.closest('[data-ag-plan]'), st = e.target.closest('[data-ag-sterge]'); if (!n && !k && !pg && !st) return;
@@ -9440,6 +9455,33 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-cq-r
 // Telefonul blocat sau aplicația închisă imediat după o apăsare: ce așteaptă pleacă acum.
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') for (const [id, x] of CQ) if (x.stare === 'asteapta') cqTrimite(id); });
 
+// ===== Done cu poză (migrarea 0092) =====
+// Baza spune care pași cer poză. La ei, Done deschide camera, iar bifa pleacă împreună cu poza; nu apare încă un buton.
+// Poza rămâne în telefon până se salvează: la reluare nu se face din nou. Fără migrare sau cu regula oprită, nimic nu se schimbă.
+const PZ = { da: new Set(), stiut: new Set(), poze: new Map() };
+async function pzAfla(texte) {
+  const noi = [...new Set(texte)].filter(t => t && !PZ.stiut.has(t)); if (!noi.length) return;
+  try { const { data, error } = await SB.rpc('pasi_cu_poza', { p_texte: noi }); if (error) throw error; noi.forEach(t => PZ.stiut.add(t)); (data || []).forEach(t => PZ.da.add(t)); }
+  catch (e) { if (!faraSemnal(e)) noi.forEach(t => PZ.stiut.add(t)); }
+}
+const pzCere = t => PZ.da.has(t);
+const pzAlege = () => new Promise(gata => {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.capture = 'environment'; i.hidden = true; i.dataset.pz = '';
+  const inchide = f => { i.remove(); gata(f || null); };
+  i.addEventListener('change', () => inchide(i.files[0])); i.addEventListener('cancel', () => inchide(null)); document.querySelectorAll('[data-pz]').forEach(x => x.remove()); document.body.appendChild(i); i.click();
+});
+// Se cheamă direct din atingere, altfel telefonul nu deschide camera.
+async function pzCuPoza(cheie, text, fa) {
+  if (!pzCere(text)) return fa();
+  if (!PZ.poze.has(cheie)) { const f = await pzAlege(); if (!f) return; PZ.poze.set(cheie, { f, cale: '' }); }
+  return fa(cheie);
+}
+// Întoarce calea pozei. Încărcată o dată, nu se mai încarcă la reluare.
+async function pzUrca(cheie, loc) { const p = PZ.poze.get(cheie); if (!p) return ''; if (!p.cale) p.cale = await stdUrca(p.f, `pasi/${loc}`, lgCheie()); return p.cale; }
+const pzGata = cheie => PZ.poze.delete(cheie);
+// Regula pornită cât pagina era deschisă: baza refuză, iar la apăsarea următoare se deschide camera.
+const pzRefuz = (e, text, cheie) => { if (/cere o poză/.test((e && e.message) || '')) { PZ.da.add(text); PZ.poze.delete(cheie); } };
+
 // ---------- Motorul „Următorul pas” ----------
 // Funcții pure: primesc tot ce știe pagina (ctx) și „acum” (ctx.now, în milisecunde) și spun ce are omul de făcut.
 // Fără DOM și fără rețea, ca să poată fi probate cu node (tools/banc/test_motor.js).
@@ -10105,6 +10147,7 @@ async function acDate() {
     b2b && cbVede() && tacut(SB.rpc('cb2b_ecran', {})).then(d => { s.cb2b = d; }),
     b2b && tacut(SB.rpc('evenimente_lista', { p_de: azi, p_pana: plusZile(azi, 14) })).then(d => { s.evenimente = d ? d.evenimente : []; }),
   ]);
+  await pzAfla([...s.fise.flatMap(f => f.pasi.map(x => x.t)), ...s.runs.flatMap(r => r.steps.map(x => x.t)), ...s.agenda.map(t => t.titlu)]);
   return s;
 }
 // Pașii atinși și încă nesalvați se văd ca făcuți: cardul următor vine imediat, fără să aștepte rețeaua.
@@ -10314,7 +10357,7 @@ async function acSalveaza(lucru, gata) {
 const acEroare = e => /fetch|network|timeout|load failed/i.test(e.message || '') ? 'Încă nu s-a salvat, semnalul e slab. Apasă din nou.' : /row-level security/i.test(e.message || '') ? AC_IN_TURA : e.message || 'Încă nu s-a salvat. Apasă din nou.';
 const acRpc = async (nume, args) => { const { error } = await SB.rpc(nume, args); if (error) throw error; };
 // Un pas din fișă. Se adaugă, nu se suprascrie: dacă un coleg l-a bifat între timp, bifa lui rămâne și se trece mai departe.
-async function acMarcheaza(p, status, value = '', note = '') {
+async function acMarcheaza(p, status, value = '', note = '', poza = '') {
   const s = AC.s; let run = s.runs.find(r => r.cheie === p.cheie);
   if (!run) {
     const f = s.fise.find(x => x.cheie === p.cheie), x = await pornesteFisa(p.space_id, s.azi, f, f.pasi);
@@ -10322,7 +10365,7 @@ async function acMarcheaza(p, status, value = '', note = '') {
     run = x.run; s.runs.push(run);
   }
   if (!run.steps[p.idx] || run.steps[p.idx].t !== p.titlu) { AC.ocupat = false; AC.scris = 0; await incarcaAcum(); throw new Error('Fișa s-a schimbat între timp. Uită-te din nou la pas.'); }
-  const rand = { run_id: run.id, idx: p.idx, status, value, note, marked_by: SB_USER_ID };
+  const rand = { run_id: run.id, idx: p.idx, status, value, note, marked_by: SB_USER_ID, ...(poza && { poza: await pzUrca(poza, run.space_id) }) };
   const { error } = await SB.from('checklist_marks').insert(rand);
   if (error && !acDublura(error)) throw error;
   if (error) {
@@ -10344,7 +10387,7 @@ function acFundal(p, o, lucru, gata) {
   acInapoi(null); acDeseneaza(true);
   a.coada = a.coada.then(async () => {
     let er = null, r;
-    try { r = await cuTimp(ptGata().then(ok => { if (!ok) throw new Error('Nu s-a salvat: pontajul nu a mers.'); return lucru(); })); a.scris = Date.now(); } catch (e) { console.error('Acum, salvare:', e); er = e; }
+    try { r = await cuTimp(ptGata().then(ok => { if (!ok) throw new Error('Nu s-a salvat: pontajul nu a mers.'); return lucru(); }), o.poza ? 60000 : 15000); a.scris = Date.now(); } catch (e) { console.error('Acum, salvare:', e); er = e; pzRefuz(e, p.titlu, p.id); }
     a.opt.delete(p.id);
     const aici = a === AC && document.getElementById('acum');
     if (er) {
@@ -10360,7 +10403,8 @@ function acFundal(p, o, lucru, gata) {
     acSpune('Salvat.'); acStareNet(); acDeseneaza(); gata(r); acReincarca();
   });
 }
-const acBifeaza = (p, status, value = '', note = '') => acFundal(p, { cheie: p.cheie, idx: p.idx, status, value }, () => acMarcheaza(p, status, value, note), r => {
+const acBifeaza = (p, status, value = '', note = '', poza = '') => acFundal(p, { cheie: p.cheie, idx: p.idx, status, value, poza }, () => acMarcheaza(p, status, value, note, poza), r => {
+  pzGata(poza);
   puncteNoiFisa();
   // Fișa terminată se închide în bază și nu mai poate fi schimbată, deci ultimul pas nu se poate da înapoi.
   if (!r.coleg && !r.terminata) acInapoi({ et: status === 'nefacut' ? 'Notat ca nefăcut' : 'Salvat', fa: async () => {
@@ -10416,8 +10460,8 @@ async function acApasa(ce) {
   if (ce === 'minus') { const i = $('#acVal'), v = i.value.trim(); i.value = /^[-−]/.test(v) ? v.slice(1) : '-' + v; i.focus(); return; }
   if (p.fel === 'pontaj') return scaneaza(p.ce);
   if (p.fel === 'fisa') {
-    if (p.tip === 'valoare') { const i = $('#acVal'), v = acValoare(i.value, p.u); if (v === null) { toast(p.u ? 'Scrie un număr, de exemplu 3,5.' : 'Scrie valoarea.', true); i.setAttribute('aria-invalid', 'true'); i.focus(); return; } i.blur(); return acBifeaza(p, 'facut', v); }
-    return acBifeaza(p, 'facut', p.tip === 'dans' ? 'DA' : '');
+    if (p.tip === 'valoare') { const i = $('#acVal'), v = acValoare(i.value, p.u); if (v === null) { toast(p.u ? 'Scrie un număr, de exemplu 3,5.' : 'Scrie valoarea.', true); i.setAttribute('aria-invalid', 'true'); i.focus(); return; } i.blur(); return pzCuPoza(p.id, p.titlu, z => acBifeaza(p, 'facut', v, '', z)); }
+    return pzCuPoza(p.id, p.titlu, z => acBifeaza(p, 'facut', p.tip === 'dans' ? 'DA' : '', '', z));
   }
   if (p.fel === 'vitrina') return vtSalveaza(p);
   if (p.fel === 'productie') return prGata(p);
@@ -10425,8 +10469,8 @@ async function acApasa(ce) {
   if (p.fel === 'marfa') { const k = { p_livrare: p.marfa.id, p_cheie: lgCheie(), p_la: new Date().toISOString() }; return acFundal(p, {}, () => acRpc('log_primesc', k), () => { AC.s.marfa = AC.s.marfa.filter(m => m.id !== p.marfa.id); }); }
   if (p.fel === 'mesaj') return acFundal(p, { mesaj: p.mesaj }, () => acRpc('mesaj_gata', { p_id: p.mesaj }), () => { const vechi = AC.s.mesaje.mie.find(m => m.id === p.mesaj); AC.s.mesaje.mie = AC.s.mesaje.mie.filter(m => m.id !== p.mesaj);
     acInapoi({ et: p.om ? 'Citit' : 'Rezolvat', fa: async () => { await acRpc('mesaj_gata', { p_id: p.mesaj, p_gata: false }); if (vechi) AC.s.mesaje.mie.push(vechi); AC.vazute.delete(p.id); AC.fortat = p.id; } }); });
-  if (p.fel === 'agenda') return acFundal(p, { agenda: p.sarcina }, () => acRpc('agenda_bifeaza', { p_sarcina: p.sarcina, p_space: AC.s.loc, p_facut: true, p_nota: '' }), () => { const t = AC.s.agenda.find(x => x.id === p.sarcina), vechi = { ...t }; Object.assign(t, { bifat_azi: true });
-    acInapoi({ et: 'Bifat în agendă', fa: async () => { await acRpc('agenda_bifeaza', { p_sarcina: p.sarcina, p_space: AC.s.loc, p_facut: false, p_nota: '' }); const x = AC.s.agenda.find(y => y.id === p.sarcina); if (x) Object.assign(x, vechi); AC.fortat = p.id; } }); });
+  if (p.fel === 'agenda') return pzCuPoza(p.id, p.titlu, z => acFundal(p, { agenda: p.sarcina, poza: z }, async () => { const loc = AC.s.loc; return z ? acRpc('agenda_gata_cu_poza', { p_sarcina: p.sarcina, p_space: loc, p_poza: await pzUrca(z, loc) }) : acRpc('agenda_bifeaza', { p_sarcina: p.sarcina, p_space: loc, p_facut: true, p_nota: '' }); }, () => { pzGata(z); const t = AC.s.agenda.find(x => x.id === p.sarcina), vechi = { ...t }; Object.assign(t, { bifat_azi: true });
+    acInapoi({ et: 'Bifat în agendă', fa: async () => { await acRpc('agenda_bifeaza', { p_sarcina: p.sarcina, p_space: AC.s.loc, p_facut: false, p_nota: '' }); const x = AC.s.agenda.find(y => y.id === p.sarcina); if (x) Object.assign(x, vechi); AC.fortat = p.id; } }); }));
   if (p.fel === 'comanda') return ce === 'nu' ? acRefuz(p) : acRaspunde(p.linii, 'confirmata', '');
   // Done pe comanda clientului ajunge în bază: șoferul și B2B văd că e gata. Fără migrare, rămâne pe telefonul omului.
   if (p.fel === 'gatit' && p.inBaza) { const ids = p.linii.map(l => l.id), pune = v => { for (const o of [...AC.s.deGatit, ...AC.s.deTerminat]) for (const l of o.linii) if (ids.includes(l.id)) l.gata_la = v; };
@@ -12713,6 +12757,7 @@ async function rlIncarca() {
   try { d = await clCheama('rl_ecran', { p_space: loc }); } catch (e) {
     if (/PGRST20|42883|schema cache|does not exist/i.test((e.code || '') + ' ' + (e.message || ''))) return location.replace('#/agenda?lista=1&s=' + enc(loc));   // baza nu are încă migrarea 0074
     console.error('Ecranul responsabilului:', e); }
+  if (d) await pzAfla(['tab_azi', 'tab_saptamana', 'tab_luna'].flatMap(k => d[k] || []).map(t => t.titlu));
   const acum = document.getElementById('rl'); if (!acum || acum.dataset.loc !== loc || uid !== SB_USER_ID) return;
   RLD = d ? { ...d, uid, la: Date.now() } : RLD && { ...RLD, veche: true };
   rlDeseneaza(); RL_T = setTimeout(rlIncarca, 60000);
@@ -12746,15 +12791,15 @@ function rlDeseneaza() {
 }
 const rlTask = id => ['tab_azi', 'tab_saptamana', 'tab_luna'].flatMap(k => (RLD || {})[k] || []).find(t => t.id === id);
 // Butonul spune că se salvează; la eroare revine Done, cu motivul lângă el.
-async function rlSalveaza(id, fa, gata) {
+async function rlSalveaza(id, fa, gata, ms) {
   if (RL_PLEACA.has(id)) return; const loc = RLD.space_id; RL_PLEACA.add(id); delete RL_ERORI[id]; vibreaza(); rlDeseneaza();
-  try { await cuTimp(fa(loc)); RL_PLEACA.delete(id); for (const k of ['azi', 'sapt', 'luna']) RL_DESCHISE.delete(`${k}-${id}`); document.querySelectorAll(`#rl details[data-rl$="-${id}"]`).forEach(x => { x.open = false; }); toast(gata); await rlIncarca(); }
-  catch (e) { RL_PLEACA.delete(id); RL_ERORI[id] = textEroare(e); rlDeseneaza(); }
+  try { await cuTimp(fa(loc), ms); RL_PLEACA.delete(id); for (const k of ['azi', 'sapt', 'luna']) RL_DESCHISE.delete(`${k}-${id}`); document.querySelectorAll(`#rl details[data-rl$="-${id}"]`).forEach(x => { x.open = false; }); toast(gata); await rlIncarca(); }
+  catch (e) { RL_PLEACA.delete(id); pzRefuz(e, (rlTask(id) || {}).titlu, 'ag:' + id); RL_ERORI[id] = textEroare(e); rlDeseneaza(); }
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('#rl [data-rl-tab], #rl [data-rl-done], #rl [data-rl-inapoi], #rl [data-rl-zi], #rl [data-rl-reia]'); if (!b) return; const x = b.dataset;
   if (x.rlTab) { RL_TAB = x.rlTab; document.querySelectorAll('#rl [data-rl-tab]').forEach(t => { const da = t.dataset.rlTab === RL_TAB; t.setAttribute('aria-selected', da); document.getElementById('rlC-' + t.dataset.rlTab).classList.toggle('rl-alt', !da); }); return; }
-  if (x.rlDone) return rlSalveaza(+x.rlDone, loc => acRpc('rl_done', { p_sarcina: +x.rlDone, p_space: loc }), 'Done. Se vede și la conducere.');
+  if (x.rlDone) { const id = +x.rlDone, t = rlTask(id) || {}; return pzCuPoza('ag:' + id, t.titlu, z => rlSalveaza(id, async loc => { if (!z) return acRpc('rl_done', { p_sarcina: id, p_space: loc }); await acRpc('agenda_gata_cu_poza', { p_sarcina: id, p_space: loc, p_poza: await pzUrca(z, loc) }); pzGata(z); }, 'Done. Se vede și la conducere.', z ? 60000 : 15000)); }
   if (x.rlInapoi) return rlSalveaza(+x.rlInapoi, loc => acRpc('agenda_bifeaza', { p_sarcina: +x.rlInapoi, p_space: loc, p_facut: false, p_nota: '' }), 'Bifa de azi e scoasă.');
   if (x.rlZi) { const t = rlTask(+x.rlZi); if (t) agProgrameaza(t, RLD.space_id, rlIncarca); return; }
   rlIncarca();
