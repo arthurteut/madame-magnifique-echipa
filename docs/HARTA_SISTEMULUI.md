@@ -17,6 +17,50 @@ Depozitul este public. Aici se scriu roluri, nu nume de oameni sau conturi. Nu s
 | `[țintă: automatizat]` | același pas, după ce legătura este construită și aprobată |
 | `de_stabilit` | lipsește o decizie, o sursă sau o valoare; nu se ghicește |
 
+<!-- început: principiile de arhitectură -->
+## 0. Principiile de arhitectură: backend forță, frontend foarte simplu
+
+Cerute de conducere la 31 decembrie 2026, obligatorii pentru orice modul nou. Platforma prelucrează și corelează datele singură. Complexitatea rămâne în motor; pe ecran apar numai rezultatul și o acțiune de 1–2 apăsări.
+
+### 0.1 Contabilul ultra-atent
+
+| Obligația | Starea, 31 decembrie 2026 |
+|---|---|
+| Trasabilitate 100%: nicio mișcare fără document-mamă; rupturile dau bon de corecție | parțial `[live]`: marfa nu pleacă fără numărul bonului, bonurile de corecție au loc în bază; legătura la fiecare mișcare `[urmează]` |
+| Potrivire în trei la recepție: comandă, cantitate numărată, factură sau aviz; diferențele intră în carantină | parțial `[live]`: comandat față de primit, cu diferența scrisă pe document; factura și carantina `[urmează]` |
+| Rețetar versionat, cod unic; fără legătură în nomenclator nu se produce și nu se vinde | `[urmează]`; structura rețetelor este draft |
+| Stoc teoretic = intrări − ieșiri, alertă la abatere față de numărare | `[urmează]`; depinde de trecerea gestiunii (5.3) |
+| Nicio valoare 0 presupusă; lipsa este `de_stabilit`; orice corecție lasă urmă: cine, când, de ce | `[live]` în ecranele noi; regulă pentru tot ce urmează |
+
+### 0.2 Managerul operațional
+
+| Obligația | Starea, 31 decembrie 2026 |
+|---|---|
+| Planificare pe orizontul H: prognoză și minim de vitrină | `[în lucru]`, draft neverificat (5.1) |
+| Detectarea blocajelor: capacitate, ingrediente, livrări | parțial `[live]`: capacitatea fără maxime și livrările neconfirmate; ingredientele `[urmează]` |
+| Auto-rutare pe rol; la `GM` ajunge numai galben sau roșu care cere decizie | parțial `[live]`: digest la 18:00, roșu cel mult 3 pe zi; anunțurile vechi pe fiecare pas nu respectă încă regula |
+| Învață din Modifică și Respinge, cu motiv | `[în lucru]`: motivul se păstrează; folosirea lui `[urmează]` |
+| **Urmărirea checklisturilor și rutinelor**: pas cu pas, la ora lor; pașii săriți sau întârziați dau memento rolului responsabil | parțial `[live]`: ora pe pas și mementoul cu 10 minute înainte; după termen, memento la rol și semnul „sărit” `[în lucru]` |
+| **Verificarea standardelor**: produs, calitate, vitrină, igienă, cu dovadă unde standardul o cere; abaterile repetate se semnalează | parțial `[live]`: același pas „nu” de 3 ori în 14 zile, la `GM`; pentru `RL` și `SP`, plus pașii săriți și produsele neconforme, `[în lucru]`; limitele sunt `de_stabilit` |
+| **Responsabilități duse la capăt**: sarcină, PV asistat, bon de corecție, alertă, până la închiderea reală; la `GM` numai ce depășește termenul sau rămâne blocat | `[în lucru]`: fiecare modul își ține starea, o singură listă le urmărește; termenele sunt `de_stabilit` |
+| **Progresul tuturor**: pe om, locație și secție; rutina la timp, standarde, sarcini, lecții și teste | parțial `[live]`: scorul locației și progresul propriu; împărțirea pe rol și Verde, Galben, Roșu `[în lucru]`, pragurile `de_stabilit` |
+
+Accesul la progres: omul îl vede numai pe al lui, `RL` echipa magazinului său, `SP` secția sa, `GM` ansamblul. Niciun alt rol. Cine este liber sau are locația închisă nu apare ca întârziat.
+
+### 0.3 Frontend simplu
+
+Omul de pe tură nu calculează și nu caută. Vede pasul curent și un singur indicator al zilei, apoi apasă Done, Aprobă, Modifică și motiv sau Respinge și motiv. Fără rapoarte stufoase.
+
+### 0.4 Când sună telefonul
+
+| Ce se întâmplă | Rolul responsabil | `GM` |
+|---|---|---|
+| Pas aproape de termen sau trecut de el | un mesaj pe fișă înainte `[live]` și unul după `[în lucru]`, numai cui este în tură | nimic |
+| Sarcină sau problemă cu termenul depășit | un mesaj pe zi `[în lucru]` | un rând în digestul de la 18:00 |
+| Blocat, cu motiv | rămâne pe ecran | un rând în digestul de la 18:00 |
+| Stoc 0 critic, pierdere peste prag, locație închisă neanunțat | rolul locației | roșu, cel mult 3 pe zi |
+<!-- sfârșit: principiile de arhitectură -->
+
 ## 1. Roluri și drepturi
 
 Regula: P&L complet are numai `GM`. `EC` vede numai ce are de corectat, fără valori. Toate celelalte roluri au zero P&L.
