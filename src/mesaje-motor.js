@@ -63,7 +63,7 @@ function msGestiune(L) {
 }
 // Cantitatea, numai în unitatea gestiunii. Bucăți dintr-un produs la kilogram, tăvi sau cutii: se întreabă, nu se socotește.
 const msCat = (q, um) => { if (!q || q.u === 'x') return null; const kg = q.u === 'kg' || q.u === 'g' || (!q.u && q.n % 1 !== 0), n = q.u === 'g' ? q.n / 1000 : q.n; return kg !== (um === 'kg') || !(n > 0) || n >= 10000 ? null : Math.round(n * 1000) / 1000; };
-const MS_MOTIVE = [[/\b(expirat\w*|perisa\w*|termen\w*)\b/, 'expirat'], [/\bmucegai\w*/, 'mucegai'], [/\bars[aei]?\b/, 'ars'], [/\b(crud[aei]?|necop\w*|nu (e|sunt|era|erau) copt\w*)\b/, 'necopt'], [/\b(cazut\w*|scapat\w*)\b/, 'căzut'], [/\b(rupt[aei]?|turtit\w*|spart\w*)\b/, 'rupt'], [/\b(stricat\w*|alterat\w*|acru|acre|acra)\b/, 'stricat']];
+const MS_MOTIVE = [[/\bdegust\w*/, 'degustare'], [/\b(expirat\w*|perisa\w*|termen\w*)\b/, 'expirat'], [/\bmucegai\w*/, 'mucegai'], [/\bars[aei]?\b/, 'ars'], [/\b(crud[aei]?|necop\w*|nu (e|sunt|era|erau) copt\w*)\b/, 'necopt'], [/\b(cazut\w*|scapat\w*)\b/, 'căzut'], [/\b(rupt[aei]?|turtit\w*|spart\w*)\b/, 'rupt'], [/\b(stricat\w*|alterat\w*|acru|acre|acra)\b/, 'stricat']];
 const msMotiv = t => { const g = MS_MOTIVE.find(([re]) => re.test(msNorm(t))); return g ? g[1] : ''; };
 function msScoase(text, G) {
   const w = msNorm(String(text).replace(/(\d)(kg|gr|g|buc)\b/gi, '$1 $2')).split(' ').filter(Boolean), luat = new Set(), out = [], are = (p, c) => p.t.some(x => msAcelasi(x, c)), cifra = x => /^\d+([.,]\d+)?$/.test(x || ''); let cap = null;
