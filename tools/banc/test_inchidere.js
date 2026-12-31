@@ -2,6 +2,7 @@
 const M = require('../../src/inchidere-motor.js'), a = require('assert'), e = a.deepStrictEqual;
 // Sumele: gol nu e zero, iar ce nu se înțelege se spune.
 e(['', '  ', '0', '80', '1234,5', '1.234,50', '1234.50', '1.234', '12 000', '80 lei'].map(M.izSuma), [null, null, 0, 8000, 123450, 123450, 123450, 123400, 1200000, 8000]);
+for (const [t, b] of [['1250,50', 125050], ['1250.50', 125050], ['1.250,50', 125050], ['1,250.50', 125050], ['1250,5', 125050], ['1250.5', 125050], ['1250,', 125000], ['1250.', 125000], ['0,01', 1], ['0.01', 1], ['0', 0]]) a.equal(M.izSuma(t), b, t);
 for (const x of ['-5', 'abc', '1,234,5', '12.34.5', '1,234', '5..2']) a.ok(Number.isNaN(M.izSuma(x)), x);
 e([M.izLei(null), M.izLei(0), M.izLei(123450), M.izLei(-5), M.izLei(100000000)], ['de stabilit', '0 lei', '1.234,50 lei', '−0,05 lei', '1.000.000 lei']);
 e([500, 1, 0.5, 0.01].map(M.izCupiura), ['500 lei', '1 leu', '50 bani', '1 ban']); e(M.izSuma(M.izCamp(1234.5)), 123450);

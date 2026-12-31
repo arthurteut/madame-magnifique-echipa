@@ -9,6 +9,7 @@ const IZ_PV = { card: 'Cardul nu bate', numerar: 'Numerarul nu bate', inversiune
 // „1.234,50”, „1234.5”, „80” → bani. Gol = null (de stabilit, nu zero). Ce nu e sumă = NaN.
 function izSuma(t) {
   let x = String(t == null ? '' : t).replace(/\s|lei/gi, ''); if (!x) return null;
+  x = x.replace(/(\d)[.,]$/, '$1'); if (/^\d{1,3}(,\d{3})+\.\d{1,2}$/.test(x)) x = x.replace(/,/g, '');   // „1250,” și „1,250.50”, cum le scriu unele tastaturi și aparate
   if (x.includes(',')) { if (!/^(\d+|\d{1,3}(\.\d{3})+),\d{1,2}$/.test(x)) return NaN; x = x.replace(/\./g, '').replace(',', '.'); } else if (/^\d{1,3}(\.\d{3})+$/.test(x)) x = x.replace(/\./g, '');
   return /^\d{1,8}(\.\d{1,2})?$/.test(x) ? Math.round(+x * 100) : NaN;
 }
