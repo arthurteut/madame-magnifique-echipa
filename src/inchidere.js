@@ -7,7 +7,8 @@ const izVerifica = async () => { izGoleste(); izPuneRol(await SB.rpc('inchidere_
 const izPuneRol = r => { IZ_V = r === 'V'; IZ_ROL = IZ_V ? 'RL' : r; };   // vânzătorul de pe tură are aceiași pași, numai pentru azi; magazinul îl spune baza, din tură
 // Rândul de pe „Acum” al vânzătorului de pe tură: apare cu o oră înainte de închidere. Responsabilul are închiderea în agenda lui.
 function izRandAcum(s) {
-  const o = s.inchide && oraLocatie(s.loc, ziLocala(), 'closes'); return s.inchide && (!o || Date.now() >= new Date(laOra(ziLocala(), o)) - 36e5) ? `<a class="ac-scrie" href="#/inchidere">${ICON.check}<span>Închiderea zilei</span></a>` : '';
+  const o = s.inchide && (hm(s.inchideLa) || oraLocatie(s.loc, ziLocala(), 'closes'));   // ora de azi, cu excepțiile din program (0101); altfel, programul obișnuit
+  return s.inchide && (!o || Date.now() >= new Date(laOra(ziLocala(), o)) - 36e5) ? `<a class="ac-scrie" href="#/inchidere">${ICON.check}<span>Închiderea zilei</span></a>` : '';
 }
 const izMeniu = a => IZ_ROL ? [[IZ_ROL === 'EC' ? 'Închiderile de zi' : IZ_ROL === 'GM' ? 'Reguli la închidere' : 'Închiderea zilei', '#/inchidere', a === 'inchidere']] : [];
 const izZi = z => new Date(z + 'T12:00:00').toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long' }), izMare = t => t ? t[0].toUpperCase() + t.slice(1) : '';

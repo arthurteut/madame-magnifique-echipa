@@ -134,7 +134,7 @@ async function acDate() {
     loc && VT_ROL === 'magazin' && (SP[loc] || {}).tip === 'magazin' && tacut(SB.rpc('vitrina_zi', { p_space: loc })).then(d => { s.vitrina = d; }),
     (['sofer', 'birou'].includes(PR_ROL) || (loc && (['artizan', 'gestiune'].includes(PR_ROL) || (PR_ROL === 'magazin' && (SP[loc] || {}).tip === 'magazin')))) && tacut(SB.rpc('productie_date', { p_space: loc || null })).then(d => { s.productie = d && prCitita(d); }),
     clVede() && VT_ROL === 'birou' && tacut(SB.rpc('clienti_date', {})).then(d => { s.clienti = d; }),
-    loc && (!IZ_ROL || IZ_V) && (SP[loc] || {}).tip === 'magazin' && tacut(SB.rpc('inchidere_am')).then(d => { izPuneRol(d || null); s.inchide = IZ_V; }),
+    loc && (!IZ_ROL || IZ_V) && (SP[loc] || {}).tip === 'magazin' && tacut(SB.rpc('inchidere_am')).then(async d => { izPuneRol(d || null); s.inchide = IZ_V; if (IZ_V) s.inchideLa = await tacut(SB.rpc('inchidere_ora', { p_space: loc })); }),
     loc && tacut(SB.rpc('reguli_teren', { p_space: loc })).then(d => { s.teren = d; }),
     tacut(SB.rpc('mesaje_de_facut')).then(d => { s.mesaje = d && { ...d, mie: d.mie.map(m => ({ ...m, eticheta: mjPericol(m) ? 'Pericol în produs' : MS_FEL[m.fel], scurt: m.linii.map(msLinie).join(', '), unde: m.space_id && m.space_id !== loc ? numeLoc(m.space_id) : '' })) }; }),
     loc && vedeEchipa() && tacut(SB.rpc('semnalarile', { p_space: loc })).then(d => { s.semnalari = d || []; }),

@@ -2158,7 +2158,7 @@
   { izSeed('centru', -3, 1200, 1200, 640, 940); izSeed('parc', -3, 800, 800, 410, 710); izSeed('parc', -2, 910, 960, 500, 750).pv[0].completat_de = 'Responsabil Demo'; const a = izSeed('parc', -1, 700, 700, 550, 750).pv[0]; a.completat_de = 'Responsabil Demo'; a.motive = [{ cod: 'plata_casa', suma: 62.5, sens: 'minus', text: '', poza: 'demo/bon.jpg' }, { cod: 'rest', suma: null, sens: null, text: '', poza: null }]; izSeed('centru', -2, 1000, 1000, 520, 820, { predat: false }); izSeed('centru', -1, 1100, 1100, 480, 760); }
   window.IZS_GOLESTE = () => { delete IZS['centru' + zi(0)]; };   // pentru probe
   const casaRpc = {
-    inchidere_am: () => rol === 'EC' ? 'EC' : rol === 'GM' ? 'GM' : IZ_REG.centru.activ_de && izPoate('centru', zi(0)) ? rol : null, inchidere_ecran: ({ p_space, p_zi }) => izEcran(p_space, p_zi || zi(0)), inchideri_ec: () => izEcD(), inchidere_setari: () => izGmD(),
+    inchidere_am: () => rol === 'EC' ? 'EC' : rol === 'GM' ? 'GM' : IZ_REG.centru.activ_de && izPoate('centru', zi(0)) ? rol : null, inchidere_ora: () => '19:00:00', inchidere_ecran: ({ p_space, p_zi }) => izEcran(p_space, p_zi || zi(0)), inchideri_ec: () => izEcD(), inchidere_setari: () => izGmD(),
     inchidere_card: ({ p_space: s, p_zi: z, p_vectron, p_pos, p_motiv }) => { izRef(Object.assign(izIa(s, z, p_motiv), { card_vectron: p_vectron, card_pos: p_pos })); return izEcran(s, z); },
     inchidere_z: ({ p_space: s, p_zi: z, p_numerar, p_scos, p_motiv }) => { const i = izIa(s, z, p_motiv); if (p_scos && !i.poza_z) throw { message: 'Fă întâi poza Raportului Z.' }; izRef(Object.assign(i, { numerar_z: p_numerar, z_scos: i.z_scos || p_scos })); return izEcran(s, z); },
     inchidere_monetar: ({ p_space: s, p_zi: z, p_cupiuri, p_motiv }) => { const C = IZ_CUP.filter(c => c.activ), i = izIa(s, z, p_motiv); izRef(Object.assign(i, { cupiuri: p_cupiuri, numerar_gasit: C.every(c => p_cupiuri[c.valoare] != null) ? izr(C.reduce((t, c) => t + c.valoare * p_cupiuri[c.valoare], 0)) : null })); return izEcran(s, z); },
@@ -10847,7 +10847,7 @@ async function acDate() {
     loc && VT_ROL === 'magazin' && (SP[loc] || {}).tip === 'magazin' && tacut(SB.rpc('vitrina_zi', { p_space: loc })).then(d => { s.vitrina = d; }),
     (['sofer', 'birou'].includes(PR_ROL) || (loc && (['artizan', 'gestiune'].includes(PR_ROL) || (PR_ROL === 'magazin' && (SP[loc] || {}).tip === 'magazin')))) && tacut(SB.rpc('productie_date', { p_space: loc || null })).then(d => { s.productie = d && prCitita(d); }),
     clVede() && VT_ROL === 'birou' && tacut(SB.rpc('clienti_date', {})).then(d => { s.clienti = d; }),
-    loc && (!IZ_ROL || IZ_V) && (SP[loc] || {}).tip === 'magazin' && tacut(SB.rpc('inchidere_am')).then(d => { izPuneRol(d || null); s.inchide = IZ_V; }),
+    loc && (!IZ_ROL || IZ_V) && (SP[loc] || {}).tip === 'magazin' && tacut(SB.rpc('inchidere_am')).then(async d => { izPuneRol(d || null); s.inchide = IZ_V; if (IZ_V) s.inchideLa = await tacut(SB.rpc('inchidere_ora', { p_space: loc })); }),
     loc && tacut(SB.rpc('reguli_teren', { p_space: loc })).then(d => { s.teren = d; }),
     tacut(SB.rpc('mesaje_de_facut')).then(d => { s.mesaje = d && { ...d, mie: d.mie.map(m => ({ ...m, eticheta: mjPericol(m) ? 'Pericol în produs' : MS_FEL[m.fel], scurt: m.linii.map(msLinie).join(', '), unde: m.space_id && m.space_id !== loc ? numeLoc(m.space_id) : '' })) }; }),
     loc && vedeEchipa() && tacut(SB.rpc('semnalarile', { p_space: loc })).then(d => { s.semnalari = d || []; }),
@@ -14691,7 +14691,8 @@ const izVerifica = async () => { izGoleste(); izPuneRol(await SB.rpc('inchidere_
 const izPuneRol = r => { IZ_V = r === 'V'; IZ_ROL = IZ_V ? 'RL' : r; };   // vânzătorul de pe tură are aceiași pași, numai pentru azi; magazinul îl spune baza, din tură
 // Rândul de pe „Acum” al vânzătorului de pe tură: apare cu o oră înainte de închidere. Responsabilul are închiderea în agenda lui.
 function izRandAcum(s) {
-  const o = s.inchide && oraLocatie(s.loc, ziLocala(), 'closes'); return s.inchide && (!o || Date.now() >= new Date(laOra(ziLocala(), o)) - 36e5) ? `<a class="ac-scrie" href="#/inchidere">${ICON.check}<span>Închiderea zilei</span></a>` : '';
+  const o = s.inchide && (hm(s.inchideLa) || oraLocatie(s.loc, ziLocala(), 'closes'));   // ora de azi, cu excepțiile din program (0101); altfel, programul obișnuit
+  return s.inchide && (!o || Date.now() >= new Date(laOra(ziLocala(), o)) - 36e5) ? `<a class="ac-scrie" href="#/inchidere">${ICON.check}<span>Închiderea zilei</span></a>` : '';
 }
 const izMeniu = a => IZ_ROL ? [[IZ_ROL === 'EC' ? 'Închiderile de zi' : IZ_ROL === 'GM' ? 'Reguli la închidere' : 'Închiderea zilei', '#/inchidere', a === 'inchidere']] : [];
 const izZi = z => new Date(z + 'T12:00:00').toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long' }), izMare = t => t ? t[0].toUpperCase() + t.slice(1) : '';
