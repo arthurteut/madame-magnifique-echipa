@@ -35,7 +35,7 @@ Adăugată de conducere la 31 decembrie 2026. Are întâietate față de restul 
 | Fără document-mamă nu există mișcare | parțial `[live]`: marfa nu pleacă fără numărul bonului |
 | Fără rețetă și cod nu există producție | `[urmează]` |
 | Fără monetar și PV ziua nu se închide Verde | `[în lucru]`, draft (0090) |
-| Fără poza obligatorie nu se poate bifa Done | parțial `[live]`: standardul produsului și livrarea la client cer poză, dar acceptă un motiv scris în locul ei; pașii din fișe care cer poză se pot bifa fără ea; blocarea la vitrină și produse este `[în lucru]`, draft (0092), [PR 19](https://github.com/arthurteut/madame-magnifique-echipa/pull/19) |
+| Fără poza obligatorie nu se poate bifa Done | parțial `[live]`: standardul produsului și livrarea la client cer poză, dar acceptă un motiv scris în locul ei; pașii din fișe care cer poză se pot bifa fără ea; blocarea la vitrină și produse este `[gata de pornire]`, pe live, pornește pe 7 ianuarie 2027 (0092), [PR 19](https://github.com/arthurteut/madame-magnifique-echipa/pull/19) |
 
 ### 0.1 Contabilul ultra-atent
 
@@ -417,7 +417,7 @@ Stare la 31 decembrie 2026.
 | „Ghidul rolului meu”, cu „Pe cine anunț” | `[live]` din 31 decembrie 2026, [PR 6](https://github.com/arthurteut/madame-magnifique-echipa/pull/6), migrarea 0078; matricea din capitolul 3 este confirmată de conducere | un singur `GM` răspunde în ghid: `[live]`, [PR 15](https://github.com/arthurteut/madame-magnifique-echipa/pull/15), migrarea 0089; drepturile de acces nu s-au schimbat |
 | Comanda magazinelor | `[azi: manual]` în ecranul „Comenzi” din portal, folosit rar | decizia `RL` din recomandarea de la 5.1 intră direct în planul secțiilor; unde nu este pornită rămâne ecranul „Comenzi” |
 | Modulul zilnic cu plecare la 19:00 și propunerea lui (`cmag`) | oprit pe live din 31 decembrie 2026, migrarea 0083; nu a trimis nicio comandă, nimic nu s-a șters | nu se mai pornește |
-| Recomandarea de comandă pentru magazine | `[gata de pornire]` pagina și migrarea 0083 sunt pe live din 31 decembrie 2026, PR 12; oprită la toate magazinele | prima pornire: Patiseria, într-un singur magazin; zilele de livrare la Brutărie și Patiserie; detalii la 5.1 |
+| Recomandarea de comandă pentru magazine | `[gata de pornire]` pagina și migrarea 0083 sunt pe live din 31 decembrie 2026, PR 12; oprită la toate magazinele | prima pornire: 4 ianuarie 2027, Patiseria, într-un singur magazin; zilele de livrare la Brutărie și Patiserie; detalii la 5.1 |
 | Lanțul producției | `[gata de pornire]` oprit | după comenzi, cel devreme pe 11 ianuarie 2027 |
 | „Comenzile clienților” | `[în lucru]`, ascuns | lipsesc funcțiile din bază |
 | Vânzări din Gesto | `[live]`, numai citire: zilele încheiate, noaptea; azi și orele, cam la 15 minute în program, migrarea 0085 | pentru „Cifre” la `GM`, bilanțul de seară și scorul magazinelor. O zi necitită este „nu știm”, nu zero. `RL` și vânzătorii nu mai scriu încasările |
@@ -434,14 +434,14 @@ Stare la 31 decembrie 2026.
 | Meniul conducerii, orarul unic, Utilizatori | `[live]` din 31 decembrie 2026, [PR 17](https://github.com/arthurteut/madame-magnifique-echipa/pull/17); meniul `GM` începe cu „Acum”, fără „Azi” și fără „Încasări și nota zilei”; orarul are formă de telefon, iar „Câți oameni pe oră” duce în orar | fără acces nou pentru alte roluri; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Structurile noi: pe live sunt 0071–0079, 0081, 0082, 0083 (recomandarea de comandă și oprirea modulului zilnic), 0084, 0085 (vânzările de azi din Gesto), 0086 (nota zilei la `GM`), 0087 (Academia la `GM`), 0088 (alertele la livrări), 0089 (un singur `GM` în ghid), 0091 (urmărirea rutinelor, pornește pe 7 ianuarie 2027) și 0093 (fiecare vede numai echipa lui). Ecranele noi încă nu au înregistrări, de aceea pașii din capitolul 2 rămân `[azi: manual]` până la prima folosire. Urmează 0090 (închiderea zilei cu monetar) și 0092 (Done numai cu poză).
+Structurile noi: pe live sunt 0071–0079, 0081, 0082, 0083 (recomandarea de comandă și oprirea modulului zilnic), 0084, 0085 (vânzările de azi din Gesto), 0086 (nota zilei la `GM`), 0087 (Academia la `GM`), 0088 (alertele la livrări), 0089 (un singur `GM` în ghid), 0091 (urmărirea rutinelor, pornește pe 7 ianuarie 2027), 0092 (Done numai cu poză la vitrină și produse, pornește pe 7 ianuarie 2027) și 0093 (fiecare vede numai echipa lui). Ecranele noi încă nu au înregistrări, de aceea pașii din capitolul 2 rămân `[azi: manual]` până la prima folosire. Urmează 0090 (închiderea zilei cu monetar).
 
 <!-- sfârșit: module comune -->
 
 <!-- început: recomandarea de comandă -->
 ### 5.1 Recomandarea de comandă pentru magazine
 
-Stare la 31 decembrie 2026: `[gata de pornire]`, [PR 12](https://github.com/arthurteut/madame-magnifique-echipa/pull/12), migrarea 0083, pagina `#/recomandari`, pe live. Pornirea se face pe magazin și secție; acum este oprită peste tot. Prima pornire: Patiseria, într-un singur magazin; celelalte magazine și secții scriu comanda în „Comenzi”.
+Stare la 31 decembrie 2026: `[gata de pornire]`, [PR 12](https://github.com/arthurteut/madame-magnifique-echipa/pull/12), migrarea 0083, pagina `#/recomandari`, pe live. Pornirea se face pe magazin și secție; acum este oprită peste tot. Prima pornire: 4 ianuarie 2027, Patiseria, într-un singur magazin; celelalte magazine și secții scriu comanda în „Comenzi”.
 
 - Ce face: la fiecare comandă, de 2–3 ori pe săptămână, propune magazinului cantitatea pe produs pentru zilele până la livrarea următoare. La Cofetărie: luni, miercuri și vineri, confirmat de `GM` pe 30 decembrie 2026.
 - Prognoza: aceeași zi a săptămânii 50%, trend 20%, săptămâna trecută 15%, anul trecut 10% (inactiv până la 18 iunie 2027), meteo 5%. Ponderea unui factor lipsă se împarte proporțional la ceilalți. Ajustarea de personal este separată și oprită, până există criteriul pentru vânzătoarea top.
