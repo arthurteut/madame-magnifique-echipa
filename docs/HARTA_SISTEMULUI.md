@@ -102,7 +102,7 @@ Roluri care lucrează în ecranele de mai sus: `BRT`, `PBR`, `PPT`, `PCF` în se
 
 | Pas | Cine | Azi | Țintă |
 |---|---|---|---|
-| Comanda magazinului | `RL` | `[azi: manual]` ecranul „Comenzi” din portal, folosit rar | `[țintă: automatizat]` 2–3 comenzi pe săptămână, din recomandarea sistemului; `[gata de pornire]`, oprită la toate magazinele, vezi 5.1 |
+| Comanda magazinului | `RL` | `[azi: manual]` ecranul „Comenzi” din portal, de 2–3 ori pe săptămână, înainte de fiecare livrare; vânzătorul face numai inventarul de seară și îi dă cifrele lui `RL` | `[țintă: automatizat]` 2–3 comenzi pe săptămână, din recomandarea sistemului; `[gata de pornire]`, oprită la toate magazinele, vezi 5.1 |
 | Aprobă, modifică sau respinge, cu motiv | `RL` | nu există | `RL` decide singur; `GM` numai vede, nu aprobă și nu blochează; `[gata de pornire]` |
 | Planul ajunge la secții | sistemul → `SP` | `[azi: manual]` | `[țintă: automatizat]` decizia `RL` intră direct în planul secției, o singură dată, cu notificare; `[gata de pornire]` |
 | Secția confirmă sau refuză cu motiv | `SP` | `[azi: manual]` ecranul „Comenzi” | la fel; `RL` primește răspunsul |
@@ -474,7 +474,7 @@ Stare la 31 decembrie 2026: `[gata de pornire]`, [PR 12](https://github.com/arth
 - Prognoza: aceeași zi a săptămânii 50%, trend 20%, săptămâna trecută 15%, anul trecut 10% (inactiv până la 18 iunie 2027), meteo 5%. Ponderea unui factor lipsă se împarte proporțional la ceilalți. Ajustarea de personal este separată și oprită, până există criteriul pentru vânzătoarea top.
 - Recomandarea: cel mai mare dintre necesarul de vitrină și max(0, prognoza + buffer − stoc − marfa pe drum). Necesarul de vitrină este max(0, minimul de vitrină − stoc − marfa pe drum), numai dacă minimul este setat. Dacă lipsește stocul sau marfa pe drum, rezultatul este `de_stabilit` și aprobarea este blocată.
 - Bufferul: îl adaugă numai `RL`, ca procent sau cantitate, cu motiv obligatoriu; se salvează separat. +15% este doar o sugestie.
-- Cine: `RL` decide și răspunde (R și A): aprobă, modifică cu motiv sau respinge cu motiv. `GM` vede aceeași pagină, numai citire, și nu blochează. Pagina se deschide din Agenda `RL`; tot acolo `RL` scrie stocul și minimul de vitrină.
+- Cine: `RL` decide și răspunde (R și A): aprobă, modifică cu motiv sau respinge cu motiv. `GM` vede aceeași pagină, numai citire, și nu blochează. Pagina se deschide din Agenda `RL`; tot acolo `RL` scrie stocul și minimul de vitrină. Agenda are și rândul „Comanda de brutărie și patiserie”, de 2–3 ori pe săptămână `[live]`; zilele și ora sunt `de_stabilit`.
 - Legătura cu secțiile: decizia `RL` → comanda magazinului → planul secției, o singură dată, și pentru zilele viitoare, fără modulul zilnic. Cofetăria nu poate porni până nu există lista sortimentelor. Prognoza Gesto → portal, meteo, evenimente, anul trecut: toate `[legătură lipsă]`.
 - `de_stabilit`, de la `RL`, `SP` și `LOG`: zilele de livrare la Brutărie și Patiserie, rotunjirile la bax sau tavă, minimul de vitrină pe produs și magazin, maximele secțiilor, lista sortimentelor Cofetăriei, criteriul pentru vânzătoarea top, sursele pentru stoc, meteo și evenimente.
 <!-- sfârșit: recomandarea de comandă -->
@@ -523,10 +523,10 @@ Stare la 30 decembrie 2026. Migrarea 0079 este aplicată pe baza live, cu aproba
 
 - Livrarea rapoartelor: un paznic verifică în fiecare minut dacă rapoartele au pornit și au ajuns pe telefon și anunță `GM` cu „Nelivrat”. `[live]`
 - Cine ce primește: rezumatele de la 11:00, 15:00 și 21:00 merg la responsabili; `GM` primește deschiderea la 10:00, rezumatul zilei la 18:00 și bilanțul la 21:30. `[live]`
-- Martor din afara bazei: GitHub întreabă de trei ori pe zi dacă paznicul merge și dacă alertele lui au ajuns; dacă nu, trimite e-mail. `[în lucru]`, instalat; prima rulare este la coadă.
+- Martor din afara bazei: GitHub întreabă de trei ori pe zi dacă, în ultimele 24 de ore, paznicul a mers și alertele lui au ajuns; dacă nu, trimite e-mail. `[live]`; dacă GitHub are o pană, întrebarea poate veni cu ore întârziere.
 - Zilele din Gesto: bună, închisă, carantină, de lămurit, eroare sau necitită. Numai zilele folosibile intră în medii și propuneri. `[live]`
 - Ziua oprită se anunță la 18:00 din prima zi și se reamintește la 7 zile; baza verifică din oră în oră. `[live]`
-- Raportul de diferență: `GM` vede diferența, `EC` numai cauza, celelalte roluri nimic. `[în lucru]`, fără ecran.
+- Raportul de diferență: `GM` vede diferența, `EC` numai cauza, celelalte roluri nimic. Funcția este pe baza live, dar nu are încă ecran. `[în lucru]`
 <!-- sfârșit: rapoartele -->
 
 <!-- început: închiderea zilei -->
