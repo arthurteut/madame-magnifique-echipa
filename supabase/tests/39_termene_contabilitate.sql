@@ -48,6 +48,14 @@ insert into rez (test, ok) select 'În timpul săptămânii rămân 48 de ore', 
 insert into horeca.zile_program (organization_id, zi, locatie_id, stare, motiv) values (pg_temp.o(), '2027-01-13', null, 'inchis', 'probă');
 insert into rez (test, ok) select 'Ziua în care firma e închisă nu se numără', horeca.termen_ore(pg_temp.o(), 'casa_pv', pg_temp.t('2027-01-12 20:00')) = pg_temp.t('2027-01-15 20:00');
 delete from horeca.zile_program;
+-- ca la redeschiderea din ianuarie: magazinele închise 1–6, sărbătorile „propus” pe toată firma, 7 ianuarie deschis
+insert into horeca.locatii (organization_id, id, nume, tip, portal_space_id, activa) values (pg_temp.o(), 'FRUCTUS', 'Fructus', 'magazin', 'fructus', true);
+insert into horeca.zile_program (organization_id, zi, locatie_id, stare, motiv) select pg_temp.o(), g::date, l, 'inchis', 'probă' from generate_series('2027-01-01'::date, '2027-01-06', '1 day') g, unnest(array['PORUMBESCU', 'FRUCTUS']) l
+  union all select pg_temp.o(), z, null, 'propus', 'sărbătoare legală' from unnest(array['2027-01-01', '2027-01-02', '2027-01-06', '2027-01-07']::date[]) z;
+insert into rez (test, ok) select 'Deschis pe 31 decembrie la 16:00: roșu abia luni, 11 ianuarie, la 16:00', horeca.termen_ore(pg_temp.o(), 'casa_pv', pg_temp.t('2026-12-31 16:00')) = pg_temp.t('2027-01-11 16:00');
+delete from horeca.zile_program where locatie_id = 'FRUCTUS';
+insert into rez (test, ok) select 'Un singur magazin închis nu oprește ceasul', horeca.e_zi_lucratoare(pg_temp.o(), '2027-01-05') and not horeca.e_zi_lucratoare(pg_temp.o(), '2027-01-07');
+delete from horeca.zile_program; delete from horeca.locatii where id = 'FRUCTUS';
 insert into rez (test, ok) select 'Celelalte termene rămân de stabilit', horeca.termen_ore(pg_temp.o(), 'pas', now()) is null;
 
 -- validarea: bon și factură. Factura cu scadența luni, 25 ianuarie, apare vineri 22

@@ -8,7 +8,12 @@ insert into horeca.parametri (organization_id, cod, valoare, valabil_de_la, desc
     ('termen_zile_lucratoare', 1, 'Termenele contabilității se numără numai în zile lucrătoare. Hotărât de conducere la 31.12.2026.')) v(cod, val, d)
   where o.activa and horeca.are_portal(o.id);
 
--- Cu termen_zile_lucratoare = 1, la contabilitate ceasul stă sâmbăta, duminica și în zilele în care firma e închisă. Așa a hotărât conducerea; valoarea 0 îl lasă să curgă mereu.
+-- Cu termen_zile_lucratoare = 1, la contabilitate ceasul stă sâmbăta, duminica, de sărbători legale și când toate magazinele sunt închise. Așa a hotărât conducerea; valoarea 0 îl lasă să curgă mereu.
+-- Zi lucrătoare: nu e weekend, nu e sărbătoare legală (rândul pe toată firma, „propus” sau „inchis”) și nu sunt închise toate magazinele.
+create function horeca.e_zi_lucratoare(p_org uuid, p_zi date) returns boolean language sql stable security definer set search_path to '' as $f$
+  select extract(isodow from p_zi) < 6
+    and not exists (select 1 from horeca.zile_program z where z.organization_id = p_org and z.zi = p_zi and z.locatie_id is null and z.stare in ('inchis', 'propus'))
+    and not coalesce((select bool_and(exists (select 1 from horeca.zile_program z where z.organization_id = p_org and z.zi = p_zi and z.locatie_id = l.id and z.stare = 'inchis')) from horeca.locatii l where l.organization_id = p_org and l.tip = 'magazin' and l.activa), false) $f$;
 create or replace function horeca.termen_ore(p_org uuid, p_fel text, p_de timestamptz) returns timestamptz language plpgsql stable security definer set search_path to '' as $f$
 declare azi date := (now() at time zone 'Europe/Bucharest')::date; r interval := make_interval(mins => (60 * horeca.parametru(p_org, 'termen_ore.' || p_fel, azi, null))::int); t timestamp := p_de at time zone 'Europe/Bucharest'; pana interval;
 begin
@@ -16,7 +21,7 @@ begin
   if p_fel not in ('casa_pv', 'bon_corectie') or horeca.parametru(p_org, 'termen_zile_lucratoare', azi, 0) <> 1 then return p_de + r; end if;
   for i in 1..60 loop
     pana := date_trunc('day', t) + interval '1 day' - t;
-    if extract(isodow from t) < 6 and not exists (select 1 from horeca.zile_program z where z.organization_id = p_org and z.zi = t::date and z.locatie_id is null and z.stare = 'inchis') then
+    if horeca.e_zi_lucratoare(p_org, t::date) then
       if r <= pana then return (t + r) at time zone 'Europe/Bucharest'; end if;
       r := r - pana;
     end if;
@@ -77,5 +82,5 @@ begin
   return n;
 end $f$;
 
-revoke all on function horeca.termen_ore(uuid, text, timestamptz), horeca.urmarire_stare(text, boolean, text), horeca.gm_termene(uuid, timestamptz), horeca.memento_termene(uuid, timestamptz) from public, anon, authenticated;
+revoke all on function horeca.e_zi_lucratoare(uuid, date), horeca.termen_ore(uuid, text, timestamptz), horeca.urmarire_stare(text, boolean, text), horeca.gm_termene(uuid, timestamptz), horeca.memento_termene(uuid, timestamptz) from public, anon, authenticated;
 commit;
