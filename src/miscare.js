@@ -6,7 +6,7 @@ const MV = { intra: 240, iese: 130, cifra: 260, curba: 'cubic-bezier(.2, .85, .2
 const mvDa = () => !!Element.prototype.animate && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mvIntra = (x, dx = 0, dy = 10) => x.animate([{ opacity: 0, transform: `translate(${dx}px, ${dy}px)` }, { opacity: 1, transform: 'none' }], { duration: MV.intra, easing: MV.curba });
 // Umbrele stau în afara paginii, într-o cutie cu aceleași clase, ca să arate la fel, dar să nu fie găsite sau citite ca ecran.
-function mvLoc(gazda) { let l = document.getElementById('mvLoc'); if (!l) { l = document.createElement('div'); l.id = 'mvLoc'; document.body.append(l); } l.className = gazda.className; return l; }
+function mvLoc(gazda) { let l = document.getElementById('mvLoc'); const unde = gazda.closest('.ac-voal') || document.body; if (!l) { l = document.createElement('div'); l.id = 'mvLoc'; } if (l.parentNode !== unde) unde.append(l); l.className = gazda.className; return l; }
 function mvUmbra(gazda, x, r, dx, dy) {   // ce pleacă: rămâne o clipă unde era, fără chei, fără atingere
   const p = x.parentElement; for (const e of [x, ...x.querySelectorAll('*')]) for (const a of [...e.attributes]) if (/^(id|name|for|role|aria-|data-)/.test(a.name)) e.removeAttribute(a.name);
   const u = p && !x.matches('.ac-bloc') ? p.cloneNode(false) : null; if (u) { for (const a of [...u.attributes]) if (a.name !== 'class') u.removeAttribute(a.name); u.append(x); }
@@ -37,9 +37,12 @@ function mvCurge(x, de, la, pune) {   // de la o cifră la alta; ultima valoare 
   const t0 = performance.now(), pas = t => { if (!x.isConnected || x.mvLa !== la) return; const k = Math.min((t - t0) / MV.cifra, 1); pune(k === 1 ? la : de + (la - de) * (1 - (1 - k) ** 3), k === 1); if (k < 1) requestAnimationFrame(pas); }; x.mvLa = la; pune(de, false); requestAnimationFrame(pas);
 }
 // Cifre care curg: html are <b data-n="valoarea">textul</b>. Se compară cu cifra cu aceeași cheie (data-nk) sau de pe același loc, chiar dacă era încă în drum.
-function mvCifre(el, html, scrie) {
-  const nk = (x, i) => x.dataset.nk || String(i), v = new Map([...el.querySelectorAll('[data-n]')].map((x, i) => [nk(x, i), x.mvV ?? +x.dataset.n])); el.innerHTML = html; if (!mvDa()) return; let merg = 0;
-  [...el.querySelectorAll('[data-n]')].forEach((x, i) => { const la = +x.dataset.n, t = x.textContent, de = v.get(nk(x, i)); if (de == null || Number.isNaN(de) || de === la) return; merg++; el.setAttribute('aria-busy', 'true');
+function mvCifre(el, html, scrie) { const v = mvCifreTine(el); el.innerHTML = html; mvCifrePorneste(el, v, scrie); }
+// Aceleași cifre, când ecranul îl pune altcineva (mvPune): întâi se țin, apoi pornesc.
+const mvNk = (x, i) => x.dataset.nk || String(i), mvCifreTine = el => new Map([...el.querySelectorAll('[data-n]')].map((x, i) => [mvNk(x, i), x.mvV ?? +x.dataset.n]));
+function mvCifrePorneste(el, v, scrie) {
+  if (!mvDa()) return; let merg = 0;
+  [...el.querySelectorAll('[data-n]')].forEach((x, i) => { const la = +x.dataset.n, t = x.textContent, de = v.get(mvNk(x, i)); if (de == null || Number.isNaN(de) || de === la) return; merg++; el.setAttribute('aria-busy', 'true');
     mvCurge(x, de, la, (n, gata) => { x.mvV = n; x.textContent = gata ? t : scrie(Math.round(n)); if (gata && !--merg) el.removeAttribute('aria-busy'); }); });
 }
 // Pagina nouă urcă lin; aceeași pagină reîncărcată rămâne pe loc.

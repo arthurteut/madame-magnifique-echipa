@@ -65,9 +65,21 @@ function dpLipsaDoc(v) {
   if (v.fel !== 'aviz' && !v.total) return ['Scrie totalul cu TVA.', 'total'];
   return null;
 }
-const dpLipsaPrimire = linii => { const l = linii.find(x => x.primit === null || !(x.primit >= 0)); return l ? [`Scrie cât a venit: ${l.nume}. Dacă nu a venit, scrie 0.`, 'q-' + l.linie] : null; };
+// Recepția, un lucru pe ecran: întâi fiecare produs, apoi documentul. Fără nimic sosit nu există document, iar un document deja scris nu se mai cere.
+function drPasi(r, v, ctx = {}) {
+  const Q = r.linii.map(l => 'q-' + l.linie), nimic = r.linii.every(l => v.q[l.linie] === 0); if (ctx.scris) return [...Q, 'trimite']; if (nimic) return [...Q, 'nimic'];
+  return [...Q, 'fel', ...(ctx.cui ? [] : ['cui']), 'numar', 'data', ...(v.fel === 'factura' ? ['total', 'scadenta', ...(ctx.avize ? ['avize'] : [])] : []), 'poza'];
+}
+function drLipsa(pas, v, r) {
+  if (pas.startsWith('q-')) { const n = v.q[pas.slice(2)]; return n === null || n === undefined || !(n >= 0) ? 'Scrie cât a venit. Dacă nu a venit, apasă „N-a venit”.' : ''; }
+  if (['fel', 'cui', 'numar', 'data', 'total'].includes(pas)) { const x = dpLipsaDoc({ fel: 'factura', furnizor: 'xx', cui: '12', numar: '1', data: '2027-01-01', total: 1, [pas]: v[pas] }); return x ? x[0] : ''; }
+  return '';
+}
+// Cât a venit față de cât s-a comandat. Gol = încă nu e numărat, deci nu se spune nimic.
+function drStare(l, n) { if (n === null || n === undefined || !(n >= 0)) return null; const d = Math.round((n - l.cantitate) * 1000) / 1000; return !d ? ['verde', 'Cât ai comandat'] : ['galben', d < 0 ? `Lipsesc ${dpCat(-d, l.unitate)}` : `Cu ${dpCat(d, l.unitate)} mai mult`]; }
+const drDiferente = (r, v) => r.linii.map(l => ({ l, s: drStare(l, v.q[l.linie]) })).filter(x => x.s && x.s[0] !== 'verde').map(x => `${x.l.nume}: ${x.s[1].charAt(0).toLowerCase() + x.s[1].slice(1)}`);
 const dpLipsaPreda = (linii, bon) => !linii.length ? ['Alege ce pleacă.', ''] : (l => l ? [`Scrie cât pleacă: ${l.nume}.`, 'q-' + l.cheie] : !dpBonBun(bon) ? ['Scrie numărul bonului de transfer. Fără bon nu pleacă nimic.', 'bon'] : null)(linii.find(x => !(x.cantitate > 0)));
 const nsStare = n => n.stadiu === 'trimis' ? 'Trimis' : n.stadiu === 'preluat' ? 'Preluat' : n.stadiu === 'plecat' ? 'Plecat' + (n.bon ? ', bon ' + n.bon : '') : n.stadiu === 'în depozit' ? 'În depozit' : (n.stadiu === 'la șofer' ? 'La șofer' : 'La furnizor') + (n.zi ? ', ' + dpZi(n.zi) : '');
 // Același produs scris de două ori pe cerere se adună numai dacă are aceeași unitate; altfel rămâne cum l-a scris omul.
 function nsAdauga(L, l) { const k = x => String(x.nume).trim().toLowerCase() + '|' + x.unitate, i = L.findIndex(x => k(x) === k(l)); return i < 0 ? [...L, l] : L.map((x, j) => j === i ? { ...x, ...l, cantitate: Math.round((x.cantitate + l.cantitate) * 1000) / 1000, urgent: x.urgent || l.urgent } : x); }
-if (typeof module !== 'undefined') module.exports = { dpCat, dpCate, dpImparte, dpPredari, dpDublu, dpDeja, dpBlocuri, dpLipsaDoc, dpLipsaPrimire, dpLipsaPreda, dpBonBun, nsStare, nsAdauga };
+if (typeof module !== 'undefined') module.exports = { dpCat, dpCate, dpImparte, dpPredari, dpDublu, dpDeja, dpBlocuri, dpLipsaDoc, drPasi, drLipsa, drStare, drDiferente, dpLipsaPreda, dpBonBun, nsStare, nsAdauga };
