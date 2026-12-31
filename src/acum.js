@@ -15,7 +15,7 @@ function viewAcum(params) {
   if (!AC || AC.om !== SB_USER_ID || AC.zi !== ziLocala()) { AC = acNou(); AC.amanari = acCitesteAmanari(); }
   AC.html = ''; AC.tine = null; AC.ocupat = false;
   setTimeout(() => { if (AC && AC.s) acDeseneaza(); incarcaAcum(); }, 0);
-  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div class="ac-bloc"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><a class="ac-scrie" href="#/scrie">${picto('mesaje')}<span>Scrie un mesaj</span></a><div id="acFab"></div><div id="acZi"></div><div id="acPush"></div></div><div id="acUndo"></div><div id="acMarfa"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
+  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div class="ac-bloc"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><a class="ac-scrie" href="#/scrie">${picto('mesaje')}<span>Scrie un mesaj</span></a><div id="acInchide"></div><div id="acFab"></div><div id="acZi"></div><div id="acPush"></div></div><div id="acUndo"></div><div id="acMarfa"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
 }
 // Antetul negru al ecranelor de lucru: data, salutul la mijloc, fără poză. Pe „Acum” are deasupra un cadran din linii, care se aprinde cu pașii făcuți.
 const CADRAN = 45;
@@ -134,6 +134,7 @@ async function acDate() {
     loc && VT_ROL === 'magazin' && (SP[loc] || {}).tip === 'magazin' && tacut(SB.rpc('vitrina_zi', { p_space: loc })).then(d => { s.vitrina = d; }),
     (['sofer', 'birou'].includes(PR_ROL) || (loc && (['artizan', 'gestiune'].includes(PR_ROL) || (PR_ROL === 'magazin' && (SP[loc] || {}).tip === 'magazin')))) && tacut(SB.rpc('productie_date', { p_space: loc || null })).then(d => { s.productie = d && prCitita(d); }),
     clVede() && VT_ROL === 'birou' && tacut(SB.rpc('clienti_date', {})).then(d => { s.clienti = d; }),
+    loc && (!IZ_ROL || IZ_V) && (SP[loc] || {}).tip === 'magazin' && tacut(SB.rpc('inchidere_am')).then(d => { izPuneRol(d || null); s.inchide = IZ_V; }),
     loc && tacut(SB.rpc('reguli_teren', { p_space: loc })).then(d => { s.teren = d; }),
     tacut(SB.rpc('mesaje_de_facut')).then(d => { s.mesaje = d && { ...d, mie: d.mie.map(m => ({ ...m, eticheta: mjPericol(m) ? 'Pericol în produs' : MS_FEL[m.fel], scurt: m.linii.map(msLinie).join(', '), unde: m.space_id && m.space_id !== loc ? numeLoc(m.space_id) : '' })) }; }),
     loc && vedeEchipa() && tacut(SB.rpc('semnalarile', { p_space: loc })).then(d => { s.semnalari = d || []; }),
@@ -207,7 +208,7 @@ function acDeseneaza(mutat) {
   const box = document.getElementById('acCorp'); if (!box || !AC.s || (AC.ocupat && !mutat) || (!mutat && acScrie())) return;
   const r = AC.r = acCalculeaza(), tel = !r.curent || (r.curent.id === 'intrare' && !r.curent.intarziat) ? acTelefon() : '', pasul = tel ? 'telefon-' + tel : r.curent ? r.curent.id : r.stare, html = tel ? acTelefonCard(tel) : r.curent ? acCard(r) : acLiniste(r), nou = html !== AC.html, alt = pasul !== AC.pas;
   AC.tine = r.curent ? r.curent.id : null;
-  $('#acProg').innerHTML = tel ? '' : acProgres(r); if (r.tura.deschis) AC_ZIUA = r.tura.uitata ? null : { ...r.facute, om: SB_USER_ID, zi: ziLocala() }; acAprinde(r.stare === 'incheiat' && acFinal() ? (acFinal().tot ? 100 : Math.min(96, acFinal().total / acFinal().din * 100)) : tel || !r.cadran.total ? 0 : r.cadran.gata / r.cadran.total * 100); acStareNet(); acLocul(); $('#acFab').innerHTML = AC.s.fabrica && !(r.curent && /^fab:/.test(r.curent.id)) ? `<a class="ac-scrie" href="#/fabrica">${picto('lista')}<span>${esc(AC.s.fabrica.nume)}</span></a>` : ''; $('#acMarfa').innerHTML = rtRandAcum(AC.s); acZiua(r); $('#acPush').innerHTML = !tel && (eIOS() || /android/i.test(navigator.userAgent)) ? pushCard() : '';
+  $('#acInchide').innerHTML = izRandAcum(AC.s); $('#acProg').innerHTML = tel ? '' : acProgres(r); if (r.tura.deschis) AC_ZIUA = r.tura.uitata ? null : { ...r.facute, om: SB_USER_ID, zi: ziLocala() }; acAprinde(r.stare === 'incheiat' && acFinal() ? (acFinal().tot ? 100 : Math.min(96, acFinal().total / acFinal().din * 100)) : tel || !r.cadran.total ? 0 : r.cadran.gata / r.cadran.total * 100); acStareNet(); acLocul(); $('#acFab').innerHTML = AC.s.fabrica && !(r.curent && /^fab:/.test(r.curent.id)) ? `<a class="ac-scrie" href="#/fabrica">${picto('lista')}<span>${esc(AC.s.fabrica.nume)}</span></a>` : ''; $('#acMarfa').innerHTML = rtRandAcum(AC.s); acZiua(r); $('#acPush').innerHTML = !tel && (eIOS() || /android/i.test(navigator.userAgent)) ? pushCard() : '';
   if (!nou) return;
   AC.html = html; AC.pas = pasul;
   const pune = () => {
