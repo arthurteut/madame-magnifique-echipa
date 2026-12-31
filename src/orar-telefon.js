@@ -44,30 +44,9 @@ function otPagina(box, d, params, c) {
   const alegeZi = z => { if (!zile.includes(z)) { location.hash = adresa({ luni: luniDin(z), zi: z }); return; } OT.zi = z; history.replaceState(null, '', adresa()); deseneaza(); };
   const dinTrecut = () => (OT.trecut[SB_USER_ID + d.luni] || {}).ture || [];
   function forma(o, t) {
-    const zi = OT.zi, nou = !t, loc0 = t ? t.space_id : OT.loc !== 'toate' && poate(OT.loc) ? OT.loc : (ALE.find(l => l.id === o.acasa) || ALE[0]).id;
-    const f = acFoaie(o.nume, `<form class="ot-f" autocomplete="off" novalidate><p class="ot-nota">${esc(otZiua(zi))}${o.rol ? ' · ' + esc(rolName(o.rol)) : ''}${t && t.de ? ` · pusă de ${esc(t.de)}` : ''}</p>
-      ${ALE.length > 1 ? `<label>Locația<select class="field" name="space_id">${ALE.map(l => `<option value="${esc(l.id)}" ${l.id === loc0 ? 'selected' : ''}>${esc(l.nume)}</option>`).join('')}</select></label>` : `<input type="hidden" name="space_id" value="${esc(loc0)}">`}
-      <div class="ot-ore"></div>
-      <div class="ot-doi"><label>De la<input class="field" type="time" name="starts" value="${t ? t.starts : ''}"></label><label>Până la<input class="field" type="time" name="ends" value="${t ? t.ends : ''}"></label></div>
-      <div class="ot-doi"><label class="ot-bifa"><input type="checkbox" name="opens" ${t && t.opens ? 'checked' : ''}><span>Deschide</span></label><label class="ot-bifa"><input type="checkbox" name="closes" ${t && t.closes ? 'checked' : ''}><span>Închide</span></label></div>
-      ${nou ? `<fieldset class="ot-si"><legend>Aceeași tură și în</legend>${zile.map((z, i) => { const are = z !== zi && tureOm(o.user_id, z).length; return `<label><input type="checkbox" name="zi" value="${z}" ${z === zi ? 'checked' : ''} ${z === zi || are ? 'disabled' : ''} aria-label="${esc(otZiua(z))}${are ? ', are deja tură' : ''}"><span>${ZI_SCURT[i]}<small>${are ? 'are' : +z.slice(8)}</small></span></label>`; }).join('')}</fieldset>` : ''}
-      <details class="ot-nt" ${t && t.note ? 'open' : ''}><summary>Notă</summary><input class="field" name="note" maxlength="120" aria-label="Notă" value="${t ? esc(t.note || '') : ''}"></details>
-      <p class="err" role="alert"></p><button class="ac-btn" type="submit">${nou ? 'Pune în orar' : 'Salvează'}</button>${nou ? '' : '<button class="ac-btn2 cd-nu" type="button" data-ot-scoate>Scoate tura</button>'}</form>`, { clasa: 'ot-foaie' });
-    const fr = f.el.querySelector('form'), el = fr.elements, er = fr.querySelector('.err'), buton = fr.querySelector('[type=submit]'); let atins = !nou;
-    const ore = () => { const O = otOre([...d.ture, ...dinTrecut()], o.user_id, el.space_id.value); if (!atins) { const p = O[0] || [oraLocatie(el.space_id.value, zi, 'opens') || '', '']; el.starts.value = p[0]; el.ends.value = p[1]; }
-      fr.querySelector('.ot-ore').innerHTML = O.map(([a, b]) => `<button type="button" data-ore="${a}|${b}" aria-pressed="${el.starts.value === a && el.ends.value === b}">${a}–${b}</button>`).join(''); };
-    ore(); if (OT.vine) OT.vine.then(() => fr.isConnected && ore());   // turele din săptămâna trecută pot ajunge după deschidere
-    fr.addEventListener('input', e => { er.textContent = ''; if (e.target.name === 'starts' || e.target.name === 'ends') atins = true; if (['starts', 'ends', 'space_id'].includes(e.target.name)) ore(); });
-    const lucreaza = (da, b, text) => { buton.disabled = da; const s = fr.querySelector('[data-ot-scoate]'); if (s) s.disabled = da; b.textContent = text; };
-    const cere = async (fn, p, b, text, gata) => { const inainte = b.textContent; lucreaza(true, b, text); const r = await SB.rpc(fn, p).then(x => x, () => ({ error: { message: 'Nu s-a salvat. Verifică internetul și încearcă din nou.' } }));
-      if (r.error) { lucreaza(false, b, inainte); er.textContent = r.error.message || 'Nu s-a salvat. Încearcă din nou.'; er.scrollIntoView({ block: 'nearest' }); return; } f.inchide(); toast(gata(r.data)); if (document.querySelector('.ot')) reia(); };
-    fr.addEventListener('click', e => { const h = e.target.closest('[data-ore]'), s = e.target.closest('[data-ot-scoate]');
-      if (h) { atins = true; [el.starts.value, el.ends.value] = h.dataset.ore.split('|'); er.textContent = ''; ore(); }
-      if (s) { if (!s.dataset.sigur) { s.dataset.sigur = 1; s.textContent = 'Apasă din nou ca să o scoți'; return; } cere('orar_sterge', { p_id: t.id }, s, 'Se scoate…', () => 'Tura e scoasă.'); } });
-    fr.onsubmit = e => { e.preventDefault(); if (!el.starts.value || !el.ends.value) { er.textContent = 'Pune ora de început și ora de sfârșit.'; return; } if (el.ends.value <= el.starts.value) { er.textContent = 'Ora de sfârșit trebuie să fie după cea de început.'; return; }
-      const p = { user_id: o.user_id, space_id: el.space_id.value, day: zi, starts: el.starts.value, ends: el.ends.value, opens: el.opens.checked, closes: el.closes.checked, note: el.note.value.trim() };
-      if (nou) p.zile = [...fr.querySelectorAll('[name=zi]:checked')].map(x => x.value); else p.id = t.id;
-      cere('orar_pune', { p }, buton, 'Se salvează…', n => nou ? n > 1 ? `${n} ture puse.` : 'Tura e pusă.' : 'Tura e schimbată.'); };
+    const zi = OT.zi, stiut = !t && OT.loc !== 'toate' && poate(OT.loc), loc = t ? t.space_id : stiut ? OT.loc : (ALE.find(l => l.id === o.acasa) || ALE[0]).id;
+    foTura({ om: o.nume, id: o.user_id, zi, t, locuri: ALE, loc, stiut, zile: t ? null : zile.map(z => [z, z !== zi && tureOm(o.user_id, z).length > 0]), ore: l => otOre([...d.ture, ...dinTrecut()], o.user_id, l), start: l => oraLocatie(l, zi, 'opens'), pune: p => clCheama('orar_pune', { p }), scoate: t && (() => clCheama('orar_sterge', { p_id: t.id })), reia: () => document.querySelector('.ot') && reia() });
+    const s = DR; if (OT.vine) OT.vine.then(() => { if (DR === s && s.f.el.isConnected && s.pas === s.def.pasi(s.v)[0] && s.v.ora !== 'alta' && !s.v.ends) { s.pas = s.def.pasi(s.v)[0]; drArata(); } });      // turele din săptămâna trecută pot ajunge după deschidere
   }
   function altOm() {
     const O = d.oameni.filter(o => !tureOm(o.user_id, OT.zi).some(t => t.space_id === OT.loc) && o.acasa !== OT.loc);

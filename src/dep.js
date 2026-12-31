@@ -76,6 +76,7 @@ const drTine = () => { try { localStorage.setItem(DR.def.cheie, JSON.stringify({
 function drIncepe(def) {
   let c = null; try { c = JSON.parse(localStorage.getItem(def.cheie)); } catch (e) {} if (c && (!c.v || def.azi && c.zi !== dpAzi())) c = null; const v = { ...def.v0, ...(c && c.v) }; if (def.v0.q) v.q = { ...def.v0.q, ...v.q };
   DR = { def, v, pas: c && c.pas, doc: c && c.doc || null, poza: null, ult: -1, er: '' }; const L = drLista(); if (!L.includes(DR.pas)) DR.pas = L[0];
+  { const t = document.getElementById('toast'); if (t && !t.querySelector('button')) t.hidden = true; }      // anunțul de dinainte ar sta peste Done
   const f = DR.f = acFoaie(def.titlu, '<p class="dr-sus" id="drSus"></p><div id="dr"></div>'), x = f.el, ia = t => { if (!t.name || t.name === 'poza') return; def.citeste(t, DR.v, DR.pas); drTine(); drViu(); };
   x.addEventListener('submit', e => { e.preventDefault(); drDone(); });
   x.addEventListener('input', e => { ia(e.target); if (DR.er) drGresit(''); });
@@ -85,7 +86,7 @@ function drIncepe(def) {
 }
 const drViuHtml = () => DR.def.viu ? DR.def.viu(DR.pas, DR.v) : '', drViu = () => { const x = document.getElementById('drViu'); if (x && x.dataset.t !== drViuHtml()) { x.dataset.t = drViuHtml(); mvPune(x, x.dataset.t); } };
 const drCat = (val, unit, nume) => `<div class="fb-cat">${cantHtml(val >= 0 && val !== null && val !== undefined ? cmdNr(val) : '', 'name="cat"', unit, nume)}<b>${esc(unit)}</b></div>`;
-const drRadio = (nume, L, ales, doi) => `<div class="lg-alege ${doi ? 'dp-doi' : ''}" role="radiogroup" aria-labelledby="drTitlu">${L.map(([k, n]) => `<label><input type="radio" name="${nume}" value="${esc(k)}" ${ales === k ? 'checked' : ''}><span>${esc(n)}</span></label>`).join('')}</div>`;
+const drRadio = (nume, L, ales, doi) => `<div class="lg-alege ${doi === 1 ? 'dp-unu' : doi ? 'dp-doi' : ''}" role="radiogroup" aria-labelledby="drTitlu">${L.map(([k, n]) => `<label><input type="radio" name="${nume}" value="${esc(k)}" ${ales === k ? 'checked' : ''}><span>${esc(n)}</span></label>`).join('')}</div>`;
 const drUn = (nume, val, x) => `<input class="field" name="${nume}" aria-labelledby="drTitlu" aria-describedby="drAjutor" value="${esc(val || '')}" ${x}>`;
 function drArata(muta) {
   const el = document.getElementById('dr'), D = DR.def, p = DR.pas, L = drLista(), i = L.indexOf(p), [titlu, aj] = D.intreb(p, DR.v), sens = i < DR.ult ? -1 : 1; DR.ult = i; if (!el) return;

@@ -34,4 +34,7 @@ const fbBon = s => String(s || '').replace(/[\s.]/g, '');
 // Ce lipsește; gol = se poate trimite.
 const fbLipsa = a => a.fel === 'stoc' ? (a.cantitate === null || !(a.cantitate >= 0) ? 'Scrie cât este acum.' : '') : a.fel === 'productie' ? (a.cantitate > 0 ? '' : 'Scrie cât a ieșit.')
   : a.fel === 'rebut' ? (!(a.cantitate > 0) ? 'Scrie cât s-a pierdut.' : !a.motiv ? 'Alege motivul.' : '') : a.fel === 'predare' ? (String(a.destinatie || '').trim().length < 2 ? 'Scrie numele de pe bon.' : !a.bon ? 'Scrie numărul bonului. Fără bon nu pleacă nimic.' : !/^\d{3,20}$/.test(a.bon) ? 'Bonul are numai cifre, cel puțin trei.' : '') : '';
-if (typeof module !== 'undefined') module.exports = { fbNume, fbCurat, fbAplica, fbCurent, fbInceput, fbFacute, fbPlanText, fbRest, fbScrie, fbProgText, fbBon, fbLipsa };
+// Rebutul și clientul de pe bon: câte un lucru pe ecran. Pe tableta comună se alege la urmă omul.
+const fbPasi = (k, id, tableta) => k === 'rebut' ? ['cat', 'motiv', ...(tableta ? ['cine'] : [])] : k === 'predare' && id === '+' ? ['dest', 'bon'] : ['tot'];
+const fbPasLipsa = (pas, x) => pas === 'cat' ? (x > 0 ? '' : 'Scrie cât s-a pierdut.') : pas === 'dest' ? (String(x || '').trim().length < 2 ? 'Scrie numele de pe bon.' : '') : '';
+if (typeof module !== 'undefined') module.exports = { fbNume, fbCurat, fbAplica, fbCurent, fbInceput, fbFacute, fbPlanText, fbRest, fbScrie, fbProgText, fbBon, fbLipsa, fbPasi, fbPasLipsa };
