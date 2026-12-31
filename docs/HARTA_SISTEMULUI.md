@@ -448,6 +448,7 @@ Stare la 31 decembrie 2026. [Specificația](https://claude.ai/artifact/4FHt3Efkk
 | Diferență sau rebut la predare; semnalare pentru mașină | `[live]` |
 | Cumpărături de teren | `[live]` Cerut → Alocat → Cumpărat; `LOG` le vede ca pas în ecranul lui, cu poza bonului |
 | Alertele la livrări | `[live]` din 31 decembrie 2026, [PR 14](https://github.com/arthurteut/madame-magnifique-echipa/pull/14), migrarea 0088, verificare la 5 minute: magazinul primește reamintirea la 30 de minute după predare; biroul B2B află de livrările întârziate la clienți și de datele lipsă pentru a doua zi; primirea neconfirmată și lipsa șoferului intră în rezumatul de la 18:00 |
+| Turele livratorilor (`#/turele-echipei`) | `[în lucru]`, construit, nimic pe live, așteaptă acordul de publicare, [PR 38](https://github.com/arthurteut/madame-magnifique-echipa/pull/38), migrarea 0103: un livrator ales de `GM` pune și scoate turele rolului `LOG` pentru următoarele două săptămâni, pas cu pas; nu vede și nu schimbă turele altor roluri; cine primește o tură este anunțat |
 | Alertele de ITP și revizie | `de_stabilit`: zilele de avertizare și datele mașinilor |
 | Bonurile de transfer din Gesto către portal | `[legătură lipsă]`; citirea este pregătită în 0075, oprită |
 | Lista mașinilor, cu ITP și revizie | `[legătură lipsă]`; nu există în sistem |
