@@ -12344,7 +12344,13 @@ function gmExceptii(d) {
   const g = d.date || {};
   for (const z of g.zile_lipsa || []) pune('zile-' + z.nume, 'rosu', `${z.nume}: ${gmCate(z.zile, 'o zi fără vânzări citite', 'zile fără vânzări citite')}`, '', z.nume, 'citirea din Gesto nu a adus ziua întreagă');
   (g.probleme || []).forEach((p, i) => pune('date' + i, 'galben', p.titlu, '', p.zi ? gmZi(p.zi) : '', p.text));
-  if (g.bonuri > 0) pune('bonuri', 'galben', gmCate(g.bonuri, 'Un bon de corecție deschis', 'bonuri de corecție deschise'), 'Contabilitatea', '', 'fișierele trebuie reparate și trimise din nou', '#/cifre');
+  // Peste 48 de ore la contabilitate: roșu, un singur rând de fel, cu locul și cine are mingea. Fără sume.
+  const T = d.termene || [], CINE = { EC: 'Contabilitatea', RL: 'Responsabilul de magazin', SP: 'Șeful de secție', ADM: 'Administrativ' };
+  for (const [fel, unu, multe, dece] of [['casa_pv', 'Un proces-verbal de casă a trecut de termen', 'procese-verbale de casă au trecut de termen', 'închiderea zilei nu este lămurită'], ['bon_corectie', 'Un bon de corecție a trecut de termen', 'bonuri de corecție au trecut de termen', 'datele nu sunt reparate']]) {
+    const L = T.filter(t => t.fel === fel); if (L.length) pune('termen-' + fel, 'rosu', gmCate(L.length, unu, multe), [...new Set(L.map(t => CINE[t.rol] || 'de stabilit'))].join(', '), [...new Set(L.map(t => t.unde).filter(Boolean))].join(', '), `${dece}; ${L.length === 1 ? L[0].titlu : 'cel mai vechi: ' + L[0].titlu}`);
+  }
+  const bonuri = (g.bonuri || 0) - T.filter(t => t.fel === 'bon_corectie').length;
+  if (bonuri > 0) pune('bonuri', 'galben', gmCate(bonuri, 'Un bon de corecție deschis', 'bonuri de corecție deschise'), 'Contabilitatea', '', 'fișierele trebuie reparate și trimise din nou', '#/cifre');
   return E.map((e, i) => [e, i]).sort((a, b) => GM_RANG[a[0].stare] - GM_RANG[b[0].stare] || a[1] - b[1]).map(x => x[0]);
 }
 
