@@ -1,11 +1,13 @@
 // ---------- Un singur pas odată: ce pas urmează la rebut și la cererea către depozit (funcții pure: node tools/banc/test_pasi.js) ----------
 // Ce a ales omul stă în v. Lista pașilor se face din nou după fiecare răspuns: unitatea se întreabă numai la un produs necunoscut, termenul numai la o cerere de acum.
 const PS_MOTIV = [['expirat', 'Expirat'], ['stricat', 'Stricat'], ['mucegai', 'Mucegai'], ['ars', 'Ars'], ['necopt', 'Necopt'], ['căzut', 'Căzut'], ['rupt', 'Rupt'], ['altul', 'Altul']];
-const psPasi = (flux, v, ctx = {}) => [...(ctx.locuri > 1 ? ['loc'] : []), ...(flux === 'necesar' ? ['fel'] : []), 'produs', ...(v.nume && !v.stiut ? ['unitate'] : []), 'cantitate',
+const psPasi = (flux, v, ctx = {}) => flux === 'limita' ? [...(ctx.locuri > 1 ? ['loc'] : []), 'zile', 'ora'] : [...(ctx.locuri > 1 ? ['loc'] : []), ...(flux === 'necesar' ? ['fel'] : []), 'produs', ...(v.nume && !v.stiut ? ['unitate'] : []), 'cantitate',
   ...(flux === 'rebut' ? ['motiv', ...(v.motiv === 'altul' ? ['altul'] : [])] : [...(v.fel === 'lunar' ? [] : ['termen', ...(v.termen === 'alta' ? ['data'] : [])]), 'trimite'])];
 // Ce lipsește la un pas, în cuvinte; '' = se poate merge mai departe.
 function psLipsa(pas, v, ctx = {}) {
   if (pas === 'loc') return v.loc ? '' : 'Alege locul.';
+  if (pas === 'zile') return v.zile ? '' : 'Alege ziua.';
+  if (pas === 'ora') return /^([01]\d|2[0-3]):[0-5]\d$/.test(v.ora || '') ? '' : 'Scrie ora.';
   if (pas === 'fel') return v.fel ? '' : 'Alege pentru când.';
   if (pas === 'produs') return String(v.nume || '').trim().length >= 2 ? '' : 'Alege produsul.';
   if (pas === 'unitate') return v.unitate ? '' : 'Alege unitatea.';
