@@ -2050,7 +2050,7 @@ async function deschideSesiunea(user) {
   AGENDA_AM = await SB.rpc('agenda_am').then(r => r.data === true, () => false);   // vine cu migrarea 0030
   ORAR_SEF = await SB.rpc('orar_sef').then(r => r.data === true, () => false);       // vine cu migrarea 0036
   VT = VT_PR = CL = null; [VT_ROL, PR_ROL] = await Promise.all(['vitrina_rol', 'productie_rol'].map(f => SB.rpc(f).then(r => (r.error ? '' : r.data || ''), () => '')));   // comanda magazinelor; fără funcție în bază, nimic nu se vede
-  await Promise.all([clVerifica(), cfVerifica(), rcVerifica(), cbVerifica(), lgVerifica(), fbVerifica(), dpVerifica(), ctVerifica(), izVerifica()]);
+  await Promise.all([clVerifica(), cfVerifica(), rcVerifica(), cbVerifica(), lgVerifica(), fbVerifica(), dpVerifica(), ctVerifica(), izVerifica(), lmVerifica()]);
   showApp();
   prezentareLaIntrare();
 }
@@ -2189,10 +2189,11 @@ function route() {
   else if (a === 'livrari' && lgVede()) { location.replace('#/acum'); return; }
   else if (a === 'marfa' && mfVede()) { html = viewMarfa(); nav = 'acum'; }
   else if (a === 'fabrica' && fbVede()) { html = viewFabrica(params); nav = 'acum'; }
+  else if (a === 'limita-b2b' && lmVede()) { html = viewLimita(params); nav = 'acum'; }
   else if (a === 'necesar' && nsVede()) { html = viewNecesar(params); nav = 'acum'; }
   else if (a === 'documente' && dcVede()) { html = viewDocumente(); nav = 'acum'; }
   else if (a === 'inchidere' && IZ_ROL) { html = viewInchidere(params); nav = IZ_ROL === 'RL' ? 'acum' : 'tablou'; }
-  else if (['depozit', 'necesar', 'documente', 'inchidere'].includes(a) && ME && !doarBrutar()) { location.replace('#/acum'); return; }      // legătura din notificare, la cine nu are pagina
+  else if (['depozit', 'necesar', 'documente', 'inchidere', 'limita-b2b'].includes(a) && ME && !doarBrutar()) { location.replace('#/acum'); return; }      // legătura din notificare, la cine nu are pagina
   else if (a === 'contabilitate' && CT_ROL) { html = viewConta(params); nav = 'tablou'; }
   else if (a === 'livrari') { html = viewLivrari(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'zi') { html = viewZi(params); nav = areTura() ? 'tura' : 'echipa'; }
@@ -2243,7 +2244,7 @@ function route() {
 // ---------- Meniul din stânga și locația în care lucrezi ----------
 // Navigarea are trei locuri: Acum, Calendar, Academia (sus pe calculator, bara de jos pe telefon). Restul stă sub „…”
 // (deschideToate): meniul întreg, Magazine, Roluri, P&L, Admin, căutarea. Pe calculator, paginile de lucru au și meniul din stânga.
-const MENIU_PAGINI = new Set(['note', 'academia-azi', 'b2b', 'contabilitate', 'inchidere', 'firma', 'recomandari', 'cifre', 'fabrica', 'scrie', 'rebut', 'comanda-agent', 'clienti', 'tablou', 'standardul', 'evenimente', 'pl-meu', 'pontaje', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'marfa', 'necesar', 'documente', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
+const MENIU_PAGINI = new Set(['limita-b2b', 'note', 'academia-azi', 'b2b', 'contabilitate', 'inchidere', 'firma', 'recomandari', 'cifre', 'fabrica', 'scrie', 'rebut', 'comanda-agent', 'clienti', 'tablou', 'standardul', 'evenimente', 'pl-meu', 'pontaje', 'tura', 'pontaj', 'fisa', 'orarul-meu', 'agenda', 'zi', 'comenzi', 'livrari', 'marfa', 'necesar', 'documente', 'standarde', 'semnalari', 'mesaje', 'echipa', 'orar', 'acoperire', 'activitate', 'bilant', 'contacte', 'progres', 'bonus']);
 function locCurenta() {
   const L = locatiiOperative(); let ales = ''; try { ales = localStorage.getItem('mm-loc') || ''; } catch (e) {}
   return (L.find(x => x.id === ales) || L.find(x => x.tip === 'magazin') || L[0] || {}).id || '';
@@ -6555,7 +6556,7 @@ async function cmdWa(loc, zona, d, cat, zi, params, reia) {
 }
 // ----- Lista comenzilor zilei -----
 const cmdLinieHtml = (l, cat, pot) => `<li class="cmd-l ${l.stare} ${pot ? 'pot' : ''}">${pot ? cantHtml(cmdNr(l.cantitate), `data-l="${l.id}"`, l.unitate, l.produs) : `<b>${cmdNr(l.cantitate)} ${esc(l.unitate)}</b>`}<span>${esc(l.produs)}${l.detalii ? ` <i>· ${esc(l.detalii)}</i>` : ''}
-    <small class="muted">${pot && l.unitate !== 'buc' ? esc(l.unitate) + ' · ' : ''}${esc(cat.sectie[l.sectie] || l.sectie)}${l.modificata && l.stare === 'noua' ? ' · schimbată' : ''}${l.tarzie && l.stare === 'noua' ? ' · târzie' : ''}</small>
+    <small class="muted">${pot && l.unitate !== 'buc' ? esc(l.unitate) + ' · ' : ''}${esc(cat.sectie[l.sectie] || l.sectie)}${l.modificata && l.stare === 'noua' ? ' · schimbată' : ''}${l.tarzie && l.stare === 'noua' ? ' · târzie' : ''}${l.in_plan ? ` · în plan ${cmdNr(l.in_plan)}` : ''}</small>
     ${l.stare === 'refuzata' ? `<small class="cmd-nu">Nu se poate: ${esc(l.raspuns)}${l.raspuns_de ? ` (${esc(l.raspuns_de)})` : ''}</small>` : ''}</span>
     <em>${l.stare === 'confirmata' ? 'confirmat' : l.stare === 'refuzata' ? 'nu se poate' : 'de confirmat'}</em></li>`;
 function cmdCard(c, cat) {
@@ -6676,13 +6677,15 @@ function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
   };
   const limita = () => {
     const z = el.zi.value, tarzie = z && new Date() > new Date(new Date(z + 'T' + d.ora_limita + ':00').getTime() - 86400000);
-    form.querySelector('#cmdLimita').innerHTML = !z ? '' : tarzie ? `Pentru ${esc(cmdZiNume(z))} ora-limită (${esc(d.ora_limita)}, cu o zi înainte) a trecut. Comanda pleacă drept <b>târzie</b> și se face doar dacă secția o confirmă.`
+    const lm = F.fel === 'b2b' && lmForm(d.limite_b2b, F.linii.map(l => l.sectie), z, d.ora_limita, Date.now(), (q, o) => Date.parse(laOra(q, o)));
+    form.querySelector('#cmdLimita').innerHTML = !z ? '' : lm ? (lm.inchise.length ? `Planul s-a închis la: ${esc(lm.inchise.join(', '))}. Ce scrii acum intră numai dacă secția poate.` : `Se poate schimba până ${esc(ziUman(lm.pana.zi))}, la ${esc(lm.pana.ora)}.`) : tarzie ? `Pentru ${esc(cmdZiNume(z))} ora-limită (${esc(d.ora_limita)}, cu o zi înainte) a trecut. Comanda pleacă drept <b>târzie</b> și se face doar dacă secția o confirmă.`
       : `Se poate schimba liber până la ${esc(d.ora_limita)}, cu o zi înainte. Fiecare secție îți confirmă liniile ei.`;
   };
   const adauga = nume => {
     const p = cat.produse.find(x => x.activ && plNorm(x.nume) === plNorm(nume)); if (!p) return false;
     citeste(); F.linii.push({ produs_id: p.id, produs: p.nume, sectie: p.sectie, unitate: p.unitate, cantitate: '', detalii: '' }); cauta.value = ''; deseneaza(F.linii.length - 1); return true;
   };
+  form.addEventListener('click', () => setTimeout(limita, 0)); randuri.addEventListener('change', () => setTimeout(limita, 0)); cauta.addEventListener('input', () => setTimeout(limita, 0));
   arataFel(); deseneaza(); limita(); if (!nestiut()) loculPune();
   el.pregatit_la.addEventListener('change', () => { F.locAles = true; });
   randuri.addEventListener('change', e => { if (e.target.dataset.c === 'sectie') { citeste(); loculArata(); } });
@@ -11806,11 +11809,13 @@ document.addEventListener('click', async e => {
 // ---------- Un singur pas odată: ce pas urmează la rebut și la cererea către depozit (funcții pure: node tools/banc/test_pasi.js) ----------
 // Ce a ales omul stă în v. Lista pașilor se face din nou după fiecare răspuns: unitatea se întreabă numai la un produs necunoscut, termenul numai la o cerere de acum.
 const PS_MOTIV = [['expirat', 'Expirat'], ['stricat', 'Stricat'], ['mucegai', 'Mucegai'], ['ars', 'Ars'], ['necopt', 'Necopt'], ['căzut', 'Căzut'], ['rupt', 'Rupt'], ['altul', 'Altul']];
-const psPasi = (flux, v, ctx = {}) => [...(ctx.locuri > 1 ? ['loc'] : []), ...(flux === 'necesar' ? ['fel'] : []), 'produs', ...(v.nume && !v.stiut ? ['unitate'] : []), 'cantitate',
+const psPasi = (flux, v, ctx = {}) => flux === 'limita' ? [...(ctx.locuri > 1 ? ['loc'] : []), 'zile', 'ora'] : [...(ctx.locuri > 1 ? ['loc'] : []), ...(flux === 'necesar' ? ['fel'] : []), 'produs', ...(v.nume && !v.stiut ? ['unitate'] : []), 'cantitate',
   ...(flux === 'rebut' ? ['motiv', ...(v.motiv === 'altul' ? ['altul'] : [])] : [...(v.fel === 'lunar' ? [] : ['termen', ...(v.termen === 'alta' ? ['data'] : [])]), 'trimite'])];
 // Ce lipsește la un pas, în cuvinte; '' = se poate merge mai departe.
 function psLipsa(pas, v, ctx = {}) {
   if (pas === 'loc') return v.loc ? '' : 'Alege locul.';
+  if (pas === 'zile') return v.zile ? '' : 'Alege ziua.';
+  if (pas === 'ora') return /^([01]\d|2[0-3]):[0-5]\d$/.test(v.ora || '') ? '' : 'Scrie ora.';
   if (pas === 'fel') return v.fel ? '' : 'Alege pentru când.';
   if (pas === 'produs') return String(v.nume || '').trim().length >= 2 ? '' : 'Alege produsul.';
   if (pas === 'unitate') return v.unitate ? '' : 'Alege unitatea.';
@@ -11850,16 +11855,18 @@ function psIncepe(flux, x) {
 }
 const PS_INTREB = {
   rebut: { loc: ['Unde ești?', ''], produs: ['Ce scoți de la vânzare?', 'Numele de pe eticheta din vitrină.'], unitate: ['Cum se vinde?', 'Ca pe eticheta de preț.'], motiv: ['De ce?', ''], altul: ['Ce s-a întâmplat?', 'Pe scurt, cu cuvintele tale.'] },
-  necesar: { loc: ['Pentru cine?', ''], fel: ['Pentru când?', ''], produs: ['Ce îți trebuie?', 'Numele de pe ambalaj.'], unitate: ['În ce unitate?', 'Ca pe ambalaj.'], termen: ['Până când?', ''], data: ['În ce zi?', 'Ziua în care trebuie să fie la tine.'], trimite: ['Cererea ta', ''] }
+  necesar: { loc: ['Pentru cine?', ''], fel: ['Pentru când?', ''], produs: ['Ce îți trebuie?', 'Numele de pe ambalaj.'], unitate: ['În ce unitate?', 'Ca pe ambalaj.'], termen: ['Până când?', ''], data: ['În ce zi?', 'Ziua în care trebuie să fie la tine.'], trimite: ['Cererea ta', ''] },
+  limita: { loc: ['Ce secție?', ''], zile: ['Când se închid comenzile B2B?', 'Din programul secției: cu cât înainte de livrare începe lucrul.'], ora: ['La ce oră?', 'Ultima oră la care secția mai poate primi o schimbare.'] }
 };
 const psIntreb = () => PS.pas !== 'cantitate' ? PS_INTREB[PS.flux][PS.pas] : PS.flux === 'necesar' ? ['Cât îți trebuie?', 'Cât lipsește de pe raft.'] : PS.v.unitate === 'kg' ? ['Câte kilograme?', 'Cifra de pe cântar.'] : ['Câte bucăți?', 'Numără-le pe cele scoase acum.'];
-const psOptiuni = () => ({ loc: PS.locuri.map(l => [l.id, l.nume]), fel: [['punctual', 'Acum'], ['lunar', 'Pe toată luna']], unitate: (PS.flux === 'rebut' ? ['buc', 'kg'] : NS_UM).map(u => [u, u === 'buc' ? 'bucăți' : u]), motiv: PS_MOTIV, termen: [['urgent', 'Azi, urgent'], ['azi', 'Azi'], ['maine', 'Mâine'], ['alta', 'Altă zi']] })[PS.pas];
+const psOptiuni = () => ({ loc: PS.locuri.map(l => [l.id, l.nume]), fel: [['punctual', 'Acum'], ['lunar', 'Pe toată luna']], unitate: (PS.flux === 'rebut' ? ['buc', 'kg'] : NS_UM).map(u => [u, u === 'buc' ? 'bucăți' : u]), motiv: PS_MOTIV, termen: [['urgent', 'Azi, urgent'], ['azi', 'Azi'], ['maine', 'Mâine'], ['alta', 'Altă zi']], zile: [['0', 'În ziua livrării'], ['1', 'Cu o zi înainte'], ...['2', '3', '4', '5'].map(n => [n, `Cu ${n} zile înainte`])] })[PS.pas];
 const psScris = () => [PS.v.nume && !['loc', 'fel', 'produs', 'trimite'].includes(PS.pas) ? PS.v.nume + (PS.v.cantitate > 0 && PS.pas !== 'cantitate' && PS.v.unitate ? ', ' + psNr(PS.v.cantitate, PS.v.unitate) : '') : ''].join('');
 function psCamp() {
   const v = PS.v, p = PS.pas, O = psOptiuni(); if (O) return `<div class="mj-chips ps-chips" role="group" aria-labelledby="psTitlu">${O.map(([k, n]) => `<button type="button" data-ps="alege" data-v="${esc(k)}" aria-pressed="${v[p] === k}">${esc(n)}</button>`).join('')}</div>`;
   if (p === 'produs') return `<div class="mj-cauta"><input id="psCauta" maxlength="60" autocomplete="off" enterkeyhint="done" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(PS.scris ?? v.nume ?? '')}"><div class="mj-chips" id="psGasite">${psGasite()}</div></div>`;
   if (p === 'cantitate') return `<div class="fb-cat">${cantHtml(v.cantitate > 0 ? cmdNr(v.cantitate) : '', 'id="psCat" aria-describedby="psAjutor"', v.unitate, v.nume)}<b>${esc(v.unitate)}</b></div>`;
   if (p === 'altul') return `<input class="field" id="psText" maxlength="160" autocomplete="off" enterkeyhint="done" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(v.altul || '')}">`;
+  if (p === 'ora') return `<input class="field" id="psOra" type="time" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(v.ora || '')}">`;
   if (p === 'data') return `<input class="field" id="psData" type="date" min="${ziLocala()}" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(v.data || '')}">`;
   return `<div class="ac-lista">${PS.linii.map((l, i) => { const c = psCerere(l, ziLocala(), plusZile(ziLocala(), 1)); return `<div class="ac-rand"><b>${esc(l.nume)}, ${psNr(l.cantitate, l.unitate)}<small>${esc(c.pana_la ? [c.urgent ? 'urgent' : '', nsCand(c)].filter(Boolean).join(' · ') : 'pe toată luna')}</small></b><button class="ac-btn2 lg-mic" type="button" data-ps="scoate" data-i="${i}" aria-label="Scoate ${esc(l.nume)}">Scoate</button></div>`; }).join('')}</div>`;
 }
@@ -11869,18 +11876,18 @@ function psGasite() {
 }
 function psArata(muta) {
   const el = document.getElementById('ps'); if (!el || !PS) return; const L = psLista(), i = L.indexOf(PS.pas), loc = PS.locuri.find(l => l.id === (PS.v.loc || PS.loc)), sus = document.getElementById('psSus');
-  sus.textContent = [loc && loc.nume, PS.gata ? '' : `pasul ${i + 1} din ${L.length}`].filter(Boolean).join(' · ');
+  sus.textContent = [loc && loc.nume, PS.flux === 'limita' ? ziUman(ziLocala()) : '', PS.gata ? '' : `pasul ${i + 1} din ${L.length}`].filter(Boolean).join(' · ');
   if (PS.gata) el.innerHTML = `<div class="ac-card ps" role="status"><h2>Scris</h2><p>${esc(PS.gata.ce)}</p><button class="ac-btn" type="button" data-ps="inca">Încă un produs</button><button class="iz-leg" type="button" data-ps="retrage">Am greșit, scoate-l</button></div>`;
   else { const [titlu, ajutor] = psIntreb(), scris = psScris();
     el.innerHTML = `<form class="ac-card ps" id="psForm" data-pas="${PS.pas}" novalidate autocomplete="off">${i ? '<button class="iz-leg" type="button" data-ps="inapoi">Înapoi</button>' : ''}${scris ? `<p class="ps-scris">${esc(scris)}</p>` : ''}<h2 id="psTitlu" tabindex="-1">${titlu}</h2>${psCamp()}${ajutor ? `<small id="psAjutor">${ajutor}</small>` : ''}<p class="kt-err" role="alert" ${PS.er ? '' : 'hidden'}>${esc(PS.er)}</p><button class="ac-btn" type="submit">Done</button>${PS.pas === 'trimite' ? '<button class="iz-leg" type="button" data-ps="inca">Încă un produs</button>' : ''}</form>`; }
   const jos = document.getElementById('nsLista'); if (jos) jos.hidden = i > 0 || PS.linii.length > 0;       // cererile de dinainte se văd numai la început
-  if (muta) { const c = el.querySelector('#psCauta, #psCat, #psText') || el.querySelector('h2'); c.focus({ preventScroll: true }); scrollTo(0, 0); }
+  if (muta) { const c = el.querySelector('#psCauta, #psCat, #psText, #psOra') || el.querySelector('h2'); c.focus({ preventScroll: true }); scrollTo(0, 0); }
 }
 const psZi = m => { PS.er = m; const e = document.querySelector('#psForm .kt-err'); if (e) { e.textContent = m; e.hidden = !m; } if (m) vibreaza([40, 60, 40]); };
 const psMergi = pas => { PS.pas = pas; PS.er = ''; PS.scris = null; psTine(); psArata(true); };
 function psCiteste() {
   const x = id => document.getElementById(id), v = PS.v;
-  if (PS.pas === 'cantitate') { const t = x('psCat').value.trim(); v.cantitate = t ? plNr(t) : null; } if (PS.pas === 'altul') v.altul = x('psText').value; if (PS.pas === 'data') v.data = x('psData').value;
+  if (PS.pas === 'cantitate') { const t = x('psCat').value.trim(); v.cantitate = t ? plNr(t) : null; } if (PS.pas === 'altul') v.altul = x('psText').value; if (PS.pas === 'data') v.data = x('psData').value; if (PS.pas === 'ora') v.ora = x('psOra').value;
   if (PS.pas === 'produs' && PS.scris != null && psCurat(PS.scris) !== psCurat(v.nume)) {       // a scris, dar nu a ales
     const e = psExact(PS.scris, PS.produse), t = PS.scris.trim(); if (e) PS.v = psAlege(v, e); else if (t.length < 2) PS.v = psAlege(v, { nume: '' }); else if (psCauta(t, PS.produse).length) return 'Alege din listă.'; else PS.v = psAlege(v, { nume: t }); }
   return psLipsa(PS.pas, PS.v, psCtx());
@@ -11891,7 +11898,7 @@ async function psDone(f) {
   if (PS.flux === 'necesar' && L[i + 1] === 'trimite') { PS.linii = nsAdauga(PS.linii, { ...PS.v }); PS.v = { loc: PS.v.loc, fel: PS.v.fel }; return psMergi('trimite'); }
   if (i < L.length - 1) return psMergi(L[i + 1]);
   const b = f.querySelector('.ac-btn'); PS.pleaca = true; b.disabled = true; b.textContent = 'Se salvează'; vibreaza(); const s = PS;
-  try { await (s.flux === 'rebut' ? psTrimiteRebut(s) : psTrimiteCerere(s)); s.pleaca = false; } catch (e) { console.error('Pas:', e); s.pleaca = false; if (PS !== s) return toast(acEroare(e), true); s.er = acEroare(e); vibreaza([40, 60, 40]); psArata(); }
+  try { await (s.flux === 'rebut' ? psTrimiteRebut(s) : s.flux === 'limita' ? lmTrimite(s) : psTrimiteCerere(s)); s.pleaca = false; } catch (e) { console.error('Pas:', e); s.pleaca = false; if (PS !== s) return toast(acEroare(e), true); s.er = acEroare(e); vibreaza([40, 60, 40]); psArata(); }
 }
 async function psTrimiteRebut(s) {
   const p = psRebut(s.v, s.v.loc || s.loc), t = JSON.stringify(p);
@@ -11915,7 +11922,7 @@ document.addEventListener('input', e => {
   if (!psAici(e.target.closest('#psForm'))) return; if (PS.er) psZi(''); if (e.target.id === 'psCauta') { PS.scris = e.target.value; document.getElementById('psGasite').innerHTML = psGasite(); }
   if (e.target.id === 'psText') { PS.v.altul = e.target.value; psTine(); } if (e.target.id === 'psCat') { PS.v.cantitate = plNr(e.target.value) || null; psTine(); }
 });
-document.addEventListener('change', e => { if (!psAici(e.target.closest('#psForm'))) return; if (PS.er) psZi(''); if (e.target.id === 'psCat') { PS.v.cantitate = plNr(e.target.value) || null; psTine(); } if (e.target.id === 'psData') { PS.v.data = e.target.value; psTine(); } });
+document.addEventListener('change', e => { if (!psAici(e.target.closest('#psForm'))) return; if (PS.er) psZi(''); if (e.target.id === 'psCat') { PS.v.cantitate = plNr(e.target.value) || null; psTine(); } if (e.target.id === 'psData') { PS.v.data = e.target.value; psTine(); } if (e.target.id === 'psOra') { PS.v.ora = e.target.value; psTine(); } });
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-ps]'); if (!b) return; const k = b.dataset.ps, v = b.dataset.v; if (k === 'reia') return rnIncarca(); if (!psAici(true)) return;
   if (k === 'alege') { PS.v[PS.pas] = v; psTine(); psZi(''); for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b); return; }
@@ -12216,6 +12223,7 @@ function fbTabHtml(k, d) {
         corp: () => (pot ? fbCant(k, id, p.unitate === 'buc' ? 1 : null, p.unitate, p.nume) + `<div class="fb-motiv" role="group" aria-label="Motivul">${FB_MOTIV.map(([v, et]) => `<button type="button" data-fb="motiv" data-v="${v}" ${fbTableta() ? `aria-pressed="${FB.val['m:' + id] === v}"` : ''}>${et}</button>`).join('')}</div>` + (fbTableta() ? fbDone(d) : '') : fbNuPot(d))
           + azi.filter(r => r.pot_anula && d.pot_apasa).map(r => `<div class="fb-mic"><span>${fbScrie(r.cantitate)} ${esc(r.unitate)}, ${esc(r.motiv)}, ${oraLocala(r.la)}</span>${fbInapoiBtn('rebut_inapoi', `data-c="${esc(r.cheie)}"`)}</div>`).join('') }); }
     const alt = d.produse.filter(p => !are(p)); if (k === 'plan' && !d.productie.length && !x) jos = gol('Pentru azi nu este nicio comandă scrisă.');
+    if (k === 'plan' && d.pot_lista) jos += lmRand(d.sectie);
     if (alt.length && d.pot_apasa) jos += `<label class="ac-rand fb-alt"><b>Alt produs</b><select class="field" data-fb-alt="${k}" aria-label="Alt produs"><option value="">Alege</option>${alt.map(p => `<option>${esc(p.nume)}</option>`).join('')}</select></label>`;
   }
   if (k === 'predare') {
@@ -12764,9 +12772,36 @@ document.addEventListener('change', e => {
   if (e.target.id === 'rcPana' && e.target.value) location.hash = rcAdresa(RC.loc, RC.sectie, RC.d.de_la, e.target.value);
 });
 
+// ---------- Ora-limită B2B pe secție: cuvintele (funcții pure: node tools/banc/test_limita.js) ----------
+// Ora o ține baza (0098). Fără o oră aprobată secția e „de stabilit”, iar comenzile merg ca înainte.
+const lmCand = (zile, ora) => `${+zile === 0 ? 'în ziua livrării' : +zile === 1 ? 'cu o zi înainte' : `cu ${zile} zile înainte`}, la ${ora}`;
+const lmText = x => [x.ora ? lmCand(x.zile, x.ora) : 'de stabilit', x.propunere ? `la aprobat: ${lmCand(x.propunere.zile, x.propunere.ora)}` : ''].filter(Boolean).join(' · ');
+const lmZi = (zi, n) => { const d = new Date(zi + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
+// Formularul comenzii: ce secții sunt deja închise pentru ziua aleasă și, dacă niciuna, până când se mai poate schimba. null = nicio secție din comandă nu are oră proprie.
+function lmForm(limite, sectii, zi, comuna, acum, mom) {
+  const L = [...new Set(sectii)].map(s => (limite || []).find(x => x.sectie === s) || { sectie: s, nume: s, ora: null }); if (!zi || !L.some(x => x.ora)) return null;
+  const T = L.map(x => { const z = lmZi(zi, x.ora ? +x.zile : 1), ora = x.ora || comuna; return { nume: x.nume, zi: z, ora, la: mom(z, ora) }; }), inchise = T.filter(t => acum >= t.la);
+  return { inchise: inchise.map(t => t.nume), pana: inchise.length ? null : T.reduce((a, b) => b.la < a.la ? b : a) };
+}
+if (typeof module !== 'undefined') module.exports = { lmCand, lmText, lmForm };
+
+// ---------- Ora-limită B2B (#/limita-b2b): șeful secției sau biroul B2B propune, conducerea aprobă la #/b2b ----------
+let LM = [];      // secțiile pentru care omul poate propune; gol = fără migrarea 0098 sau fără drept
+const lmVerifica = async () => { LM = await SB.rpc('cmd_limite_mele', {}).then(r => (r.error || !Array.isArray(r.data) ? [] : r.data), () => []); };
+const lmVede = () => !!ME && LM.length > 0, lmInapoi = () => fbVede() && !cbVede() ? '#/fabrica?t=plan' : '#/b2b';
+const lmRand = sectie => { const x = LM.find(s => s.sectie === sectie); return x ? `<a class="ac-rand" href="#/limita-b2b?s=${enc(sectie)}"><b>Ora-limită B2B<small>${esc(lmText(x))}</small></b></a>` : ''; };
+function viewLimita(params) {
+  const x = LM.find(s => s.sectie === params.s), L = (x ? [x] : LM).map(s => ({ id: s.sectie, nume: s.nume })); psIncepe('limita', { locuri: L, loc: L[0].id }); setTimeout(() => psArata(), 0);
+  return `${acBanda('Ora-limită B2B', '<p class="ac-unde" id="psSus"></p>', 'h1')}<div class="ac"><div class="ac-bloc" id="ps"></div></div>`;
+}
+async function lmTrimite(s) {
+  await cuTimp(clCheama('cmd_limita_propune', { p_sectie: s.v.loc || s.loc, p_zile: +s.v.zile, p_ora: s.v.ora })); psUita('limita'); s.v = {}; toast('Ora a plecat la aprobat.'); await lmVerifica(); if (PS === s && document.getElementById('ps')) location.hash = lmInapoi();
+}
+
 // ---------- Comenzile B2B (#/b2b): ce e de făcut acum și cu ce cuvinte ----------
 // Funcții pure, probate cu node tools/banc/test_b2b.js. Starea, valoarea și pasul fiecărei comenzi vin gata din bază (cb2b_ecran); aici se aleg numai ordinea și cuvintele.
 // Ce lipsește se spune: un preț neaprobat rămâne „de stabilit”, o secție fără maxim rămâne necunoscută.
+if (typeof module !== 'undefined') globalThis.lmCand = require('./limita-motor.js').lmCand;      // numai în probe; în pagină vine din limita-motor.js
 const CB_STARI = { asteapta_productia: 'Așteaptă producția', refuzat: 'Producția nu poate', de_confirmat_client: 'De confirmat cu clientul', confirmat: 'Confirmată', in_productie: 'În producție', pregatit: 'Pregătită', in_livrare: 'În livrare', livrat: 'Livrată', problema: 'Problemă la livrare', anulat: 'Anulată' };
 const CB_ROSU = new Set(['refuzat', 'problema']), CB_GALBEN = new Set(['asteapta_productia', 'de_confirmat_client']);
 const cbTon = s => CB_ROSU.has(s) ? 'rosu' : CB_GALBEN.has(s) ? 'galben' : '';
@@ -12789,14 +12824,15 @@ const CB_ORDINE = ['suna_clientul', 'alege_altceva', 'lamureste_livrarea', 'intr
 // Pașii, în ordinea în care ard. asteapta: nu are nimic de apăsat acum, altcineva trebuie să răspundă.
 function cbPasi(d, nume = {}) {
   const acum = Date.parse(d.citit_la), out = [];
-  if (d.drept === 'gm') return (d.preturi || []).map(p => ({ id: 'pret:' + p.id, fel: 'aproba_pret', pret: p, cap: 'Preț de aprobat', titlu: p.produs, text: p.client || 'preț standard, pentru toți clienții' }));
+  if (d.drept === 'gm') return (d.limite || []).filter(x => x.propunere).map(x => ({ id: 'limita:' + x.propunere.id, fel: 'aproba_limita', limita: x, cap: 'Oră-limită B2B de aprobat', titlu: x.nume, text: cbMare(lmCand(x.propunere.zile, x.propunere.ora)) })).concat((d.preturi || []).map(p => ({ id: 'pret:' + p.id, fel: 'aproba_pret', pret: p, cap: 'Preț de aprobat', titlu: p.produs, text: p.client || 'preț standard, pentru toți clienții' })));
   for (const c of d.comenzi || []) {
     if (!c.pas) continue;
-    const L = cbLinii(c), cand = `${cbZi(c.zi, d.azi)}${c.ora ? ', ora ' + c.ora : ''}`, p = { id: `${c.pas}:${c.id}:${c.amprenta || ''}`, fel: c.pas, comanda: c, cap: c.client + ' · ' + cand, text: '', rang: CB_ORDINE.indexOf(c.pas) };
+    const L = cbLinii(c), cand = `${cbZi(c.zi, d.azi)}${c.ora ? ', ora ' + c.ora : ''}`, p = { id: `${c.pas}:${c.id}:${c.amprenta || ''}`, fel: c.pas, comanda: c, cap: c.client + ' · ' + cand, text: '', rang: c.pas === 'cere_tarziu' ? 2.8 : CB_ORDINE.indexOf(c.pas) };
     if (c.pas === 'suna_clientul') Object.assign(p, { titlu: 'Sună la ' + c.client, text: (c.livrare || {}).problema || 'Livrarea a avut o problemă.' });
     else if (c.pas === 'alege_altceva') { const r = (c.sectii || []).filter(s => s.raspuns === 'refuzata'); Object.assign(p, { titlu: r.map(s => cbSectie(s.sectie, nume)).join(', ') + (r.length === 1 && r[0].sectie !== 'artizani' ? ' nu poate comanda întreagă' : ' nu pot comanda întreagă'), text: [...new Set(L.map(l => l.raspuns).filter(Boolean))].join(' · ') }); }
     else if (c.pas === 'lamureste_livrarea') Object.assign(p, { titlu: 'Livrarea nu e închisă', text: 'Întreabă șoferul dacă a ajuns la client.' });
     else if (c.pas === 'intreaba_sectia') { const r = (c.sectii || []).filter(s => s.raspuns === 'noua'); Object.assign(p, { titlu: 'Întreabă: ' + r.map(s => cbSectie(s.sectie, nume)).join(', '), text: 'Încă nu a răspuns: ' + r.flatMap(s => s.linii).map(cbLinie).join('; ') }); }
+    else if (c.pas === 'cere_tarziu') Object.assign(p, { titlu: 'Întreabă producția dacă mai poate', text: 'Planul s-a închis înainte de răspunsul clientului.' });
     else if (c.pas === 'completeaza') Object.assign(p, { titlu: 'Completează comanda', text: '' });
     else if (c.pas === 'spune_conditii') Object.assign(p, { titlu: 'Ce fel de client este ' + c.client + '?', text: '' });
     else if (c.pas === 'cere_pret') { const f = cbFaraPret(c, d.preturi); Object.assign(p, f.length ? { titlu: 'Propune prețul: ' + f[0].produs, text: '', produs: f[0] } : { titlu: 'Prețul e la aprobat', text: '', asteapta: true }); if (f.length) p.id += ':' + f[0].produs_id + ':' + f[0].unitate; }
@@ -12826,10 +12862,11 @@ const cbConditii = a => { const k = a.conditii || {}; return k.contract && k.pro
 const cbAvans = (v, a) => { const x = cbPret(v), s = x && Math.round(x * 100) / 100; return !s ? { suma: null } : { suma: s, mic: Math.round(s * 100) < Math.round(+a.lipsa * 100) }; };
 // Mesajul pentru client. Numai ce e scris pe comandă; ora până la care se mai schimbă ceva vine din setări.
 function cbMesaj(c, d) {
-  const inainte = cbPlus(c.zi, -1), deschis = d.ora_limita && inainte >= d.azi && !(inainte === d.azi && d.ora >= d.ora_limita);
+  const I = c.inchide_la && Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(c.inchide_la)).map(x => [x.type, x.value]));      // ora secției care se închide prima
+  const inainte = I ? `${I.year}-${I.month}-${I.day}` : cbPlus(c.zi, -1), ora = I ? `${I.hour}:${I.minute}` : d.ora_limita, deschis = ora && inainte >= d.azi && !(inainte === d.azi && d.ora >= ora);
   return [`Bună ziua${c.contact ? ', ' + c.contact : ''}!`, `${c.reconfirmare ? 'Am schimbat comanda. Acum este așa' : 'Am notat comanda dumneavoastră'} pentru ${cbZiLunga(c.zi)}, la ora ${c.ora}, la ${c.loc}:\n${cbLinii(c).map(l => '• ' + cbLinie(l)).join('\n')}`,
     `Colegii din producție au confirmat-o. În total: ${cbLei((c.valoare || {}).cu_tva)}, cu TVA.`, cbAvansMesaj(c.avans || {}),
-    deschis ? `Dacă vreți să schimbați ceva, scrieți-ne până ${cbZiLunga(inainte)}, la ora ${d.ora_limita}. După aceea se închide planul de producție.` : 'Planul de producție pentru ziua aceasta este deja închis, așa că nu mai putem schimba cantitățile.',
+    deschis ? `Dacă vreți să schimbați ceva, scrieți-ne până ${cbZiLunga(inainte)}, la ora ${ora}. După aceea se închide planul de producție.` : 'Planul de producție pentru ziua aceasta este deja închis, așa că nu mai putem schimba cantitățile.',
     'Este bine așa?\nMadame Magnifique'].filter(Boolean).join('\n\n');
 }
 // Calendarul: 7 zile la vedere, restul până la 30. Încărcarea se spune numai când cere atenție.
@@ -12886,6 +12923,8 @@ function cbCard(p, inComanda) {
   const forma = h => `<form class="frm cb-frm" data-cb-form novalidate>${h}<button class="ac-btn" type="submit">Done</button></form>`, drum = (h, et) => `<a class="ac-btn" href="${h}">${et}</a>`; let h = '', jos = '';
   if (p.fel === 'sarcina') h = forma('');
   else if (p.fel === 'aproba_pret') { const x = p.pret; h = `<div class="cf-tabel">${[['Preț fără TVA', `${cbLei(x.pret)} / ${x.unitate}`], ['TVA', cbN(x.cota) + '%'], ['De la', cbZi(x.de_la, CBD.azi)], ...(x.motiv ? [['Motiv', x.motiv]] : []), ['Propus de', x.propus_de]].map(([k, v]) => `<div class="cf-rand"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div><form data-cb-form><button class="ac-btn" type="submit">Aprobă prețul</button></form>`; jos = '<button class="ac-btn2" type="button" data-cb="nu">Nu aprob</button>'; }
+  else if (p.fel === 'aproba_limita') { h = `<div class="cf-tabel">${[['Acum', p.limita.ora ? lmCand(p.limita.zile, p.limita.ora) : 'de stabilit'], ['Propusă de', p.limita.propunere.de]].map(([k, v]) => `<div class="cf-rand"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div><p class="ac-text">În planul secției intră numai comenzile confirmate. După oră, o schimbare intră numai dacă secția poate.</p><form data-cb-form><button class="ac-btn" type="submit">Aprobă ora</button></form>`; jos = '<button class="ac-btn2" type="button" data-cb="nu">Nu aprob</button>'; }
+  else if (p.fel === 'cere_tarziu') { h = '<form data-cb-form><button class="ac-btn" type="submit">Trimite întrebarea</button></form>'; jos = cbTel(c); }
   else if (p.fel === 'spune_conditii') h = forma([['contract', 'Are contract?'], ['program', 'Are program zilnic?']].map(([n, t]) => `<fieldset class="cd-bife"><legend>${t}</legend>${cbBifa(p, n, 'da', 'Da')}${cbBifa(p, n, 'nu', 'Nu')}</fieldset>`).join(''));
   else if (p.fel === 'suna_clientul' || p.fel === 'intreaba_cum_a_fost') { h = forma(`<fieldset class="cd-bife"><legend>Ce a spus clientul?</legend>${cbBifa(p, 'multumit', 'da', 'E mulțumit')}${cbBifa(p, 'multumit', 'nu', 'Nu e mulțumit')}</fieldset>${cbCamp(p, 'nota', 'Pe scurt, cu vorbele clientului', 'maxlength="400" autocomplete="off"')}`); jos = cbTel(c); }
   else if (p.fel === 'alege_altceva') { h = drum(`#/comenzi?zi=${c.zi}&c=${c.id}`, 'Schimbă comanda'); jos = cbTel(c); }
@@ -12907,7 +12946,7 @@ function cbComandaHtml(id, P) {
   const p = P.find(x => x.comanda && x.comanda.id === c.id), v = c.valoare || {}, L = c.livrare || {}, S = cbNumeSectii();
   const date = [['Ziua', cbZi(c.zi, CBD.azi)], ['Ora la client', c.ora], ['Adresa', c.loc], ['Contact', [c.contact, c.telefon].filter(Boolean).join(', ')], ['Pleacă șoferul', c.ora_predare], ...(c.pentru_sofer ? [['Pentru șofer', c.pentru_sofer]] : []), ...(L.sofer ? [['Șofer', L.sofer]] : []), ['Valoare, cu TVA', v.stare === 'ok' ? cbLei(v.cu_tva) : ''], ['Avans', cbAvansText(c.avans || {})], ...(c.nota ? [['Notă', c.nota]] : []), ['Preluată de', c.preluata_de]];
   return `${p ? cbCard(p, true) : `<article class="ac-card"><span class="ac-et">${esc(c.client)}</span><h2 class="ac-titlu" tabindex="-1">${esc(CB_STARI[c.etapa] || c.etapa)}</h2></article>`}
-    ${(c.sectii || []).map(s => cbGrup(`${cbSectie(s.sectie, S)} · ${s.gata ? 'gata' : { noua: ['nu a răspuns', 'nu au răspuns'], confirmata: ['a confirmat', 'au confirmat'], refuzata: ['nu poate', 'nu pot'] }[s.raspuns][+(s.sectie === 'artizani')]}`, s.linii.map(l => `<div class="ac-rand"><b>${esc(l.produs)}${l.detalii || l.raspuns ? `<small>${esc([l.detalii, l.raspuns].filter(Boolean).join(' · '))}</small>` : ''}</b><span>${cbN(l.cantitate, 3)} ${esc(l.unitate)}</span></div>`).join(''))).join('')}
+    ${(c.sectii || []).map(s => cbGrup(`${cbSectie(s.sectie, S)} · ${s.gata ? 'gata' : { noua: ['nu a răspuns', 'nu au răspuns'], confirmata: ['a confirmat', 'au confirmat'], refuzata: ['nu poate', 'nu pot'] }[s.raspuns][+(s.sectie === 'artizani')]}`, s.linii.map(l => `<div class="ac-rand"><b>${esc(l.produs)}${l.detalii || l.raspuns || l.ceruta ? `<small>${esc([l.detalii, l.ceruta ? `s-au cerut ${cbN(l.ceruta, 3)}` : '', l.raspuns].filter(Boolean).join(' · '))}</small>` : ''}</b><span>${cbN(l.cantitate, 3)} ${esc(l.unitate)}</span></div>`).join(''))).join('')}
     <h2 class="ac-et vt-t">Comanda</h2><div class="ac-card cf-card2">${date.map(([k, x]) => `<div class="cf-rand ${x ? '' : 'cf-gol'}"><span>${k}</span><b>${esc(x || 'de stabilit')}</b></div>`).join('')}</div>
     ${p && p.fel === 'alege_altceva' ? '' : `<a class="ac-btn2" href="#/comenzi?zi=${c.zi}&c=${c.id}">Schimbă comanda</a>`}${+(c.avans || {}).primit > 0 && c.etapa !== 'livrat' ? `<details class="ac-detalii"><summary>Avansul e scris greșit</summary><button class="ac-btn2" type="button" data-cb="avans" data-id="${c.id}">Scoate avansul</button></details>` : ''}${cbConditiiHtml(c)}${inapoi}`;
 }
@@ -12917,6 +12956,7 @@ function cbCalendarHtml() {
   return `${K.necunoscut.length ? `<p class="cb-plin">Nu știm cât încape. Lipsește: ${esc(K.necunoscut.join('; '))}.</p>` : ''}${zile(K.aproape) || '<article class="ac-card"><h2 class="ac-titlu" tabindex="-1">Nimic în următoarele 7 zile</h2></article>'}${K.apoi.length ? `<details class="ac-detalii cb-apoi"><summary>Până la 30 de zile</summary>${zile(K.apoi)}</details>` : ''}<a class="ac-btn2" href="#/b2b">Toate comenzile B2B</a>`;
 }
 const cbSarcinaNoua = () => { const p = { id: 'noua' }, O = CBD.oameni || []; return CBD.drept !== 'gm' || !O.length ? '' : `<details class="ac-detalii cb-noua" ${CB_SCRIS.noua || CB_ESEC.has('noua') ? 'open' : ''}><summary>Dă o sarcină</summary>${CB_ESEC.has('noua') ? `<p class="ac-esec" role="alert">${esc(CB_ESEC.get('noua'))}</p>` : ''}<form class="frm cb-frm" data-cb-form="noua" novalidate>${O.length > 1 ? `<label>Cui<select class="field" name="pentru">${O.map(o => `<option value="${esc(o.id)}" ${(CB_SCRIS.noua || {}).pentru === o.id ? 'selected' : ''}>${esc(o.nume)}</option>`).join('')}</select></label>` : ''}${cbCamp(p, 'titlu', O.length > 1 ? 'Ce e de făcut' : `Ce are de făcut ${O[0].nume}`, 'maxlength="120" autocomplete="off"')}${cbCamp(p, 'termen', 'Până când', `type="date" min="${CBD.azi}"`)}<button class="ac-btn" type="submit">Trimite sarcina</button></form></details>`; };
+const cbLimiteHtml = () => { const L = (CBD.limite || []).filter(x => x.ora); return CBD.drept !== 'gm' || !L.length ? '' : `<details class="ac-detalii"><summary>Ore-limită B2B (${L.length})</summary><div class="ac-lista">${L.map(x => `<div class="ac-rand"><b>${esc(x.nume)}<small>${esc(lmCand(x.zile, x.ora))}</small></b><button class="ac-btn2 lg-mic" type="button" data-cb="opreste" data-s="${esc(x.sectie)}" aria-label="Oprește ora pentru ${esc(x.nume)}">Oprește</button></div>`).join('')}</div></details>`; };
 function cbDeseneaza(fortat) {
   const el = document.getElementById('cbCorp'), sub = document.getElementById('cbSub'); if (!el) return;
   if (!CBD) { el.innerHTML = '<article class="ac-card"><h2 class="ac-titlu" tabindex="-1">Comenzile nu s-au putut încărca</h2><p class="ac-text">Verifică internetul și încearcă din nou.</p><button class="ac-btn" type="button" data-cb="reia">Încearcă din nou</button></article>'; return; }
@@ -12925,9 +12965,9 @@ function cbDeseneaza(fortat) {
   const P = cbPasi(CBD, cbNumeSectii()).filter(p => !CB_OPT.has(p.id)), v = cbVerdict(CBD, P), prim = P.find(p => !p.asteapta);
   sub.textContent = el.dataset.v ? 'Evenimente și comenzi, 30 de zile' : CBD.veche ? `Fără legătură. Datele sunt de la ${CBD.ora}.` : v.sub;
   const h = el.dataset.c ? cbComandaHtml(el.dataset.c, P) : el.dataset.v ? cbCalendarHtml() : `${prim ? cbCard(prim) : `<article class="ac-card"><h2 class="ac-titlu" tabindex="-1">${v.titlu}</h2></article>`}
-    ${cbGrup('Urmează', P.filter(p => p !== prim).map(p => p.comanda ? `<a class="ac-rand" href="#/b2b?c=${p.comanda.id}"><b>${esc(p.titlu)}<small>${esc(p.cap)}</small></b></a>` : `<div class="ac-rand"><b>${esc(p.titlu)}<small>${esc([p.cap, p.fel === 'aproba_pret' ? p.text : ''].filter(Boolean).join(' · '))}</small></b></div>`).join(''))}
+    ${cbGrup('Urmează', P.filter(p => p !== prim).map(p => p.comanda ? `<a class="ac-rand" href="#/b2b?c=${p.comanda.id}"><b>${esc(p.titlu)}<small>${esc(p.cap)}</small></b></a>` : `<div class="ac-rand"><b>${esc(p.titlu)}<small>${esc([p.cap, /^aproba_/.test(p.fel) ? p.text : ''].filter(Boolean).join(' · '))}</small></b></div>`).join(''))}
     ${cbZile(CBD).map(z => cbGrup(z.titlu, z.comenzi.map(cbRandComanda).join(''))).join('')}
-    <div class="ac-lista cb-jos"><a class="ac-rand" href="#/comenzi"><b>Scrie o comandă nouă</b></a><a class="ac-rand" href="#/b2b?v=calendar"><b>Calendarul evenimentelor</b></a></div>${(CBD.fara_avans || []).length ? `<details class="ac-detalii"><summary>Clienți fără avans (${CBD.fara_avans.length})</summary><div class="ac-lista">${CBD.fara_avans.map(x => `<div class="ac-rand"><b>${esc(x.client)}<small>${esc(`scris de ${x.de}, ${cbZiLunga(x.la)}`)}</small></b></div>`).join('')}</div></details>` : ''}${cbSarcinaNoua()}`;
+    <div class="ac-lista cb-jos"><a class="ac-rand" href="#/comenzi"><b>Scrie o comandă nouă</b></a><a class="ac-rand" href="#/b2b?v=calendar"><b>Calendarul evenimentelor</b></a>${CBD.drept !== 'gm' && lmVede() ? '<a class="ac-rand" href="#/limita-b2b"><b>Propune ora-limită a unei secții</b></a>' : ''}</div>${cbLimiteHtml()}${(CBD.fara_avans || []).length ? `<details class="ac-detalii"><summary>Clienți fără avans (${CBD.fara_avans.length})</summary><div class="ac-lista">${CBD.fara_avans.map(x => `<div class="ac-rand"><b>${esc(x.client)}<small>${esc(`scris de ${x.de}, ${cbZiLunga(x.la)}`)}</small></b></div>`).join('')}</div></details>` : ''}${cbSarcinaNoua()}`;
   if (el.dataset.html !== h) { const desc = el.querySelector('.cb-apoi[open]'); el.innerHTML = h; el.dataset.html = h; if (desc && el.querySelector('.cb-apoi')) el.querySelector('.cb-apoi').open = true; }
 }
 // ----- Salvarea: pasul pleacă de pe ecran la atingere; dacă nu s-a salvat, se întoarce cu motivul și cu ce era scris -----
@@ -12946,6 +12986,8 @@ function cbApasa(p, f) {
   const v = Object.fromEntries(new FormData(f)), c = p.comanda, r = (n, a) => () => SB.rpc(n, a);
   if (p.fel === 'sarcina') return cbTrimite(p.id, r('sarcina_gata', { p_id: p.sarcina.id }), 'Făcut. Cine ți-a dat sarcina a aflat.');
   if (p.fel === 'aproba_pret') return cbTrimite(p.id, r('cmd_pret_decide', { p_id: p.pret.id, p_da: true }), 'Preț aprobat.');
+  if (p.fel === 'aproba_limita') return cbTrimite(p.id, r('cmd_limita_decide', { p_id: p.limita.propunere.id, p_da: true }), 'Ora e aprobată.');
+  if (p.fel === 'cere_tarziu') return cbTrimite(p.id, r('cmd_cere_tarziu', { p_id: c.id }), 'Producția a primit întrebarea.');
   if (p.fel === 'spune_conditii') { if (!v.contract || !v.program) return toast(v.contract ? 'Spune dacă are program zilnic.' : 'Spune dacă are contract.', true); const da = v.contract === 'da' && v.program === 'da';
     return cbTrimite(p.id, r('cmd_client_conditii_scrie', { p_client: c.client_id, p_contract: v.contract === 'da', p_program: v.program === 'da' }), da ? 'Notat. Clientul nu plătește avans.' : 'Notat. Clientul plătește avans.'); }
   if (p.fel === 'suna_clientul' || p.fel === 'intreaba_cum_a_fost') {
@@ -12975,7 +13017,8 @@ document.addEventListener('click', async e => {
   if (!CBD) { toast('Pagina se încarcă. Apasă din nou.', true); return; }
   if (b.dataset.cb === 'copiaza') { const t = document.getElementById('cbMesaj'); try { await navigator.clipboard.writeText(t.textContent); toast('Mesaj copiat.'); } catch (x) { getSelection().selectAllChildren(t); toast('Mesajul e selectat. Copiază-l de aici.'); } return; }
   if (b.dataset.cb === 'avans') return cbTrimite('avans:' + b.dataset.id, () => SB.rpc('cmd_avans_scoate', { p_id: +b.dataset.id }), 'Avansul a fost scos. Comanda nu mai e confirmată.');
-  if (b.dataset.cb === 'nu') { const id = b.closest('[data-cb-pas]').dataset.cbPas, p = cbPasi(CBD).find(x => x.id === id); if (p) cbTrimite(p.id, () => SB.rpc('cmd_pret_decide', { p_id: p.pret.id, p_da: false }), 'Preț respins. B2B a fost anunțat.'); }
+  if (b.dataset.cb === 'nu') { const id = b.closest('[data-cb-pas]').dataset.cbPas, p = cbPasi(CBD).find(x => x.id === id); if (p) cbTrimite(p.id, () => p.limita ? SB.rpc('cmd_limita_decide', { p_id: p.limita.propunere.id, p_da: false }) : SB.rpc('cmd_pret_decide', { p_id: p.pret.id, p_da: false }), p.limita ? 'Oră respinsă. Secția a fost anunțată.' : 'Preț respins. B2B a fost anunțat.'); }
+  if (b.dataset.cb === 'opreste') return cbTrimite('opreste:' + b.dataset.s, () => SB.rpc('cmd_limita_opreste', { p_sectie: b.dataset.s }), 'Ora e oprită. Secția a fost anunțată.');
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('cbCorp')) cbIncarca(); });
 
