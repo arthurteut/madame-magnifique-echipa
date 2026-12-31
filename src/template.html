@@ -485,7 +485,7 @@
     .lock-card { animation: rise .9s cubic-bezier(.2, .7, .2, 1) .15s both; }
     .lock-card .logo path { animation: riseT .8s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(.25s + var(--i, 0) * 45ms); }
     .mq-track { animation: mq 38s linear infinite; }
-    html.gs .mq-track { animation: none; }
+    html.cu-gsap .mq-track { animation: none; }
   }
   @keyframes kenburns { from { transform: scale(1.02); } to { transform: scale(1.14) translate(-2%, -2%); } }
   @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
@@ -8738,7 +8738,7 @@ document.addEventListener('keydown', e => { if (e.key === '/' && !/input|select|
 // ---------- Animații (GSAP + ScrollTrigger, în stilul DiviMotion) ----------
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HAS_GSAP = !!(window.gsap && window.ScrollTrigger) && !REDUCED;
-if (HAS_GSAP) { gsap.registerPlugin(ScrollTrigger); document.documentElement.classList.add('gs'); }
+if (HAS_GSAP) { gsap.registerPlugin(ScrollTrigger); document.documentElement.classList.add('cu-gsap'); }
 let marqueeTween = null;
 document.querySelectorAll('.lock-card .logo path').forEach((p, i) => p.style.setProperty('--i', i));
 function splitWords(el) {
