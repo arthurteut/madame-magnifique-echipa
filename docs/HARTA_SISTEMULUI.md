@@ -160,6 +160,8 @@ Același produs nu poate fi deschis pe ambele căi fără un motiv scris.
 
 ### 2.6 De la documentul primar la P&L 4+1
 
+Sunt două trasee separate. Contabilitatea (`EC`, cu `ADM`) verifică actele și se oprește la luna verificată. P&L-ul îl calculează sistemul, din cifrele trecute de verificator, și îl vede numai `GM`. `EC` nu îl calculează, nu îl primește și nu îl vede.
+
 | Pas | Cine | Azi | Țintă |
 |---|---|---|---|
 | Documentele primare în SoftPro | `DEP` și `RL` | `[azi: manual]` | `de_stabilit`; nu există legătură cu SoftPro `[legătură lipsă]` |

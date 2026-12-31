@@ -93,8 +93,8 @@
   ["adm", "ec", "scadențele", "2.2|Facturare"],
   ["rl", "ec", "banii zilei, procesul-verbal", "4.3|Închiderea zilei"],
   ["valid", "ec", "bonul de corecție", "4.8|Bonurile de corecție"],
-  ["valid", "rez", "luna verificată", "2.6|P&L 4+1"],
-  ["ec", "gm", "luna închisă", "2.6|Validarea și închiderea"],
+  ["valid", "rez", "cifre verificate", "2.6|P&L 4+1"],
+  ["ec", "gm", "luna verificată", "2.6|Validarea și închiderea"],
   ["rez", "gm", "P&L complet", "2.6|P&L 4+1"],
   ["rez", "be", "pragul", "2.6|Break-even|Țintă"]],
  "trasee": {
@@ -104,17 +104,18 @@
   "furnizor": ["Marfa de la furnizor", "rl>nec sp>nec nec>dep dep>furn furn>dep dep>log log>dep dep>rec rec>valid valid>rez"],
   "transfer": ["Drumul mărfii", "sp>bon dep>bon bon>pred bon>log log>rl rl>sp"],
   "zi": ["Închiderea zilei", "rl>gesto gesto>vanz vanz>valid rl>ec valid>ec"],
-  "luna": ["Luna, până la P&L", "rl>softpro dep>softpro softpro>ec banca>ec spv>ec spv>adm adm>ec gesto>ec softpro>valid vanz>valid rec>valid rebut>rez valid>ec valid>rez ec>gm rez>gm rez>be"],
+  "luna": ["Verificarea lunii", "rl>softpro dep>softpro softpro>ec banca>ec spv>ec spv>adm adm>ec gesto>ec valid>ec ec>gm"],
+  "pnl": ["P&L, numai la GM", "vanz>valid rec>valid softpro>valid valid>rez rebut>rez rez>gm rez>be"],
   "rutine": ["Rutinele echipei", "mo>rl mo>gm"]
  },
  "fel": {"r": "gm cb2b rl sp dep log ec adm echipa", "f": "client furn gesto softpro spv banca", "p": "mo valid"},
- "trepte": {"rl": ["comandă", "semnalează lipsa", "cere, apoi primește", "vinde", "închide ziua"], "gm": ["aprobă prețul", "", "", "", "vede rezultatul"]},
+ "trepte": {"rl": ["comandă", "semnalează lipsa", "cere, apoi primește", "vinde", "închide ziua", ""], "gm": ["aprobă prețul", "", "", "", "", "singurul care îl vede"]},
  "asezare": {
-  "lat": {"rl": "stanga", "gm": "dreapta", "mo": "sus", "cmag": [0, 0], "client": [3, 0], "cb2b": [4, 0], "plan": [1, 1], "cmd": [3, 1], "echipa": [0, 2], "sp": [1, 2], "fisa": [2, 2], "semi": [0, 3], "rebut": [1, 3], "nec": [0, 4], "dep": [1, 4], "bon": [2, 4], "log": [3, 4], "furn": [1, 5], "rec": [2, 5], "pred": [3, 5], "gesto": [0, 6], "vanz": [1, 6], "softpro": [2, 6], "spv": [3, 6], "adm": [4, 6], "valid": [1, 7, 2], "banca": [4, 7], "be": [0, 8], "rez": [1, 8], "ec": [2, 8, 2]},
+  "lat": {"rl": "stanga", "gm": "dreapta", "mo": "sus", "cmag": [0, 0], "client": [3, 0], "cb2b": [4, 0], "plan": [1, 1], "cmd": [3, 1], "echipa": [0, 2], "sp": [1, 2], "fisa": [2, 2], "semi": [0, 3], "rebut": [1, 3], "nec": [0, 4], "dep": [1, 4], "bon": [2, 4], "log": [3, 4], "furn": [1, 5], "rec": [2, 5], "pred": [3, 5], "gesto": [0, 6], "vanz": [1, 6], "softpro": [2, 6], "spv": [3, 6], "adm": [4, 6], "valid": [1, 7, 2], "banca": [4, 7], "be": [0, 9], "rez": [1, 9], "ec": [2, 8, 2]},
   "tel": {"rl": "stanga", "gm": "dreapta", "mo": "sus", "cmag": [0, 0], "cb2b": [1, 0], "client": [0, 1], "cmd": [1, 1], "plan": [0, 2],
    "sp": [0, 3], "fisa": [1, 3], "echipa": [0, 4], "semi": [1, 4], "rebut": [1, 5],
    "nec": [0, 6], "furn": [1, 6], "dep": [0, 7], "rec": [1, 7], "bon": [0, 8], "pred": [1, 8], "log": [0, 9],
    "gesto": [0, 10], "adm": [1, 10], "vanz": [0, 11], "spv": [1, 11],
-   "softpro": [1, 12], "valid": [0, 13], "banca": [1, 13], "ec": [1, 14], "rez": [0, 14], "be": [0, 15]}
+   "softpro": [1, 12], "valid": [0, 13], "banca": [1, 13], "ec": [1, 14], "rez": [0, 15], "be": [1, 15]}
  }
 }

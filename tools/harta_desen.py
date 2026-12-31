@@ -216,9 +216,9 @@ def aseaza(a, m, legaturi, nume):
     return {'W': W, 'H': H, 'casete': C, 'zone': [[z[0], z[1], z[2]] for z in zone], 'titlux': m['titlux'], 'linii': linii}
 
 
-ZONE = ['Comanda', 'Producția', 'Depozitul și livrarea', 'Vânzarea', 'Contabilitatea']
+ZONE = ['Comanda', 'Producția', 'Depozitul și livrarea', 'Vânzarea', 'Contabilitatea', 'Rezultatul']
 TUR = int(os.environ.get("HARTA_TURURI", 400))   # mai puține tururi = mai repede, dar linii mai încurcate
 LAT = dict(nume='laptop', P=12, W=1344, col=216, w=120, h=48, gol=48, bara=96, barad=84, x0=192, sus=60, titlu=36, titlux=192, mt=24, jos=24,
-           barasus=0, mox=192, mow=888, moh=48, zone=list(zip([0, 2, 4, 6, 7], ZONE)), ml=13.5, lh=20, colt=5, cruce=9, tururi=TUR)
+           barasus=0, mox=192, mow=888, moh=48, zone=list(zip([0, 2, 4, 6, 7, 9], ZONE)), ml=13.5, lh=20, colt=5, cruce=9, tururi=TUR)
 TEL = dict(nume='telefon', P=6, W=372, col=138, w=84, h=42, gol=54, bara=30, barad=24, x0=78, sus=72, titlu=30, titlux=42, mt=19, jos=24,
-           barasus=0, mox=78, mow=222, moh=48, zone=list(zip([0, 3, 6, 10, 12], ZONE)), ml=10.5, lh=15, lp=5, colt=6, cruce=12, tururi=TUR)
+           barasus=0, mox=78, mow=222, moh=48, zone=list(zip([0, 3, 6, 10, 12, 15], ZONE)), ml=10.5, lh=15, lp=5, colt=6, cruce=12, tururi=TUR)
