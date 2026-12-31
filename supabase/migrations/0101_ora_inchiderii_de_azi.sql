@@ -1,4 +1,4 @@
--- 0101: ora la care se închide magazinul azi, pentru rândul „Închiderea zilei” de pe „Acum”. DRAFT, neaplicată.
+-- 0101: ora la care se închide magazinul azi, pentru rândul „Închiderea zilei” de pe „Acum”. Aplicată pe live la 31.12.2026.
 -- Până acum rândul ținea cont numai de programul obișnuit: la 31.12.2026, cu închidere la 16:00, apărea abia la 17:00.
 -- Nu schimbă nicio tabelă și nicio funcție existentă. Programul zilei vine din cmag_program (excepția zilei, apoi programul obișnuit).
 -- Întoarcere: supabase/revenire/0101_inapoi.sql. Fără funcția aceasta, pagina rămâne la programul obișnuit.
