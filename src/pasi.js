@@ -25,7 +25,7 @@ const psScris = () => PS.def ? PS.def.scris || '' : [PS.v.nume && !['loc', 'fel'
 function psCamp() {
   const v = PS.v, p = PS.pas, O = psOptiuni(); if (O) return `<div class="mj-chips ps-chips" role="group" aria-labelledby="psTitlu">${O.map(([k, n]) => `<button type="button" data-ps="alege" data-v="${esc(k)}" aria-pressed="${psFel() === 'multe' ? (v[p] || []).includes(k) : v[p] === k}">${esc(n)}</button>`).join('')}</div>`;
   if (psFel() === 'text') return `<input class="field" id="psText" maxlength="200" autocomplete="off" enterkeyhint="done" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(v[p] || '')}">`;
-  if (psFel() === 'numar') { const um = PS.def.um(p, v); return `<div class="fb-cat">${cantHtml(v[p] > 0 ? cmdNr(v[p]) : '', 'id="psCat" aria-describedby="psAjutor"', um, PS.def.titlu)}<b>${esc(um)}</b></div>`; }
+  if (psFel() === 'numar') { const um = PS.def.um(p, v); return `<div class="fb-cat">${cantHtml(v[p] > 0 || v[p] === 0 ? cmdNr(v[p]) : '', 'id="psCat" aria-describedby="psAjutor"', um, PS.def.titlu)}<b>${esc(um)}</b></div>`; }
   if (p === 'produs') return `<div class="mj-cauta"><input id="psCauta" maxlength="60" autocomplete="off" enterkeyhint="done" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(PS.scris ?? v.nume ?? '')}"><div class="mj-chips" id="psGasite">${psGasite()}</div></div>`;
   if (p === 'cantitate') return `<div class="fb-cat">${cantHtml(v.cantitate > 0 ? cmdNr(v.cantitate) : '', 'id="psCat" aria-describedby="psAjutor"', v.unitate, v.nume)}<b>${esc(v.unitate)}</b></div>`;
   if (p === 'altul') return `<input class="field" id="psText" maxlength="160" autocomplete="off" enterkeyhint="done" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(v.altul || '')}">`;
