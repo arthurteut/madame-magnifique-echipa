@@ -237,8 +237,9 @@ Stare la 31 decembrie 2026. [Specificația](https://claude.ai/artifact/AMiaEZeqa
 | Modul | Stare |
 |---|---|
 | Ecranul secției | `[urmează]` partea proprie, cu specificație draft; cele cinci pagini comune ale fabricii, ca la 4.4, sunt `[live]` |
-| Ritmul secției | glazurare luni, miercuri, vineri; montare marți, joi, vineri; blaturi și inserturi luni, miercuri; tartele în zilele de trimitere; torturile odată cu monoporțiile; choux-urile se umplu în ziua livrării; comenzile de client cu 1–2 zile înainte; stocul congelat se ține `[azi: manual]` |
-| Trimiterea la magazine | luni, miercuri, vineri, zile confirmate de `GM` pe 30 decembrie 2026 |
+| Sarcinile secției | `[live]` din 31 decembrie 2026, cu Done. Luni, miercuri, vineri: glazurare 08:00–11:30 și tarte, înainte de plecare; luni și miercuri: blaturi și inserturi 12:00–15:00; marți și joi: montare 08:00–15:00, vineri 12:00–15:00; marți și vineri: ganache pentru decor; luni–vineri: curățenie 15:00–16:00 |
+| Ritmul secției | torturile odată cu monoporțiile; choux-urile se umplu în ziua livrării; comenzile de client cu 1–2 zile înainte; stocul congelat se ține `[azi: manual]` |
+| Trimiterea la magazine | luni, miercuri, vineri, zile confirmate de `GM` pe 30 decembrie 2026; se confirmă la Predare, cu bonul de transfer |
 | Termenul la congelator | `[urmează]` prăjiturile montate se țin de pe o săptămână pe alta; pe ecran, prag propus de 7 zile, de confirmat de `SP` |
 | Contul secției | `[live]` din 31 decembrie 2026: numai rolul `SP`, numai secția Cofetărie; celelalte două conturi `SP` păstrează `DP` |
 | Fiecare șef de producție vede și apasă numai în secția lui | `[live]`, ca la 4.4 |
@@ -248,7 +249,7 @@ Stare la 31 decembrie 2026. [Specificația](https://claude.ai/artifact/AMiaEZeqa
 | Decizia `RL` despre comandă, către secție | `[în lucru]` la PR 12, probat local: decizia intră direct în planul secției, și pentru zilele viitoare |
 | Sortimentele secției în portal | `[legătură lipsă]`; fără ele nu există plan de cofetărie |
 
-`de_stabilit`: sarcinile secției; sortimentele active; minimele congelate; cât iese la o montare; unitatea pentru blaturi și inserturi; cine face cremele; turele din 7–10 ianuarie; primirea directă la magazinul Fructus, fără șofer.
+`de_stabilit`: sortimentele active; minimele congelate; cât iese la o montare; unitatea pentru blaturi și inserturi; cine face cremele; turele din 7–10 ianuarie; primirea directă la magazinul Fructus, fără șofer.
 <!-- sfârșit: SP Cofetărie -->
 
 <!-- început: DEP -->
