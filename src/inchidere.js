@@ -175,7 +175,8 @@ async function izPoza(k, f) {
 async function izVezi(cale) {
   const w = window.open('', '_blank'); if (w) w.opener = null; try { const { data, error } = await cuTimp(SB.storage.from('casa').createSignedUrl(cale, 60)); if (error || !data) throw new Error('Poza nu s-a deschis. Încearcă din nou.'); if (w) w.location.replace(data.signedUrl); else location.assign(data.signedUrl); } catch (e) { if (w) w.close(); toast(textEroare(e, 'Poza nu s-a deschis.'), true); }
 }
-const izSalvSuma = (k, v) => () => { const z = IZ.d.ziua, m = izMotivul(); return cuTimp(k === 'numerar' ? clCheama('inchidere_z', { ...izZ(), p_numerar: izNr(v), p_scos: false, ...m }) : clCheama('inchidere_card', { ...izZ(), p_vectron: k === 'vectron' ? izNr(v) : z.card_vectron, p_pos: k === 'pos' ? izNr(v) : z.card_pos, ...m })); };
+// Ziua neîncepută vine fără câmpuri, iar un argument „undefined” nu mai pleacă deloc și baza nu găsește funcția: ce lipsește se trimite null.
+const izSalvSuma = (k, v) => () => { const z = IZ.d.ziua, m = izMotivul(); return cuTimp(k === 'numerar' ? clCheama('inchidere_z', { ...izZ(), p_numerar: izNr(v), p_scos: false, ...m }) : clCheama('inchidere_card', { ...izZ(), p_vectron: k === 'vectron' ? izNr(v) : z.card_vectron ?? null, p_pos: k === 'pos' ? izNr(v) : z.card_pos ?? null, ...m })); };
 // La capătul bancnotelor pleacă numai ele (și monedele deja salvate): altfel numărătoarea s-ar închide înainte de total.
 const izSalvBani = (s, k) => () => { const c = IZ.d.ziua.cupiuri || {}, v = Object.fromEntries(IZ.d.cupiuri.map(x => [x, k === 'bancnote' && +x < 1 ? c[x] : s[x]])); return cuTimp(clCheama('inchidere_monetar', { ...izZ(), p_cupiuri: Object.fromEntries(Object.entries(v).filter(([, n]) => /^\d{1,5}$/.test(String(n == null ? '' : n).trim())).map(([x, n]) => [x, +n])), ...izMotivul() })); };
 function izDoneSuma(k, ce) {
@@ -204,7 +205,7 @@ const IZ_FA = {
     if (izBaniE(p)) { if (IZ_DIN) return izCupLa(p, 'total'); const C = izCupiuri(p, IZ.d.cupiuri), c = izCup(p), n = c === 'total' ? C.length : C.findIndex(v => String(v) === String(c)); if (n > 0) return izCupLa(p, C[n - 1]); }
     const L = izDrum(IZ.d.ziua, IZ.d.cupiuri), i = L.findIndex(x => x.pas === izPasul()); if (i > 0) { IZ_PAS = L[i - 1].pas; IZ_BAN = ''; if (p === 'monede') IZ_BAN = izCupiuri('bancnote', IZ.d.cupiuri).pop(); izDeseneaza(); window.scrollTo(0, 0); } },
   vectron: () => izDoneSuma('vectron', 'cardul din Vectron'), pos: () => izDoneSuma('pos', 'totalul de pe POS'), numerar: () => izDoneSuma('numerar', 'numerarul de pe raport'),
-  poza() { const z = IZ.d.ziua; if (!z.poza_z) return izNu('Fă întâi poza Raportului Z.'); if (izLipsaMotiv()) return izCereMotiv(); izFa('poza', () => cuTimp(clCheama('inchidere_z', { ...izZ(), p_numerar: z.numerar_z, p_scos: true, ...izMotivul() })), izMerge()); },
+  poza() { const z = IZ.d.ziua; if (!z.poza_z) return izNu('Fă întâi poza Raportului Z.'); if (izLipsaMotiv()) return izCereMotiv(); izFa('poza', () => cuTimp(clCheama('inchidere_z', { ...izZ(), p_numerar: z.numerar_z ?? null, p_scos: true, ...izMotivul() })), izMerge()); },
   bancnote: () => izDoneBani('bancnote'), monede: () => izDoneBani('monede'),
   pvpas() { const p = izPvAcum(), { fel, m, i, din } = izPvUndeE(p), n = m && izSuma(m.scris); if (!m) return;
     if (fel === 'text' && m.text.trim().length < 3) return izNu('Scrie motivul într-o propoziție.'); if (fel === 'poza' && !m.poza) return izNu('Fă și poza bonului.');
