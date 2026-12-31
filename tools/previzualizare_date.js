@@ -349,7 +349,7 @@
   const STD = [[1, 'Croissant cu unt', 'patiserie'], [2, 'Pain au chocolat', 'patiserie'], [3, 'Pâine cu maia', 'brutarie']].map(([id, nume, sectie]) => ({ id, nume, sectie, etalon: '', verificare: null, criterii: ['Culoarea', 'Forma', 'Miezul'] }));
   const STOC = [['Aluat de croissant', 'Aluaturi', 'kg', 10, 12], ['Cremă de vanilie', 'Creme', 'kg', 3, 2.5], ['Coji de tartă', 'Produse finite', 'buc', null, 40]].map(([nume, grupa, unitate, minim, c], i) => ({ id: i + 1, nume, grupa, unitate, minim, azi: null, ultim: { zi: zi(-1), cantitate: c } }));
   const MAGAZINE = [['centru', 'Magazin Centru'], ['parc', 'Magazin Parc'], ['gara', 'Magazin Gară']].map(([id, nume]) => ({ id, nume }));
-  const eu = () => ROLURI[rol][0], eroare = m => { throw { message: m }; }, sef = () => rol === 'GM' || rol === 'CB2B', vedeCom = () => !['V', 'LOG', 'GD'].includes(rol), istGata = [];
+  const TE_TURE = [], eu = () => ROLURI[rol][0], eroare = m => { throw { message: m }; }, sef = () => rol === 'GM' || rol === 'CB2B', vedeCom = () => !['V', 'LOG', 'GD'].includes(rol), istGata = [];
   const zile = (L, f) => [...new Set(L.map(x => x.zi))].sort().map(z => f(z, L.filter(x => x.zi === z)));
   // Ghidul rolului: rânduri inventate, cu aceleași reguli ca în bază (rolul se transformă în om la citire).
   const GHX = { RL: ['V'] }, ghR = (rol, fel, text, x = {}) => ({ id: ++nr, rol, fel, text, cand: '', cat: '', verificare: '', unde: 'oriunde', catre: [], rezerva: ['GM'], urgent: false, activ: true, sursa: 'hotarat', ...x }), ghL = (cand, cat, verificare) => ({ cand, cat, verificare });
@@ -369,7 +369,11 @@
     ghid_editor: ({ p_rol }) => ghNumai() && ({ roluri: T.roles.map(x => ({ cod: x.code, nume: x.name, randuri: GHID.filter(g => g.activ && g.rol === x.code).length, oameni: T.profiles.filter(o => o.role_code === x.code || (GHX[o.role_code] || []).includes(x.code)).length })), randuri: GHID.filter(g => g.activ && g.rol === p_rol), atentie: ['La „Inventarul magazinului” hotărâți cine semnează.'] }),
     ghid_proba: ({ p }) => ghNumai() && ({ om: mjNume(ROLURI[p.rol][0]), oameni: ghDest(p, ROLURI[p.rol][0]).oameni }),
     ghid_salveaza: ({ p }) => { ghNumai(); if (p.id) { Object.assign(GHID.find(g => g.id === p.id), p, { sursa: 'hotarat' }); return p.id; } const g = ghR(p.rol, p.fel, p.text, p); GHID.push(g); return g.id; },
-    valori_vazute: () => true, agenda_am: () => rol === 'RL', orar_sef: () => false, bonus_locatii: () => [], prezentare_rol: () => 0, wa_de_confirmat: () => [], pl_calculat: () => null, pl_evidente: () => [], std_rezumat: () => null,
+    valori_vazute: () => true, agenda_am: () => rol === 'RL', orar_sef: () => false,
+    orar_echipa_rol: () => rol === 'LOG' ? 'LOG' : null,
+    orar_echipa: () => ({ rol: 'LOG', azi: zi(0), zile: [...Array(14).keys()].map(i => zi(i)), oameni: [{ id: U(3), nume: 'Șofer Demo', eu: true }, { id: 'sofer2', nume: 'Șofer Doi Demo', eu: false }], locatii: T.spaces.filter(s => ['magazin', 'productie'].includes(s.type)).map(s => ({ id: s.id, nume: s.title })), ture: [...TE_TURE].sort((a, b) => (a.zi + a.de_la).localeCompare(b.zi + b.de_la)) }),
+    orar_echipa_pune: ({ p_om, p_zile, p_de_la, p_pana, p_loc }) => { for (const z of p_zile) if (TE_TURE.some(t => t.om === p_om && t.zi === z && t.de_la < p_pana && t.pana > p_de_la)) eroare('Șofer Demo are deja o tură care se suprapune.'); for (const z of p_zile) TE_TURE.push({ id: ++nr, om: p_om, nume: p_om === U(3) ? 'Șofer Demo' : 'Șofer Doi Demo', zi: z, de_la: p_de_la, pana: p_pana, loc: T.spaces.find(s => s.id === p_loc).title }); return p_zile.length; },
+    orar_echipa_sterge: ({ p_id }) => { TE_TURE.splice(TE_TURE.findIndex(t => t.id === p_id), 1); return null; }, bonus_locatii: () => [], prezentare_rol: () => 0, wa_de_confirmat: () => [], pl_calculat: () => null, pl_evidente: () => [], std_rezumat: () => null,
     cmd_sectiile_mele: () => rol === 'PPT' || rol === 'PP + B' ? ['patiserie'] : [],
     pontaj_intrare_geo: ({ p_space }) => { if (T.clockings.some(c => c.user_id === eu() && !c.clock_out)) eroare('Ai deja o tură deschisă.'); const c = { id: ++nr, user_id: eu(), space_id: p_space, shift_id: null, clock_in: iso(acum()), clock_out: null }; T.clockings.push(c); return { ...c, geo: 'valid' }; },
     pontaj_iesire_geo: () => { const c = T.clockings.find(x => x.user_id === eu() && !x.clock_out); if (!c) eroare('Nu ești în tură.'); c.clock_out = iso(acum()); return { ...c, geo: 'valid' }; },
@@ -588,7 +592,7 @@
   };
 
   // ----- Bara „Date inventate”, codul QR simulat, paginile din afara probei -----
-  const PAGINI = new Set(['standarde', 'zi', 'fise-magazin', 'planificator', 'mesaje', 'tablou', 'note', 'academia-azi', 'acum', 'tura', 'pontaj', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'scrie', 'rebut', 'pl', 'comanda-agent', 'clienti', 'cifre', 'firma', 'b2b', 'agenda', 'recomandari', 'marfa', 'ghidul-meu', 'ghiduri', 'fabrica', 'depozit', 'necesar', 'limita-b2b', 'documente', 'contabilitate', 'inchidere']), stari = {};
+  const PAGINI = new Set(['turele-echipei', 'standarde', 'zi', 'fise-magazin', 'planificator', 'mesaje', 'tablou', 'note', 'academia-azi', 'acum', 'tura', 'pontaj', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'scrie', 'rebut', 'pl', 'comanda-agent', 'clienti', 'cifre', 'firma', 'b2b', 'agenda', 'recomandari', 'marfa', 'ghidul-meu', 'ghiduri', 'fabrica', 'depozit', 'necesar', 'limita-b2b', 'documente', 'contabilitate', 'inchidere']), stari = {};
   const D = window.DEMO = {
     // Legăturile se urmează prin hash: într-un iframe fără adresă proprie, replace și replaceState ar duce în altă parte.
     mergi(h) { if (location.hash !== h) location.hash = h; },
