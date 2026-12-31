@@ -619,7 +619,7 @@
   .std-et.gol span { position: static; display: grid; place-items: center; height: 100%; background: none; color: var(--muted); text-align: center; }
   .std-crit { list-style: none; margin: 8px 0; padding: 0; } .std-crit li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: .93rem; }
   .std-crit b { font: 600 .68rem 'Montserrat', sans-serif; text-transform: uppercase; letter-spacing: .06em; } .std-crit .da b { color: #0a0a0b; } .std-crit .nu b, .std-crit .nu span { color: #9a3b2f; }
-  .std-form { display: grid; gap: 10px; margin-top: 8px; } .std-form label { display: grid; gap: 5px; font-size: .86rem; color: var(--muted); } .std-form .field { padding: 9px 10px; font: inherit; color: var(--ink); }
+
   .std-c { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: .95rem; }
   .std-dn { display: inline-flex; border: 1px solid var(--ink); flex: none; } .std-dn label { display: block; position: relative; padding: 7px 11px; font: 500 .72rem/1 'Montserrat', sans-serif; letter-spacing: .04em; color: var(--ink); cursor: pointer; }
   .std-dn input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; } .std-dn label:has(input:checked) { background: var(--ink); color: #fff; } .std-dn label:has(input[value="0"]:checked) { background: #9a3b2f; }
@@ -661,11 +661,11 @@
   .or-t { display: block; width: 100%; text-align: left; background: var(--c); border: 0; border-left: 3px solid rgba(0, 0, 0, .28); padding: 4px 6px; margin-bottom: 3px; cursor: pointer; font: inherit; color: var(--ink); }
   .or-t b { display: block; font: 600 .8rem 'Montserrat', sans-serif; } .or-t small { display: block; font-size: .72rem; } .or-t.alt { opacity: .45; }
   .or-t i { display: block; font-style: normal; font-size: .68rem; margin-top: 1px; } .or-t i::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; } .or-t.lipsa { border-left-color: #8f2f2a; }
-  .or-modal { z-index: 95; } .or-form { text-align: left; width: min(520px, 100%); max-height: 92vh; overflow-y: auto; } .or-form h3 { margin: 4px 0 0; }
-  .or-loc { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; } .or-loc input, .or-zile input { position: absolute; opacity: 0; } .or-loc span { display: block; padding: 8px 12px; border: 2px solid transparent; background: var(--c); cursor: pointer; font-size: .9rem; }
-  .or-loc input:checked + span { border-color: var(--ink); font-weight: 500; } .or-loc input:focus-visible + span, .or-zile input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
-  .or-bife { display: flex; gap: 18px; margin: 8px 0; } .or-zile { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; margin: 8px 0 12px; } .or-zile small { margin-right: 4px; }
-  .or-zile span { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--line); cursor: pointer; font: 500 .82rem 'Montserrat', sans-serif; } .or-zile input:checked + span { background: var(--ink); color: #fff; border-color: var(--ink); } .or-zile .trecut span { opacity: .45; }
+
+
+
+
+
   .or-acum .prez-in { max-width: 1500px; } .or-acum-cap { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 16px; }
   .or-l { list-style: none; margin: 0; padding: 0; } .or-l li { padding: 5px 0; } .or-l small { color: var(--muted); } .or-l span { display: block; font-size: .86rem; color: var(--muted); } .or-l em { font-style: normal; color: #8f2f2a; } .or-l li.rosu b { color: #8f2f2a; }
   .om-card { margin: 14px 0; padding: 16px 18px; } .om-card h3 { margin: 4px 0 0; font-size: 1.2rem; } .om-banda { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }
@@ -787,7 +787,7 @@
   .act-l { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line); } .act-l li { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--line); }
   .act-l time { font: 500 .9rem 'Montserrat', sans-serif; color: var(--muted); } .act-l small { display: block; color: var(--muted); font-size: .82rem; } .act-l .go { text-decoration: none; }
   .ag-sub { display: block; margin: 16px 0 6px; padding-top: 12px; border-top: 1px solid var(--line); } .ag-cal { color: var(--ink) !important; font-weight: 500; }
-  .ag-zile-puse { list-style: none; margin: 10px 0 0; padding: 0; } .ag-zile-puse li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
+
   .ag-sus { margin-top: 14px; } .tura-ag { margin: 14px 0; } .tura-ag h3 { margin: 4px 0 0; font-size: 1.3rem; } .tura-ag-sus { display: flex; gap: 8px 20px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; } .tura-ag-sus p { margin: 0; } .rol-ag { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; align-items: start; } .rol-ag .ag-grup { margin-top: 0; }
   .rol-ag-r { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); }
   @media (max-width: 640px) { .ag-r { grid-template-columns: 34px minmax(0, 1fr); } .ag-d { grid-column: 2; justify-content: flex-start; } }
@@ -798,7 +798,7 @@
   .std-mini { display: block; width: 44px; height: 44px; background: var(--bg-soft); overflow: hidden; flex: none; } .std-mini img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
   .std-pn { display: flex; gap: 10px; align-items: center; min-width: 0; } .std-pn b { font-weight: 500; }
   .std-p { border-bottom: 1px solid var(--line); } .std-p .std-c { border-bottom: 0; } .std-det { padding: 4px 0 12px 54px; display: grid; gap: 4px; } .std-det[hidden] { display: none; }
-  .std-c.mic { font-size: .9rem; padding: 3px 0; } .std-c.mic .std-dn label { padding: 5px 10px; } .std-form [hidden] { display: none !important; }
+  .std-c.mic { font-size: .9rem; padding: 3px 0; } .std-c.mic .std-dn label { padding: 5px 10px; }
   @media (max-width: 520px) { .std-det { padding-left: 0; } .std-p > .std-c { flex-wrap: wrap; } }
   .std-fis { cursor: pointer; } .pan-std { margin: 18px 0 0; font-size: .98rem; }
   @media (max-width: 520px) { .std-card { grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 12px; } }
@@ -1010,7 +1010,7 @@
   .prog-tura .icon-btn { position: absolute; top: 2px; right: 2px; padding: 4px 6px; font-size: 1.1rem; }
   .prog-add { width: 100%; padding: 8px; border: 1px dashed var(--stone); background: none; color: var(--muted); font-size: .85rem; }
   .prog-add:hover { border-color: var(--ink); color: var(--ink); }
-  .prog-form { margin-top: 20px; max-width: 640px; }
+
   #clopotel { position: relative; background: none; border: 0; padding: 8px; display: inline-flex; color: var(--ink); }
   #clopotel svg { width: 22px; height: 22px; }
   #clopotel i { position: absolute; top: 2px; right: 0; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #9b2c2c; color: #fff; font: 600 .62rem/17px 'Montserrat', sans-serif; font-style: normal; text-align: center; display: none; }
@@ -2795,13 +2795,11 @@ function testHtml(c, st, r) {
         <p>${r.score} din ${r.total} răspunsuri corecte (${pct(r)}%). ${r.passed ? '' : prag + ' Recitește lecțiile și încearcă din nou.'}</p></div>`
     : st.promovat ? `<div class="result trecut"><h3>Ai trecut testul (${pct(st.best)}%).</h3><p>Îl poți da din nou oricând, ca recapitulare.</p></div>`
     : `<p style="margin:0 0 16px">${c.intrebari.length} ${c.intrebari.length === 1 ? 'întrebare' : 'întrebări'}. ${prag}${c.incercari.length ? ` Încercări până acum: ${c.incercari.length}, cel mai bun rezultat ${pct(st.best)}%.` : ''}</p>`;
-  return head + `<form class="quiz" id="quizForm" data-curs="${c.id}">${c.intrebari.map((q, i) => {
-      const cls = r ? (r.correct[i] ? 'bun' : 'gresit') : '';
-      return `<fieldset class="q ${cls}"><legend>${i + 1}. ${esc(q.question)}</legend>
-        ${q.options.map((o, j) => `<label><input type="radio" name="q${i}" value="${j}" ${r && r.answers[i] === j ? 'checked' : ''} ${r ? 'disabled' : ''}><span>${esc(o)}</span></label>`).join('')}
-        ${r ? `<div class="verdict">${r.correct[i] ? 'Corect' : 'Greșit'}</div>` : ''}</fieldset>`;
-    }).join('')}
-    ${r ? '<button class="btn" type="button" data-reia="1">Încearcă din nou</button>' : '<button class="btn" type="submit">Trimite răspunsurile</button>'}</form>`;
+  if (!r) return head + `<button class="btn" type="button" data-test="${c.id}">${st.promovat || c.incercari.length ? 'Dă testul din nou' : 'Începe testul'}</button>`;
+  return head + `<div class="quiz">${c.intrebari.map((q, i) => `<fieldset class="q ${r.correct[i] ? 'bun' : 'gresit'}"><legend>${i + 1}. ${esc(q.question)}</legend>
+        ${q.options.map((o, j) => `<label><input type="radio" name="q${i}" value="${j}" ${r.answers[i] === j ? 'checked' : ''} disabled><span>${esc(o)}</span></label>`).join('')}
+        <div class="verdict">${r.correct[i] ? 'Corect' : 'Greșit'}</div></fieldset>`).join('')}
+    <button class="btn" type="button" data-test="${c.id}">Încearcă din nou</button></div>`;
 }
 
 function viewCurs(id, params) {
@@ -2861,29 +2859,13 @@ document.addEventListener('click', async e => {
     if (!facut) toast(urm ? `Lecție parcursă. Urmează: ${urm.title}` : `Ai parcurs toate lecțiile.${c && c.intrebari.length ? ' Urmează testul.' : ''}`);
     return;
   }
-  if (e.target.closest('[data-reia]')) {
-    const c = CURS.byId[+parseHash().parts[1]];
-    document.getElementById('testBox').innerHTML = testHtml(c, stareCurs(c));
+  const t = e.target.closest('[data-test]'); if (!t) return;
+  const id = +t.dataset.test, c = CURS.byId[id];
+  foTest(c, async r => {
+    c.incercari.push({ score: r.score, total: r.total, passed: r.passed });
+    await randeazaCurs(id, { l: -1 }, r);
     document.getElementById('test').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-});
-document.addEventListener('submit', async e => {
-  if (e.target.id !== 'quizForm') return;
-  e.preventDefault();
-  const f = e.target, id = +f.dataset.curs, c = CURS.byId[id];
-  const answers = c.intrebari.map((q, i) => { const x = f.querySelector(`input[name="q${i}"]:checked`); return x ? +x.value : -1; });
-  const lipsa = answers.indexOf(-1);
-  if (lipsa >= 0) { toast(`Răspunde și la întrebarea ${lipsa + 1}.`, true); return f.querySelectorAll('.q')[lipsa].scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-  const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Se corectează…';
-  const { data, error } = await SB.rpc('submit_quiz', { p_course: id, p_answers: answers });
-  if (error || !data || !data.length) {
-    console.error('Test:', error); btn.disabled = false; btn.textContent = 'Trimite răspunsurile';
-    return toast(`Testul nu s-a putut trimite: ${error ? error.message : 'răspuns gol'}`, true);
-  }
-  const r = { ...data[0], answers };
-  c.incercari.push({ score: r.score, total: r.total, passed: r.passed });
-  await randeazaCurs(id, { l: -1 }, r);
-  document.getElementById('test').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 });
 
 // ---------- Admin → Conturi din tabel ----------
@@ -5550,21 +5532,11 @@ async function incarcaProgram(params) {
       ${ture.filter(t => t.day === z).map(t => `<div class="prog-tura"><b>${esc(om(t.user_id).full_name)}</b><small>${esc(rolName(om(t.user_id).role_code))} · ${hm(t.starts)}–${hm(t.ends)}${t.opens ? ' · deschide' : ''}${t.closes ? ' · închide' : ''}</small>
         ${t.note ? `<small>${esc(t.note)}</small>` : ''}<button class="icon-btn" type="button" data-sterge-tura="${t.id}" aria-label="Șterge tura">×</button></div>`).join('')}
       <button class="prog-add" type="button" data-zi-noua="${z}">+ Tură</button></div>`).join('')}</div>
-    <form class="calc-form prog-form" id="formTura" hidden autocomplete="off"><fieldset><legend>Tură nouă · <span data-zi-txt></span></legend><div class="calc-grid">
-      <label>Persoana<select class="field" name="user_id" required>${planificabili.map(p => `<option value="${p.user_id}">${esc(p.full_name)} · ${esc(rolName(p.role_code))}</option>`).join('')}</select></label>
-      <label>De la<input class="field" type="time" name="starts" value="07:30" required></label>
-      <label>Până la<input class="field" type="time" name="ends" value="15:30" required></label></div>
-      <label class="inline"><input type="checkbox" name="opens"> Deschide (primește mementoul și fișa de deschidere)</label>
-      <label class="inline"><input type="checkbox" name="closes"> Închide (fișa de închidere)</label>
-      <label style="margin-top:10px">Notă (opțional)<input class="field" name="note" maxlength="120"></label>
-      <div class="calc-act"><button class="btn" type="submit">Adaugă tura</button><button class="btn ghost" type="button" data-renunt>Renunț</button></div></fieldset></form>
     ${planificabili.length ? '' : '<p class="calc-avert" style="margin-top:16px">Nu ai pe nimeni în subordine pe care să-l programezi.</p>'}`;
-  const form = box.querySelector('#formTura');
   box.querySelector('[data-loc]').addEventListener('change', e => { location.hash = url({ s: e.target.value }); });
   box.addEventListener('click', async e => {
-    const b = e.target.closest('[data-zi-noua],[data-sterge-tura],[data-copiaza],[data-renunt]'); if (!b) return;
-    if (b.dataset.ziNoua) { form.hidden = false; form.dataset.zi = b.dataset.ziNoua; form.querySelector('[data-zi-txt]').textContent = ziUman(b.dataset.ziNoua) + ', ' + numeLoc(s); form.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-    else if (b.dataset.renunt !== undefined) form.hidden = true;
+    const b = e.target.closest('[data-zi-noua],[data-sterge-tura],[data-copiaza]'); if (!b) return;
+    if (b.dataset.ziNoua) foTura({ zi: b.dataset.ziNoua, locuri: [{ id: s, nume: numeLoc(s) }], loc: s, oameni: planificabili.map(p => [p.user_id, `${p.full_name} · ${rolName(p.role_code)}`]), ore: () => otOre(ture.map(t => ({ ...t, starts: hm(t.starts), ends: hm(t.ends) })), '', s), start: () => oraLocatie(s, b.dataset.ziNoua, 'opens'), pune: p => foSb(SB.from('shifts').insert(p)), reia: () => incarcaProgram(params) });
     else if (b.dataset.stergeTura) {
       if (!confirm('Ștergi tura?')) return;
       const { error } = await SB.from('shifts').delete().eq('id', +b.dataset.stergeTura);
@@ -5577,15 +5549,6 @@ async function incarcaProgram(params) {
       const r = await SB.from('shifts').insert(noi);
       if (r.error) toast('Turele nu s-au copiat: ' + (r.error.message || ''), true); else { toast(`Am copiat ${noi.length} ture.`); incarcaProgram(params); }
     }
-  });
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    const f = form.elements;
-    const rand = { user_id: f.user_id.value, space_id: s, day: form.dataset.zi, starts: f.starts.value, ends: f.ends.value, opens: f.opens.checked, closes: f.closes.checked, note: f.note.value.trim() };
-    const { error } = await SB.from('shifts').insert(rand);
-    if (error) { console.error(error); return toast('Tura nu s-a salvat: ' + (error.message || ''), true); }
-    toast('Tura e în program. Omul primește mementoul cu 15 minute înainte.');
-    incarcaProgram(params);
   });
 }
 
@@ -6112,7 +6075,7 @@ function cmdLeagaLista(box, d, cat, zi, params, reia) {
   box.addEventListener('click', async e => {
     const t = e.target.closest('[data-cmd-schimba], [data-cmd-copiaza], [data-cmd-anuleaza]'); if (!t) return;
     if (t.dataset.cmdSchimba) cmdDeschideForm(box, d, cat, zi, gaseste(t.dataset.cmdSchimba), reia);
-    else if (t.dataset.cmdCopiaza) { const c = gaseste(t.dataset.cmdCopiaza); cmdDeschideForm(box, d, cat, zi, { ...c, id: null, zi: cmdZiPlus(1) > c.zi ? cmdZiPlus(1) : ziLocala(new Date(new Date(c.zi + 'T12:00:00').getTime() + 86400000)), linii: c.linii.map(l => ({ ...l, id: null })) }, reia); }
+    else if (t.dataset.cmdCopiaza) { const c = gaseste(t.dataset.cmdCopiaza); cmdDeschideForm(box, d, cat, zi, { ...c, id: null, din: c.id, zi: cmdZiPlus(1) > c.zi ? cmdZiPlus(1) : ziLocala(new Date(new Date(c.zi + 'T12:00:00').getTime() + 86400000)), linii: c.linii.map(l => ({ ...l, id: null })) }, reia); }
     else {
       const motiv = await intreaba('De ce se anulează comanda?', { loc: 'Producția e anunțată cu motivul.', obligatoriu: true, buton: 'Anulează comanda' }); if (motiv === null) return;
       const { error } = await SB.rpc('cmd_anuleaza', { p_id: +t.dataset.cmdAnuleaza, p_motiv: motiv });
@@ -6142,6 +6105,7 @@ function cmdRandLinie(l, cat, i) {
       <button type="button" class="cmd-x" data-scoate="${i}" aria-label="Scoate ${esc(l.produs || 'linia')}">×</button></div>`;
 }
 function cmdDeschideForm(box, d, cat, zi, c, reia, wa) {
+  if (!wa && !d.birou && !(c && c.fel === 'b2b')) return foComanda(d, cat, zi, c, reia);      // la magazin, câte un lucru pe ecran (src/foi.js)
   const loc = document.getElementById('cmdFormLoc'); if (!loc) return;
   const feluri = cmdFeluri(d), locuri = locatiiOperative(), edit = !!(c && c.id);
   let ultim = ''; try { ultim = localStorage.getItem('mm-loc-cmd') || ''; } catch (e) {}
@@ -7272,25 +7236,8 @@ async function incarcaOrar(params) {
   const reia = () => incarcaOrar(Object.assign({}, params, { luni: d.luni, s: filtru }));
   box.querySelector('#orCauta').oninput = e => { const q = plNorm(e.target.value.trim()); box.querySelectorAll('tr[data-q]').forEach(r => { r.hidden = !!q && !r.dataset.q.includes(q); }); };
   const formular = (o, zi, t) => {
-    const acasa = t ? t.space_id : (ALE.find(l => l.id === filtru) || ALE.find(l => l.id === o.acasa) || ALE[0] || {}).id, el = document.createElement('div'); el.className = 'qr-modal or-modal';
-    el.innerHTML = `<form class="qr-card or-form frm" autocomplete="off"><span class="eyebrow">${t ? 'Schimbă tura' : 'Tură nouă'}</span><h3>${esc(o.nume)} <small class="muted">${esc(rolName(o.rol))}</small></h3>
-      <p class="muted mic">${ziScurta(zi)}${t && t.de ? ` · pusă de ${esc(t.de)}` : ''}</p>
-      <div class="or-loc" role="radiogroup" aria-label="Locația">${ALE.map(l => `<label style="--c:${cul[l.id]}"><input type="radio" name="space_id" value="${esc(l.id)}" ${l.id === acasa ? 'checked' : ''}><span>${esc(l.nume)}</span></label>`).join('')}</div>
-      <div class="frm-2"><label>De la<input class="field" type="time" name="starts" required value="${t ? t.starts : oraLocatie(acasa, zi, 'opens') || '07:30'}"></label><label>Până la<input class="field" type="time" name="ends" required value="${t ? t.ends : '15:30'}"></label></div>
-      <div class="or-bife"><label><input type="checkbox" name="opens" ${t && t.opens ? 'checked' : ''}> Deschide</label><label><input type="checkbox" name="closes" ${t && t.closes ? 'checked' : ''}> Închide</label></div>
-      ${t ? '' : `<div class="or-zile"><small class="muted">Aceeași tură și în:</small>${zile.map((z, i) => `<label class="${z < d.azi ? 'trecut' : ''}"><input type="checkbox" name="zi" value="${z}" ${z === zi ? 'checked disabled' : ''}><span>${ZI_SCURT[i]}</span></label>`).join('')}</div>`}
-      <label>Notă (opțional)<input class="field" name="note" maxlength="120" value="${t ? esc(t.note || '') : ''}"></label>
-      <div class="calc-act"><button class="btn" type="submit">${t ? 'Salvează' : 'Pune în orar'}</button>${t ? '<button class="btn ghost" type="button" data-or-sterge>Scoate tura</button>' : ''}<button class="btn ghost" type="button" data-or-renunt>Renunț</button></div>
-      <p class="muted mic">Omul primește notificare la fiecare schimbare.</p></form>`;
-    document.body.appendChild(el);
-    const inchide = () => el.remove();
-    el.addEventListener('click', async e => { if (e.target === el || e.target.closest('[data-or-renunt]')) return inchide();
-      if (e.target.closest('[data-or-sterge]')) { const { error } = await SB.rpc('orar_sterge', { p_id: t.id }); if (error) return toast(error.message || 'Nu s-a scos.', true); inchide(); toast('Tura e scoasă.'); reia(); } });
-    el.querySelector('form').onsubmit = async e => { e.preventDefault(); const f = e.target.elements;
-      const p = { user_id: o.user_id, space_id: f.space_id.value, day: zi, starts: f.starts.value, ends: f.ends.value, opens: f.opens.checked, closes: f.closes.checked, note: f.note.value.trim() };
-      if (t) p.id = t.id; else p.zile = [...el.querySelectorAll('[name=zi]:checked')].map(x => x.value);
-      const { data, error } = await SB.rpc('orar_pune', { p }); if (error) return toast(error.message || 'Nu s-a salvat.', true);
-      inchide(); toast(t ? 'Tura e schimbată.' : data > 1 ? `${data} ture puse.` : 'Tura e pusă.'); reia(); };
+    const loc = t ? t.space_id : (ALE.find(l => l.id === filtru) || ALE.find(l => l.id === o.acasa) || ALE[0]).id;
+    foTura({ om: o.nume, id: o.user_id, zi, t, locuri: ALE, loc, stiut: ALE.some(l => l.id === filtru), zile: t ? null : zile.map(z => [z, z !== zi && tureOm(o.user_id, z).length > 0]), ore: l => otOre(d.ture, o.user_id, l), start: l => oraLocatie(l, zi, 'opens'), pune: p => clCheama('orar_pune', { p }), scoate: t && (() => clCheama('orar_sterge', { p_id: t.id })), reia });
   };
   box.onclick = async e => {
     if (e.target.closest('[data-or-acum]')) return orarAcum();
@@ -7455,30 +7402,7 @@ const agCand = t => { const pl = t.plan || {}, ora = pl.ora || t.ora, zl = pl.zi
 // Programarea unei sarcini la un magazin: zilele (săptămânale), ziua din lună (lunare) și ora mementoului.
 const agData = z => new Intl.DateTimeFormat('ro-RO', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(z + 'T12:00:00Z'));
 function agProgrameaza(t, loc, gata) {
-  const pl = t.plan || {}, zile = pl.zile || [], D = t.date || [], repeta = t.ritm !== 'la_nevoie', el = document.createElement('div'); el.className = 'qr-modal or-modal';
-  el.innerHTML = `<div class="qr-card or-form"><span class="eyebrow">Programează · ${esc(numeLoc(loc))}</span><h3>${esc(t.titlu)}</h3>
-    ${repeta ? `<form class="frm" id="agPlanF" autocomplete="off"><span class="eyebrow ag-sub">De fiecare dată</span>
-      ${t.ritm === 'saptamanal' ? `<p class="muted mic">Alege zilele săptămânii în care o faci${t.tinta > 1 ? ` (cel puțin ${t.tinta})` : ''}.</p>
-        <div class="or-zile">${AG_ZILE.slice(1).map((z, i) => `<label><input type="checkbox" name="zi" value="${i + 1}" ${zile.includes(i + 1) ? 'checked' : ''}><span>${ZI_SCURT[i]}</span></label>`).join('')}</div>` : ''}
-      ${t.ritm === 'lunar' ? `<label>Ziua din lună<input class="field" name="zi_luna" type="number" min="1" max="31" value="${pl.zi_luna || t.zi_luna || ''}" placeholder="31 = ultima zi"></label>` : ''}
-      <label>Ora la care vrei mementoul${t.ritm === 'zilnic' ? '' : ' (opțional)'}<input class="field" name="ora" type="time" value="${pl.ora || t.ora || ''}"></label>
-      <div class="calc-act"><button class="btn sm" type="submit">Salvează</button>${t.plan ? '<button class="btn ghost sm" type="button" data-scoate>Scoate programarea</button>' : ''}</div></form>` : ''}
-    <form class="frm" id="agDataF" autocomplete="off"><span class="eyebrow ag-sub">Într-o zi anume din calendar</span>
-      <p class="muted mic">În ziua aleasă sarcina apare la „De făcut acum”, iar mementoul vine la ora pusă.</p>
-      <div class="frm-2"><label>Ziua<input class="field" name="zi" type="date" required min="${ziLocala()}" value="${ziLocala()}"></label><label>Ora (opțional)<input class="field" name="ora" type="time" value="${pl.ora || t.ora || ''}"></label></div>
-      <div class="calc-act"><button class="btn sm" type="submit">Pune în calendar</button></div>
-      ${D.length ? `<ul class="ag-zile-puse">${D.map(x => `<li><span><b>${x.zi === ziLocala() ? 'Azi' : agData(x.zi)}</b>${x.ora ? ' · ' + x.ora : ''}</span><button class="rez-anul" type="button" data-scoate-zi="${x.zi}">scoate</button></li>`).join('')}</ul>` : ''}</form>
-    <div class="calc-act"><button class="btn ghost" type="button" data-renunt>Închide</button></div>
-    <p class="muted mic">Conducerea vede programarea în agenda magazinului.</p></div>`;
-  document.body.appendChild(el);
-  const inchide = () => el.remove(), dupa = (error, mesaj) => { if (error) return toast(error.message || 'Nu s-a salvat.', true); inchide(); toast(mesaj); gata(); };
-  const trimite = async (z, zl, o, mesaj) => dupa((await SB.rpc('agenda_programeaza', { p_sarcina: t.id, p_space: loc, p_zile: z, p_zi_luna: zl, p_ora: o })).error, mesaj);
-  el.addEventListener('click', async e => { if (e.target === el || e.target.closest('[data-renunt]')) return inchide(); if (e.target.closest('[data-scoate]')) return trimite([], null, null, 'Programarea e scoasă.');
-    const sz = e.target.closest('[data-scoate-zi]'); if (sz) dupa((await SB.rpc('agenda_programeaza_data', { p_sarcina: t.id, p_space: loc, p_zi: sz.dataset.scoateZi, p_ora: null, p_scoate: true })).error, 'Ziua e scoasă din calendar.'); });
-  if (repeta) el.querySelector('#agPlanF').onsubmit = e => { e.preventDefault(); const f = e.target.elements;
-    trimite([...e.target.querySelectorAll('[name=zi]:checked')].map(x => +x.value), f.zi_luna && f.zi_luna.value ? +f.zi_luna.value : null, f.ora.value || null, 'Programarea e salvată.'); };
-  el.querySelector('#agDataF').onsubmit = async e => { e.preventDefault(); const f = e.target.elements;
-    dupa((await SB.rpc('agenda_programeaza_data', { p_sarcina: t.id, p_space: loc, p_zi: f.zi.value, p_ora: f.ora.value || null, p_scoate: false })).error, `Pusă în calendar: ${agData(f.zi.value)}${f.ora.value ? ' la ' + f.ora.value : ''}.`); };
+  return foPrograma(t, loc, gata);
 }
 function agRand(t, sef) {
   const multe = t.ritm !== 'zilnic' && t.ritm !== 'la_nevoie' && t.tinta > 1, u = t.ultima;
@@ -7517,29 +7441,15 @@ async function incarcaAgenda(params) {
     ${grup('Săptămâna asta', sapt.filter(t => !acum.includes(t)))}
     ${grup('Luna asta', luna.filter(t => !acum.includes(t)))}
     ${grup('Când e cazul', act.filter(t => t.ritm === 'la_nevoie'))}
-    ${d.pot_adauga ? `<form class="calc-card frm" id="agProprie" autocomplete="off"><span class="eyebrow">Adaugă o sarcină a magazinului · ${esc(numeLoc(loc))}</span>
-        <p class="muted mic">Apare doar la magazinul ăsta. Conducerea o vede. După ce o adaugi, o poți programa pe zile și ore, dar nu o mai poți șterge: o scoate doar conducerea.</p>
-        <label>Ce e de făcut<input class="field" name="titlu" required minlength="3" maxlength="160"></label>
-        <div class="frm-2"><label>Cât de des<select class="field" name="ritm"><option value="zilnic">În fiecare zi</option><option value="saptamanal">În fiecare săptămână</option><option value="lunar">În fiecare lună</option><option value="la_nevoie">Când e cazul</option></select></label>
-          <label>De câte ori (pe săptămână sau lună)<input class="field" name="tinta" type="number" min="1" max="7" value="1"></label></div>
-        <label>Ora mementoului (opțional)<input class="field" name="ora" type="time"></label>
-        <div class="calc-act"><button class="btn" type="submit">Adaugă la magazin</button></div></form>` : ''}
+    ${d.pot_adauga ? '<div class="calc-act"><button class="btn" type="button" data-ag-nou="magazin">Adaugă o sarcină a magazinului</button></div>' : ''}
     ${edit ? `${grup('Scoase din agendă', S.filter(t => !t.activ))}
-      <form class="calc-card frm" id="agNou" autocomplete="off"><span class="eyebrow">Adaugă o sarcină pentru toate magazinele</span>
-        <label>Ce e de făcut<input class="field" name="titlu" required minlength="3" maxlength="160"></label>
-        <label>Detalii (opțional)<input class="field" name="detaliu" maxlength="300"></label>
-        <div class="frm-2"><label>Cât de des<select class="field" name="ritm"><option value="zilnic">În fiecare zi</option><option value="saptamanal">În fiecare săptămână</option><option value="lunar">În fiecare lună</option><option value="la_nevoie">Când e cazul</option></select></label>
-          <label>De câte ori (pe săptămână sau lună)<input class="field" name="tinta" type="number" min="1" max="7" value="1"></label></div>
-        <div class="frm-2"><label>Ziua din săptămână (opțional)<select class="field" name="zi_sapt"><option value="">oricare</option>${AG_ZILE.slice(1).map((z, i) => `<option value="${i + 1}">${z}</option>`).join('')}</select></label>
-          <label>Ziua din lună (opțional)<input class="field" name="zi_luna" type="number" min="1" max="31" placeholder="31 = ultima zi"></label></div>
-        <div class="frm-2"><label>Ora mementoului (opțional)<input class="field" name="ora" type="time"></label>
-          <label>Unde se face (opțional)<input class="field" name="unde" maxlength="60" placeholder="SoftPro, Gesto sau #/comenzi"></label></div>
-        <div class="calc-act"><button class="btn" type="submit">Adaugă în agendă</button></div></form>` : ''}`;
+      <div class="calc-act"><button class="btn ghost" type="button" data-ag-nou="toate">Adaugă o sarcină pentru toate magazinele</button></div>` : ''}`;
   const reia = () => incarcaAgenda(Object.assign({}, params, { s: loc }));
   box.onchange = async e => { const c = e.target.closest('[data-ag-bifa]'); if (!c) return; vibreaza();
     const { error } = await agBifeaza(c, S, loc);
     if (error) { c.checked = !c.checked; return toast(error.message || 'Nu s-a salvat.', true); } toast(c.checked ? 'Bifat.' : 'Bifa de azi e scoasă.'); reia(); };
   box.onclick = async e => {
+    const nou = e.target.closest('[data-ag-nou]'); if (nou) return foSarcina(loc, nou.dataset.agNou === 'toate', reia);
     const n = e.target.closest('[data-ag-nota]'), k = e.target.closest('[data-ag-comuta]'), pg = e.target.closest('[data-ag-plan]'), st = e.target.closest('[data-ag-sterge]'); if (!n && !k && !pg && !st) return;
     const id = +e.target.closest('[data-ag]').dataset.ag;
     if (pg) return agProgrameaza(S.find(t => t.id === id), loc, reia);
@@ -7548,12 +7458,6 @@ async function incarcaAgenda(params) {
       const { error } = await SB.rpc('agenda_bifeaza', { p_sarcina: id, p_space: loc, p_facut: true, p_nota: nota }); if (error) return toast(error.message || 'Nu s-a salvat.', true); toast('Nota e salvată.'); return reia(); }
     const { error } = await SB.rpc('agenda_pune', { p: { id, activ: k.dataset.agComuta === '1' } }); if (error) return toast(error.message || 'Nu s-a salvat.', true);
     toast(k.dataset.agComuta === '1' ? 'E din nou în agendă.' : 'Scoasă din agendă. Bifele vechi rămân.'); reia(); };
-  box.onsubmit = async e => { const pr = e.target.closest('#agProprie');
-    if (pr) { e.preventDefault(); const q = pr.elements; const { error } = await SB.rpc('agenda_adauga_proprie', { p_space: loc, p: { titlu: q.titlu.value.trim(), ritm: q.ritm.value, tinta: q.tinta.value, ora: q.ora.value } });
-      if (error) return toast(error.message || 'Nu s-a salvat.', true); toast('Sarcina e în agenda magazinului.'); return reia(); }
-    const f = e.target.closest('#agNou'); if (!f) return; e.preventDefault(); const el = f.elements;
-    const { error } = await SB.rpc('agenda_pune', { p: { titlu: el.titlu.value.trim(), detaliu: el.detaliu.value.trim(), ritm: el.ritm.value, tinta: el.tinta.value, zi_sapt: el.zi_sapt.value, zi_luna: el.zi_luna.value, ora: el.ora.value, unde: el.unde.value.trim() } });
-    if (error) return toast(error.message || 'Nu s-a salvat.', true); toast('Sarcina e în agendă.'); reia(); };
 }
 // ----- Ziua locației: nota zilei la magazin, stocul la laborator. Încasările vin din Gesto (0085) -----
 function viewZi(params) {
@@ -7584,20 +7488,12 @@ async function incarcaZi(params) {
       ${d.nota ? `<p class="muted mic">Scrisă de ${esc(d.nota.de || '—')} la ${oraLocala(d.nota.la)}.</p>` : ''}
       <div class="calc-act"><button class="btn" type="submit">${d.nota ? 'Schimbă nota' : 'Salvează nota'}</button></div></form>`
       : d.nota ? `<div class="calc-card"><span class="eyebrow">Nota zilei · de la responsabil</span><p>${esc(d.nota.text)}</p></div>` : magazin ? '<p class="muted">Nota zilei o scrie responsabilul.</p>' : ''}
-    ${!magazin || d.stoc.length ? `<form class="calc-card frm zi-stoc" id="ziStoc" autocomplete="off"><span class="eyebrow">Stocul de azi · ${esc(numeLoc(loc))}</span>
-      ${d.stoc.length ? `<p class="muted mic">Scrii ce e acum în laborator. Lași gol ce nu ai numărat. Sub cifră vezi ultima valoare scrisă.</p>
-        ${Object.entries(grupe).map(([g, ps]) => `<h3>${esc(g)}</h3>${ps.map(p => `<label class="zi-st"><span>${esc(p.nume)}${p.minim != null ? ` <small class="muted">minim ${cmdNr(p.minim)}</small>` : ''}${d.tine_lista ? ` <button class="rez-anul" type="button" data-stoc-scoate="${p.id}">scoate</button>` : ''}</span>
-          <span class="pct"><input class="field" data-stoc="${p.id}" inputmode="decimal" value="${p.azi == null ? '' : esc(plIn(p.azi))}" placeholder="${p.ultim ? plIn(p.ultim.cantitate) : '0'}"><i>${esc(p.unitate)}</i></span>
-          ${p.ultim ? `<small class="muted">${ziScurta(p.ultim.zi)}: ${cmdNr(p.ultim.cantitate)}</small>` : '<small></small>'}</label>`).join('')}`).join('')}
-        <div class="calc-act"><button class="btn" type="submit">Salvează stocul</button></div>`
-        : `<p class="muted">Lista de stoc e goală. ${d.tine_lista ? 'Adaugă mai jos produsele pe care vrei să le urmărești.' : 'O pornește șeful de secție.'}</p>`}</form>` : ''}
-    ${d.tine_lista && !magazin ? `<form class="calc-card frm" id="ziProdus" autocomplete="off"><span class="eyebrow">Adaugă pe lista de stoc</span>
-      <div class="frm-2"><label>Produs<input class="field" name="nume" required maxlength="120" placeholder="Ex.: Aluat de croissant"></label>
-        <label>Grupa<input class="field" name="grupa" maxlength="60" list="ziGrupe" placeholder="Aluaturi, Torturi, Produse finite…"></label>
-        <label>Unitatea<select class="field" name="unitate">${CMD_UNITATI.map(u => `<option>${u}</option>`).join('')}</select></label>
-        <label>Minim (opțional)<input class="field" name="minim" inputmode="decimal" placeholder="sub el apare „puțin”"></label></div>
-      <datalist id="ziGrupe">${[...new Set(['Aluaturi', 'Torturi', 'Produse finite', 'Creme', ...d.stoc.map(p => p.grupa).filter(Boolean)])].map(g => `<option value="${esc(g)}">`).join('')}</datalist>
-      <div class="calc-act"><button class="btn sm" type="submit">Adaugă produsul</button></div></form>` : ''}</div>`;
+    ${!magazin || d.stoc.length ? `<div class="calc-card frm zi-stoc" id="ziStoc"><span class="eyebrow">Stocul de azi · ${esc(numeLoc(loc))}</span>
+      ${d.stoc.length ? `${Object.entries(grupe).map(([g, ps]) => `<h3>${esc(g)}</h3>${ps.map(p => `<div class="zi-st"><span>${esc(p.nume)}${p.minim != null ? ` <small class="muted">minim ${cmdNr(p.minim)}</small>` : ''}${d.tine_lista ? ` <button class="rez-anul" type="button" data-stoc-scoate="${p.id}">scoate</button>` : ''}</span>
+          <b>${p.azi == null ? 'nenumărat' : `${cmdNr(p.azi)} ${esc(p.unitate)}`}</b>${p.ultim ? `<small class="muted">${ziScurta(p.ultim.zi)}: ${cmdNr(p.ultim.cantitate)}</small>` : '<small></small>'}</div>`).join('')}`).join('')}
+        <div class="calc-act"><button class="btn" type="button" data-stoc-numara>Numără stocul</button></div>`
+        : `<p class="muted">Lista de stoc e goală. ${d.tine_lista ? 'Adaugă produsele pe care vrei să le urmărești.' : 'O pornește șeful de secție.'}</p>`}
+      ${d.tine_lista && !magazin ? '<div class="calc-act"><button class="btn ghost sm" type="button" data-stoc-nou>Adaugă un produs pe listă</button></div>' : ''}</div>` : ''}</div>`;
   const reia = () => incarcaZi({ s: loc, zi });
   const selLoc = box.querySelector('[data-zi-loc]'); if (selLoc) selLoc.onchange = () => { location.hash = `#/zi?s=${enc(selLoc.value)}${zi !== d.azi ? '&zi=' + zi : ''}`; };
   box.querySelector('[data-zi-zi]').onchange = e => { if (e.target.value) location.hash = `#/zi?s=${enc(loc)}&zi=${e.target.value}`; };
@@ -7606,20 +7502,12 @@ async function incarcaZi(params) {
     if (er) return toast(er.message || 'Nota nu s-a salvat.', true); toast('Nota zilei e salvată.'); reia(); };
   const fStoc = box.querySelector('#ziStoc');
   if (fStoc) {
-    fStoc.onsubmit = async e => { e.preventDefault(); const valori = {};
-      for (const inp of fStoc.querySelectorAll('[data-stoc]')) { const v = inp.value.trim() === '' ? null : plNr(inp.value); if (Number.isNaN(v) || v < 0) return toast('Stocul e un număr, de exemplu 12 sau 3,5.', true); valori[inp.dataset.stoc] = v === null ? '' : v; }
-      const { error: er } = await SB.rpc('stoc_pune', { p_space: loc, p_valori: valori });
-      if (er) return toast(er.message || 'Stocul nu s-a salvat.', true); toast('Stocul de azi e salvat.'); reia(); };
-    fStoc.onclick = async e => { const t = e.target.closest('[data-stoc-scoate]'); if (!t) return; e.preventDefault();
+    fStoc.onclick = async e => { if (e.target.closest('[data-stoc-numara]')) return foStoc(loc, d.stoc, reia); if (e.target.closest('[data-stoc-nou]')) return foStocProdus(loc, d.stoc, reia);
+      const t = e.target.closest('[data-stoc-scoate]'); if (!t) return; e.preventDefault();
       if (!confirm('Scoți produsul de pe lista de stoc? Cifrele vechi rămân.')) return;
       const { error: er } = await SB.from('stoc_produse').update({ activ: false }).eq('id', +t.dataset.stocScoate);
       if (er) return toast(er.message || 'Nu s-a putut scoate.', true); reia(); };
   }
-  const fProd = box.querySelector('#ziProdus');
-  if (fProd) fProd.onsubmit = async e => { e.preventDefault(); const el = fProd.elements, minim = el.minim.value.trim() ? plNr(el.minim.value) : null;
-    if (Number.isNaN(minim)) return toast('Minimul e un număr.', true);
-    const { error: er } = await SB.from('stoc_produse').insert({ space_id: loc, nume: el.nume.value.trim(), grupa: el.grupa.value.trim(), unitate: el.unitate.value, minim, position: d.stoc.length });
-    if (er) return toast(er.code === '23505' ? 'Produsul e deja pe listă (poate scos: scrie-l cu alt nume).' : er.message || 'Nu s-a adăugat.', true); toast('Produsul e pe listă.'); reia(); };
 }
 
 // ---------- Standardele de produs (migrarea 0027) ----------
@@ -7707,48 +7595,14 @@ async function incarcaStandarde(params) {
         ${comune ? `<p class="muted mic">Te uiți la: ${ps[0].criterii.map(esc).join(' · ')}.</p>` : ''}
         ${gata.length ? `<ul class="std-randuri">${gata.map(rand).join('')}</ul>
           <small class="muted">${esc(w0.de || '')} · ${oraLocala(w0.la)}${w0.poza ? ` · <button class="rez-anul" type="button" data-std-vezi="${esc(w0.poza)}">vezi poza</button>` : ` · fără poză: ${esc(w0.fara_poza)}`}${!deFacut.length && gata.some(p => !p.verificare.decizie) ? ` · <button class="rez-anul" type="button" data-std-iar="${sec}">Verifică din nou</button>` : ''}</small>` : ''}
-        ${deFacut.length ? `<form class="std-form" autocomplete="off">
-          <label data-cu-poza><b>O singură poză cu toate, de sus: tăiate și netăiate</b><input class="field" type="file" name="poza" accept="image/*" capture="environment"></label>
-          <label data-fara-poza hidden>De ce nu poți face poza<input class="field" name="fara_poza" maxlength="200"></label>
-          <div class="std-prod">${deFacut.map(p => `<div class="std-p" data-std-p="${p.id}">
-            <div class="std-c"><span class="std-pn"><span class="std-mini ${p.etalon ? '' : 'gol'}">${p.etalon ? `<img data-std-poza="${esc(p.etalon)}" alt="Etalon: ${esc(p.nume)}" loading="lazy" data-std-mare="${esc(p.etalon)}">` : ''}</span><b>${esc(p.nume)}</b></span>
-              <span class="std-dn" role="radiogroup" aria-label="${esc(p.nume)}"><label><input type="radio" name="p${p.id}" value="1" checked> în regulă</label><label><input type="radio" name="p${p.id}" value="0"> are o problemă</label></span></div>
-            <div class="std-det" hidden><p class="muted mic">Ce nu e în regulă la ${esc(p.nume)}? Bifează „nu” unde e cazul.</p>
-              ${p.criterii.map((c, i) => `<div class="std-c mic"><span>${esc(c)}</span><span class="std-dn" role="radiogroup" aria-label="${esc(c)}"><label><input type="radio" name="p${p.id}c${i}" value="1" checked> da</label><label><input type="radio" name="p${p.id}c${i}" value="0"> nu</label></span></div>`).join('')}
-              <label>Pe scurt, ce vezi<textarea class="field" name="n${p.id}" rows="2" maxlength="1000" placeholder="Ex.: miezul e crud la mijloc; straturile sunt lipite."></textarea></label></div></div>`).join('')}</div>
-          <div class="calc-act"><button class="btn sm" type="submit">Trimite verificarea</button><button class="rez-anul" type="button" data-comuta-poza>Nu pot face poză</button></div></form>` : ''}</section>`; };
+        ${deFacut.length ? `<ul class="std-randuri">${deFacut.map(p => `<li><span class="std-pn"><span class="std-mini ${p.etalon ? '' : 'gol'}">${p.etalon ? `<img data-std-poza="${esc(p.etalon)}" alt="Etalon: ${esc(p.nume)}" loading="lazy" data-std-mare="${esc(p.etalon)}">` : ''}</span><b>${esc(p.nume)}</b></span></li>`).join('')}</ul>
+          <button class="btn sm" type="button" data-std-fa="${sec}">Verifică</button>` : ''}</section>`; };
     box.innerHTML = sus + (P.length ? `<p class="liv-rezumat" style="margin-bottom:16px"><b>${facute}</b> din <b>${P.length}</b> verificate azi la ${esc(numeLoc(loc))}${facute ? ` · <b>${bune}</b> în standard${facute - bune ? ` · <b class="liv-rosu">${facute - bune} sub standard</b>` : ''}` : ''}</p>
       <div class="std-grid">${grupe.map(grup).join('')}</div>` : `<p class="lvl4">Lista de produse urmărite e goală. ${tineLista ? 'Adaugă produsele din „Produse și etaloane”.' : 'O fac șefii de secție.'}</p>`);
     const sel = box.querySelector('[data-std-loc]'); if (sel) sel.onchange = () => { location.hash = stdUrl('azi', 's=' + enc(sel.value)); };
-    box.querySelectorAll('.std-form').forEach(f => {
-      const sec = f.closest('[data-std-g]').dataset.stdG, ale = [...f.querySelectorAll('[data-std-p]')].map(x => P.find(p => p.id === +x.dataset.stdP));
-      f.addEventListener('change', e => { const r = e.target.closest('.std-p'); if (r && e.target.name === 'p' + r.dataset.stdP) r.querySelector('.std-det').hidden = e.target.value === '1'; });
-      f.querySelector('[data-comuta-poza]').onclick = e => { const fara = f.querySelector('[data-fara-poza]'), cu = f.querySelector('[data-cu-poza]'); fara.hidden = !fara.hidden; cu.hidden = !cu.hidden; e.target.textContent = fara.hidden ? 'Nu pot face poză' : 'Fac totuși poza'; };
-      f.onsubmit = async e => {
-        e.preventDefault();
-        const el = f.elements, buton = f.querySelector('[type=submit]'), produse = [];
-        for (const p of ale) {
-          const bun = el['p' + p.id].value === '1', crit = {};
-          p.criterii.forEach((c, i) => { crit[c] = bun || el[`p${p.id}c${i}`].value === '1'; });
-          const nota = bun ? '' : el['n' + p.id].value.trim();
-          if (!bun && !Object.values(crit).some(x => !x)) return toast(`La ${p.nume} ai spus că are o problemă: bifează „nu” la ce nu e în regulă.`, true);
-          if (!bun && nota.length < 3) return toast(`Scrie pe scurt ce nu e în regulă la ${p.nume}.`, true);
-          produse.push({ id: p.id, criterii: crit, nota });
-        }
-        const faraPoza = !f.querySelector('[data-fara-poza]').hidden, fisier = el.poza.files[0], rele = produse.filter(x => x.nota).length;
-        if (!faraPoza && !fisier) return toast('Fă o poză cu toate produsele sau apasă „Nu pot face poză”.', true);
-        if (faraPoza && el.fara_poza.value.trim().length < 3) return toast('Scrie de ce nu poți face poza.', true);
-        buton.disabled = true; buton.textContent = 'Se trimite…';
-        let cale = '';
-        try { if (!faraPoza) cale = await stdUrca(fisier, `${azi}/${loc}`, sec); }
-        catch (x) { console.error('Poza standardului:', x); buton.disabled = false; buton.textContent = 'Trimite verificarea'; return toast('Poza nu s-a încărcat. Încearcă din nou sau apasă „Nu pot face poză”.', true); }
-        const { error } = await SB.rpc('std_verifica_grup', { p_space: loc, p_produse: produse, p_poza: cale, p_fara_poza: faraPoza ? el.fara_poza.value.trim() : '' });
-        if (error) { buton.disabled = false; buton.textContent = 'Trimite verificarea'; return toast(/std_verifica_grup|schema cache|does not exist/i.test(error.message || '') ? 'Verificarea pe grupe se activează după migrarea 0028_standarde_grup.sql.' : error.message || 'Verificarea nu s-a salvat.', true); }
-        toast(rele ? `Am anunțat secția și șefii despre ${rele === 1 ? 'produsul cu probleme' : 'cele ' + rele + ' produse cu probleme'}.` : 'Totul în standard. Mulțumim.'); reia();
-      };
-    });
     box.onclick = e => {
-      const t = e.target.closest('[data-std-vezi], [data-std-iar], [data-std-mare]'); if (!t) return;
+      const t = e.target.closest('[data-std-vezi], [data-std-iar], [data-std-mare], [data-std-fa]'); if (!t) return;
+      if (t.dataset.stdFa) { const sec = t.dataset.stdFa, refac = params.iar === sec; return foStandard(loc, sec, numeSec[sec] || sec, P.filter(p => String(p.sectie) === sec && (!p.verificare || refac && !p.verificare.decizie)), azi, reia); }
       if (t.dataset.stdVezi) stdArataPoza(t.dataset.stdVezi, '');
       else if (t.dataset.stdMare) { e.preventDefault(); stdArataPoza('', t.dataset.stdMare); }
       else incarcaStandarde({ ...params, iar: t.dataset.stdIar });
@@ -8112,31 +7966,14 @@ async function incarcaSemnalari(params) {
       ${s.a_mea && s.status === 'deschisa' ? `<button class="rez-anul" type="button" data-retrage="${s.id}">Retrage semnalarea</button>` : ''}</article>`;
   box.innerHTML = `<div class="msg-act"><button class="btn sm" type="button" data-nou>Semnalează o problemă</button>
       <nav class="jr-filtru"><a href="#/semnalari${params.s ? '?s=' + enc(params.s) : ''}" class="${params.toate ? '' : 'on'}">Deschise · ${deschise.length}</a><a href="#/semnalari?toate=1${params.s ? '&s=' + enc(params.s) : ''}" class="${params.toate ? 'on' : ''}">Toate</a></nav></div>
-    <form class="calc-card frm" id="semnForm" ${params.nou ? '' : 'hidden'}><span class="eyebrow">Semnalare nouă</span>
-      <div class="frm-2"><label>Locația<select class="field" name="space_id">${locuri.map(s => `<option value="${esc(s.id)}" ${s.id === implicit ? 'selected' : ''}>${esc(numeLoc(s.id))}</option>`).join('')}</select></label>
-        <label>Ce fel de problemă<select class="field" name="categorie">${CATEGORII_SEMN.map(([k, et]) => `<option value="${k}">${et}</option>`).join('')}</select></label></div>
-      <label>Ce s-a întâmplat<textarea class="field" name="text" rows="4" required minlength="3" maxlength="2000" placeholder="Pe scurt: ce, unde, de când. Ex.: Frigiderul de la bar arată 9 °C de la ora 10."></textarea></label>
-      <label class="frm-bifa"><input type="checkbox" name="urgent"> E urgent: blochează lucrul sau vânzarea</label>
-      <label class="frm-bifa"><input type="checkbox" name="privata"> Doar pentru șefi (colegii nu o văd)</label>
-      <p class="muted mic">Ajunge la șefii tăi cu notificare. Când e rezolvată, primești +10 XP (primele 3 pe zi).</p>
-      <div class="calc-act"><button class="btn" type="submit">Trimite semnalarea</button><button class="btn ghost" type="button" data-renunt>Renunț</button></div></form>
     ${arat.length ? `<div class="msg-lista">${arat.map(card).join('')}</div>`
       : `<p class="lvl4">${params.toate ? 'Nicio semnalare în ultimele 45 de zile.' : 'Nicio semnalare deschisă. Dacă apare ceva, scrie aici.'}</p>`}`;
-  const form = box.querySelector('#semnForm'), reia = () => incarcaSemnalari({ ...params, nou: '' });
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    const el = form.elements, buton = form.querySelector('[type=submit]'); buton.disabled = true;
-    const { error: er } = await SB.from('semnalari').insert({ space_id: el.space_id.value, categorie: el.categorie.value, text: el.text.value.trim(), urgent: el.urgent.checked, privata: el.privata.checked });
-    if (er) { buton.disabled = false; return toast(er.message || 'Semnalarea nu s-a trimis.', true); }
-    try { localStorage.setItem('mm-loc-semn', el.space_id.value); } catch (x) {}
-    toast('Semnalarea a ajuns la șefi. Te anunțăm când o preia cineva.');
-    reia();
-  });
+  const reia = () => incarcaSemnalari({ ...params, nou: '' }), noua = () => foSemnaleaza(locuri, implicit, reia);
+  if (params.nou && locuri.length && !document.querySelector('.ac-voal')) noua();
   box.onclick = async e => {
     const b = e.target.closest('button'); if (!b || b.type === 'submit') return;
     const d = b.dataset; let r;
-    if (d.nou !== undefined) { form.hidden = false; form.elements.text.focus(); return; }
-    if (d.renunt !== undefined) { form.hidden = true; return; }
+    if (d.nou !== undefined) return noua();
     if (d.retrage) { if (!confirm('Retragi semnalarea?')) return; r = await SB.from('semnalari').delete().eq('id', +d.retrage); }
     else if (d.semn) {
       const st = d.st, intrebare = { in_lucru: ['Preiei semnalarea', 'Ce urmează? (opțional; îl vede cine a semnalat)', 'Preiau', false],
@@ -8885,6 +8722,8 @@ function wireView() {
 /*INCLUDE ghid.js*/
 /*INCLUDE dep-motor.js*/
 /*INCLUDE dep.js*/
+/*INCLUDE foi-motor.js*/
+/*INCLUDE foi.js*/
 /*INCLUDE conta-motor.js*/
 /*INCLUDE conta.js*/
 /*INCLUDE inchidere-motor.js*/

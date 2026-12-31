@@ -82,28 +82,7 @@ function otPagina(box, d, params, c) {
     arata(); if (OT.vine) OT.vine.then(() => { const c = fr.querySelector('.ot-cand'); if (fr.isConnected && PASI[i] === 'a' && !alta && !(c && c.value)) arata(); });   // turele din săptămâna trecută pot ajunge după deschidere
   }
   function forma(o, t) {
-    const zi = OT.zi, loc0 = t.space_id;
-    const f = acFoaie(o.nume, `<form class="ot-f" autocomplete="off" novalidate><p class="ot-nota">${esc(otZiua(zi))}${o.rol ? ' · ' + esc(rolName(o.rol)) : ''}${t.de ? ` · pusă de ${esc(t.de)}` : ''}</p>
-      ${ALE.length > 1 ? `<label>Locația<select class="field" name="space_id">${ALE.map(l => `<option value="${esc(l.id)}" ${l.id === loc0 ? 'selected' : ''}>${esc(l.nume)}</option>`).join('')}</select></label>` : `<input type="hidden" name="space_id" value="${esc(loc0)}">`}
-      <div class="ot-ore"></div>
-      <div class="ot-doi"><label>De la<input class="field" type="time" name="starts" value="${t.starts}"></label><label>Până la<input class="field" type="time" name="ends" value="${t.ends}"></label></div>
-      <div class="ot-doi"><label class="ot-bifa"><input type="checkbox" name="opens" ${t.opens ? 'checked' : ''}><span>Deschide</span></label><label class="ot-bifa"><input type="checkbox" name="closes" ${t.closes ? 'checked' : ''}><span>Închide</span></label></div>
-      <details class="ot-nt" ${t.note ? 'open' : ''}><summary>Notă</summary><input class="field" name="note" maxlength="120" aria-label="Notă" value="${esc(t.note || '')}"></details>
-      <p class="err" role="alert"></p><button class="ac-btn" type="submit">Salvează</button><button class="ac-btn2 cd-nu" type="button" data-ot-scoate>Scoate tura</button></form>`, { clasa: 'ot-foaie' });
-    const fr = f.el.querySelector('form'), el = fr.elements, er = fr.querySelector('.err'), buton = fr.querySelector('[type=submit]');
-    const ore = () => { const O = otOre([...d.ture, ...dinTrecut()], o.user_id, el.space_id.value);
-      fr.querySelector('.ot-ore').innerHTML = O.map(([a, b]) => `<button type="button" data-ore="${a}|${b}" aria-pressed="${el.starts.value === a && el.ends.value === b}">${a}–${b}</button>`).join(''); };
-    ore(); if (OT.vine) OT.vine.then(() => fr.isConnected && ore());   // turele din săptămâna trecută pot ajunge după deschidere
-    fr.addEventListener('input', e => { er.textContent = ''; if (['starts', 'ends', 'space_id'].includes(e.target.name)) ore(); });
-    const lucreaza = (da, b, text) => { buton.disabled = da; const s = fr.querySelector('[data-ot-scoate]'); if (s) s.disabled = da; b.textContent = text; };
-    const cere = async (fn, p, b, text, gata) => { const inainte = b.textContent; lucreaza(true, b, text); const r = await SB.rpc(fn, p).then(x => x, () => ({ error: { message: 'Nu s-a salvat. Verifică internetul și încearcă din nou.' } }));
-      if (r.error) { lucreaza(false, b, inainte); er.textContent = r.error.message || 'Nu s-a salvat. Încearcă din nou.'; er.scrollIntoView({ block: 'nearest' }); return; } f.inchide(); toast(gata(r.data)); if (document.querySelector('.ot')) reia(); };
-    fr.addEventListener('click', e => { const h = e.target.closest('[data-ore]'), s = e.target.closest('[data-ot-scoate]');
-      if (h) { [el.starts.value, el.ends.value] = h.dataset.ore.split('|'); er.textContent = ''; ore(); }
-      if (s) { if (!s.dataset.sigur) { s.dataset.sigur = 1; s.textContent = 'Apasă din nou ca să o scoți'; return; } cere('orar_sterge', { p_id: t.id }, s, 'Se scoate…', () => 'Tura e scoasă.'); } });
-    fr.onsubmit = e => { e.preventDefault(); if (!el.starts.value || !el.ends.value) { er.textContent = 'Pune ora de început și ora de sfârșit.'; return; } if (el.ends.value <= el.starts.value) { er.textContent = 'Ora de sfârșit trebuie să fie după cea de început.'; return; }
-      const p = { user_id: o.user_id, space_id: el.space_id.value, day: zi, starts: el.starts.value, ends: el.ends.value, opens: el.opens.checked, closes: el.closes.checked, note: el.note.value.trim(), id: t.id };
-      cere('orar_pune', { p }, buton, 'Se salvează…', () => 'Tura e schimbată.'); };
+    foTura({ om: o.nume, id: o.user_id, zi: OT.zi, t, locuri: ALE, loc: t.space_id, stiut: false, zile: null, ore: l => otOre([...d.ture, ...dinTrecut()], o.user_id, l), start: l => oraLocatie(l, OT.zi, 'opens'), pune: p => clCheama('orar_pune', { p }), scoate: () => clCheama('orar_sterge', { p_id: t.id }), reia: () => document.querySelector('.ot') && reia() });
   }
   function altOm() {
     const O = d.oameni.filter(o => !tureOm(o.user_id, OT.zi).some(t => t.space_id === OT.loc) && o.acasa !== OT.loc);
