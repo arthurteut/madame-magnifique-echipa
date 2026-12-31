@@ -94,7 +94,7 @@
   ["rl", "valid", "banii zilei", "2.7|Închiderea zilei"],
   ["valid", "ec", "bon de corecție, 48 h", "2.7|Bonul de corecție"],
   ["plan", "planlab", "comenzile", "5|Planificatorul laboratorului"],
-  ["valid", "planlab", "stoc și comenzi verificate", "5|Planificatorul laboratorului"],
+  ["valid", "planlab", "stoc și comenzi verificate", "2.7|Inventarul", "5|Planificatorul laboratorului"],
   ["planlab", "sp", "propunerea", "5|Planificatorul laboratorului"],
   ["valid", "gm", "peste 48 h", "2.7|Bonul de corecție"],
   ["valid", "adm", "facturi și scadențe", "2.7|Facturile"],

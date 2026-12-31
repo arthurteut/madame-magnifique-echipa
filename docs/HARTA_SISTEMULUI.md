@@ -520,7 +520,7 @@ Stare la 31 decembrie 2026.
 | Comanda magazinelor | `[azi: manual]` în ecranul „Comenzi” din portal, folosit rar | decizia `RL` din recomandarea de la 5.1 intră direct în planul secțiilor; unde nu este pornită rămâne ecranul „Comenzi” |
 | Modulul zilnic cu plecare la 19:00 și propunerea lui (`cmag`) | oprit pe live din 31 decembrie 2026, migrarea 0083; nu a trimis nicio comandă, nimic nu s-a șters | nu se mai pornește |
 | Recomandarea de comandă pentru magazine | `[gata de pornire]` pagina și migrarea 0083 sunt pe live din 31 decembrie 2026, PR 12; oprită la toate magazinele | prima pornire: 4 ianuarie 2027, Patiseria, într-un singur magazin; zilele de livrare la Brutărie și Patiserie; detalii la 5.1 |
-| Planificatorul laboratorului | `[în lucru]`, draft, [PR 32](https://github.com/arthurteut/madame-magnifique-echipa/pull/32), migrarea 0099, nimic pe live; detalii la 5.6 | propune `SP` ordinea și mutările, pe secție și stație, niciodată pe nume; `SP` acceptă sau modifică, cu motiv; stocul și comanda vin verificate din 2.7; azi stocurile din Gesto nu ajung în bază, deci sunt `de_stabilit` |
+| Planificatorul laboratorului | `[live]` din 31 decembrie 2026, fără înregistrări încă, [PR 32](https://github.com/arthurteut/madame-magnifique-echipa/pull/32), migrarea 0099; detalii la 5.6 | propune `SP` ordinea și mutările, pe secție și stație, niciodată pe nume; `SP` acceptă sau modifică, cu motiv; stocul și comanda vin verificate din 2.7; azi stocurile din Gesto nu ajung în bază, deci sunt `de_stabilit` |
 | Lanțul producției | `[gata de pornire]` oprit | după comenzi, cel devreme pe 11 ianuarie 2027 |
 | „Comenzile clienților” | `[în lucru]`, ascuns | lipsesc funcțiile din bază |
 | Vânzări din Gesto | `[live]`, numai citire: zilele încheiate, noaptea; azi și orele, cam la 15 minute în program, migrarea 0085 | pentru „Cifre” la `GM`, bilanțul de seară și scorul magazinelor. O zi necitită este „nu știm”, nu zero. `RL` și vânzătorii nu mai scriu încasările |
@@ -538,7 +538,7 @@ Stare la 31 decembrie 2026.
 | Meniul conducerii, orarul unic, Utilizatori | `[live]` din 31 decembrie 2026, [PR 17](https://github.com/arthurteut/madame-magnifique-echipa/pull/17); meniul `GM` începe cu „Acum”, fără „Azi” și fără „Încasări și nota zilei”; orarul are formă de telefon, iar „Câți oameni pe oră” duce în orar | fără acces nou pentru alte roluri; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Structurile noi: pe live sunt 0071–0079, 0081, 0082, 0083 (recomandarea de comandă și oprirea modulului zilnic), 0084, 0085 (vânzările de azi din Gesto), 0086 (nota zilei la `GM`), 0087 (Academia la `GM`), 0088 (alertele la livrări), 0089 (un singur `GM` în ghid), 0090 (închiderea zilei cu monetar), 0091 (urmărirea rutinelor, pornește pe 7 ianuarie 2027), 0092 (Done numai cu poză la vitrină și produse, pornește pe 7 ianuarie 2027), 0093 (fiecare vede numai echipa lui), 0097 (mesajul important), 0098 (ora-limită B2B, oprită la toate secțiile) și 0101 (ora închiderii din ziua respectivă). Ecranele noi încă nu au înregistrări, de aceea pașii din capitolul 2 rămân `[azi: manual]` până la prima folosire.
+Structurile noi: pe live sunt 0071–0079, 0081, 0082, 0083 (recomandarea de comandă și oprirea modulului zilnic), 0084, 0085 (vânzările de azi din Gesto), 0086 (nota zilei la `GM`), 0087 (Academia la `GM`), 0088 (alertele la livrări), 0089 (un singur `GM` în ghid), 0090 (închiderea zilei cu monetar), 0091 (urmărirea rutinelor, pornește pe 7 ianuarie 2027), 0092 (Done numai cu poză la vitrină și produse, pornește pe 7 ianuarie 2027), 0093 (fiecare vede numai echipa lui), 0097 (mesajul important), 0098 (ora-limită B2B, oprită la toate secțiile), 0099 (planificatorul laboratorului) și 0101 (ora închiderii din ziua respectivă). Ecranele noi încă nu au înregistrări, de aceea pașii din capitolul 2 rămân `[azi: manual]` până la prima folosire.
 
 <!-- sfârșit: module comune -->
 
@@ -625,7 +625,7 @@ De lămurit cu prioritate, toate `de_stabilit`: zilele de livrare pe magazin, mi
 <!-- început: planificatorul laboratorului -->
 ### 5.6 Planificatorul laboratorului
 
-Specificația conducerii din 31 decembrie 2026. Starea: `[în lucru]`, draft, neverificat, nimic pe live, [PR 32](https://github.com/arthurteut/madame-magnifique-echipa/pull/32), migrarea 0099, pagina `#/planificator`. `SP` hotărăște; `GM` numai vede. Nicio sumă de bani pe pagină.
+Specificația conducerii din 31 decembrie 2026. Starea: `[live]` din 31 decembrie 2026, fără înregistrări încă, [PR 32](https://github.com/arthurteut/madame-magnifique-echipa/pull/32), migrarea 0099, pagina `#/planificator`. `SP` hotărăște; `GM` numai vede. Nicio sumă de bani pe pagină.
 
 - Intră comenzile din planul Fabricii, cu ora-limită B2B (0098), minimul de vitrină din comanda magazinului (0083), stocul și bonurile de corecție (0095, după ce este pornită).
 - Ordinea: B2B cu livrare în 24 de ore, B2B mai târziu, evenimentele, magazinele, apoi magazinele de la care se poate muta. Dependențele dintre proceduri se respectă, iar o șarjă începută nu se mută.
@@ -643,7 +643,7 @@ Legăturile care lipsesc azi:
 | Evenimente și Candy Bar | `[legătură lipsă]` |
 | Cremele și aluaturile ca șarje separate | `[legătură lipsă]` |
 
-`de_stabilit`: capacitatea pe secție, timpii pașilor, oamenii și echipamentul, pragul de echipament la limita exactă, minimul de vitrină, vechimea acceptată a stocului.
+`de_stabilit`: capacitatea pe zi a secției, pașii și duratele procedurilor, oamenii și echipamentul, de la `SP`; minimul de vitrină, de la `RL`; stocul din Gesto și vechimea lui acceptată; pragul de echipament la limita exactă.
 <!-- sfârșit: planificatorul laboratorului -->
 
 ## 6. Standardele Operaționale Madame Magnifique
