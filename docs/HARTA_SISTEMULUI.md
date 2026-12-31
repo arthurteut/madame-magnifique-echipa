@@ -353,7 +353,7 @@ Stare la 31 decembrie 2026.
 | Modul | Stare | Ce urmează |
 |---|---|---|
 | Pontaj QR, orar, fișe, agendă, Academia, mesaje | `[live]` | pontaj și ture la toate locurile |
-| „Ghidul rolului meu”, cu „Pe cine anunț” | `[live]` din 31 decembrie 2026, [PR 6](https://github.com/arthurteut/madame-magnifique-echipa/pull/6), migrarea 0078; matricea din capitolul 3 este confirmată de conducere | un singur `GM` răspunde în ghid: `[în lucru]`, [PR 15](https://github.com/arthurteut/madame-magnifique-echipa/pull/15), migrarea 0089, neaplicată |
+| „Ghidul rolului meu”, cu „Pe cine anunț” | `[live]` din 31 decembrie 2026, [PR 6](https://github.com/arthurteut/madame-magnifique-echipa/pull/6), migrarea 0078; matricea din capitolul 3 este confirmată de conducere | un singur `GM` răspunde în ghid: `[live]`, [PR 15](https://github.com/arthurteut/madame-magnifique-echipa/pull/15), migrarea 0089; drepturile de acces nu s-au schimbat |
 | Comanda magazinelor | `[azi: manual]` în ecranul „Comenzi” din portal, folosit rar | decizia `RL` din recomandarea de la 5.1 intră direct în planul secțiilor; până la publicarea ei rămâne ecranul „Comenzi” |
 | Modulul zilnic cu plecare la 19:00 și propunerea lui (`cmag`) | `[în lucru]` se scoate din flux: pe live este încă în probă și nu a trimis nicio comandă | se oprește, fără ștergere, la aplicarea migrării 0083; nu se mai pornește |
 | Recomandarea de comandă pentru magazine | `[în lucru]` draft neverificat, PR 12, migrarea 0083; ecran construit pe ramură, nepublicat, nimic pe live | aplicarea după 0076; zilele de livrare la Brutărie și Patiserie; detalii la 5.1 |
@@ -373,7 +373,7 @@ Stare la 31 decembrie 2026.
 | Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR; meniul `GM` începe cu „Acum”, fără „Azi” și fără „Încasări și nota zilei”; orarul are formă de telefon, iar „Câți oameni pe oră” duce în orar | fără acces nou pentru alte roluri; verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Structurile noi: pe live sunt 0071–0079, 0081, 0082, 0084 și 0088 (alertele la livrări). Ecranele noi încă nu au înregistrări, de aceea pașii din capitolul 2 rămân `[azi: manual]` până la prima folosire. Urmează 0083 (recomandarea de comandă și oprirea modulului zilnic), 0085 (vânzările de azi din Gesto), 0086 (nota zilei la `GM`), 0087 (Academia la `GM`) și 0089 (un singur `GM` în ghid).
+Structurile noi: pe live sunt 0071–0079, 0081, 0082, 0084, 0088 (alertele la livrări) și 0089 (un singur `GM` în ghid). Ecranele noi încă nu au înregistrări, de aceea pașii din capitolul 2 rămân `[azi: manual]` până la prima folosire. Urmează 0083 (recomandarea de comandă și oprirea modulului zilnic), 0085 (vânzările de azi din Gesto), 0086 (nota zilei la `GM`) și 0087 (Academia la `GM`).
 
 <!-- sfârșit: module comune -->
 
