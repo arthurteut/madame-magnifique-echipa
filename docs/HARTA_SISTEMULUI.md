@@ -609,7 +609,7 @@ Stare la 30 decembrie 2026. Migrarea 0079 este aplicată pe baza live, cu aproba
 <!-- început: închiderea zilei -->
 ### 5.5 Închiderea zilei la magazin
 
-Specificația conducerii din 31 decembrie 2026. Starea: `[live]`, [PR 18](https://github.com/arthurteut/madame-magnifique-echipa/pull/18), migrarea 0090, pagina `#/inchidere`. Este pornită la toate cele trei magazine din 31 decembrie 2026, încă fără înregistrări; `GM` o poate opri pe magazin. Închide `RL` sau vânzătorul de pe tură.
+Specificația conducerii din 31 decembrie 2026. Starea: `[live]`, [PR 18](https://github.com/arthurteut/madame-magnifique-echipa/pull/18), migrarea 0090, pagina `#/inchidere`. Este pornită la toate cele trei magazine din 31 decembrie 2026, încă fără înregistrări; `GM` o poate opri pe magazin. Închide `RL` sau vânzătorul de pe tură. `[în lucru]`, draft, nepublicat, [PR 34](https://github.com/arthurteut/madame-magnifique-echipa/pull/34), migrarea 0101, peste PR 30: la vânzătorul de pe tură, rândul de pe „Acum” apare cu o oră înainte de închiderea din ziua respectivă, cu excepțiile din program; nu se dă niciun acces nou.
 
 - Cardul: `RL` scrie totalul din Vectron și pe cel de pe POS; sistemul le compară.
 - Numerarul: `RL` scrie numerarul din Raportul Z și câte bancnote și monede are; sistemul face totalul și scade fondul magazinului, pus de `GM`.
