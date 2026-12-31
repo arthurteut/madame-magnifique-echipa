@@ -596,7 +596,7 @@ Stare la 30 decembrie 2026: `[în lucru]`, variantă aleasă de `GM` pe 30 decem
 <!-- început: rapoartele -->
 ### 5.4 Rapoartele și zilele din Gesto
 
-Stare la 30 decembrie 2026. Migrarea 0079 este aplicată pe baza live, cu aprobarea `GM`; codul ei este în [PR 8](https://github.com/arthurteut/madame-magnifique-echipa/pull/8), încă neîmbinat.
+Stare la 30 decembrie 2026. Migrarea 0079 este aplicată pe baza live, cu aprobarea `GM`; codul ei este în [PR 8](https://github.com/arthurteut/madame-magnifique-echipa/pull/8), îmbinat în ramura de lucru pe 31 decembrie 2026.
 
 - Livrarea rapoartelor: un paznic verifică în fiecare minut dacă rapoartele au pornit și au ajuns pe telefon și anunță `GM` cu „Nelivrat”. `[live]`
 - Cine ce primește: rezumatele de la 11:00, 15:00 și 21:00 merg la responsabili; `GM` primește deschiderea la 10:00, rezumatul zilei la 18:00 și bilanțul la 21:30. `[live]`
