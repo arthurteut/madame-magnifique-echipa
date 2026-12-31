@@ -1,5 +1,5 @@
 -- 0092 · Done numai cu poză, la pașii de vitrină și produse care cer poză. „Fără poză obligatorie nu se poate bifa Done.”
--- DRAFT, NEVERIFICAT. Nu s-a rulat pe live. După rulare rămâne OPRIT până când conducerea pune horeca.parametri, cod poza_obligatorie = 1.
+-- Aplicată pe live la 31.12.2026, oprită. Pornește singură la 07.01.2027 (horeca.parametri, poza_obligatorie, valabil_de_la); se oprește cu valoarea 0.
 -- Regula citește textul pasului, deci se leagă de standard, nu de un magazin sau de un om, și ține și la un magazin nou.
 -- Pozele cu încasări nu intră aici: ele țin de închiderea de zi. La livrări și la standardul produsului rămâne motivul scris.
 begin;
