@@ -141,6 +141,7 @@ async function acDate() {
     b2b && cbVede() && tacut(SB.rpc('cb2b_ecran', {})).then(d => { s.cb2b = d; }),
     b2b && tacut(SB.rpc('evenimente_lista', { p_de: azi, p_pana: plusZile(azi, 14) })).then(d => { s.evenimente = d ? d.evenimente : []; }),
   ]);
+  await pzAfla([...s.fise.flatMap(f => f.pasi.map(x => x.t)), ...s.runs.flatMap(r => r.steps.map(x => x.t)), ...s.agenda.map(t => t.titlu)]);
   return s;
 }
 // Pașii atinși și încă nesalvați se văd ca făcuți: cardul următor vine imediat, fără să aștepte rețeaua.
@@ -350,7 +351,7 @@ async function acSalveaza(lucru, gata) {
 const acEroare = e => /fetch|network|timeout|load failed/i.test(e.message || '') ? 'Încă nu s-a salvat, semnalul e slab. Apasă din nou.' : /row-level security/i.test(e.message || '') ? AC_IN_TURA : e.message || 'Încă nu s-a salvat. Apasă din nou.';
 const acRpc = async (nume, args) => { const { error } = await SB.rpc(nume, args); if (error) throw error; };
 // Un pas din fișă. Se adaugă, nu se suprascrie: dacă un coleg l-a bifat între timp, bifa lui rămâne și se trece mai departe.
-async function acMarcheaza(p, status, value = '', note = '') {
+async function acMarcheaza(p, status, value = '', note = '', poza = '') {
   const s = AC.s; let run = s.runs.find(r => r.cheie === p.cheie);
   if (!run) {
     const f = s.fise.find(x => x.cheie === p.cheie), x = await pornesteFisa(p.space_id, s.azi, f, f.pasi);
@@ -358,7 +359,7 @@ async function acMarcheaza(p, status, value = '', note = '') {
     run = x.run; s.runs.push(run);
   }
   if (!run.steps[p.idx] || run.steps[p.idx].t !== p.titlu) { AC.ocupat = false; AC.scris = 0; await incarcaAcum(); throw new Error('Fișa s-a schimbat între timp. Uită-te din nou la pas.'); }
-  const rand = { run_id: run.id, idx: p.idx, status, value, note, marked_by: SB_USER_ID };
+  const rand = { run_id: run.id, idx: p.idx, status, value, note, marked_by: SB_USER_ID, ...(poza && { poza: await pzUrca(poza, run.space_id) }) };
   const { error } = await SB.from('checklist_marks').insert(rand);
   if (error && !acDublura(error)) throw error;
   if (error) {
@@ -380,7 +381,7 @@ function acFundal(p, o, lucru, gata) {
   acInapoi(null); acDeseneaza(true);
   a.coada = a.coada.then(async () => {
     let er = null, r;
-    try { r = await cuTimp(ptGata().then(ok => { if (!ok) throw new Error('Nu s-a salvat: pontajul nu a mers.'); return lucru(); })); a.scris = Date.now(); } catch (e) { console.error('Acum, salvare:', e); er = e; }
+    try { r = await cuTimp(ptGata().then(ok => { if (!ok) throw new Error('Nu s-a salvat: pontajul nu a mers.'); return lucru(); }), o.poza ? 60000 : 15000); a.scris = Date.now(); } catch (e) { console.error('Acum, salvare:', e); er = e; pzRefuz(e, p.titlu, p.id); }
     a.opt.delete(p.id);
     const aici = a === AC && document.getElementById('acum');
     if (er) {
@@ -396,7 +397,8 @@ function acFundal(p, o, lucru, gata) {
     acSpune('Salvat.'); acStareNet(); acDeseneaza(); gata(r); acReincarca();
   });
 }
-const acBifeaza = (p, status, value = '', note = '') => acFundal(p, { cheie: p.cheie, idx: p.idx, status, value }, () => acMarcheaza(p, status, value, note), r => {
+const acBifeaza = (p, status, value = '', note = '', poza = '') => acFundal(p, { cheie: p.cheie, idx: p.idx, status, value, poza }, () => acMarcheaza(p, status, value, note, poza), r => {
+  pzGata(poza);
   puncteNoiFisa();
   // Fișa terminată se închide în bază și nu mai poate fi schimbată, deci ultimul pas nu se poate da înapoi.
   if (!r.coleg && !r.terminata) acInapoi({ et: status === 'nefacut' ? 'Notat ca nefăcut' : 'Salvat', fa: async () => {
@@ -452,8 +454,8 @@ async function acApasa(ce) {
   if (ce === 'minus') { const i = $('#acVal'), v = i.value.trim(); i.value = /^[-−]/.test(v) ? v.slice(1) : '-' + v; i.focus(); return; }
   if (p.fel === 'pontaj') return scaneaza(p.ce);
   if (p.fel === 'fisa') {
-    if (p.tip === 'valoare') { const i = $('#acVal'), v = acValoare(i.value, p.u); if (v === null) { toast(p.u ? 'Scrie un număr, de exemplu 3,5.' : 'Scrie valoarea.', true); i.setAttribute('aria-invalid', 'true'); i.focus(); return; } i.blur(); return acBifeaza(p, 'facut', v); }
-    return acBifeaza(p, 'facut', p.tip === 'dans' ? 'DA' : '');
+    if (p.tip === 'valoare') { const i = $('#acVal'), v = acValoare(i.value, p.u); if (v === null) { toast(p.u ? 'Scrie un număr, de exemplu 3,5.' : 'Scrie valoarea.', true); i.setAttribute('aria-invalid', 'true'); i.focus(); return; } i.blur(); return pzCuPoza(p.id, p.titlu, z => acBifeaza(p, 'facut', v, '', z)); }
+    return pzCuPoza(p.id, p.titlu, z => acBifeaza(p, 'facut', p.tip === 'dans' ? 'DA' : '', '', z));
   }
   if (p.fel === 'vitrina') return vtSalveaza(p);
   if (p.fel === 'productie') return prGata(p);
@@ -461,8 +463,8 @@ async function acApasa(ce) {
   if (p.fel === 'marfa') { const k = { p_livrare: p.marfa.id, p_cheie: lgCheie(), p_la: new Date().toISOString() }; return acFundal(p, {}, () => acRpc('log_primesc', k), () => { AC.s.marfa = AC.s.marfa.filter(m => m.id !== p.marfa.id); }); }
   if (p.fel === 'mesaj') return acFundal(p, { mesaj: p.mesaj }, () => acRpc('mesaj_gata', { p_id: p.mesaj }), () => { const vechi = AC.s.mesaje.mie.find(m => m.id === p.mesaj); AC.s.mesaje.mie = AC.s.mesaje.mie.filter(m => m.id !== p.mesaj);
     acInapoi({ et: p.om ? 'Citit' : 'Rezolvat', fa: async () => { await acRpc('mesaj_gata', { p_id: p.mesaj, p_gata: false }); if (vechi) AC.s.mesaje.mie.push(vechi); AC.vazute.delete(p.id); AC.fortat = p.id; } }); });
-  if (p.fel === 'agenda') return acFundal(p, { agenda: p.sarcina }, () => acRpc('agenda_bifeaza', { p_sarcina: p.sarcina, p_space: AC.s.loc, p_facut: true, p_nota: '' }), () => { const t = AC.s.agenda.find(x => x.id === p.sarcina), vechi = { ...t }; Object.assign(t, { bifat_azi: true });
-    acInapoi({ et: 'Bifat în agendă', fa: async () => { await acRpc('agenda_bifeaza', { p_sarcina: p.sarcina, p_space: AC.s.loc, p_facut: false, p_nota: '' }); const x = AC.s.agenda.find(y => y.id === p.sarcina); if (x) Object.assign(x, vechi); AC.fortat = p.id; } }); });
+  if (p.fel === 'agenda') return pzCuPoza(p.id, p.titlu, z => acFundal(p, { agenda: p.sarcina, poza: z }, async () => { const loc = AC.s.loc; return z ? acRpc('agenda_gata_cu_poza', { p_sarcina: p.sarcina, p_space: loc, p_poza: await pzUrca(z, loc) }) : acRpc('agenda_bifeaza', { p_sarcina: p.sarcina, p_space: loc, p_facut: true, p_nota: '' }); }, () => { pzGata(z); const t = AC.s.agenda.find(x => x.id === p.sarcina), vechi = { ...t }; Object.assign(t, { bifat_azi: true });
+    acInapoi({ et: 'Bifat în agendă', fa: async () => { await acRpc('agenda_bifeaza', { p_sarcina: p.sarcina, p_space: AC.s.loc, p_facut: false, p_nota: '' }); const x = AC.s.agenda.find(y => y.id === p.sarcina); if (x) Object.assign(x, vechi); AC.fortat = p.id; } }); }));
   if (p.fel === 'comanda') return ce === 'nu' ? acRefuz(p) : acRaspunde(p.linii, 'confirmata', '');
   // Done pe comanda clientului ajunge în bază: șoferul și B2B văd că e gata. Fără migrare, rămâne pe telefonul omului.
   if (p.fel === 'gatit' && p.inBaza) { const ids = p.linii.map(l => l.id), pune = v => { for (const o of [...AC.s.deGatit, ...AC.s.deTerminat]) for (const l of o.linii) if (ids.includes(l.id)) l.gata_la = v; };

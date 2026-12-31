@@ -17,6 +17,7 @@ async function rlIncarca() {
   try { d = await clCheama('rl_ecran', { p_space: loc }); } catch (e) {
     if (/PGRST20|42883|schema cache|does not exist/i.test((e.code || '') + ' ' + (e.message || ''))) return location.replace('#/agenda?lista=1&s=' + enc(loc));   // baza nu are încă migrarea 0074
     console.error('Ecranul responsabilului:', e); }
+  if (d) await pzAfla(['tab_azi', 'tab_saptamana', 'tab_luna'].flatMap(k => d[k] || []).map(t => t.titlu));
   const acum = document.getElementById('rl'); if (!acum || acum.dataset.loc !== loc || uid !== SB_USER_ID) return;
   RLD = d ? { ...d, uid, la: Date.now() } : RLD && { ...RLD, veche: true };
   rlDeseneaza(); RL_T = setTimeout(rlIncarca, 60000);
@@ -50,15 +51,15 @@ function rlDeseneaza() {
 }
 const rlTask = id => ['tab_azi', 'tab_saptamana', 'tab_luna'].flatMap(k => (RLD || {})[k] || []).find(t => t.id === id);
 // Butonul spune că se salvează; la eroare revine Done, cu motivul lângă el.
-async function rlSalveaza(id, fa, gata) {
+async function rlSalveaza(id, fa, gata, ms) {
   if (RL_PLEACA.has(id)) return; const loc = RLD.space_id; RL_PLEACA.add(id); delete RL_ERORI[id]; vibreaza(); rlDeseneaza();
-  try { await cuTimp(fa(loc)); RL_PLEACA.delete(id); for (const k of ['azi', 'sapt', 'luna']) RL_DESCHISE.delete(`${k}-${id}`); document.querySelectorAll(`#rl details[data-rl$="-${id}"]`).forEach(x => { x.open = false; }); toast(gata); await rlIncarca(); }
-  catch (e) { RL_PLEACA.delete(id); RL_ERORI[id] = textEroare(e); rlDeseneaza(); }
+  try { await cuTimp(fa(loc), ms); RL_PLEACA.delete(id); for (const k of ['azi', 'sapt', 'luna']) RL_DESCHISE.delete(`${k}-${id}`); document.querySelectorAll(`#rl details[data-rl$="-${id}"]`).forEach(x => { x.open = false; }); toast(gata); await rlIncarca(); }
+  catch (e) { RL_PLEACA.delete(id); pzRefuz(e, (rlTask(id) || {}).titlu, 'ag:' + id); RL_ERORI[id] = textEroare(e); rlDeseneaza(); }
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('#rl [data-rl-tab], #rl [data-rl-done], #rl [data-rl-inapoi], #rl [data-rl-zi], #rl [data-rl-reia]'); if (!b) return; const x = b.dataset;
   if (x.rlTab) { RL_TAB = x.rlTab; document.querySelectorAll('#rl [data-rl-tab]').forEach(t => { const da = t.dataset.rlTab === RL_TAB; t.setAttribute('aria-selected', da); document.getElementById('rlC-' + t.dataset.rlTab).classList.toggle('rl-alt', !da); }); return; }
-  if (x.rlDone) return rlSalveaza(+x.rlDone, loc => acRpc('rl_done', { p_sarcina: +x.rlDone, p_space: loc }), 'Done. Se vede și la conducere.');
+  if (x.rlDone) { const id = +x.rlDone, t = rlTask(id) || {}; return pzCuPoza('ag:' + id, t.titlu, z => rlSalveaza(id, async loc => { if (!z) return acRpc('rl_done', { p_sarcina: id, p_space: loc }); await acRpc('agenda_gata_cu_poza', { p_sarcina: id, p_space: loc, p_poza: await pzUrca(z, loc) }); pzGata(z); }, 'Done. Se vede și la conducere.', z ? 60000 : 15000)); }
   if (x.rlInapoi) return rlSalveaza(+x.rlInapoi, loc => acRpc('agenda_bifeaza', { p_sarcina: +x.rlInapoi, p_space: loc, p_facut: false, p_nota: '' }), 'Bifa de azi e scoasă.');
   if (x.rlZi) { const t = rlTask(+x.rlZi); if (t) agProgrameaza(t, RLD.space_id, rlIncarca); return; }
   rlIncarca();
