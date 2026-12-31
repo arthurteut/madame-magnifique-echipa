@@ -83,16 +83,60 @@ async function dcPune(v, file, space, dinNou) {
 }
 async function dcPoza(cale) { const f = acFoaie('Documentul', '<p class="ac-text">Se încarcă…</p>'), { data } = await SB.storage.from('documente').createSignedUrl(cale, 600).catch(() => ({})), p = f.el.querySelector('.ac-text'); if (data && data.signedUrl) p.outerHTML = `<img class="dp-img" alt="Documentul fotografiat" src="${esc(data.signedUrl)}">`; else p.textContent = 'Poza nu s-a încărcat. Închide și încearcă din nou.'; }
 
+// ----- Recepția, pas cu pas: un produs, o cantitate, Done; apoi documentul, câte un rând de pe el. Ciorna stă în telefon până intră marfa în stoc -----
+let DR = null;      // { r, v, pas, poza, doc, f, ctx, cheie, ult, er }
+const drCui = x => String(x || '').replace(/\D/g, ''), drCheie = r => `mm-rec-${SB_USER_ID}-${r.comanda}`, drLinie = () => DR.r.linii.find(l => 'q-' + l.linie === DR.pas);
+const drTine = () => { try { localStorage.setItem(DR.cheie, JSON.stringify({ v: DR.v, pas: DR.pas, doc: DR.doc })); } catch (e) {} };
+const drAvize = () => { const c = drCui(DR.cui || DR.v.cui); return DR.v.fel === 'factura' && c ? DP.d.avize.filter(a => drCui(a.cui) === c) : []; };
+const drLista = () => drPasi(DR.r, DR.v, { cui: !!DR.cui, avize: drAvize().length, scris: !!DR.doc });
+function drIncepe(r) {
+  let c = null; const cheie = drCheie(r); try { c = JSON.parse(localStorage.getItem(cheie)); } catch (e) {} const v = c && c.v && c.v.q ? c.v : { q: {}, data: dpAzi() };
+  DR = { r, cheie, v, pas: c && c.pas, doc: c && c.doc || null, poza: null, ult: -1, er: '', cui: r.cui || (DP.d.furnizori.find(x => x.nume === r.furnizor) || {}).cui || null }; const L = drLista(); if (!L.includes(DR.pas)) DR.pas = L[0];
+  const f = DR.f = acFoaie(`Marfa de la ${r.furnizor}`, '<p class="dr-sus" id="drSus"></p><div id="dr"></div>'), x = f.el;
+  x.addEventListener('submit', e => { e.preventDefault(); drDone(); });
+  x.addEventListener('input', e => { drCiteste(e.target); drTine(); if (DR.er) drGresit(''); drViu(); });
+  x.addEventListener('change', e => { if (e.target.name === 'poza') DR.poza = e.target.files[0] || DR.poza; else { drCiteste(e.target); drTine(); drViu(); } if (DR.er) drGresit(''); });
+  x.addEventListener('click', e => { const b = e.target.closest('[data-dr]'); if (!b || b.disabled) return; const k = b.dataset.dr, L = drLista(), i = L.indexOf(DR.pas);
+    if (k === 'inapoi') return drMergi(L[i - 1]); if (k === 'nimic') DR.v.q[drLinie().linie] = 0; if (k === 'farascadenta') DR.v.scadenta = null; if (k === 'nimic' || k === 'farascadenta') { drTine(); return drDone(); } });
+  drArata(true);
+}
+function drCiteste(x) {
+  const v = DR.v, l = drLinie(); if (x.name === 'cat' && l) v.q[l.linie] = dpNr(x); else if (x.name === 'aviz') v.avize = [...DR.f.el.querySelectorAll('[name=aviz]')].filter(a => a.checked).map(a => a.value);
+  else if (x.name === 'total') v.total = plNr(x.value) || null; else if (['fel', 'cui', 'numar', 'data', 'scadenta'].includes(x.name)) v[x.name] = x.value.trim() || null;
+}
+const DR_INTREB = { fel: 'Ce document a venit cu marfa?', cui: 'Codul fiscal al furnizorului', numar: 'Numărul documentului', data: 'Data de pe document', total: 'Totalul cu TVA, în lei', scadenta: 'Scadența', avize: 'Ce avize acoperă factura?', poza: 'Poza documentului', nimic: 'Nu a venit nimic?', trimite: 'Pune marfa în stoc' };
+const DR_AJUTOR = { cui: 'Este sus pe document, lângă numele furnizorului.', numar: 'Seria și numărul, ca pe hârtie.', total: 'Ultimul rând, „Total de plată”.', scadenta: 'Data până la care se plătește.', nimic: 'Produsele se întorc pe lista de cumpărat.', trimite: 'Documentul este deja scris.' };
+const drViuHtml = () => { const l = drLinie(), s = l && drStare(l, DR.v.q[l.linie]); return s ? mvSemafor(s[0], esc(s[1]), 'st') : ''; }, drViu = () => { const x = document.getElementById('drViu'); if (x && x.dataset.t !== drViuHtml()) { x.dataset.t = drViuHtml(); mvPune(x, x.dataset.t); } };
+function drCamp() {
+  const v = DR.v, p = DR.pas, l = drLinie(), c = (x, val) => `<input class="field" name="${p}" aria-labelledby="drTitlu" aria-describedby="drAjutor" value="${esc(val || '')}" ${x}>`;
+  if (l) return `<div class="fb-cat">${cantHtml(v.q[l.linie] >= 0 && v.q[l.linie] !== null ? cmdNr(v.q[l.linie]) : '', 'name="cat"', l.unitate, l.nume)}<b>${esc(l.unitate)}</b></div><div class="dr-viu" id="drViu" aria-live="polite"></div>`;
+  if (p === 'fel') return `<div class="lg-alege dp-doi" role="radiogroup" aria-labelledby="drTitlu">${DC_FEL.slice(0, 2).map(([k, n]) => `<label><input type="radio" name="fel" value="${k}" ${v.fel === k ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div>`;
+  if (p === 'cui') return c('inputmode="numeric" maxlength="14"', v.cui); if (p === 'numar') return c('maxlength="40" autocomplete="off" enterkeyhint="done"', v.numar); if (p === 'data') return c(`type="date" max="${plusZile(dpAzi(), 1)}"`, v.data);
+  if (p === 'total') return c('inputmode="decimal" maxlength="14" enterkeyhint="done"', v.total ? String(v.total).replace('.', ',') : ''); if (p === 'scadenta') return c('type="date"', v.scadenta);
+  if (p === 'avize') return `<div class="ac-lista">${drAvize().map(a => dpBifa('aviz', a.id, 'Aviz ' + a.numar, a.data ? dpZi(a.data) : '', '', (v.avize || []).includes(String(a.id)))).join('')}</div>`;
+  const D = drDiferente(DR.r, v), S = p === 'nimic' ? '' : `<div class="dr-viu">${D.length ? D.map(t => mvSemafor('galben', esc(t))).join('') : mvSemafor('verde', 'Tot ce ai comandat a venit')}</div>`; return p === 'poza' ? lgPozaHtml(DR.poza ? 'Fă altă poză' : 'Fă o poză') + S : S;
+}
+function drArata(muta) {
+  const el = document.getElementById('dr'), L = drLista(), i = L.indexOf(DR.pas), l = drLinie(), aj = l ? `Comandat: ${dpCat(l.cantitate, l.unitate)}` : DR_AJUTOR[DR.pas], sens = i < DR.ult ? -1 : 1; DR.ult = i; if (!el) return;
+  document.getElementById('drSus').textContent = `Depozit · ${dpZi(DP.d.zi)} · pasul ${i + 1} din ${L.length}`; const leg = (k, t) => `<button class="iz-leg" type="button" data-dr="${k}">${t}</button>`;
+  mvPune(el, `<form class="ps dr" id="drForm" data-pas="${DR.pas}" data-mv="dr" data-mv-h data-mv-v="${DR.pas}" novalidate autocomplete="off">${i ? leg('inapoi', 'Înapoi') : ''}<h2 id="drTitlu" tabindex="-1">${l ? `Cât a venit: ${esc(l.nume)}` : DR_INTREB[DR.pas]}</h2>${drCamp()}${aj ? `<small id="drAjutor">${esc(aj)}</small>` : ''}<p class="kt-err" role="alert" ${DR.er ? '' : 'hidden'}>${esc(DR.er)}</p><button class="ac-btn" type="submit">Done</button>${l ? leg('nimic', 'N-a venit') : DR.pas === 'scadenta' ? leg('farascadenta', 'Nu este scrisă') : ''}</form>`, sens, el);
+  DR.f.form = document.getElementById('drForm'); { const x = document.getElementById('drViu'); if (x) { x.dataset.t = drViuHtml(); x.innerHTML = x.dataset.t; } } if (muta) { (el.querySelector('.q-n, .field:not([type=date])') || document.getElementById('drTitlu')).focus({ preventScroll: true }); DR.f.el.firstElementChild.scrollTop = 0; }
+}
+const drGresit = m => { DR.er = m; const e = DR.f.form.querySelector('.kt-err'); if (e) { e.textContent = m; e.hidden = !m; } if (m) vibreaza([40, 60, 40]); }, drMergi = p => { DR.pas = p; DR.er = ''; drTine(); drArata(true); };
+async function drDone() {
+  const s = DR, er = drLipsa(s.pas, s.v, s.r); if (er) return drGresit(er); const L = drLista(), i = L.indexOf(s.pas); if (i < L.length - 1) return drMergi(L[i + 1]);
+  const v = s.v, r = s.r, sosit = r.linii.some(l => v.q[l.linie] > 0), lipsa = r.linii.find(l => drLipsa('q-' + l.linie, v)); if (lipsa) return drMergi('q-' + lipsa.linie);
+  const doc = { fel: v.fel, furnizor: r.furnizor, cui: s.cui || v.cui || null, numar: v.numar, data: v.data, total: v.fel === 'aviz' ? null : v.total, scadenta: v.fel === 'factura' && v.scadenta || null, avize: v.fel === 'factura' ? (v.avize || []).filter(a => drAvize().some(x => String(x.id) === a)) : [] };
+  const mers = await dpSalveaza(s.f, async () => {
+    if (sosit && !s.doc) { s.doc = await dcPune(doc, s.poza, '', async () => { const d = await dpEcran(); return [...d.documente, ...d.avize.map(a => ({ ...a, fel: 'aviz' }))]; }); s.pas = 'trimite'; if (DR === s) drTine(); }
+    const x = await clCheama('dep_primeste', { p_comanda: r.comanda, p_linii: r.linii.map(l => ({ linie: l.linie, primit: v.q[l.linie] })), p_document: s.doc }); if (x && !x.complet) setTimeout(() => toast('Scris. Diferența rămâne pe document, iar ce lipsește s-a întors pe listă.'), 50);
+  }, 'Marfa e în stoc.', async () => !(await dpEcran()).receptii.some(x => x.comanda === r.comanda));
+  if (mers) { try { localStorage.removeItem(s.cheie); } catch (e) {} } else if (DR === s && s.f.el.isConnected) drArata();
+}
+
 // ----- Foile gestiunii -----
 const DP_FOI = {
-  primeste(id) {
-    const r = DP.d.receptii.find(x => String(x.comanda) === id); if (!r) return dpIncarca(); const v = { furnizor: r.furnizor, cui: r.cui || (DP.d.furnizori.find(x => x.nume === r.furnizor) || {}).cui, fix: true }; let doc = null;
-    const f = dpFoaie(`Marfa de la ${r.furnizor}`, `<p class="dp-et">Cât a venit</p><div class="ac-lista">${r.linii.map(l => dpRand(l.nume, `comandat ${dpCat(l.cantitate, l.unitate)}`, dpCant('', l.nume, 'q-' + l.linie, l.unitate))).join('')}</div><div data-doc>${dcCampuri(v, { fel: DC_FEL.slice(0, 2) })}</div>`, el => {
-      const L = r.linii.map(l => ({ linie: l.linie, nume: l.nume, primit: dpNr(el['q-' + l.linie]) })), n = dcCiteste(el, v), rau = dpLipsaPrimire(L) || (L.some(l => l.primit > 0) && !doc ? dpLipsaDoc(n) : null); if (rau) return dpGresit(f.form, rau);
-      dpSalveaza(f, async () => { if (L.some(l => l.primit > 0) && !doc) doc = await dcPune(n, el.poza.files[0], '', async () => { const d = await dpEcran(); return [...d.documente, ...d.avize.map(a => ({ ...a, fel: 'aviz' }))]; }); const x = await clCheama('dep_primeste', { p_comanda: r.comanda, p_linii: L.map(l => ({ linie: l.linie, primit: l.primit })), p_document: doc }); if (x && !x.complet) setTimeout(() => toast('Scris. Diferența rămâne pe document, iar ce lipsește s-a întors pe listă.'), 50); },
-        'Marfa e în stoc.', async () => !(await dpEcran()).receptii.some(x => x.comanda === r.comanda));
-    }); dcLeaga(f.form, v, { avize: DP.d.avize });
-  },
+  primeste(id) { const r = DP.d.receptii.find(x => String(x.comanda) === id); if (!r) return dpIncarca(); drIncepe(r); },
   document() { const o = { furnizori: DP.d.furnizori, avize: DP.d.avize }, f = dpFoaie('Document nou', dcCampuri({}, o), el => { const v = dcCiteste(el), rau = dpLipsaDoc(v); if (rau) return dpGresit(f.form, rau); dpSalveaza(f, () => dcPune(v, el.poza.files[0], '', async () => (await dpEcran()).documente), 'Scris. Contabilitatea îl vede.'); }); dcLeaga(f.form, {}, o); },
   corecteaza(id) { const x = DP.d.documente.find(q => q.id === id); if (x) dcCorecteaza(x, { furnizori: DP.d.furnizori }); },
   softpro(id) { const x = DP.d.documente.find(q => q.id === id); if (x) dcSoftpro(x); },

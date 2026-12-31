@@ -30,6 +30,18 @@ function rcPas(d) {
   if (d.linii.every(l => rcLipsa(l) && !l.decizie)) return 'stoc';
   return d.linii.every(l => l.decizie && rcStare(l) !== 'refuzat') ? 'gata' : 'hotaraste';
 }
+// Stocul, câte un produs pe ecran: întâi ce e în magazin, apoi ce e pe drum (numai dacă portalul nu știe deja). v ține ce s-a răspuns; '' = „nu știu acum”.
+const rcStocPasi = d => d.linii.filter(l => !l.decizie).flatMap(l => [{ k: 'st-' + l.id, l, ce: 'stoc' }, ...(l.tranzit_din === 'portal' ? [] : [{ k: 'tr-' + l.id, l, ce: 'tranzit' }])]);
+const rcStocStart = d => Object.fromEntries(rcStocPasi(d).filter(p => p.l[p.ce] !== null && p.l[p.ce] !== undefined).map(p => [p.k, rcNr(p.l[p.ce])]));
+const rcStocUrm = (d, v, k) => { const L = rcStocPasi(d), i = L.findIndex(p => p.k === k); return ([...L.slice(i + 1), ...L.slice(0, i + 1)].find(p => !(p.k in v)) || {}).k || null; };
+const rcStocLipsa = v => { const n = rcCit(v); return n === null ? 'Scrie cât este. Dacă nu ai deloc, apasă „Nu am”.' : Number.isNaN(n) ? 'Scrie numai cifre.' : ''; };
+function rcStocLinii(d, v) {
+  const L = d.linii.filter(l => !l.decizie).map(l => ({ l, stoc: rcCit(v['st-' + l.id]), tranzit: l.tranzit_din === 'portal' ? null : rcCit(v['tr-' + l.id]) }));
+  return L.filter(x => x.stoc !== null || x.tranzit !== null || x.l.stoc !== null || x.l.tranzit_din === 'RL').map(x => ({ id: x.l.id, stoc: x.stoc, tranzit: x.tranzit }));
+}
+// O hotărâre, un răspuns pe ecran: cantitatea, apoi motivul.
+const RC_FORMA = { modificat: ['cantitate', 'motiv'], respins: ['motiv'], minim: ['cantitate'], buffer: ['fel', 'cantitate', 'motiv'] };
+const rcFormaLipsa = (l, ce, pas, v) => pas === 'fel' ? '' : pas === 'motiv' ? ((v.motiv || '').trim().length < 3 ? 'Scrie motivul.' : '') : rcForma(l, ce, { ...v, motiv: 'xxx' }).eroare || '';
 const rcFactori = l => (l.zile || []).map(z => ({ zi: z.zi, prognoza: rcNr(z.prognoza), intra: Object.entries(z.ponderi || {}).map(([k, p]) => `${RC_FACTORI[k]}: ${rcNr(z[k])} (${rcNr(p)}%)`), lipsesc: (z.de_stabilit || []).map(k => RC_FACTORI[k]) }));
 // Formularul unui produs → ce se trimite. Întoarce { eroare } sau { linie }.
 function rcForma(l, ce, v) {
@@ -40,4 +52,4 @@ function rcForma(l, ce, v) {
   if (ce === 'buffer') return { linie: { id: l.id, activ: true, fel: v.fel, valoare: n, motiv } };
   return { linie: { id: l.id, ce, recomandat: l.recomandat, motiv, ...(ce === 'modificat' ? { cantitate: n } : {}) } };
 }
-if (typeof module !== 'undefined') module.exports = { rcNr, rcCit, rcStare, rcCifra, rcSub, rcDeAprobat, rcPas, rcFactori, rcForma, rcZi, RC_SARCINI };
+if (typeof module !== 'undefined') module.exports = { rcNr, rcCit, rcStare, rcCifra, rcSub, rcDeAprobat, rcPas, rcFactori, rcForma, rcStocPasi, rcStocStart, rcStocUrm, rcStocLipsa, rcStocLinii, RC_FORMA, rcFormaLipsa, rcZi, RC_SARCINI };
