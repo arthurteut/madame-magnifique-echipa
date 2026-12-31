@@ -34,7 +34,7 @@ Adăugată de conducere la 31 decembrie 2026. Are întâietate față de restul 
 |---|---|
 | Fără document-mamă nu există mișcare | parțial `[live]`: marfa nu pleacă fără numărul bonului |
 | Fără rețetă și cod nu există producție | `[urmează]` |
-| Fără monetar și PV ziua nu se închide Verde | `[în lucru]`, draft (0090) |
+| Fără monetar și PV ziua nu se închide Verde | `[gata de pornire]`, pe live, oprit la toate magazinele (0090) |
 | Fără poza obligatorie nu se poate bifa Done | parțial `[live]`: standardul produsului și livrarea la client cer poză, dar acceptă un motiv scris în locul ei; pașii din fișe care cer poză se pot bifa fără ea; blocarea la vitrină și produse este `[gata de pornire]`, pe live, pornește pe 7 ianuarie 2027 (0092), [PR 19](https://github.com/arthurteut/madame-magnifique-echipa/pull/19) |
 
 ### 0.1 Contabilul ultra-atent
@@ -197,7 +197,7 @@ Specificație cerută de conducere la 31 decembrie 2026. Stratul stă între toa
 | Facturile, din SPV ANAF | sunt legate de recepție și de scadență | alertă cu 3 zile înainte de termen | `[în lucru]` |
 | Extrasele bancare | se compară cu plățile, încasările și scadențele | bon de corecție | `[în lucru]` |
 | Plățile din casă | au poza bonului | blocat sau bon de corecție | `[în lucru]` |
-| Închiderea zilei | cardul și numerarul se potrivesc | proces-verbal asistat, la `EC` | `[în lucru]` |
+| Închiderea zilei | cardul și numerarul se potrivesc | proces-verbal asistat, la `EC` | `[gata de pornire]`, pornește pe magazin |
 | Bonul de corecție | `EC` îl rezolvă în 48 de ore | Roșu la `GM` | `[în lucru]` |
 
 - Validarea nu corectează și nu inventează. Ce trece merge în P&L 4+1 sau în ecrane. Ce lipsește este `de_stabilit`, niciodată 0.
@@ -290,7 +290,7 @@ Stare la 31 decembrie 2026. [Specificația](https://claude.ai/artifact/3epR3pryt
 | Comanda trimisă din portal bifează singură sarcina | `[live]` |
 | Programul: `RL` schimbă numai turele din magazinul lui, inclusiv ale artizanilor de acolo; turele din laboratoare le pun șefii de producție | `[live]` din 31 decembrie 2026, migrarea 0074 |
 | Comanda magazinului din aplicație | `[gata de pornire]` 2–3 comenzi pe săptămână, din recomandare; vezi 5.1 |
-| Închiderea zilei: monetar pe cupiuri și proces-verbal la orice diferență | `[azi: manual]`, pe hârtie. Pagina „Închiderea zilei” este `[în lucru]`, draft neverificat și nepublicat, [PR 18](https://github.com/arthurteut/madame-magnifique-echipa/pull/18), migrarea 0090: `RL` scrie cardul, Raportul Z, banii pe bancnote și monede și predarea foliei; baza compară și deschide singură procesul-verbal; `EC` îl lămurește; `GM` pune numai regulile. Cardul din Vectron, automat: `de_stabilit` |
+| Închiderea zilei: monetar pe cupiuri și proces-verbal la orice diferență | `[azi: manual]`, pe hârtie. Pagina „Închiderea zilei” este `[gata de pornire]`: pe live din 31 decembrie 2026, oprită la fiecare magazin până o pornește `GM`, [PR 18](https://github.com/arthurteut/madame-magnifique-echipa/pull/18), migrarea 0090: `RL` sau vânzătorul de pe tură scrie cardul, Raportul Z, banii pe bancnote și monede și predarea foliei; baza compară și deschide singură procesul-verbal; `EC` îl lămurește; `GM` pune numai regulile și nu vede sumele. Cardul din Vectron, automat: `de_stabilit` |
 | Recepția, în locul caietului cu produse primite | `[gata de pornire]` oprită |
 | Avize, inventar și stocul prăjiturilor din Gesto | `[urmează]` tabelele sunt în 0074; citirea nu este scrisă |
 | SoftPro | `[legătură lipsă]`; rămâne `[azi: manual]`, cu Done |
@@ -461,7 +461,7 @@ Stare la 31 decembrie 2026.
 | Meniul conducerii, orarul unic, Utilizatori | `[live]` din 31 decembrie 2026, [PR 17](https://github.com/arthurteut/madame-magnifique-echipa/pull/17); meniul `GM` începe cu „Acum”, fără „Azi” și fără „Încasări și nota zilei”; orarul are formă de telefon, iar „Câți oameni pe oră” duce în orar | fără acces nou pentru alte roluri; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Structurile noi: pe live sunt 0071–0079, 0081, 0082, 0083 (recomandarea de comandă și oprirea modulului zilnic), 0084, 0085 (vânzările de azi din Gesto), 0086 (nota zilei la `GM`), 0087 (Academia la `GM`), 0088 (alertele la livrări), 0089 (un singur `GM` în ghid), 0091 (urmărirea rutinelor, pornește pe 7 ianuarie 2027), 0092 (Done numai cu poză la vitrină și produse, pornește pe 7 ianuarie 2027) și 0093 (fiecare vede numai echipa lui). Ecranele noi încă nu au înregistrări, de aceea pașii din capitolul 2 rămân `[azi: manual]` până la prima folosire. Urmează 0090 (închiderea zilei cu monetar).
+Structurile noi: pe live sunt 0071–0079, 0081, 0082, 0083 (recomandarea de comandă și oprirea modulului zilnic), 0084, 0085 (vânzările de azi din Gesto), 0086 (nota zilei la `GM`), 0087 (Academia la `GM`), 0088 (alertele la livrări), 0089 (un singur `GM` în ghid), 0090 (închiderea zilei cu monetar, oprită la toate magazinele), 0091 (urmărirea rutinelor, pornește pe 7 ianuarie 2027), 0092 (Done numai cu poză la vitrină și produse, pornește pe 7 ianuarie 2027) și 0093 (fiecare vede numai echipa lui). Ecranele noi încă nu au înregistrări, de aceea pașii din capitolul 2 rămân `[azi: manual]` până la prima folosire.
 
 <!-- sfârșit: module comune -->
 
@@ -532,7 +532,7 @@ Stare la 30 decembrie 2026. Migrarea 0079 este aplicată pe baza live, cu aproba
 <!-- început: închiderea zilei -->
 ### 5.5 Închiderea zilei la magazin
 
-Specificația conducerii din 31 decembrie 2026. Starea: `[în lucru]`, draft neverificat, [PR 18](https://github.com/arthurteut/madame-magnifique-echipa/pull/18), migrarea 0090.
+Specificația conducerii din 31 decembrie 2026. Starea: `[gata de pornire]`, [PR 18](https://github.com/arthurteut/madame-magnifique-echipa/pull/18), migrarea 0090, pagina `#/inchidere`. Este pe live din 31 decembrie 2026, oprită la fiecare magazin până o pornește `GM`. Închide `RL` sau vânzătorul de pe tură.
 
 - Cardul: `RL` scrie totalul din Vectron și pe cel de pe POS; sistemul le compară.
 - Numerarul: `RL` scrie numerarul din Raportul Z și câte bancnote și monede are; sistemul face totalul și scade fondul magazinului, pus de `GM`.
@@ -540,7 +540,7 @@ Specificația conducerii din 31 decembrie 2026. Starea: `[în lucru]`, draft nev
 - Procesul-verbal: motive după tipul diferenței, suma pe fiecare motiv și restul neexplicat, socotit de sistem. La „Plată din casă”, poza bonului este obligatorie.
 - Dovezi obligatorii: poza Raportului Z și poza bonului la „Plată din casă”. La monetar nu se cere poză, hotărât de conducere la 31 decembrie 2026.
 - Verde numai dacă ambele comparații se potrivesc și nu lipsește nimic; altfel Galben. `RL` poate pleca, dar ziua nu se închide pe tăcute.
-- Procesul-verbal ajunge la `EC`. După 48 de ore nerezolvat este Roșu la `GM`.
+- Procesul-verbal ajunge la `EC`. După 48 de ore nerezolvat este Roșu la `GM`; termenul nu este pus încă în bază, deci azi nimic nu apare depășit `[gata de pornire]`.
 
 De lămurit cu prioritate, toate `de_stabilit`: zilele de livrare pe magazin, minimul de vitrină, sortimentul activ și bucățile pe montare la Cofetărie, fondul de casă și toleranța pe magazin, sursa automată pentru totalul de card din Vectron.
 <!-- sfârșit: închiderea zilei -->
