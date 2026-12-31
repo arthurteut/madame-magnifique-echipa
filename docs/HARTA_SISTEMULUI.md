@@ -539,7 +539,7 @@ Stare la 31 decembrie 2026.
 | Meniul conducerii, orarul unic, Utilizatori | `[live]` din 31 decembrie 2026, [PR 17](https://github.com/arthurteut/madame-magnifique-echipa/pull/17); meniul `GM` începe cu „Acum”, fără „Azi” și fără „Încasări și nota zilei”; orarul are formă de telefon, iar „Câți oameni pe oră” duce în orar | fără acces nou pentru alte roluri; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Structurile noi: pe live sunt 0071–0079, 0081, 0082, 0083 (recomandarea de comandă și oprirea modulului zilnic), 0084, 0085 (vânzările de azi din Gesto), 0086 (nota zilei la `GM`), 0087 (Academia la `GM`), 0088 (alertele la livrări), 0089 (un singur `GM` în ghid), 0090 (închiderea zilei cu monetar), 0091 (urmărirea rutinelor, pornește pe 7 ianuarie 2027), 0092 (Done numai cu poză la vitrină și produse, pornește pe 7 ianuarie 2027), 0093 (fiecare vede numai echipa lui), 0097 (mesajul important), 0094 (termenele contabilității, pornesc pe 7 ianuarie 2027), 0096 (numele clare ale rolurilor), 0098 (ora-limită B2B, oprită la toate secțiile), 0099 (planificatorul laboratorului), 0100 (remindere numai la pașii critici) și 0101 (ora închiderii din ziua respectivă). Ecranele noi încă nu au înregistrări, de aceea pașii din capitolul 2 rămân `[azi: manual]` până la prima folosire.
+Structurile noi: pe live sunt 0071–0079, 0081, 0082, 0083 (recomandarea de comandă și oprirea modulului zilnic), 0084, 0085 (vânzările de azi din Gesto), 0086 (nota zilei la `GM`), 0087 (Academia la `GM`), 0088 (alertele la livrări), 0089 (un singur `GM` în ghid), 0090 (închiderea zilei cu monetar), 0091 (urmărirea rutinelor, pornește pe 7 ianuarie 2027), 0092 (Done numai cu poză la vitrină și produse, pornește pe 7 ianuarie 2027), 0093 (fiecare vede numai echipa lui), 0097 (mesajul important), 0094 (termenele contabilității, pornesc pe 7 ianuarie 2027), 0096 (numele clare ale rolurilor), 0098 (ora-limită B2B, oprită la toate secțiile), 0099 (planificatorul laboratorului), 0100 (remindere numai la pașii critici), 0101 (ora închiderii din ziua respectivă) și 0102 (fișele magazinului). Ecranele noi încă nu au înregistrări, de aceea pașii din capitolul 2 rămân `[azi: manual]` până la prima folosire.
 
 <!-- sfârșit: module comune -->
 
@@ -650,7 +650,7 @@ Legăturile care lipsesc azi:
 <!-- început: fișele magazinului -->
 ### 5.7 Fișele magazinului
 
-Starea: `[în lucru]`, draft, nimic pe live, [PR 37](https://github.com/arthurteut/madame-magnifique-echipa/pull/37), migrarea 0102. Scriu `V` sau `PP + B` din tură și `RL`; `GM` numai vede. Trei fișe, câte un singur lucru pe ecran.
+Starea: `[live]` din 31 decembrie 2026, încă nefolosite; prima zi cu magazinele deschise este 7 ianuarie 2027, [PR 37](https://github.com/arthurteut/madame-magnifique-echipa/pull/37), migrarea 0102. Scriu `V` sau `PP + B` din tură și `RL`; `GM` numai vede. Trei fișe, câte un singur lucru pe ecran.
 
 - Curățenia: sarcinile zilnice, plus cele săptămânale și lunare, împărțite pe zilele deschise. Zonele le spune `RL`; fără răspuns rămân `de_stabilit`. Ce este deja în fișa de deschidere sau de închidere nu se cere a doua oară.
 - Recepția pâinii: cât scrie pe aviz, cât s-a găsit, în bucăți. Diferența ajunge la `RL` și la `SP` Brutărie.
