@@ -4,10 +4,11 @@
 begin;
 
 insert into horeca.parametri (organization_id, cod, valoare, valabil_de_la, descriere)
-  select o.id, v.cod, 48, '2026-12-31', v.d from horeca.organizations o, (values ('termen_ore.casa_pv', 'Ore până se închide un proces-verbal de casă. Hotărât de conducere la 31.12.2026.'), ('termen_ore.bon_corectie', 'Ore până se rezolvă un bon de corecție. Hotărât de conducere la 31.12.2026.')) v(cod, d)
+  select o.id, v.cod, v.val, '2026-12-31', v.d from horeca.organizations o, (values ('termen_ore.casa_pv', 48, 'Ore până se închide un proces-verbal de casă. Hotărât de conducere la 31.12.2026.'), ('termen_ore.bon_corectie', 48, 'Ore până se rezolvă un bon de corecție. Hotărât de conducere la 31.12.2026.'),
+    ('termen_zile_lucratoare', 1, 'Termenele contabilității se numără numai în zile lucrătoare. Hotărât de conducere la 31.12.2026.')) v(cod, val, d)
   where o.activa and horeca.are_portal(o.id);
 
--- Cu termen_zile_lucratoare = 1, la contabilitate ceasul stă sâmbăta, duminica și în zilele în care firma e închisă. Fără parametru, curge mereu.
+-- Cu termen_zile_lucratoare = 1, la contabilitate ceasul stă sâmbăta, duminica și în zilele în care firma e închisă. Așa a hotărât conducerea; valoarea 0 îl lasă să curgă mereu.
 create or replace function horeca.termen_ore(p_org uuid, p_fel text, p_de timestamptz) returns timestamptz language plpgsql stable security definer set search_path to '' as $f$
 declare azi date := (now() at time zone 'Europe/Bucharest')::date; r interval := make_interval(mins => (60 * horeca.parametru(p_org, 'termen_ore.' || p_fel, azi, null))::int); t timestamp := p_de at time zone 'Europe/Bucharest'; pana interval;
 begin
