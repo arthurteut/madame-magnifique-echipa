@@ -225,3 +225,9 @@
   .ac-btn.verde { background: var(--verde); color: #fff; }
   @media (prefers-reduced-motion: no-preference) { @supports selector(details::details-content) and (interpolate-size: allow-keywords) {
     #view details { interpolate-size: allow-keywords; } #view details::details-content { height: 0; opacity: 0; overflow: clip; overflow-clip-margin: 6px; transition: height .24s cubic-bezier(.2, .85, .25, 1), opacity .2s ease-out, content-visibility .24s allow-discrete; } #view details[open]::details-content { height: auto; opacity: 1; transition: height .24s cubic-bezier(.2, .85, .25, 1), opacity .2s ease-out; } } }
+/* iPhone: câmpurile de oră și dată își păstrau forma nativă, mai lată decât coloana, și se suprapuneau */
+input.field:is([type=time], [type=date], [type=datetime-local], [type=month]) { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
+input.field::-webkit-date-and-time-value { min-height: 1.4em; }
+/* Tura nouă, un singur lucru pe ecran */
+.ot-p { gap: 14px; } .ot-p .ot-nota:empty { display: none; } .ot-intreb { margin: 4px 0 6px; font: 600 1.6rem/1.2 'Montserrat', sans-serif; color: var(--ink); outline: none; }
+.ot-p .ot-ore { gap: 10px; } .ot-p .ot-ore button { min-height: 68px; font-size: 1.35rem; } .ot-p .ot-cand { min-height: 68px; font-size: 1.35rem; text-align: center; } .ot-p .ac-lista { margin: 0; } .ot-p .ac-btn2 { min-height: 48px; margin: 0; }

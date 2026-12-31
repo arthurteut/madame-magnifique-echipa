@@ -65,6 +65,9 @@ function fbRand(k, r, d) {      // k: tab; r: { id, t, s, v, gata, rau, corp }
 }
 const fbCant = (k, id, implicit, um, nume) => { const v = FB.val[k + ':' + id]; return `<div class="fb-cat">${cantHtml(v !== undefined ? v : implicit === null ? '' : fbScrie(implicit), 'name="cat"', um, nume)}<b>${esc(um)}</b></div>`; };
 const fbCap = (k, d) => ({ azi: fbFacute(d), stoc: '', plan: '', rebut: '', predare: '' })[k];
+// Rebutul și predarea la un client cer câte un lucru pe ecran: pasul stă în FB.val['p:' + id], pașii în fbPasi (fabrica-motor.js).
+const fbPas = (k, id) => fbPasi(k, id, fbTableta())[+FB.val['p:' + id] || 0], fbMai = '<button class="ac-btn" type="button" data-fb="mai">Done</button>';
+const fbPasSus = (k, id) => { const L = fbPasi(k, id, fbTableta()), i = +FB.val['p:' + id] || 0; return L.length < 2 ? '' : `<p class="fb-nota">pasul ${i + 1} din ${L.length}</p>${i ? '<button class="iz-leg" type="button" data-fb="inapoi">Înapoi</button>' : ''}`; };
 function fbTabHtml(k, d) {
   const pot = fbPot(d), R = [], gol = t => `<p class="fb-gol">${t}</p>`; let jos = '';
   if (k === 'azi') {
@@ -89,7 +92,7 @@ function fbTabHtml(k, d) {
       if (k === 'plan') R.push({ id, t: p.nume, gata: p.stare === 'gata', s: fbPlanText(p), v: p.realizat === null || p.realizat === undefined ? (p.plan === null ? 'nescris' : `${fbScrie(p.plan)} ${p.unitate}`) : p.plan === null ? `${fbScrie(p.realizat)} ${p.unitate}` : `${fbScrie(p.realizat)} din ${fbScrie(p.plan)}`,
         corp: () => (pot ? fbCant(k, id, fbRest(p), p.unitate, p.nume) + fbDone(d) : fbNuPot(d)) + (d.pot_apasa && p.realizat ? fbInapoiBtn('productie_inapoi', '', 'Scoate ultima cantitate') : '') });
       else R.push({ id, t: p.nume, s: azi.length ? 'azi ' + azi.map(r => `${fbScrie(r.cantitate)} ${r.unitate} ${r.motiv}`).join(', ') : '',
-        corp: () => (pot ? fbCant(k, id, p.unitate === 'buc' ? 1 : null, p.unitate, p.nume) + `<div class="fb-motiv" role="group" aria-label="Motivul">${FB_MOTIV.map(([v, et]) => `<button type="button" data-fb="motiv" data-v="${v}" ${fbTableta() ? `aria-pressed="${FB.val['m:' + id] === v}"` : ''}>${et}</button>`).join('')}</div>` + (fbTableta() ? fbDone(d) : '') : fbNuPot(d))
+        corp: () => (pot ? fbPasSus(k, id) + ({ cat: () => fbCant(k, id, p.unitate === 'buc' ? 1 : null, p.unitate, p.nume) + fbMai, cine: () => fbDone(d), motiv: () => `<div class="fb-motiv" role="group" aria-label="Motivul">${FB_MOTIV.map(([v, et]) => `<button type="button" data-fb="motiv" data-v="${v}">${et}</button>`).join('')}</div>` })[fbPas(k, id)]() : fbNuPot(d))
           + azi.filter(r => r.pot_anula && d.pot_apasa).map(r => `<div class="fb-mic"><span>${fbScrie(r.cantitate)} ${esc(r.unitate)}, ${esc(r.motiv)}, ${oraLocala(r.la)}</span>${fbInapoiBtn('rebut_inapoi', `data-c="${esc(r.cheie)}"`)}</div>`).join('') }); }
     const alt = d.produse.filter(p => !are(p)); if (k === 'plan' && !d.productie.length && !x) jos = gol('Pentru azi nu este nicio comandă scrisă.');
     if (k === 'plan') jos += lpRand(d.sectie); if (k === 'plan' && d.pot_lista) jos += lmRand(d.sectie);
@@ -97,11 +100,11 @@ function fbTabHtml(k, d) {
   }
   if (k === 'predare') {
     const bon = p => `bon ${p.bon}, ${p.primit_la ? 'primit ' + oraLocala(p.primit_la) : p.preluat_la ? 'la șofer de la ' + oraLocala(p.preluat_la) : 'așteaptă șoferul'}`, altii = [...new Set(d.predari.map(p => p.destinatie))].filter(x => !d.destinatii.includes(x));
-    const corp = (id, nume) => () => { const B = d.predari.filter(p => p.destinatie === id), v = x => esc(FB.val[x + ':' + id] || '');
-      return (pot ? (nume ? `<label class="fb-camp">Numele clientului, ca pe bon<input class="field" name="dest" maxlength="120" autocomplete="off" value="${v('dest')}"></label>` : '') + `<label class="fb-camp">Numărul bonului de transfer<input class="field" name="bon" inputmode="numeric" enterkeyhint="done" maxlength="24" autocomplete="off" value="${v('bon')}"></label>` + fbDone(d) : fbNuPot(d))
+    const corp = id => () => { const B = d.predari.filter(p => p.destinatie === id), v = x => esc(FB.val[x + ':' + id] || '');
+      return (pot ? fbPasSus(k, id) + (fbPas(k, id) === 'dest' ? `<label class="fb-camp">Numele clientului, ca pe bon<input class="field" name="dest" maxlength="120" autocomplete="off" enterkeyhint="done" value="${v('dest')}"></label>` + fbMai : `<label class="fb-camp">Numărul bonului de transfer<input class="field" name="bon" inputmode="numeric" enterkeyhint="done" maxlength="24" autocomplete="off" value="${v('bon')}"></label>` + fbDone(d)) : fbNuPot(d))
         + B.filter(p => p.pot_anula && p.id && d.pot_apasa).map(p => `<div class="fb-mic"><span>bon ${esc(p.bon)}</span>${fbInapoiBtn('predare_inapoi', `data-i="${p.id}"`, 'Retrage bonul')}</div>`).join(''); };
     for (const n of [...d.destinatii, ...altii]) R.push({ id: n, t: n, s: d.predari.filter(p => p.destinatie === n).map(bon).join(' · '), corp: corp(n) });
-    if (d.pot_apasa) R.push({ id: '+', t: 'Un client', s: '', corp: corp('+', true) });
+    if (d.pot_apasa) R.push({ id: '+', t: 'Un client', s: '', corp: corp('+') });
     if (FB.dif) jos = `<a class="ac-rand" href="#/marfa"><b>${FB.dif === 1 ? 'O diferență de lămurit' : `${FB.dif} diferențe de lămurit`}</b></a>`;
   }
   return R.map(r => fbRand(k, r, d)).join('') + jos;
@@ -133,7 +136,7 @@ document.addEventListener('change', e => {
   if (e.target.matches('[data-fb-tableta]')) { try { if (e.target.checked) localStorage.setItem('mm-fb-tableta', '1'); else localStorage.removeItem('mm-fb-tableta'); } catch (x) {} FB.sel = null; e.target.blur(); fbDeseneaza(true); }
   if (e.target.matches('[data-fb-alt]') && e.target.value) { const k = e.target.dataset.fbAlt, p = FB.d.produse.find(x => x.nume === e.target.value); FB.extra[k] = p.nume; FB.sel = k + ':' + p.nume + '|' + p.unitate; e.target.blur(); fbDeseneaza(true); fbArata(); }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('#fbCorp .fb-corp input') && !fbTableta()) { e.preventDefault(); const b = e.target.closest('.fb-corp').querySelector('[data-fb=done]'); e.target.blur(); if (b) b.click(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('#fbCorp .fb-corp input') && (!fbTableta() || e.target.closest('.fb-corp').querySelector('[data-fb=mai]'))) { e.preventDefault(); const b = e.target.closest('.fb-corp').querySelector('[data-fb=mai], [data-fb=done]'); e.target.blur(); if (b) b.click(); } });
 document.addEventListener('click', e => {
   const r = e.target.closest('#fb [data-fb-r]'); if (r) { const k = r.dataset.fbR, on = r.getAttribute('aria-expanded') === 'true'; FB.sel = on ? 'nimic' : k; fbDeseneaza(true); return fbArata(); }
   const b = e.target.closest('#fb [data-fb]'); if (!b || b.disabled) return; const ce = b.dataset.fb;
@@ -147,19 +150,23 @@ document.addEventListener('click', e => {
   if (ce === 'productie_inapoi') return fbPune({ fel: 'productie_inapoi', produs, unitate });
   if (ce === 'rebut_inapoi') return fbPune({ fel: 'rebut_inapoi', cheie: b.dataset.c });
   if (ce === 'predare_inapoi') return fbPune({ fel: 'predare_inapoi', id: +b.dataset.i });
-  if (ce === 'motiv' && fbTableta()) { FB.val['m:' + id] = b.dataset.v; return fbDeseneaza(true); }
-  const cat = plNr(camp('cat')), n = cat === null || cat === undefined || camp('cat').trim() === '' ? null : cat;
+  const muta = n => { FB.val['p:' + id] = (+FB.val['p:' + id] || 0) + n; FB.pus = 0; if (document.activeElement) document.activeElement.blur(); fbDeseneaza(true); fbArata(); const x = document.querySelector('#fbCorp .fb-r.on .fb-corp input'); if (x) x.focus({ preventScroll: true }); };
+  if (ce === 'inapoi') return muta(-1);
+  if (ce === 'mai') { FB.val[(k === 'rebut' ? k : 'dest') + ':' + id] = k === 'rebut' ? camp('cat') : camp('dest'); const rau = fbPasLipsa(fbPas(k, id), k === 'rebut' ? plNr(camp('cat')) : camp('dest')); return rau ? toast(rau, true) : muta(1); }
+  if (ce === 'motiv' && fbTableta()) { FB.val['m:' + id] = b.dataset.v; return muta(1); }
+  const scris = k === 'rebut' ? String(FB.val[k + ':' + id] || '') : camp('cat'), cat = plNr(scris), n = cat === null || cat === undefined || scris.trim() === '' ? null : cat;
   if (k === 'azi') return id[0] === 'o' ? fbPune({ fel: 'data', sarcina: +id.slice(1) }) : fbPune({ fel: 'gata', sarcina: +id, titlu: FB.d.sarcini.find(s => s.id === +id).titlu + ': făcut', om });
   if (k === 'stoc') return fbPune({ fel: 'stoc', cod: id, cantitate: n, om });
   if (k === 'plan') return fbPune({ fel: 'productie', produs, unitate, cantitate: n, om });
   if (k === 'rebut') return fbPune({ fel: 'rebut', produs, unitate, cantitate: n, motiv: ce === 'motiv' ? b.dataset.v : FB.val['m:' + id] || '', om });
-  if (k === 'predare') return fbPune({ fel: 'predare', destinatie: id === '+' ? camp('dest').trim() : id, bon: fbBon(camp('bon')), om });
+  if (k === 'predare') return fbPune({ fel: 'predare', destinatie: id === '+' ? String(FB.val['dest:+'] || '').trim() : id, bon: fbBon(camp('bon')), om });
 });
 function fbSemiNou() {
-  const sel = (n, et, L) => `<label class="fb-camp">${et}<select class="field" name="${n}"><option value="">Alege</option>${L.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;
-  const f = acFoaie('Semifabricat nou', `<form novalidate autocomplete="off"><label class="fb-camp">Numele folosit în secție<input class="field" name="nume" maxlength="80"></label>${sel('fel', 'Ce este', [['aluat', 'Aluat'], ['foi', 'Foi laminate'], ['baza', 'Bază'], ['crema', 'Cremă']])}${sel('um', 'Cum se numără', [['buc', 'bucăți'], ['kg', 'kilograme'], ['g', 'grame'], ['l', 'litri'], ['ml', 'mililitri']])}<button class="ac-btn" type="submit">Done</button></form>`), form = f.el.querySelector('form'), el = form.elements;
-  form.addEventListener('submit', async e => { e.preventDefault(); const b = form.querySelector('[type=submit]'); if (el.nume.value.trim().length < 3) return toast('Scrie numele.', true); if (!el.fel.value || !el.um.value) return toast('Alege ce este și cum se numără.', true); if (b.disabled) return; b.disabled = true;
-    try { await cuTimp(clCheama('fabrica_semi_nou', { p_nume: el.nume.value.trim(), p_sectie: FB.d.sectie, p_fel: el.fel.value, p_unitate: el.um.value })); f.inchide(); fbIncarca(); } catch (x) { console.error('Semifabricat:', x); b.disabled = false; toast(x.code === '23505' ? 'Este deja în listă.' : textEroare(x), true); } });
+  const UM = [['buc', 'bucăți'], ['kg', 'kilograme'], ['g', 'grame'], ['l', 'litri'], ['ml', 'mililitri']];
+  drIncepe({ ...drFara, titlu: 'Semifabricat nou', unde: FB.d.nume, cheie: drCheie('semi', FB.d.sectie), azi: true, v0: {}, pasi: () => ['nume', 'fel', 'um'], intreb: p => ({ nume: ['Cum se numește?', 'Numele folosit în secție.'], fel: ['Ce este?', ''], um: ['Cum se numără?', ''] })[p],
+    camp: (p, v) => p === 'nume' ? drUn('nume', v.nume, 'maxlength="80" enterkeyhint="done"') : p === 'fel' ? drRadio('fel', [['aluat', 'Aluat'], ['foi', 'Foi laminate'], ['baza', 'Bază'], ['crema', 'Cremă']], v.fel, true) : drRadio('um', UM, v.um),
+    citeste: drText, lipsa: (p, v) => p === 'nume' ? (String(v.nume || '').length < 3 ? 'Scrie numele.' : '') : v[p] ? '' : p === 'fel' ? 'Alege ce este.' : 'Alege cum se numără.',
+    trimite: async s => { const nume = s.v.nume, ok = await dpSalveaza(s.f, async () => { try { await clCheama('fabrica_semi_nou', { p_nume: nume, p_sectie: FB.d.sectie, p_fel: s.v.fel, p_unitate: s.v.um }); } catch (x) { throw x.code === '23505' ? new Error('Este deja în listă.') : x; } }, 'E pe listă. Scrie-i stocul când îl numeri.', async () => (await clCheama('fabrica_ecran', { p_sectie: FB.d.sectie })).semifabricate.some(x => x.nume === nume)); if (ok) fbIncarca(); return ok; } });
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ME && document.getElementById('fb')) fbIncarca(); });
 addEventListener('resize', () => { if (document.getElementById('fb')) { clearTimeout(fbDeseneaza.h); fbDeseneaza.h = setTimeout(fbDeseneaza, 200); } });
