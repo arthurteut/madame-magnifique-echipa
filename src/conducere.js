@@ -10,12 +10,13 @@ const cdZiua = t => new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'l
 
 function viewConducere(params) {
   if (CD.uid !== SB_USER_ID) CD = { uid: SB_USER_ID, lista: null, facute: 0, erori: [], asteapta: new Map(), eroare: '', faraMigrare: false, pus: 0, t: 0, urgente: null, cifre: null };
-  setTimeout(() => { if (!document.getElementById('cdCoada')) return; cdIncarcaCifre(); cdIncarca(); cdUrgente(); cdWire(); }, 0);
+  setTimeout(() => { if (!document.getElementById('cdCoada')) return; cdIncarcaCifre(); cdIncarca(); cdUrgente(); cdWire(); ntDeseneaza(); ntIncarcaAcum(); }, 0);
   return `${acBanda(numeScurt(), '', 'h1')}<div class="ac cd">
     ${poatePL() ? `<div id="cdCifre">${cdCifreHtml()}</div>` : ''}
     <div id="cdAlarma">${prAlarmaHtml(CD.probleme || [])}</div>
     <div id="cdCoada" aria-live="polite">${cdCoadaHtml()}</div>
     <div id="cdUndo">${cdUndoHtml()}</div>
+    ${ntAcum()}
     <div id="cdProbleme">${prProblemeHtml(CD.probleme || [])}</div>
     <div class="ac-lista cd-jos" id="cdJos">${cdJosHtml()}</div></div>`;
 }
@@ -137,7 +138,7 @@ function cdAnuleaza() { const a = [...CD.asteapta.values()].filter(y => !y.pleac
 // Telefonul închis imediat după apăsare: decizia pleacă atunci, nu se pierde.
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { for (const a of CD.asteapta.values()) cdTrimite(a); return; }
-  if (document.getElementById('cdCoada') && Date.now() - CD.t > 60000 && !CD.asteapta.size && !document.querySelector('.ac-voal')) { cdIncarca(); cdUrgente(); }
+  if (document.getElementById('cdCoada') && Date.now() - CD.t > 60000 && !CD.asteapta.size && !document.querySelector('.ac-voal')) { cdIncarca(); cdUrgente(); ntIncarcaAcum(); }
 });
 
 function cdApasa(ce, spre) {
@@ -241,7 +242,7 @@ function cdUrgenteHtml() {
 }
 function cdJosHtml() {
   const n = !CD.faraMigrare && CD.urgente && CD.urgente.randuri ? CD.urgente.randuri.reduce((s, r) => s + r[0], 0) : 0;
-  return `${rcVede() ? '<a class="ac-rand" href="#/recomandari"><b>Comanda magazinului</b></a>' : VT_ROL === 'agent' ? '<a class="ac-rand" href="#/comanda-agent"><b>Comanda magazinelor</b></a>' : ''}${clVede() ? '<a class="ac-rand" href="#/clienti"><b>Comenzile clienților</b></a>' : ''}<a class="ac-rand" href="#/tablou"><b>Locațiile, acum</b>${n ? `<i class="cd-nr" aria-label="${n} de rezolvat">${n}</i>` : ''}</a>${typeof deschideToate === 'function' ? '<button class="ac-rand" type="button" data-cd="toate"><b>Toate paginile</b></button>' : ''}`;
+  return `${rcVede() ? '<a class="ac-rand" href="#/recomandari"><b>Comanda magazinului</b></a>' : VT_ROL === 'agent' ? '<a class="ac-rand" href="#/comanda-agent"><b>Comanda magazinelor</b></a>' : ''}${clVede() ? '<a class="ac-rand" href="#/clienti"><b>Comenzile clienților</b></a>' : ''}<a class="ac-rand" href="${gmVede() ? '#/firma' : '#/tablou'}"><b>${gmVede() ? 'Firma azi' : 'Locațiile, acum'}</b>${n ? `<i class="cd-nr" aria-label="${n} de rezolvat">${n}</i>` : ''}</a>${typeof deschideToate === 'function' ? '<button class="ac-rand" type="button" data-cd="toate"><b>Toate paginile</b></button>' : ''}`;
 }
 // Ieșirea din cont în cele 5 secunde: ce s-a hotărât pleacă înainte.
 document.addEventListener('click', e => { if (e.target.closest('#logout')) for (const a of CD.asteapta.values()) cdTrimite(a); }, true);
