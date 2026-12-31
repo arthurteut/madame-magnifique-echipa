@@ -1,4 +1,4 @@
--- 0100 · Reminderele la pașii din fișe pleacă numai pentru pașii marcați critici. DRAFT, NEVERIFICAT, neaplicată pe live.
+-- 0100 · Reminderele la pașii din fișe pleacă numai pentru pașii marcați critici.
 -- Cere 0091. Atinge două remindere: cel dinainte de termen (alerte_memento, deja pe live) și cel de după termen (memento_in_urma, 0091).
 -- Un pas fără rând aici este „de stabilit”: nu sună. Se urmărește mai departe la fel (sărit, întârziat, abateri, progres), numai mesajul tace.
 -- Lista hotărâtă de conducere se scrie în bază, nu în depozit. Dacă textul pasului se schimbă în procedură, pasul redevine „de stabilit”.
