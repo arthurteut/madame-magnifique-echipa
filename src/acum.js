@@ -15,7 +15,7 @@ function viewAcum(params) {
   if (!AC || AC.om !== SB_USER_ID || AC.zi !== ziLocala()) { AC = acNou(); AC.amanari = acCitesteAmanari(); }
   AC.html = ''; AC.tine = null; AC.ocupat = false;
   setTimeout(() => { if (AC && AC.s) acDeseneaza(); incarcaAcum(); }, 0);
-  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div class="ac-bloc"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><a class="ac-scrie" href="#/scrie">${picto('mesaje')}<span>Scrie un mesaj</span></a>${rnVede() ? `<a class="ac-scrie" href="#/rebut?nou=1">${picto('rebut')}<span>Scrie rebut</span></a>` : ''}<div id="acInchide"></div><div id="acFab"></div><div id="acZi"></div><div id="acPush"></div></div><div id="acUndo"></div><div id="acMarfa"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
+  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div class="ac-bloc"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><a class="ac-scrie" href="#/scrie">${picto('mesaje')}<span>Scrie un mesaj</span></a>${rnVede() ? `<a class="ac-scrie" href="#/rebut?nou=1">${picto('rebut')}<span>Scrie rebut</span></a>` : ''}${fmRand()}<div id="acInchide"></div><div id="acFab"></div><div id="acZi"></div><div id="acPush"></div></div><div id="acUndo"></div><div id="acMarfa"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
 }
 // Antetul negru al ecranelor de lucru: data, salutul la mijloc, fără poză. Pe „Acum” are deasupra un cadran din linii, care se aprinde cu pașii făcuți.
 const CADRAN = 45;

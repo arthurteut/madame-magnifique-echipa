@@ -3,8 +3,8 @@
 // Fișierul merge direct în spațiul privat „contabilitate”; se deschide numai după ce deschiderea a intrat în jurnal, cu un link de 60 de secunde.
 let CT = null, CT_ROL = null;
 const CT_LUCRU = {}, CT_ERORI = {}, CT_DESCHISE = new Set();   // ce se salvează, ce n-a mers și ce rând e deschis
-const ctVerifica = async () => { CT = null; for (const o of [CT_LUCRU, CT_ERORI]) for (const k in o) delete o[k]; CT_DESCHISE.clear(); CT_ROL = areRol('GM', 'EC', 'ADM') ? await SB.rpc('conta_am').then(r => r.error ? null : r.data || null, () => null) : null; };
-const ctMeniu = a => CT_ROL ? [['Contabilitate', '#/contabilitate', a === 'contabilitate']] : [];
+const ctVerifica = async () => { const vl = vlVerifica(); CT = null; for (const o of [CT_LUCRU, CT_ERORI]) for (const k in o) delete o[k]; CT_DESCHISE.clear(); CT_ROL = areRol('GM', 'EC', 'ADM') ? await SB.rpc('conta_am').then(r => r.error ? null : r.data || null, () => null) : null; await vl; };
+const ctMeniu = a => [...(CT_ROL ? [['Contabilitate', '#/contabilitate', a === 'contabilitate']] : []), ...vlMeniu(a)];
 const ctUrl = o => '#/contabilitate?' + Object.entries(o).filter(([, v]) => v).map(([k, v]) => `${k}=${enc(v)}`).join('&');
 const ctTab = () => (document.getElementById('ct') || { dataset: {} }).dataset;
 

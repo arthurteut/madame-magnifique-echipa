@@ -3,6 +3,7 @@
 let VL = null, VL_ROL = null;
 const VL_LUCRU = {}, VL_ERORI = {}, VL_DESCHISE = new Set();
 const vlVerifica = async () => { VL = null; for (const o of [VL_LUCRU, VL_ERORI]) for (const k in o) delete o[k]; VL_DESCHISE.clear(); VL_ROL = areRol('GM', 'EC') ? await SB.rpc('verif_am').then(r => r.error ? null : r.data || null, () => null) : null; };
+MENIU_PAGINI.add('validare');
 const vlMeniu = a => VL_ROL ? [['Bonuri de corecție', '#/validare', a === 'validare']] : [];
 function viewValidare() {
   setTimeout(vlIncarca, 0);

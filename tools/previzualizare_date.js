@@ -79,6 +79,10 @@
     return { sarje: S, amprenta: labAmp(L), accept: L.accept && { ...L.accept, bun: L.accept.amp === labAmp(L) }, comenzi_neverificate: S.some(x => x.b2b), mutari: L.mutari.filter(x => [x.din, x.in_zi].includes(z)), capacitate: S.length ? [{ unitate: 'buc', cerut: q, maxim: m, observat: null, peste, lasat: !!peste && L.lasat >= q, propunere: n > 0 ? { in_zi: zi(2), cantitate: n, ramane: peste - n, linii: [{ linie: 5, produs: b.produs, loc: b.linii[0].cine, cantitate: n }] } : null }] : [] }; };
   const labMuta = (L, linie, n, inZi, motiv) => { const x = L.sarje.find(s => s.linii.some(q => q.linie === linie)), q = x.linii.find(q => q.linie === linie); if (inZi > L.zi && n > (q.mutabil || 0)) eroare('Vitrina ar scădea sub minim.'); q.cantitate -= n; if (q.mutabil) q.mutabil -= n; x.cantitate -= n; L.mutari.push({ id: ++nr, produs: x.produs, unitate: 'buc', cantitate: n, din: L.zi, in_zi: inZi, motiv, linie }); };
   const labRpc = {
+    // Fișele magazinului (0102): puncte, produse și cifre inventate.
+    fm_locuri: () => copie(fmLoc()), fm_ecran: ({ p_space }) => { const f = fmD(), l = fmLoc().find(x => x.id === p_space) || eroare('Fișele sunt ale magazinului.'), S = fmS(p_space); return copie({ space_id: l.id, loc: l.nume, zi: zi(0), drept: rol === 'RL' ? 'sef' : rol === 'GM' ? 'vede' : 'scrie', inchis: false, zone: [...new Set(f.puncte.map(q => q.zona))].map(z => ({ zona: z, are: z in S.zone ? S.zone[z] : null })), curatenie: f.puncte.filter(q => S.zone[q.zona]).map(q => ({ ...q, gata: !!S.bife[q.id], gata_de: S.bife[q.id] ? mjNume(S.bife[q.id]) : null, al_meu: S.bife[q.id] === eu() })), produse: f.produse, azi: S.azi.map(n => ({ ...n, de: mjNume(n.cine), pot_anula: rol === 'RL' || n.cine === eu() })) }); },
+    fm_zona: ({ p_space, p_zona, p_are }) => { if (rol !== 'RL') eroare('Răspunde responsabilul magazinului.'); fmS(p_space).zone[p_zona] = p_are; return null; }, fm_curat: ({ p_space, p_punct, p_facut }) => { const b = fmS(p_space).bife; if (p_facut) b[p_punct] = b[p_punct] || eu(); else delete b[p_punct]; return null; },
+    fm_trimite: ({ p_space, p_fisa, p_cheie, p_linii }) => { const S = fmS(p_space), v = S.azi.find(n => n.cheie === p_cheie); if (v) return v.id; const n = { id: ++nr, cheie: p_cheie, fisa: p_fisa, la: iso(acum()), cine: eu(), linii: p_linii.map(l => { const q = fmD().produse.find(x => x.id === l.id); return { nume: q.nume, unitate: q.unitate, gasit: l.gasit, hartie: l.hartie, bucati: l.bucati, diferenta: Math.round((l.gasit - l.hartie) * 1000) / 1000 }; }) }; S.azi.unshift(n); return n.id; }, fm_anuleaza: ({ p_id }) => { for (const S of Object.values(fmD().loc)) S.azi = S.azi.filter(n => n.id !== p_id); return null; },
     lab_sectii: () => rol === 'SP' ? [{ id: 'brutarie', nume: 'Brutărie', drept: 'sef' }] : rol === 'GM' ? [{ id: 'brutarie', nume: 'Brutărie', drept: 'vede' }] : [],
     lab_ecran: ({ p_zi }) => { if (!['SP', 'GM'].includes(rol)) eroare('Planul este pentru șeful secției.'); const L = labD(), z = p_zi || L.zi; return copie({ sectie: 'brutarie', nume: 'Brutărie', azi: zi(0), zi: z, drept: rol === 'SP' ? 'sef' : 'vede', zile: [L.zi, ...L.mutari.map(m => m.in_zi)], plan: labPlan(L, z), livrari: null, maxime: L.maxime, fara_minim: z === L.zi ? 2 : 0, proceduri: L.proceduri, produse: L.produse }); },
     lab_verificat: ({ p_ce, p_da, p_motiv }) => { const L = labSp(); for (const c of p_ce) { const x = L.sarje.find(s => s.cheie === c.cheie); if (x.conflict !== 'necunoscut' || !p_da) labMotiv(p_motiv); x.raspuns = String(p_da); } return null; },
@@ -162,7 +166,7 @@
       cmd_clienti: CLI.clienti.map(({ nume }, i) => ({ id: i + 1, nume, livrare: 'Strada Exemplu ' + (i + 1), ora: '08:00', aviz_pe: '', nota: '', activ: true, pregatit_la: nume === 'Hotel Imaginar' ? 'parc' : 'centru' })),
       pl_books: [{ id: 1, name: 'P&L demo', year: 2026, settings: {}, position: 1 }],
       pl_months: [{ book_id: 1, month: 12, note: '', publicat: false, data: { bauturi: 40000, food: 60000, retail: 20000, faina: 14000, lapte: 9000, cafea: 6000, ambalaje: 3000, salarii: 30000, mentenanta: 2000, utilitati: 7000, software: 1000, marketing: 2000 } }],
-      semnalari: [{ id: 1, text: 'Mașina de cafea curge puțin', a_mea: false, autor: 'Vânzare Demo (V)', status: 'deschisa', urgent: true, privata: false, raspuns: '', space_id: 'centru', categorie: 'echipament', created_at: iso(la('07:50')), pot_decide: true, preluat_de: null, updated_at: iso(la('07:50')), rezolvat_de: null, rezolvat_la: null }],
+      semnalari: [{ id: 1, text: 'Mașina de cafea curge puțin', a_mea: false, autor: 'Vânzare Demo', status: 'deschisa', urgent: true, privata: false, raspuns: '', space_id: 'centru', categorie: 'echipament', created_at: iso(la('07:50')), pot_decide: true, preluat_de: null, updated_at: iso(la('07:50')), rezolvat_de: null, rezolvat_la: null }],
     };
     const numeS = id => id ? T.spaces.find(s => s.id === id).title : null;
     // Depozitul: produse, cereri, comenzi și documente inventate.
@@ -526,6 +530,12 @@
     storage: { from: b => ({ upload: async cale => { if (SLAB) return ras(null, { message: 'Failed to fetch' }); if (b === 'casa') IZ_POZE.add(cale); else if (CTM) CTM.fisiere.add(cale); return ras({ path: cale }); }, createSignedUrl: async cale => ras(b === 'casa' ? { signedUrl: URL.createObjectURL(new Blob(['Poză inventată, numai pentru previzualizare.'], { type: 'text/plain' })) } : CTM && CTM.doc.some(k => k.cale === cale) ? { signedUrl: URL.createObjectURL(new Blob(['Document inventat, numai pentru previzualizare.'], { type: 'text/plain' })) } : null), createSignedUrls: async () => ras([]), remove: async () => ras([]) }) },
   }) };
 
+  // Fișele magazinului (0102): vânzătorul găsește zonele deja răspunse; responsabilul le răspunde singur.
+  let FMD = null; const fmLoc = () => ['V', 'PP + B', 'RL'].includes(rol) ? [{ id: 'centru', nume: 'Magazin Centru' }] : rol === 'GM' ? [{ id: 'centru', nume: 'Magazin Centru' }, { id: 'parc', nume: 'Magazin Parc' }] : [];
+  const fmD = () => FMD = FMD || { puncte: [['baie_clienti', 'Hârtie igienică pusă', 'zilnic'], ['baie_clienti', 'Oglinda ștearsă', 'zilnic'], ['sala', 'Mesele șterse', 'zilnic'], ['sala', 'Geamurile spălate', 'saptamanal'], ['sala', 'Rezerva de odorizant schimbată', 'lunar'], ['terasa', 'Terasa măturată', 'zilnic']].map(([zona, titlu, ritm], i) => ({ id: i + 1, zona, titlu, ritm })),
+    produse: [['paine', 'Pâine cu maia', 'kg'], ['paine', 'Baghetă', 'buc'], ['paine', 'Chiflă', 'buc'], ['patiserie', 'Croissant cu fistic', 'buc'], ['patiserie', 'Daneză cu vanilie', 'buc'], ['patiserie', 'Sandviș cu brânză', 'buc']].map(([fisa, nume, unitate], i) => ({ id: i + 11, fisa, nume, unitate })), loc: {} };
+  const fmS = (s, k = s + (rol === 'RL' ? '-rl' : '')) => fmD().loc[k] = fmD().loc[k] || { zone: rol === 'RL' ? {} : { baie_clienti: true, sala: true, terasa: false }, bife: {}, azi: [] };
+
   // Ora-limită B2B pe secție (0098): la început toate sunt „de stabilit”.
   let LIM = null; const limB2B = () => copie(LIM = LIM || [['brutarie', 'Brutărie'], ['patiserie', 'Patiserie']].map(([sectie, nume]) => ({ sectie, nume, zile: null, ora: null, propunere: null }))), limMele = () => rol === 'GM' || rol === 'CB2B' ? limB2B() : rol === 'SP' ? limB2B().filter(x => x.sectie === 'brutarie') : [];
   let CBX = null; const cbC = id => cbStare().comenzi.find(c => c.id === id) || eroare('Comanda nu mai este activă.');
@@ -583,13 +593,13 @@
   };
 
   // ----- Bara „Date inventate”, codul QR simulat, paginile din afara probei -----
-  const PAGINI = new Set(['planificator', 'mesaje', 'tablou', 'note', 'academia-azi', 'acum', 'tura', 'pontaj', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'scrie', 'rebut', 'pl', 'comanda-agent', 'clienti', 'cifre', 'firma', 'b2b', 'agenda', 'recomandari', 'marfa', 'ghidul-meu', 'ghiduri', 'fabrica', 'depozit', 'necesar', 'limita-b2b', 'documente', 'contabilitate', 'inchidere', 'validare']), stari = {};
+  const PAGINI = new Set(['fise-magazin', 'planificator', 'mesaje', 'tablou', 'note', 'academia-azi', 'acum', 'tura', 'pontaj', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'scrie', 'rebut', 'pl', 'comanda-agent', 'clienti', 'cifre', 'firma', 'b2b', 'agenda', 'recomandari', 'marfa', 'ghidul-meu', 'ghiduri', 'fabrica', 'depozit', 'necesar', 'limita-b2b', 'documente', 'contabilitate', 'inchidere']), stari = {};
   const D = window.DEMO = {
     // Legăturile se urmează prin hash: într-un iframe fără adresă proprie, replace și replaceState ar duce în altă parte.
     mergi(h) { if (location.hash !== h) location.hash = h; },
     inlocuieste(a, b, h) { try { history.replaceState(a, b, h); } catch (e) { D.mergi(h); } },
     pagina() {
-      const a = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]; if (!a || PAGINI.has(a)) return false;
+      const a = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]; if (!a || PAGINI.has(a) || a === 'validare') return false;
       acInchideFoaia(); 
       document.getElementById('view').innerHTML = '<section class="ac"><article class="ac-card"><span class="ac-et">Previzualizare</span><h1 class="ac-titlu" tabindex="-1">Pagina aceasta este doar în portal</h1><p class="ac-text">Aici se pot încerca Acum, Azi, Comenzi, Calendarul, Academia și prima pagină, din logo.</p><a class="ac-btn" href="#/acum">Înapoi la Acum</a></article></section>';
       document.getElementById('baraJosLoc').innerHTML = baraJos(''); document.body.classList.add('are-bara-jos'); document.querySelectorAll('#nav a').forEach(x => x.classList.remove('on')); return true;
