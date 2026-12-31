@@ -647,6 +647,19 @@ Legăturile care lipsesc azi:
 `de_stabilit`: capacitatea pe zi a secției, pașii și duratele procedurilor, oamenii și echipamentul, de la `SP`; minimul de vitrină, de la `RL`; stocul din Gesto și vechimea lui acceptată; pragul de echipament la limita exactă.
 <!-- sfârșit: planificatorul laboratorului -->
 
+<!-- început: fișele magazinului -->
+### 5.7 Fișele magazinului
+
+Starea: `[în lucru]`, draft, nimic pe live, [PR 37](https://github.com/arthurteut/madame-magnifique-echipa/pull/37), migrarea 0102. Scriu `V` sau `PP + B` din tură și `RL`; `GM` numai vede. Trei fișe, câte un singur lucru pe ecran.
+
+- Curățenia: sarcinile zilnice, plus cele săptămânale și lunare, împărțite pe zilele deschise. Zonele le spune `RL`; fără răspuns rămân `de_stabilit`. Ce este deja în fișa de deschidere sau de închidere nu se cere a doua oară.
+- Recepția pâinii: cât scrie pe aviz, cât s-a găsit, în bucăți. Diferența ajunge la `RL` și la `SP` Brutărie.
+- Bonul de patiserie: cât s-a făcut și cât este pe bonul din Gesto. Diferența ajunge la `RL`.
+- La `GM`, diferențele apar numai în rezumatul zilei.
+- „Degustare” devine motiv lângă rebut: iese pe același bon de consum, dar nu se numără ca rebut.
+- `[legătură lipsă]`: citirea automată a avizului și a bonului din Gesto. Azi cantitățile se scriu de mână.
+<!-- sfârșit: fișele magazinului -->
+
 ## 6. Standardele Operaționale Madame Magnifique
 
 <!-- început: standarde operaționale -->
