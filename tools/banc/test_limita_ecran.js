@@ -1,11 +1,14 @@
 // Ora-limită B2B în previzualizare: șeful secției propune, conducerea aprobă, B2B vede. node tools/banc/test_limita_ecran.js (POZE=folder pentru capturi)
 const { chromium } = require('/opt/node22/lib/node_modules/playwright'), fs = require('fs'), path = require('path'), assert = require('assert');
 const H = fs.readFileSync(path.resolve(__dirname, '../../previzualizare/index.html'), 'utf8'), POZE = process.env.POZE;
+// Fiecare cerere nouă a paginii se compară cu funcția din migrare: nume, argumente, nimic „undefined”. APELURI=fisier le scrie exact cum pleacă, pentru proba pe baza reală, dată înapoi.
+const SQL = fs.readFileSync(path.resolve(__dirname, '../../supabase/migrations/0098_ora_limita_b2b.sql'), 'utf8'), SEMN = {}; for (const [, n, a] of SQL.matchAll(/create function public\.(cmd_(?:limit|cere)\w+)\(([^)]*)\)/g)) SEMN[n] = a.split(',').map(x => x.trim().split(/\s+/)[0]).filter(Boolean).sort();
 (async () => {
   const b = await chromium.launch();
   try { for (const [w, h] of [[1280, 860], [360, 740]]) {
     const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: POZE ? 2 : 1, isMobile: w < 900, hasTouch: w < 900, locale: 'ro-RO' }), p = await c.newPage(), err = []; p.setDefaultTimeout(6000); p.on('pageerror', e => err.push(String(e.stack).slice(0, 300)));
     await c.route('**/*', r => r.request().url() === 'http://demo.test/' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: H }) : r.abort()); await p.goto('http://demo.test/'); await p.waitForFunction(() => /Începe tura/.test((document.querySelector('#acCorp') || {}).textContent || ''));
+    await p.evaluate(() => { window.__a = []; const v = SB.rpc; SB.rpc = (n, a) => { if (/^cmd_(limit|cere)/.test(n)) window.__a.push({ n, a: JSON.parse(JSON.stringify(a || {})) }); return v.call(SB, n, a); }; });
     const poza = async n => { if (POZE) { await p.waitForTimeout(450); await p.screenshot({ path: `${POZE}/l${w}-${n}.png` }); } }, dus = h => p.evaluate(h => { location.hash = h; }, h), rolul = async r => { await p.selectOption('#demoRol', r); await p.waitForTimeout(900); };
     const bine = async s => { assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'iese în lateral'); assert.deepEqual(await p.evaluate(s => [...document.querySelectorAll(s + ' :is(a, button, .field)')].filter(x => x.offsetParent && x.getBoundingClientRect().height < 47.5).map(x => x.outerHTML.slice(0, 90)), s), [], 'zone de atins prea mici'); };
     const pas = t => p.waitForFunction(t => new RegExp(t).test((document.querySelector('#psTitlu') || {}).textContent || ''), t).catch(async e => { throw new Error(t + ' | ' + await p.evaluate(() => location.hash + ' ' + (document.querySelector('#app') || document.body).innerText.slice(-700)) + err.join()); }), done = () => p.click('#psForm .ac-btn');
@@ -27,6 +30,7 @@ const H = fs.readFileSync(path.resolve(__dirname, '../../previzualizare/index.ht
     await p.evaluate(() => { const v = SB.rpc; SB.rpc = async (n, a) => { const r = await v.call(SB, n, a); if (n === 'cb2b_ecran' && !window.__cerut) { r.data = JSON.parse(JSON.stringify(r.data)); Object.assign(r.data.comenzi.find(c => c.id === 5), { pas: 'cere_tarziu', etapa: 'de_confirmat_client' }); } if (n === 'cmd_cere_tarziu') window.__cerut = a; return r; }; });
     await dus('#/b2b?c=5'); await p.waitForFunction(() => /dacă mai poate/.test((document.querySelector('#cbCorp .ac-titlu') || {}).textContent || '')); await bine('#cbCorp'); await poza('6-tarziu'); await p.click('#cbCorp .ac-card .ac-btn'); await p.waitForFunction(() => window.__cerut && /^Întreabă: /.test((document.querySelector('#cbCorp .ac-titlu') || {}).textContent || '')); assert.equal(await p.evaluate(() => window.__cerut.p_id), 5);
     await rolul('GM'); await dus('#/b2b'); await ore.waitFor(); await ore.locator('summary').click(); await bine('#cbCorp'); await poza('7-oprire'); await p.click('[data-cb=opreste]'); await ore.waitFor({ state: 'detached' });
+    const A = await p.evaluate(() => window.__a); for (const x of A) assert.deepEqual(Object.keys(x.a).sort(), SEMN[x.n], x.n); assert.deepEqual([...new Set(A.map(x => x.n))].sort(), Object.keys(SEMN).sort(), 'fiecare funcție nouă este probată'); if (process.env.APELURI) fs.writeFileSync(process.env.APELURI, JSON.stringify(A));
     assert.deepEqual(err, []); await c.close(); console.log(w, 'ok');
   } } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

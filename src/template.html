@@ -681,7 +681,7 @@
   .meniu-lat { position: sticky; top: 76px; height: calc(100vh - 76px); overflow-y: auto; border-right: 1px solid var(--line); padding: 18px 0 30px; background: #fff; scrollbar-width: thin; }
   .meniu-sus { padding: 0 18px 14px; border-bottom: 1px solid var(--line); margin-bottom: 6px; } .meniu-sus b { display: block; font: 500 1.15rem 'Montserrat', sans-serif; margin-top: 4px; } .meniu-sus select { margin-top: 6px; font-weight: 500; }
   .meniu-inchide { display: none; } .meniu-g { padding: 12px 0 2px; } .meniu-g > .eyebrow { display: block; padding: 0 18px 6px; font-size: .62rem; }
-  .meniu-g a { display: flex; align-items: center; gap: 8px; padding: 9px 18px; text-decoration: none; color: var(--ink); font-size: .95rem; border-left: 3px solid transparent; } .meniu-g a:hover { background: var(--bg-soft); }
+  .meniu-g a { display: flex; align-items: center; gap: 8px; min-height: 48px; box-sizing: border-box; padding: 9px 18px; text-decoration: none; color: var(--ink); font-size: .95rem; border-left: 3px solid transparent; } .meniu-g a:hover { background: var(--bg-soft); }
   .meniu-g a.on { border-left-color: var(--ink); background: var(--bg-soft); font-weight: 500; } .meniu-g .tab-nr { position: static; margin-left: auto; }
   #baraJosLoc:empty { display: none; }
   @media (max-width: 900px) {
@@ -1755,7 +1755,7 @@ function route() {
   document.querySelectorAll('[data-nav]').forEach(x => x.classList.toggle('on', x.dataset.nav === sus));
   closeResults();
   wireView();
-  animateView();
+  animateView(); mvPagina(a + '/' + (b || ''));
   if (!params.keep) window.scrollTo({ top: 0, behavior: 'instant' });
   const open = params.deschide && document.getElementById('proc-' + params.deschide);
   if (open) { open.open = true; setTimeout(() => open.scrollIntoView({ block: 'start' }), 30); }
@@ -1844,8 +1844,19 @@ function meniuConducere(G, a) {
   const orar = toate.find(x => x[1] === '#/orar'); if (orar && a === 'acoperire') orar[2] = true;      // acoperirea e o vedere a orarului
   return [['', toate.filter(x => cheie(x[1]) >= 0).sort((x, y) => cheie(x[1]) - cheie(y[1]))], ['Mai rar', [...toate.filter(x => cheie(x[1]) < 0), ...ghidLegaturi()], true]];
 }
+// Meniul din stânga (laptop): cel mult 6 intrări la vedere, după rol; tot restul, neschimbat, stă închis sub „Mai multe”. Numai așezare: ce poate deschide omul hotărăște tot meniuLegaturi.
+const MENIU_SCURT = [
+  ['GM', '#/firma', '#/tablou?cifre=1', '#/academia-azi', '#/echipa?tab=azi', '#/orar', '#/mesaje'], ['EC', '#/contabilitate', '#/inchidere', '#/cifre', '#/documente', '#/rebut', '#/mesaje'], ['ADM', '#/contabilitate', '#/documente', '#/comenzi', '#/orarul-meu', '#/scrie', '#/mesaje'],
+  ['CB2B', '#/b2b', '#/clienti', '#/comanda-agent', '#/comenzi', '#/livrari', '#/mesaje'], ['AE', '#/b2b', '#/clienti', '#/comanda-agent', '#/comenzi', '#/livrari', '#/mesaje'], ['RL', '#/agenda', '#/recomandari', '#/inchidere', '#/rebut', '#/orar', '#/mesaje', '#/echipa?tab=azi', '#/comenzi'],
+  ['SP', '#/fabrica', '#/necesar', '#/comenzi', '#/marfa', '#/orar', '#/mesaje', '#/orarul-meu'], ['LOG', '#/comenzi', '#/scrie', '#/mesaje', '#/semnalari', '#/contacte', '#/s/'], ['GD', '#/marfa', '#/documente', '#/rebut', '#/comenzi', '#/orarul-meu', '#/mesaje'], ['V', '#/comenzi', '#/inchidere', '#/rebut', '#/marfa', '#/orarul-meu', '#/mesaje'],
+  ['', '#/fabrica', '#/comenzi', '#/rebut', '#/marfa', '#/orarul-meu', '#/mesaje', '#/scrie', '#/semnalari']];
+function meniuScurt(G) {
+  const toate = G.flatMap(g => g[1]), [, ...vreau] = MENIU_SCURT.find(([r]) => !r || areRol(r)), sus = [];
+  for (const k of vreau) { const x = toate.find(l => !sus.includes(l) && (l[1] === k || (k.endsWith('/') ? l[1].startsWith(k) : l[1].startsWith(k + (k.includes('?') ? '&' : '?'))))); if (x && sus.length < 6) sus.push(x); }
+  return [['', sus], ['Mai multe', toate.filter(x => !sus.includes(x)), true]].filter(g => g[1].length);
+}
 function meniuLat(a, b, params) {
-  const { loc, G } = meniuLegaturi(a, params), L = locatiiOperative();
+  const { loc, G: tot } = meniuLegaturi(a, params), G = meniuScurt(tot), L = locatiiOperative();
   return `<aside class="meniu-lat" id="meniuLat"><div class="meniu-sus"><span class="eyebrow">${loc ? 'Lucrezi în' : 'Meniu'}</span>
       ${L.length > 1 ? `<select class="field" id="meniuLoc" aria-label="Locația în care lucrezi">${L.map(x => `<option value="${esc(x.id)}" ${x.id === loc ? 'selected' : ''}>${esc(numeLoc(x.id))}</option>`).join('')}</select>` : loc ? `<b>${esc(numeLoc(loc))}</b>` : ''}
       <button class="btn ghost sm meniu-inchide" type="button" data-meniu-inchide>Închide</button></div>
@@ -8826,6 +8837,7 @@ function wireView() {
   }));
 }
 
+/*INCLUDE miscare.js*/
 /*INCLUDE instant.js*/
 /*INCLUDE poza.js*/
 /*INCLUDE acum-motor.js*/
