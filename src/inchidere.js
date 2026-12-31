@@ -1,19 +1,24 @@
 // ---------- Închiderea zilei (#/inchidere): magazinul închide pe pași, contabilitatea lămurește, conducerea pune regulile ----------
 // Baza socotește și hotărăște starea (migrarea 0090); aici se vede numai pasul curent, cu un singur Done. Pozele merg în spațiul privat „casa”.
-let IZ_ROL = null, IZ = null, IZ_PAS = '', IZ_LUCRU = '', IZ_EROARE = '';
+let IZ_V = false, IZ_ROL = null, IZ = null, IZ_PAS = '', IZ_LUCRU = '', IZ_EROARE = '';
 const IZ_C = {}, IZ_SARITE = new Set(), IZ_DESCHISE = new Set();   // ce a scris omul și încă nu s-a salvat, ce pas a sărit, ce rând e deschis
 const izGoleste = () => { IZ = null; IZ_PAS = IZ_LUCRU = IZ_EROARE = ''; for (const k in IZ_C) delete IZ_C[k]; IZ_SARITE.clear(); IZ_DESCHISE.clear(); };
-const izVerifica = async () => { izGoleste(); IZ_ROL = await SB.rpc('inchidere_am').then(r => r.error ? null : r.data || null, () => null); };
+const izVerifica = async () => { izGoleste(); izPuneRol(await SB.rpc('inchidere_am').then(r => r.error ? null : r.data || null, () => null)); };
+const izPuneRol = r => { IZ_V = r === 'V'; IZ_ROL = IZ_V ? 'RL' : r; };   // vânzătorul de pe tură are aceiași pași, numai pentru azi; magazinul îl spune baza, din tură
+// Rândul de pe „Acum” al vânzătorului de pe tură: apare cu o oră înainte de închidere. Responsabilul are închiderea în agenda lui.
+function izRandAcum(s) {
+  const o = s.inchide && oraLocatie(s.loc, ziLocala(), 'closes'); return s.inchide && (!o || Date.now() >= new Date(laOra(ziLocala(), o)) - 36e5) ? `<a class="ac-scrie" href="#/inchidere">${ICON.check}<span>Închiderea zilei</span></a>` : '';
+}
 const izMeniu = a => IZ_ROL ? [[IZ_ROL === 'EC' ? 'Închiderile de zi' : IZ_ROL === 'GM' ? 'Reguli la închidere' : 'Închiderea zilei', '#/inchidere', a === 'inchidere']] : [];
 const izZi = z => new Date(z + 'T12:00:00').toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long' }), izMare = t => t ? t[0].toUpperCase() + t.slice(1) : '';
 const izUrl = zi => '#/inchidere' + (zi ? '?zi=' + zi : '');
 
 function viewInchidere(params) {
-  const loc = IZ_ROL === 'RL' ? rlLoc(params) : '', zi = /^\d{4}-\d\d-\d\d$/.test(params.zi || '') ? params.zi : '';
+  const loc = IZ_ROL === 'RL' && !IZ_V ? rlLoc(params) : '', zi = !IZ_V && /^\d{4}-\d\d-\d\d$/.test(params.zi || '') ? params.zi : '';
   if (IZ && (IZ.uid !== SB_USER_ID || IZ.loc !== loc || IZ.cerut !== zi)) izGoleste(); setTimeout(izIncarca, 0);
   return `<div class="kt iz" id="iz" data-loc="${esc(loc)}" data-zi="${zi}"><section class="band kt-band"><div class="wrap">${zi && IZ_ROL === 'RL' ? '<a class="kt-inapoi" href="#/inchidere">Azi</a>' : ''}<h1>${IZ_ROL === 'EC' ? 'Închiderile de zi' : IZ_ROL === 'GM' ? 'Reguli la închidere' : 'Închiderea zilei'}</h1><p id="izSus"></p></div></section><div class="kt-corp" id="izCorp"><p>Se încarcă…</p></div></div>`;
 }
-const izCere = (c = document.getElementById('iz')) => IZ_ROL === 'EC' ? ['inchideri_ec', {}] : IZ_ROL === 'GM' ? ['inchidere_setari', {}] : ['inchidere_ecran', { p_space: c.dataset.loc, ...(c.dataset.zi ? { p_zi: c.dataset.zi } : {}) }];
+const izCere = (c = document.getElementById('iz')) => IZ_ROL === 'EC' ? ['inchideri_ec', {}] : IZ_ROL === 'GM' ? ['inchidere_setari', {}] : ['inchidere_ecran', { p_space: c.dataset.loc || null, ...(c.dataset.zi ? { p_zi: c.dataset.zi } : {}) }];
 async function izIncarca() {
   const c = document.getElementById('iz'); if (!c) return; const { loc, zi } = c.dataset, uid = SB_USER_ID; if (IZ) izDeseneaza();
   let d = null; try { d = await cuTimp(clCheama(...izCere(c))); } catch (e) { console.error('Închiderea zilei:', e); }
@@ -32,6 +37,7 @@ const izCampHtml = (k, nume, implicit) => `<label class="iz-suma">${nume}<span><
 const izEr = () => IZ_EROARE ? `<p class="kt-err" role="alert">${esc(IZ_EROARE)}</p>` : '';
 const izDone = (fa, x = '', text = 'Done') => `${izEr()}<button class="ac-btn" type="button" data-iz="${fa}" ${x} ${IZ_LUCRU ? 'disabled' : ''}>${IZ_LUCRU === fa ? 'Se salvează…' : text}</button>`;
 const izPozaHtml = (k, nume, are, cale) => `<div class="iz-poza"><label class="kt-b kt-fis ${IZ_LUCRU ? 'ocupat' : ''}">${IZ_LUCRU === 'poza-' + k ? 'Se trimite…' : are ? 'Refă poza' : `Fă poza: ${nume}`}<input type="file" accept="image/*" capture="environment" data-iz-poza="${k}" aria-label="Poza: ${nume}" ${IZ_LUCRU ? 'disabled' : ''}></label>${are ? cale ? `<button class="iz-leg" type="button" data-iz="vezi" data-cale="${esc(cale)}">✓ Poza e salvată</button>` : '<span class="iz-ok">✓ Poza e salvată</span>' : ''}</div>`;
+const izCumHtml = p => { const d = (D.docs || []).find(x => x.procedure_code === 'PR-10.5'), L = d ? izCum(d.body, p) : []; return L.length ? `<details class="kt-d ac-bloc" data-iz-d="cum" ${IZ_DESCHISE.has('cum') ? 'open' : ''}><summary><span class="kt-ce"><b>Cum se face</b></span></summary><ol>${L.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''; };
 const izDe = () => IZ.d.ziua.trimisa_la ? `<label class="kt-cu">De ce corectezi<input class="field" type="text" maxlength="200" autocomplete="off" data-iz-c="motiv" value="${esc(izVal('motiv'))}"></label>` : '';
 // ----- Magazinul: ziua, pas cu pas -----
 const izCheie = () => `iz-${SB_USER_ID}-${IZ.d.space_id}-${IZ.d.zi}`;   // numărătoarea nu se pierde dacă telefonul se închide la mijloc
@@ -43,16 +49,16 @@ function izZiua() {
   const d = IZ.d, z = d.ziua, p = izPasul(); document.getElementById('izSus').textContent = `${d.nume}, ${izZi(d.zi)}`;
   if (!d.pornit) return '<article class="ac-bloc kt-card"><h2>Nu este pornită încă</h2></article>'; if (d.inchis) return '<article class="ac-bloc kt-card"><h2>Magazinul este închis</h2></article>' + izZile();
   const drum = `<ol class="iz-drum" aria-label="Pașii închiderii">${izDrum(z).map(x => `<li><button type="button" data-iz="pas" data-k="${x.pas}" class="${x.gata ? 'gata' : ''}" ${x.pas === p ? 'aria-current="step"' : ''}><i aria-hidden="true"></i>${x.nume}<span class="sr-only">${x.gata ? ', gata' : ''}</span></button></li>`).join('')}</ol>`;
-  return `${drum}${p ? { card: izCard, z: izZet, monetar: izMonetar, pv: izPv, gata: izPreda }[p]() : izStarea()}${p && p !== 'gata' && !z.trimisa_la ? `<button class="iz-leg iz-mijloc" type="button" data-iz="sari" data-k="${p}" ${IZ_LUCRU ? 'disabled' : ''}>${p === 'pv' ? 'Nu știu acum' : 'Completez mai târziu'}</button>` : ''}${p && IZ_PAS && z.trimisa_la ? '<button class="iz-leg iz-mijloc" type="button" data-iz="pas" data-k="">Înapoi la ziua mea</button>' : ''}${!p || (d.zi === d.azi && p === 'card' && z.stare === 'neinchisa') ? izZile() : ''}`;
+  return `${drum}${p ? { card: izCard, z: izZet, monetar: izMonetar, pv: izPv, gata: izPreda }[p]() : izStarea()}${p ? izCumHtml(p) : ''}${p && p !== 'gata' && !z.trimisa_la ? `<button class="iz-leg iz-mijloc" type="button" data-iz="sari" data-k="${p}" ${IZ_LUCRU ? 'disabled' : ''}>${p === 'pv' ? 'Nu știu acum' : 'Completez mai târziu'}</button>` : ''}${p && IZ_PAS && z.trimisa_la ? '<button class="iz-leg iz-mijloc" type="button" data-iz="pas" data-k="">Înapoi la ziua mea</button>' : ''}${!p || (d.zi === d.azi && p === 'card' && z.stare === 'neinchisa') ? izZile() : ''}`;
 }
 const izCard = () => { const z = IZ.d.ziua; return `<article class="ac-bloc iz-pas"><h2>Cardul</h2>${izCampHtml('vectron', 'Card în Vectron, din Raportul X', izCamp(z.card_vectron))}${izCampHtml('pos', 'Total pe POS', izCamp(z.card_pos))}<p class="iz-dif" id="izLive" aria-live="polite">${izCardLive()}</p>${izDe()}${izDone('card')}</article>`; };
 const izCardLive = () => { const z = IZ.d.ziua, v = izSuma(izVal('vectron', izCamp(z.card_vectron))), p = izSuma(izVal('pos', izCamp(z.card_pos))); return v == null || p == null || Number.isNaN(v + p) ? '' : v === p ? '✓ Cardul bate' : izMare(izDif(p - v, 'card')); };
-const izZet = () => { const z = IZ.d.ziua, ok = z.card_ok; return `<article class="ac-bloc iz-pas"><h2>${ok ? 'Raportul Z' : 'Nu scoate Z-ul încă'}</h2>${ok ? '' : `<p>${z.dif_card == null ? 'Cardul nu este verificat.' : `Cardul nu bate: ${izDif(izBani(z.dif_card), 'card')}.`} Ia numerarul din Raportul X.</p>`}${izCampHtml('numerar', ok ? 'Numerar în Raportul Z' : 'Numerar în Raportul X', izCamp(z.numerar_z))}${ok ? izPozaHtml('z', 'Raportul Z', z.poza_z, z.poza_z) : ''}${izDe()}${izDone('z')}</article>`; };
+const izZet = () => { const z = IZ.d.ziua; return `<article class="ac-bloc iz-pas"><h2>Raportul Z</h2>${izCampHtml('numerar', 'Numerar în Raportul Z', izCamp(z.numerar_z))}${izPozaHtml('z', 'Raportul Z', z.poza_z, z.poza_z)}${izDe()}${izDone('z')}</article>`; };
 const izScris = () => { const c = IZ.d.ziua.cupiuri || {}; return Object.fromEntries(IZ.d.cupiuri.map(v => [v, izVal('c:' + v, c[v] == null ? '' : String(c[v]))])); };
 const izMonLive = () => { const n = izNumara(IZ.d.cupiuri, izScris()), f = izBani(IZ.d.fond); return `<span>Total numărat<b>${izLei(n.total)}</b></span><span>Fondul rămâne în casă<b>${izLei(f)}</b></span><span class="tare">În folie<b>${n.gata ? izLei(n.total - f) : 'de stabilit'}</b></span>`; };
 function izMonetar() {
-  const s = izScris(), z = IZ.d.ziua; return `<article class="ac-bloc iz-pas"><h2>Banii din sertar</h2><p>Câte bucăți ai din fiecare, cu tot cu fond.</p><div class="iz-cup">${IZ.d.cupiuri.map(v => `<label><b>${izCupiura(v)}</b><input class="field" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off" maxlength="5" data-iz-c="c:${v}" value="${esc(s[v])}" aria-label="Bucăți de ${izCupiura(v)}"><span data-iz-t="${v}">${izRand(v, s[v])}</span></label>`).join('')}</div>
-    <button class="iz-leg" type="button" data-iz="zero">Restul sunt 0</button><div class="iz-total" id="izLive" aria-live="polite">${izMonLive()}</div>${izPozaHtml('monetar', 'monetarul', z.poza_monetar, z.poza_monetar)}${izDe()}${izDone('monetar')}</article>`;
+  const s = izScris(); return `<article class="ac-bloc iz-pas"><h2>Banii din sertar</h2><p>Câte bucăți ai din fiecare, cu tot cu fond.</p><div class="iz-cup">${IZ.d.cupiuri.map(v => `<label><b>${izCupiura(v)}</b><input class="field" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off" maxlength="5" data-iz-c="c:${v}" value="${esc(s[v])}" aria-label="Bucăți de ${izCupiura(v)}"><span data-iz-t="${v}">${izRand(v, s[v])}</span></label>`).join('')}</div>
+    <button class="iz-leg" type="button" data-iz="zero">Restul sunt 0</button><div class="iz-total" id="izLive" aria-live="polite">${izMonLive()}</div>${izDe()}${izDone('monetar')}</article>`;
 }
 const izRand = (v, t) => /^\d{1,5}$/.test(String(t).trim()) ? izLei(izBani(v) * +t) : '';
 // ----- Procesul-verbal: se deschide singur, omul bifează motivul și, dacă o știe, suma -----
@@ -76,14 +82,14 @@ const izPvCitit = p => `<div class="iz-citit"><h3>${IZ_PV[p.tip]}</h3>${p.dif_ca
 const izLipsaHtml = z => izLipsa(z).filter(x => x.cod !== 'predare').map(x => `<li><button type="button" class="iz-leg" data-iz="pas" data-k="${x.pas}">${izMare(x.text)}</button></li>`).join('');
 function izPreda() {
   const z = IZ.d.ziua, l = izLipsaHtml(z), da = izVal('predat', z.predat ? '1' : '') === '1';
-  return `<article class="ac-bloc iz-pas"><h2>Folia de azi</h2>${l ? `<div class="kt-galben"><b>Rămâne de completat</b><ul class="iz-lipsa">${l}</ul>Poți pleca și așa.</div>` : ''}${izAsteaptaZ(z) ? '<p>Z-ul se scoate după ce contabilitatea lămurește cardul.</p>' : ''}<label class="iz-bifa"><input type="checkbox" data-iz-b="predat" ${da ? 'checked' : ''} ${z.predat ? 'disabled' : ''}><span>Rapoartele sunt capsate, banii sunt în folie și predați</span></label>${izDone('trimite')}</article>`;
+  return `<article class="ac-bloc iz-pas"><h2>Folia de azi</h2>${l ? `<div class="kt-galben"><b>Rămâne de completat</b><ul class="iz-lipsa">${l}</ul></div>` : ''}<label class="iz-bifa"><input type="checkbox" data-iz-b="predat" ${da ? 'checked' : ''} ${z.predat ? 'disabled' : ''}><span>Rapoartele sunt capsate, banii sunt în folie și predați</span></label>${izDone('trimite', '', izButonul(z, da))}</article>`;
 }
 function izStarea() {
   const z = IZ.d.ziua, l = izLipsaHtml(z), des = z.pv.filter(p => p.stare === 'deschis' && p.motive.length), bun = ['verde', 'rezolvata'].includes(z.stare);
-  return `<article class="ac-bloc iz-pas"><h2>${bun ? 'Ziua e închisă' : 'Ziua e trimisă'}</h2><p>Mulțumim.</p>${bun ? '' : `<div class="kt-galben">${l || z.lipsa.includes('predare') ? `<b>Rămâne de completat</b><ul class="iz-lipsa">${l}${z.lipsa.includes('predare') ? '<li><button type="button" class="iz-leg" data-iz="pas" data-k="gata">Folia predată</button></li>' : ''}</ul>` : ''}${des.length ? `<b>${des.length === 1 ? 'O diferență este' : 'Diferențele sunt'} la contabilitate</b>` : ''}${izAsteaptaZ(z) ? 'Z-ul se scoate după ce lămurește cardul.' : ''}</div>`}</article>${z.pv.length ? `<div class="ac-bloc">${z.pv.map(izPvCitit).join('')}</div>` : ''}`;
+  return `<article class="ac-bloc iz-pas"><h2>${bun ? 'Ziua e închisă' : 'Ziua e trimisă'}</h2><p>Mulțumim.</p>${bun ? '' : `<div class="kt-galben">${l || z.lipsa.includes('predare') ? `<b>Rămâne de completat</b><ul class="iz-lipsa">${l}${z.lipsa.includes('predare') ? '<li><button type="button" class="iz-leg" data-iz="pas" data-k="gata">Folia predată</button></li>' : ''}</ul>` : ''}${des.length ? `<b>${des.length === 1 ? 'O diferență este' : 'Diferențele sunt'} la contabilitate</b>` : ''}</div>`}</article>${z.pv.length ? `<div class="ac-bloc">${z.pv.map(izPvCitit).join('')}</div>` : ''}`;
 }
 function izZile() {
-  const L = (IZ.d.zile || []).filter(x => x.zi !== IZ.d.zi), de = L.filter(x => x.de_facut.length || ['neinchisa', 'in_lucru'].includes(x.stare)), rest = L.filter(x => !de.includes(x)), r = x => `<a class="kt-pas" href="${izUrl(x.zi)}"><span class="iz-semn-zi ${['verde', 'rezolvata'].includes(x.stare) ? 'bun' : ''}" aria-hidden="true"></span><span class="kt-ce"><b>${izMare(izZi(x.zi))}</b><small>${de.includes(x) && x.stare === 'galben' ? 'de completat' : IZ_STARI[x.stare]}</small></span></a>`;
+  const L = (IZ.d.zile || []).filter(x => x.zi !== IZ.d.zi), de = L.filter(x => x.lipsa.length || ['neinchisa', 'in_lucru'].includes(x.stare)), rest = L.filter(x => !de.includes(x)), r = x => `<a class="kt-pas" href="${izUrl(x.zi)}"><span class="iz-semn-zi ${['verde', 'rezolvata'].includes(x.stare) ? 'bun' : ''}" aria-hidden="true"></span><span class="kt-ce"><b>${izMare(izZi(x.zi))}</b><small>${de.includes(x) && x.stare === 'galben' ? 'de completat' : IZ_STARI[x.stare]}</small></span></a>`;
   return `${de.length ? `<section class="kt-grup"><h2>De completat</h2><div class="ac-bloc">${de.map(r).join('')}</div></section>` : ''}${rest.length ? `<details class="kt-d ac-bloc" data-iz-d="zile" ${IZ_DESCHISE.has('zile') ? 'open' : ''}><summary><span class="kt-ce"><b>Zilele trecute</b></span></summary>${rest.map(r).join('')}</details>` : ''}`;
 }
 // ----- Contabilitatea -----
@@ -92,7 +98,7 @@ function izEcZi(x) {
   const k = `${x.space_id}-${x.zi}`, des = (x.pv || []).filter(p => p.stare === 'deschis' && p.motive.length), are = !!x.trimisa_la || x.stare === 'in_lucru';
   return `<details class="kt-d" data-iz-d="${esc(k)}" ${IZ_DESCHISE.has(k) ? 'open' : ''}><summary><span class="kt-ce"><b>${esc(x.nume)}</b><small>${izMare(izZi(x.zi))} · ${des.length ? des.map(p => IZ_PV[p.tip].toLowerCase()).join(', ') : IZ_STARI[x.stare]}</small></span></summary><div class="iz-ec">
     ${are ? `<dl><dt>Card Vectron</dt><dd>${izLei(izBani(x.card_vectron))}</dd><dt>Card POS</dt><dd>${izLei(izBani(x.card_pos))}</dd><dt>${x.z_scos ? 'Numerar Z' : 'Numerar, Raport X'}</dt><dd>${izLei(izBani(x.numerar_z))}</dd><dt>În folie</dt><dd>${izLei(izBani(x.numerar_net))}</dd></dl><p>${izG(x.gesto)}</p>` : ''}
-    ${(x.lipsa || []).length ? `<p>Lipsește: ${izLipsa({ lipsa: x.lipsa }).map(l => l.text).join(', ')}.</p>` : ''}${x.poza_z || x.poza_monetar ? `<div class="iz-poze">${x.poza_z ? `<button class="kt-b" type="button" data-iz="vezi" data-cale="${esc(x.poza_z)}">Poza Z</button>` : ''}${x.poza_monetar ? `<button class="kt-b" type="button" data-iz="vezi" data-cale="${esc(x.poza_monetar)}">Poza monetar</button>` : ''}</div>` : ''}
+    ${(x.lipsa || []).length ? `<p>Lipsește: ${izLipsa({ lipsa: x.lipsa }).map(l => l.text).join(', ')}.</p>` : ''}${x.poza_z ? `<div class="iz-poze"><button class="kt-b" type="button" data-iz="vezi" data-cale="${esc(x.poza_z)}">Poza Z</button></div>` : ''}
     ${(x.pv || []).map(p => izPvCitit(p) + (des.includes(p) ? `<label class="kt-cu">Cum s-a lămurit<input class="field" type="text" maxlength="300" autocomplete="off" data-iz-c="nota:${p.id}" value="${esc(izVal('nota:' + p.id))}"></label>${IZ_C.la === String(p.id) ? izEr() : ''}<div class="iz-doi">${[['rezolvat', 'Rezolvat'], ['acceptat', 'Acceptat']].map(([s, n]) => `<button class="kt-b" type="button" data-iz="inchide" data-id="${p.id}" data-v="${s}" ${IZ_LUCRU ? 'disabled' : ''}>${n}</button>`).join('')}</div>` : '')).join('')}</div></details>`;
 }
 function izEc() {
@@ -123,7 +129,7 @@ async function izUrca(f) {
   const cale = `${IZ.d.space_id}/${IZ.d.zi}/${crypto.randomUUID ? crypto.randomUUID() : lgCheie()}.jpg`, { error } = await cuTimp(SB.storage.from('casa').upload(cale, await livMicsoreaza(f), { contentType: 'image/jpeg', upsert: false }), 60000); if (error) throw error; return cale;
 }
 async function izPoza(k, f) {
-  if (k === 'z' || k === 'monetar') return izFa('poza-' + k, async () => cuTimp(clCheama('inchidere_poza', { ...izZ(), p_fel: k, p_cale: await izUrca(f) })));
+  if (k === 'z') return izFa('poza-' + k, async () => cuTimp(clCheama('inchidere_poza', { ...izZ(), p_fel: k, p_cale: await izUrca(f) })));
   let cale = ''; await izFa('poza-' + k, async () => { cale = await izUrca(f); IZ_C[k] = cale; izTine(); return IZ.d; });   // poza dovezii pleacă odată cu Done
 }
 async function izVezi(cale) {
@@ -139,10 +145,10 @@ const IZ_FA = {
     else { gata(); izDeseneaza(); } },
   card() { const z = IZ.d.ziua, v = izSuma(izVal('vectron', izCamp(z.card_vectron))), p = izSuma(izVal('pos', izCamp(z.card_pos))); if (Number.isNaN(v) || Number.isNaN(p)) return izNu('Scrie suma cu cifre, de exemplu 1250,50.'); if (v == null || p == null) return izNu(`Scrie și ${v == null ? 'cardul din Vectron' : 'totalul de pe POS'}. Dacă e zero, scrie 0.`); if (izLipsaMotiv()) return izNu('Scrie pe scurt de ce corectezi.');
     izFa('card', () => cuTimp(clCheama('inchidere_card', { ...izZ(), p_vectron: izNr(v), p_pos: izNr(p), ...izMotivul() })), izMerge('vectron', 'pos')); },
-  z() { const z = IZ.d.ziua, n = izSuma(izVal('numerar', izCamp(z.numerar_z))); if (Number.isNaN(n)) return izNu('Scrie suma cu cifre, de exemplu 1250,50.'); if (n == null) return izNu('Scrie numerarul de pe raport. Dacă e zero, scrie 0.'); if (z.card_ok && !z.poza_z) return izNu('Fă și poza Raportului Z.'); if (izLipsaMotiv()) return izNu('Scrie pe scurt de ce corectezi.');
-    izFa('z', () => cuTimp(clCheama('inchidere_z', { ...izZ(), p_numerar: izNr(n), p_scos: !!z.card_ok, ...izMotivul() })), izMerge('numerar')); },
+  z() { const z = IZ.d.ziua, n = izSuma(izVal('numerar', izCamp(z.numerar_z))); if (Number.isNaN(n)) return izNu('Scrie suma cu cifre, de exemplu 1250,50.'); if (n == null) return izNu('Scrie numerarul de pe raport. Dacă e zero, scrie 0.'); if (!z.poza_z) return izNu('Fă și poza Raportului Z.'); if (izLipsaMotiv()) return izNu('Scrie pe scurt de ce corectezi.');
+    izFa('z', () => cuTimp(clCheama('inchidere_z', { ...izZ(), p_numerar: izNr(n), p_scos: true, ...izMotivul() })), izMerge('numerar')); },
   zero() { const s = izScris(); for (const v of IZ.d.cupiuri) if (!String(s[v]).trim()) IZ_C['c:' + v] = '0'; izTine(); IZ_EROARE = ''; izDeseneaza(); },
-  monetar() { const s = izScris(), n = izNumara(IZ.d.cupiuri, s); if (n.rau.length) return izNu(`La ${izCupiura(n.rau[0])} scrie câte bucăți sunt, cu număr întreg.`); if (n.lipsa.length) return izNu(`Lipsește: ${n.lipsa.map(izCupiura).join(', ')}. Unde nu ai nimic, scrie 0.`); if (!IZ.d.ziua.poza_monetar) return izNu('Fă și poza monetarului.'); if (izLipsaMotiv()) return izNu('Scrie pe scurt de ce corectezi.');
+  monetar() { const s = izScris(), n = izNumara(IZ.d.cupiuri, s); if (n.rau.length) return izNu(`La ${izCupiura(n.rau[0])} scrie câte bucăți sunt, cu număr întreg.`); if (n.lipsa.length) return izNu(`Lipsește: ${n.lipsa.map(izCupiura).join(', ')}. Unde nu ai nimic, scrie 0.`); if (izLipsaMotiv()) return izNu('Scrie pe scurt de ce corectezi.');
     izFa('monetar', () => cuTimp(clCheama('inchidere_monetar', { ...izZ(), p_cupiuri: Object.fromEntries(IZ.d.cupiuri.map(v => [v, +s[v]])), ...izMotivul() })), izMerge('c')); },
   semn: b => { IZ_C[b.dataset.k] = b.dataset.v; izTine(); izDeseneaza(); },
   pv(b) { const p = izPvAcum(), L = izBifate(p).filter(m => m.da), rau = L.find(m => izCuSuma(m, p) && (Number.isNaN(izSuma(m.scris)) || izSuma(m.scris) === 0)); if (!L.length) return izNu('Bifează ce s-a întâmplat.'); if (rau) return izNu('Scrie suma cu cifre, mai mare ca zero, sau las-o goală.');
@@ -162,7 +168,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const x = e.target; if (!x.closest || !x.closest('#iz')) return;
   if (x.dataset.izPoza) { const f = x.files[0]; x.value = ''; if (f) izPoza(x.dataset.izPoza, f); return; }
-  if (x.dataset.izB) { IZ_C[x.dataset.izB] = x.checked ? '1' : '0'; if (IZ_ROL === 'RL') { izTine(); IZ_EROARE = ''; if (x.dataset.izB.startsWith('m:')) izDeseneaza(); } return; }
+  if (x.dataset.izB) { IZ_C[x.dataset.izB] = x.checked ? '1' : '0'; if (IZ_ROL === 'RL') { izTine(); IZ_EROARE = ''; if (x.dataset.izB.startsWith('m:') || x.dataset.izB === 'predat') izDeseneaza(); } return; }
   if (x.dataset.izCup) izFa('cup', () => cuTimp(clCheama('inchidere_cupiura', { p_valoare: +x.dataset.izCup, p_activ: x.checked })));
 });
 // Enter trece la suma următoare, ca numărătoarea să meargă fără tastatura închisă.

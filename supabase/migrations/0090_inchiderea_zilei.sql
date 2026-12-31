@@ -10,7 +10,7 @@ create table horeca.casa_setari (
   organization_id uuid not null, locatie_id text not null, fond numeric(10,2) not null default 300 check (fond >= 0),
   toleranta numeric(10,2) not null default 0 check (toleranta >= 0),               -- diferența acceptată fără proces-verbal
   prag_inversiune numeric(10,2) not null default 0 check (prag_inversiune >= 0),   -- cât pot să difere între ele cele două diferențe ca să fie socotite inversiune; 0 = egale la ban
-  inchide_vanzator boolean not null default false,                                 -- când responsabilul nu e în tură, închide vânzătorul de pe tură. Nehotărât, deci oprit.
+  inchide_vanzator boolean not null default true,                                  -- închide și vânzătorul de pe tură, numai ziua de azi (hotărât de conducere la 31.12.2026); se poate opri pe magazin
   termen_pv_zile int check (termen_pv_zile between 0 and 60),                      -- în câte zile închide contabilitatea un proces-verbal; gol = de_stabilit, deci nimic nu e „depășit”
   activ_de date,                                                                   -- gol = nepornit la locația asta
   primary key (organization_id, locatie_id), foreign key (organization_id, locatie_id) references horeca.locatii (organization_id, id));
@@ -28,7 +28,7 @@ create table horeca.casa_inchideri (
   cupiuri jsonb not null default '{}', numerar_gasit numeric(12,2) check (numerar_gasit >= 0),            -- totalul numărat, cu tot cu fond; null cât timp lipsește o cupiură
   fond numeric(10,2) not null, toleranta numeric(10,2) not null, prag_inversiune numeric(10,2) not null,  -- regulile din ziua aceea; o schimbare de mai târziu nu rescrie trecutul
   dif_card numeric(12,2) generated always as (card_pos - card_vectron) stored, dif_numerar numeric(12,2) generated always as (numerar_gasit - fond - numerar_z) stored,
-  z_scos_la timestamptz, z_scos_de uuid, poza_z text, poza_monetar text, predat_la timestamptz, predat_de uuid,
+  z_scos_la timestamptz, z_scos_de uuid, poza_z text, predat_la timestamptz, predat_de uuid,
   trimisa_la timestamptz, trimisa_de uuid, creata_de uuid not null, creata_la timestamptz not null default now(),
   unique (organization_id, locatie_id, zi), foreign key (organization_id, locatie_id) references horeca.locatii (organization_id, id));
 create table horeca.casa_pv (
@@ -71,7 +71,7 @@ insert into horeca.casa_motive (organization_id, cod, nume, tipuri, sens, cere_p
 
 -- ===== 3. Cine are voie. Nu contează is_admin sau sees_all: numai rolul. =====
 create function horeca.casa_org() returns uuid language sql stable security definer set search_path to '' as $f$ select x.id from horeca.organizations x where x.activa and horeca.are_portal(x.id) order by x.slug limit 1 $f$;
--- 'RL' = responsabilul, numai la magazinul lui; 'V' = vânzătorul de pe tura de azi, numai dacă a hotărât conducerea; altfel nimic
+-- 'RL' = responsabilul, numai la magazinul lui; 'V' = vânzătorul de pe tura de azi, cât timp conducerea nu l-a oprit; altfel nimic
 create function horeca.casa_drept(p_space text) returns text language sql stable security definer set search_path to '' as $f$
   select case when not public.is_member() then null
     when 'RL' in (select public.rolurile_omului(auth.uid())) and exists (select 1 from public.profile_spaces s where s.user_id = auth.uid() and s.space_id = p_space) then 'RL'
@@ -80,7 +80,7 @@ create function horeca.casa_drept(p_space text) returns text language sql stable
 create function horeca.casa_e_ec() returns boolean language sql stable security definer set search_path to '' as $f$ select public.is_member() and coalesce(horeca.pnl_drept(horeca.casa_org()) = 'control', false) $f$;    -- numai EC; ADM nu
 create function horeca.casa_e_gm() returns boolean language sql stable security definer set search_path to '' as $f$ select public.is_member() and coalesce(horeca.pnl_drept(horeca.casa_org()) = 'complet', false) $f$;
 create function public.inchidere_am() returns text language sql stable security definer set search_path to '' as $f$
-  select case when horeca.casa_e_ec() then 'EC' when horeca.casa_e_gm() then 'GM' when exists (select 1 from horeca.locatii l join horeca.casa_setari c on c.organization_id = l.organization_id and c.locatie_id = l.id where c.activ_de is not null and horeca.casa_drept(l.portal_space_id) is not null) then 'RL' end $f$;   -- cât timp magazinul nu e pornit, responsabilul nu vede nimic nou
+  select case when horeca.casa_e_ec() then 'EC' when horeca.casa_e_gm() then 'GM' else (select min(horeca.casa_drept(l.portal_space_id)) from horeca.locatii l join horeca.casa_setari c on c.organization_id = l.organization_id and c.locatie_id = l.id where c.activ_de is not null) end $f$;   -- cât timp magazinul nu e pornit, responsabilul nu vede nimic nou
 
 -- ===== 4. Socoteala =====
 create function horeca.casa_scrie(i horeca.casa_inchideri, p_fapta text, p_detaliu jsonb default '{}', p_motiv text default '', p_pv bigint default null) returns void language sql security definer set search_path to '' as $f$
@@ -89,6 +89,9 @@ create function horeca.casa_nume(p_org uuid, p_loc text) returns text language s
 create function horeca.casa_anunta_ec(i horeca.casa_inchideri, p_titlu text) returns void language sql security definer set search_path to '' as $f$   -- fără sume în notificare
   insert into public.notifications (user_id, kind, title, body, url) select m.user_id, 'important', p_titlu, horeca.casa_nume(i.organization_id, i.locatie_id) || ', ' || to_char(i.zi, 'DD.MM') || ': închiderea are ceva de lămurit.', '#/inchidere'
   from horeca.organization_members m where m.organization_id = i.organization_id and m.activ and m.rol = 'finance' and m.user_id is distinct from auth.uid() and 'EC' in (select public.rolurile_omului(m.user_id)) $f$;
+create function horeca.casa_anunta_rl(p_space text, p_zi date, p_titlu text, p_text text) returns void language sql security definer set search_path to '' as $f$
+  insert into public.notifications (user_id, kind, title, body, url, space_id) select distinct p.user_id, 'important', p_titlu, 'Închiderea din ' || to_char(p_zi, 'DD.MM') || p_text, '#/inchidere?zi=' || p_zi, p_space
+  from public.profile_spaces p join public.profiles o on o.user_id = p.user_id and o.active where p.space_id = p_space and p.user_id is distinct from auth.uid() and 'RL' in (select public.rolurile_omului(p.user_id)) $f$;
 -- ce diferențe are ziua acum: card, numerar sau una singură, inversiune
 create function horeca.casa_tipuri(i horeca.casa_inchideri) returns text[] language sql immutable set search_path to '' as $f$
   select case when abs(i.dif_card) > i.toleranta and abs(i.dif_numerar) > i.toleranta and sign(i.dif_card) = -sign(i.dif_numerar) and abs(i.dif_card + i.dif_numerar) <= i.prag_inversiune then array['inversiune']
@@ -103,21 +106,18 @@ create function horeca.casa_rest(v horeca.casa_pv, p_parte text) returns numeric
   select case p_parte when 'card' then v.dif_card else v.dif_numerar end - coalesce((select sum(m.suma * case when c.sens <> 'inversiune' then m.semn when (m.cod = 'cash_nu_card') = (p_parte = 'card') then 1 else -1 end)
     from horeca.casa_pv_motive m join horeca.casa_motive c on c.organization_id = m.organization_id and c.cod = m.cod join horeca.casa_pv w on w.id = m.pv_id
     where m.suma is not null and (w.id = v.id or (w.inchidere_id = v.inchidere_id and w.stare <> 'retras' and w.tip = 'card' and v.tip = 'numerar' and c.sens = 'inversiune'))), 0) $f$;
--- cardul se socotește lămurit când bate sau când contabilitatea a închis procesul-verbal pe exact aceeași diferență
+-- contabilitatea a închis procesul-verbal pe exact aceeași diferență
 create function horeca.casa_lamurit(i horeca.casa_inchideri, p_tip text) returns boolean language sql stable security definer set search_path to '' as $f$
   select exists (select 1 from horeca.casa_pv v where v.inchidere_id = i.id and v.tip = p_tip and v.stare in ('rezolvat', 'acceptat') and (p_tip = 'numerar' or v.dif_card = i.dif_card) and (p_tip = 'card' or v.dif_numerar = i.dif_numerar)) $f$;
-create function horeca.casa_card_ok(i horeca.casa_inchideri) returns boolean language sql stable security definer set search_path to '' as $f$
-  select coalesce(abs(i.dif_card) <= i.toleranta, false) or (i.dif_card is not null and (horeca.casa_lamurit(i, 'card') or horeca.casa_lamurit(i, 'inversiune'))) $f$;
 -- Starea zilei. Verde: ambele comparații bat și nu lipsește nimic. Rezolvată: au fost diferențe, contabilitatea le-a închis. Restul trimis = galben.
 create function horeca.casa_stare(i horeca.casa_inchideri) returns jsonb language plpgsql stable security definer set search_path to '' as $f$
 declare l text[]; t text[]; d boolean; begin
-  if i.id is null then return jsonb_build_object('stare', 'neinchisa', 'lipsa', '[]'::jsonb, 'de_facut', '[]'::jsonb); end if;
+  if i.id is null then return jsonb_build_object('stare', 'neinchisa', 'lipsa', '[]'::jsonb); end if;
   t := horeca.casa_tipuri(i); d := exists (select 1 from unnest(t) x where not horeca.casa_lamurit(i, x));
   l := array_remove(array[case when i.card_vectron is null then 'card_vectron' end, case when i.card_pos is null then 'card_pos' end, case when i.numerar_z is null then 'numerar_z' end, case when i.numerar_gasit is null then 'monetar' end,
-    case when i.z_scos_la is null then 'z_nescos' end, case when i.poza_z is null then 'poza_z' end, case when i.poza_monetar is null then 'poza_monetar' end, case when i.predat_la is null then 'predare' end,
+    case when i.z_scos_la is null then 'z_nescos' end, case when i.poza_z is null then 'poza_z' end, case when i.predat_la is null then 'predare' end,
     case when exists (select 1 from horeca.casa_pv v where v.inchidere_id = i.id and v.stare = 'deschis' and not exists (select 1 from horeca.casa_pv_motive m where m.pv_id = v.id)) then 'motiv_pv' end], null);
-  -- de_facut = ce poate face magazinul acum: cât timp cardul nu bate, Z-ul și poza lui așteaptă contabilitatea
-  return jsonb_build_object('lipsa', to_jsonb(l), 'de_facut', to_jsonb(case when i.dif_card is not null and not horeca.casa_card_ok(i) then array_remove(array_remove(l, 'z_nescos'), 'poza_z') else l end), 'stare', case when i.trimisa_la is null then 'in_lucru' when cardinality(l) > 0 or d then 'galben' when cardinality(t) = 0 then 'verde' else 'rezolvata' end); end $f$;
+  return jsonb_build_object('lipsa', to_jsonb(l), 'stare', case when i.trimisa_la is null then 'in_lucru' when cardinality(l) > 0 or d then 'galben' when cardinality(t) = 0 then 'verde' else 'rezolvata' end); end $f$;
 -- Procesele-verbale se deschid, se leagă și se retrag singure, după fiecare sumă schimbată.
 create function horeca.casa_reface(p_id bigint) returns horeca.casa_inchideri language plpgsql security definer set search_path to '' as $f$
 declare i horeca.casa_inchideri; t text[]; x text; v horeca.casa_pv; nou bigint; net numeric; c boolean; n boolean; ceva boolean := false; begin
@@ -161,14 +161,15 @@ declare i horeca.casa_inchideri := horeca.casa_ia(p_space, p_zi, p_motiv); begin
   update horeca.casa_inchideri set card_vectron = p_vectron, card_pos = p_pos where id = i.id;
   perform horeca.casa_scrie(i, 'card', jsonb_build_object('vectron', p_vectron, 'pos', p_pos, 'inainte_vectron', i.card_vectron, 'inainte_pos', i.card_pos), p_motiv); perform horeca.casa_reface(i.id);
   return public.inchidere_ecran(p_space, p_zi); end $f$;
--- „Z scos” se poate marca numai când cardul bate sau contabilitatea a închis diferența. Până atunci numerarul se ia din Raportul X, iar ziua rămâne galbenă.
+-- Z-ul se scoate în fiecare seară, și când cardul nu bate (hotărât de conducere la 31.12.2026): diferența merge în procesul-verbal, iar ziua rămâne galbenă până o închide contabilitatea.
 create function public.inchidere_z(p_space text, p_zi date, p_numerar numeric, p_scos boolean, p_motiv text default null) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare i horeca.casa_inchideri := horeca.casa_ia(p_space, p_zi, p_motiv); begin
   if p_numerar < 0 then raise exception 'Suma nu poate fi sub zero.'; end if;
-  if p_scos and not horeca.casa_card_ok(i) then raise exception 'Cardul nu bate. Z-ul nu se poate marca scos.' using errcode = 'P0001'; end if;
+  if p_scos and i.poza_z is null then raise exception 'Fă întâi poza Raportului Z.' using errcode = 'P0001'; end if;   -- fără poza obligatorie nu există Done, nici din afara ecranului
   update horeca.casa_inchideri set numerar_z = p_numerar, z_scos_la = case when p_scos then coalesce(z_scos_la, now()) else z_scos_la end, z_scos_de = case when p_scos then coalesce(z_scos_de, auth.uid()) else z_scos_de end where id = i.id;
   perform horeca.casa_scrie(i, case when p_scos and i.z_scos_la is null then 'z_scos' else 'numerar_casa' end, jsonb_build_object('numerar', p_numerar, 'inainte', i.numerar_z, 'sursa', case when p_scos or i.z_scos_la is not null then 'Z' else 'X' end), p_motiv); perform horeca.casa_reface(i.id);
   return public.inchidere_ecran(p_space, p_zi); end $f$;
+-- Numărătoarea se poate salva și pe jumătate; pasul e gata numai cu toate cupiurile (casa_stare), altfel ziua nu e verde.
 -- p_cupiuri: {"200": 3, "0.5": 12}. O cupiură lipsă sau null = nenumărată, deci totalul rămâne de stabilit.
 create function public.inchidere_monetar(p_space text, p_zi date, p_cupiuri jsonb, p_motiv text default null) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare i horeca.casa_inchideri := horeca.casa_ia(p_space, p_zi, p_motiv); t numeric; lipsesc int; begin
@@ -182,9 +183,9 @@ create function horeca.casa_poza_buna(p_space text, p_cale text) returns void la
   if p_cale is null or split_part(p_cale, '/', 1) <> p_space or not exists (select 1 from storage.objects o where o.bucket_id = 'casa' and o.name = p_cale and o.owner_id = auth.uid()::text) then raise exception 'Poza nu a ajuns. Încearcă din nou.'; end if; end $f$;
 create function public.inchidere_poza(p_space text, p_zi date, p_fel text, p_cale text) returns jsonb language plpgsql security definer set search_path to '' as $f$
 declare i horeca.casa_inchideri := horeca.casa_ia(p_space, p_zi, null, false); begin
-  if p_fel is null or p_fel not in ('z', 'monetar') then raise exception 'Alege ce ai fotografiat.'; end if; perform horeca.casa_poza_buna(p_space, p_cale);
-  update horeca.casa_inchideri set poza_z = case p_fel when 'z' then p_cale else poza_z end, poza_monetar = case p_fel when 'monetar' then p_cale else poza_monetar end where id = i.id;
-  perform horeca.casa_scrie(i, 'poza_' || p_fel, jsonb_build_object('cale', p_cale, 'inainte', case p_fel when 'z' then i.poza_z else i.poza_monetar end));   -- poza veche rămâne în spațiu și în jurnal
+  if p_fel is null or p_fel <> 'z' then raise exception 'Alege ce ai fotografiat.'; end if; perform horeca.casa_poza_buna(p_space, p_cale);
+  update horeca.casa_inchideri set poza_z = p_cale where id = i.id;
+  perform horeca.casa_scrie(i, 'poza_' || p_fel, jsonb_build_object('cale', p_cale, 'inainte', i.poza_z));   -- poza veche rămâne în spațiu și în jurnal
   return public.inchidere_ecran(p_space, p_zi); end $f$;
 -- p_motive: [{cod, suma, sens: 'plus' | 'minus', text, poza}]. Lista înlocuiește ce era bifat; ce era rămâne în jurnal.
 create function public.inchidere_pv(p_id bigint, p_motive jsonb, p_poza text default null) returns jsonb language plpgsql security definer set search_path to '' as $f$
@@ -216,7 +217,8 @@ declare i horeca.casa_inchideri := horeca.casa_ia(p_space, p_zi, null, false); p
   update horeca.casa_inchideri set trimisa_la = coalesce(trimisa_la, now()), trimisa_de = coalesce(trimisa_de, auth.uid()), predat_la = case when p_predat then coalesce(predat_la, now()) else predat_la end, predat_de = case when p_predat then coalesce(predat_de, auth.uid()) else predat_de end where id = i.id returning * into i;
   perform horeca.casa_scrie(i, case when prima then 'trimisa' else 'completata' end, horeca.casa_stare(i) || jsonb_build_object('predat', p_predat));
   if prima then perform public.act(auth.uid(), p_space, 'inchidere', 'a trimis închiderea zilei', '#/inchidere');   -- fără sume și fără stare: jurnalul șefilor e citit și de alții
-    if exists (select 1 from horeca.casa_pv v where v.inchidere_id = i.id and v.stare = 'deschis') then perform horeca.casa_anunta_ec(i, 'Închidere de lămurit'); end if; end if;
+    if exists (select 1 from horeca.casa_pv v where v.inchidere_id = i.id and v.stare = 'deschis') then perform horeca.casa_anunta_ec(i, 'Închidere de lămurit'); end if;
+    if horeca.casa_drept(p_space) = 'V' and horeca.casa_stare(i) -> 'lipsa' <> '[]'::jsonb then perform horeca.casa_anunta_rl(p_space, p_zi, 'Închidere de completat', ': a rămas ceva de completat.'); end if; end if;
   return public.inchidere_ecran(p_space, p_zi); end $f$;
 
 -- ===== 6. Ce se vede =====
@@ -226,10 +228,12 @@ create function horeca.casa_pv_j(i horeca.casa_inchideri, p_retrase boolean defa
     'rest_card', horeca.casa_rest(v, 'card'), 'rest_numerar', horeca.casa_rest(v, 'numerar'), 'poza', v.poza, 'completat_de', public.nume_om(v.completat_de), 'stare', v.stare, 'nota', v.nota, 'inchis_de', public.nume_om(v.inchis_de), 'inchis_la', v.inchis_la) order by v.id), '[]')
   from horeca.casa_pv v where v.inchidere_id = i.id and (p_retrase or v.stare <> 'retras') $f$;
 create function horeca.casa_zi_j(i horeca.casa_inchideri) returns jsonb language sql stable security definer set search_path to '' as $f$
-  select horeca.casa_stare(i) || case when i.id is null then '{}' else jsonb_build_object('card_vectron', i.card_vectron, 'card_pos', i.card_pos, 'dif_card', i.dif_card, 'card_ok', horeca.casa_card_ok(i), 'numerar_z', i.numerar_z, 'cupiuri', i.cupiuri, 'numerar_gasit', i.numerar_gasit, 'fond', i.fond,
-    'numerar_net', i.numerar_gasit - i.fond, 'dif_numerar', i.dif_numerar, 'z_scos', i.z_scos_la is not null, 'poza_z', i.poza_z, 'poza_monetar', i.poza_monetar, 'predat', i.predat_la is not null, 'trimisa_la', i.trimisa_la, 'trimisa_de', public.nume_om(i.trimisa_de), 'pv', horeca.casa_pv_j(i)) end $f$;
+  select horeca.casa_stare(i) || case when i.id is null then '{}' else jsonb_build_object('card_vectron', i.card_vectron, 'card_pos', i.card_pos, 'dif_card', i.dif_card, 'numerar_z', i.numerar_z, 'cupiuri', i.cupiuri, 'numerar_gasit', i.numerar_gasit, 'fond', i.fond,
+    'numerar_net', i.numerar_gasit - i.fond, 'dif_numerar', i.dif_numerar, 'z_scos', i.z_scos_la is not null, 'poza_z', i.poza_z, 'predat', i.predat_la is not null, 'trimisa_la', i.trimisa_la, 'trimisa_de', public.nume_om(i.trimisa_de), 'pv', horeca.casa_pv_j(i)) end $f$;
 create function public.inchidere_ecran(p_space text, p_zi date default null) returns jsonb language plpgsql stable security definer set search_path to '' as $f$
-declare d text := horeca.casa_drept(p_space); azi date := (now() at time zone 'Europe/Bucharest')::date; z date := coalesce(p_zi, azi); s horeca.casa_setari; i horeca.casa_inchideri; begin
+declare d text; azi date := (now() at time zone 'Europe/Bucharest')::date; z date := coalesce(p_zi, azi); s horeca.casa_setari; i horeca.casa_inchideri; begin
+  if p_space is null then select l.portal_space_id into p_space from horeca.locatii l join horeca.casa_setari c on c.organization_id = l.organization_id and c.locatie_id = l.id where c.activ_de is not null and horeca.casa_drept(l.portal_space_id) = 'V' order by 1 limit 1; end if;   -- vânzătorul: magazinul turei de azi
+  d := horeca.casa_drept(p_space);
   if d is null then raise exception 'Închiderea o vede responsabilul magazinului.' using errcode = '42501'; end if; if d = 'V' and z <> azi then raise exception 'Vezi numai ziua de azi.' using errcode = '42501'; end if;
   select c.* into s from horeca.casa_setari c join horeca.locatii l on l.organization_id = c.organization_id and l.id = c.locatie_id where l.portal_space_id = p_space;
   select * into i from horeca.casa_inchideri where organization_id = s.organization_id and locatie_id = s.locatie_id and zi = z;
@@ -238,7 +242,7 @@ declare d text := horeca.casa_drept(p_space); azi date := (now() at time zone 'E
     'motive', (select jsonb_agg(jsonb_build_object('cod', m.cod, 'nume', m.nume, 'tipuri', m.tipuri, 'sens', m.sens, 'cere_poza', m.cere_poza, 'cere_text', m.cere_text) order by m.pozitie) from horeca.casa_motive m where m.organization_id = s.organization_id and m.activ),
     'ziua', horeca.casa_zi_j(i),
     -- zilele de completat, oricât de vechi, și ultimele șapte; vânzătorul nu le vede
-    'zile', case when d = 'RL' and s.activ_de is not null then (select coalesce(jsonb_agg(jsonb_build_object('zi', x.zi, 'stare', x.st ->> 'stare', 'lipsa', x.st -> 'lipsa', 'de_facut', x.st -> 'de_facut') order by x.zi desc), '[]') from (select g::date zi, horeca.casa_stare(k) st from generate_series(s.activ_de, azi - 1, interval '1 day') g
+    'zile', case when d = 'RL' and s.activ_de is not null then (select coalesce(jsonb_agg(jsonb_build_object('zi', x.zi, 'stare', x.st ->> 'stare', 'lipsa', x.st -> 'lipsa') order by x.zi desc), '[]') from (select g::date zi, horeca.casa_stare(k) st from generate_series(s.activ_de, azi - 1, interval '1 day') g
       left join horeca.casa_inchideri k on k.organization_id = s.organization_id and k.locatie_id = s.locatie_id and k.zi = g::date where not public.agenda_zi_inchisa(p_space, g::date)) x where x.zi >= azi - 7 or x.st ->> 'stare' not in ('verde', 'rezolvata')) else '[]'::jsonb end); end $f$;
 
 -- Reperul Gesto: numai pentru contabilitate, numai dacă ziua e citită până la capăt din Gesto. Nu schimbă starea zilei și nu oprește nimic.
@@ -259,8 +263,7 @@ create function public.inchidere_pv_inchide(p_id bigint, p_stare text, p_nota te
   if not exists (select 1 from horeca.casa_pv_motive m where m.pv_id = p_id) then raise exception 'Lipsește motivul. Îl completează responsabilul.'; end if; if length(trim(coalesce(p_nota, ''))) < 3 then raise exception 'Scrie pe scurt cum s-a lămurit.'; end if;
   update horeca.casa_pv set stare = p_stare, nota = left(trim(p_nota), 300), inchis_de = auth.uid(), inchis_la = now() where id = p_id;
   perform horeca.casa_scrie(i, 'pv_' || p_stare, jsonb_build_object('tip', v.tip), p_nota, p_id); select portal_space_id into s from horeca.locatii where organization_id = i.organization_id and id = i.locatie_id;
-  insert into public.notifications (user_id, kind, title, body, url, space_id) select u, 'important', 'Proces-verbal ' || p_stare, 'Închiderea din ' || to_char(i.zi, 'DD.MM') || case when i.z_scos_la is null then ': mai trebuie marcat Z-ul.' else '.' end, '#/inchidere?zi=' || i.zi, s
-    from (select distinct p.user_id u from public.profile_spaces p join public.profiles o on o.user_id = p.user_id and o.active where p.space_id = s and 'RL' in (select public.rolurile_omului(p.user_id))) q;
+  perform horeca.casa_anunta_rl(s, i.zi, 'Proces-verbal ' || p_stare, case when i.z_scos_la is null then ': mai trebuie marcat Z-ul.' else '.' end);
   return public.inchideri_ec(); end $f$;
 
 -- Ce a rămas deschis, pentru urmărirea până la capăt (motorul comun de urmărire citește de aici; nu există al doilea mecanism). Un rând = un lucru, cu rolul care are mingea. Fără sume.
@@ -270,8 +273,8 @@ create function horeca.casa_deschise(p_org uuid) returns table (fel text, id big
   z as (select s.sp, (g::date + s.t)::timestamp at time zone 'Europe/Bucharest' t, g::date zi, k, horeca.casa_stare(k) st from s cross join a cross join lateral generate_series(s.activ_de, a.azi - 1, interval '1 day') g left join horeca.casa_inchideri k on k.organization_id = s.organization_id and k.locatie_id = s.locatie_id and k.zi = g::date where not public.agenda_zi_inchisa(s.sp, g::date))
   select 'pv', v.id, l.portal_space_id, i.zi, case when not exists (select 1 from horeca.casa_pv_motive m where m.pv_id = v.id) then 'RL' else 'EC' end, v.creat_la, (i.zi + c.termen_pv_zile + 1)::timestamp at time zone 'Europe/Bucharest', coalesce(a.azi > i.zi + c.termen_pv_zile, false), '[]'::jsonb
     from horeca.casa_pv v join horeca.casa_inchideri i on i.id = v.inchidere_id join horeca.casa_setari c on c.organization_id = i.organization_id and c.locatie_id = i.locatie_id join horeca.locatii l on l.organization_id = i.organization_id and l.id = i.locatie_id cross join a where i.organization_id = p_org and v.stare = 'deschis'
-  union all select case when (z.k).trimisa_la is null then 'zi_neinchisa' else 'zi_incompleta' end, (z.k).id, z.sp, z.zi, 'RL', coalesce((z.k).trimisa_la, (z.k).creata_la), z.t, coalesce(now() >= z.t, false), z.st -> 'de_facut'
-    from z cross join a where (z.k).trimisa_la is null or z.st -> 'de_facut' <> '[]'::jsonb $f$;
+  union all select case when (z.k).trimisa_la is null then 'zi_neinchisa' else 'zi_incompleta' end, (z.k).id, z.sp, z.zi, 'RL', coalesce((z.k).trimisa_la, (z.k).creata_la), z.t, coalesce(now() >= z.t, false), z.st -> 'lipsa'
+    from z cross join a where (z.k).trimisa_la is null or z.st -> 'lipsa' <> '[]'::jsonb $f$;
 
 -- ===== 7. Setările conducerii =====
 create function public.inchidere_setari() returns jsonb language plpgsql stable security definer set search_path to '' as $f$ declare o uuid := horeca.casa_org(); begin

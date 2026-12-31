@@ -10,8 +10,8 @@ const C = [500, 200, 100, 50, 20, 10, 5, 1, 0.5, 0.1, 0.05, 0.01]; const zero = 
 e(M.izNumara(C, { ...zero, 200: '3', 20: '1', 0.1: '3', 0.05: '1', 0.01: '7' }), { total: 62042, lipsa: [], rau: [], gata: true });
 e(M.izNumara([200, 0.5], { 200: '3' }), { total: 60000, lipsa: [0.5], rau: [], gata: false }); e(M.izNumara([200], { 200: '1,5' }).rau, [200]);
 // Pasul curent.
-const gol = { pv: [] }, plin = { card_vectron: 100, card_pos: 100, card_ok: true, numerar_z: 50, z_scos: true, poza_z: 'x', numerar_gasit: 350, poza_monetar: 'y', pv: [] };
-e(M.izUrmator(gol), 'card'); e(M.izUrmator(gol, ['card']), 'z'); e(M.izUrmator({ ...plin, poza_z: null }), 'z'); const nb = { ...plin, dif_card: -10, card_ok: false, z_scos: false, poza_z: null }; e([M.izGata(nb, 'z'), M.izUrmator(nb), M.izUrmator({ ...nb, numerar_z: null })], [false, 'gata', 'z']); e(M.izUrmator({ ...plin, card_pos: 90, dif_card: -10, card_ok: false, z_scos: false, poza_z: null, pv: [{ stare: 'deschis', completat_de: null, motive: [] }] }), 'pv', 'cardul nu bate: Z-ul nu oprește omul');
+const gol = { pv: [] }, plin = { card_vectron: 100, card_pos: 100, numerar_z: 50, z_scos: true, poza_z: 'x', numerar_gasit: 350, pv: [] };
+e(M.izUrmator(gol), 'card'); e(M.izUrmator(gol, ['card']), 'z'); e(M.izUrmator({ ...plin, poza_z: null }), 'z'); const nb = { ...plin, card_pos: 90, dif_card: -10, pv: [{ stare: 'deschis', completat_de: null, motive: [] }] }; e([M.izUrmator({ ...nb, z_scos: false }), M.izUrmator(nb)], ['z', 'pv'], 'cardul nu bate: Z-ul se scoate oricum, apoi motivul');
 e(M.izUrmator({ ...plin, z_scos: false }), 'z'); e(M.izUrmator(plin), 'gata'); e(M.izDrum(plin).map(p => p.pas), ['card', 'z', 'monetar', 'gata']);
 // Motivele: numai ale diferenței, inversiunea numai pe direcția semnului.
 const L = [['cash_nu_card', ['inversiune'], 'inversiune'], ['card_nu_cash', ['inversiune'], 'inversiune'], ['plata_casa', ['numerar'], 'minus'], ['rest', ['numerar'], 'ales'], ['bon_dublu', ['card'], 'minus'], ['alt', ['card', 'numerar', 'inversiune'], 'ales']].map(([cod, tipuri, sens]) => ({ cod, tipuri, sens })), cod = (p, z = { pv: [p] }) => M.izMotive(L, p, z).map(m => m.cod);
@@ -28,4 +28,7 @@ e(M.izRestText({ card: null, numerar: -3750 }), 'Rămân neexplicați: 37,50 lei
 // Contabilitatea: fără motiv, mingea e la magazin.
 const g = M.izGrupe([{ zi: 1, stare: 'galben', trimisa_la: 'x', pv: [{ stare: 'deschis', motive: [1] }] }, { zi: 2, stare: 'galben', trimisa_la: 'x', pv: [{ stare: 'deschis', motive: [] }] }, { zi: 3, stare: 'verde', trimisa_la: 'x', pv: [] }, { zi: 4, stare: 'neinchisa' }]);
 e([g.lamurit, g.magazin, g.gata].map(x => x.map(y => y.zi)), [[1], [2, 4], [3]]);
+// Done apare numai când nu lipsește nimic; „Cum se face” vine din procedură, fără rândurile de completat.
+const zi = { lipsa: ['predare'], trimisa_la: null }; e([M.izButonul(zi, true), M.izButonul(zi, false), M.izButonul({ ...zi, lipsa: ['predare', 'poza_z'] }, true), M.izButonul({ lipsa: ['z_nescos'], trimisa_la: 'x' }, true)], ['Done', 'Trimite, completez mai târziu', 'Trimite, completez mai târziu', 'Salvează']);
+const pr = '## Verificare card: POS\n4. Compară.\nCard: ____ lei\n## Închiderea de zi — Raportul Z\n5. Scoate Z-ul.\n\nDocument intern X\n## Dosarul zilei\n7. Capsează: ☐ bonuri ☐ Z\n- la urmă <b>'; e(M.izCum(pr, 'card', {}), ['Compară.']); e(M.izCum(pr, 'z'), ['Scoate Z-ul.']); e(M.izCum(pr, 'gata', {}), ['Capsează:', 'bonuri', 'Z', 'la urmă <b>']); e(M.izCum(pr, 'pv', {}), []); e(M.izCum(null, 'card', {}), []);
 console.log('închiderea zilei: toate probele au trecut');

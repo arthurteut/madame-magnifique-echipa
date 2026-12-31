@@ -2,8 +2,8 @@
 // Baza socotește și hotărăște starea; aici se citesc sumele scrise de om (în bani, numere întregi), se alege pasul și se aleg cuvintele.
 const IZ_PASI = [['card', 'Card'], ['z', 'Raport Z'], ['monetar', 'Numerar'], ['pv', 'Diferențe'], ['gata', 'Predare']];
 const IZ_STARI = { neinchisa: 'neînchisă', in_lucru: 'neterminată', galben: 'de lămurit', verde: 'în regulă', rezolvata: 'lămurită' };
-const IZ_LIPSA = { card_vectron: 'cardul din Vectron', card_pos: 'cardul de pe POS', numerar_z: 'numerarul din casă', monetar: 'numărătoarea banilor', z_nescos: 'Raportul Z', poza_z: 'poza Raportului Z', poza_monetar: 'poza monetarului', predare: 'folia predată', motiv_pv: 'motivul diferenței' };
-const IZ_LA = { card_vectron: 'card', card_pos: 'card', numerar_z: 'z', z_nescos: 'z', poza_z: 'z', monetar: 'monetar', poza_monetar: 'monetar', motiv_pv: 'pv', predare: 'gata' };
+const IZ_LIPSA = { card_vectron: 'cardul din Vectron', card_pos: 'cardul de pe POS', numerar_z: 'numerarul din casă', monetar: 'numărătoarea banilor', z_nescos: 'Raportul Z', poza_z: 'poza Raportului Z', predare: 'folia predată', motiv_pv: 'motivul diferenței' };
+const IZ_LA = { card_vectron: 'card', card_pos: 'card', numerar_z: 'z', z_nescos: 'z', poza_z: 'z', monetar: 'monetar', motiv_pv: 'pv', predare: 'gata' };
 const IZ_PV = { card: 'Cardul nu bate', numerar: 'Numerarul nu bate', inversiune: 'Card și numerar inversate' };
 // „1.234,50”, „1234.5”, „80” → bani. Gol = null (de stabilit, nu zero). Ce nu e sumă = NaN.
 function izSuma(t) {
@@ -24,18 +24,26 @@ function izNumara(cupiuri, scris) {
   for (const v of cupiuri) { const t = String(scris[v] == null ? '' : scris[v]).trim(); if (!t) lipsa.push(v); else if (!/^\d{1,5}$/.test(t)) rau.push(v); else total += izBani(v) * +t; }
   return { total, lipsa, rau, gata: !lipsa.length && !rau.length };
 }
-// Un pas e gata când are tot ce ține de el. Cât timp cardul nu bate, Z-ul nu e gata, dar nici nu oprește omul.
+// Un pas e gata când are tot ce ține de el.
 function izGata(z, pas) {
   const are = k => z[k] != null;
-  return pas === 'card' ? are('card_vectron') && are('card_pos') : pas === 'z' ? are('numerar_z') && !!z.z_scos && !!z.poza_z : pas === 'monetar' ? are('numerar_gasit') && !!z.poza_monetar
+  return pas === 'card' ? are('card_vectron') && are('card_pos') : pas === 'z' ? are('numerar_z') && !!z.z_scos && !!z.poza_z : pas === 'monetar' ? are('numerar_gasit')
     : pas === 'pv' ? !izDeScris(z).length : !!z.trimisa_la && !!z.predat;
 }
-const izAsteaptaZ = z => z.dif_card != null && !z.card_ok && !z.z_scos;
 const izDeScris = z => (z.pv || []).filter(p => p.stare === 'deschis' && !p.completat_de);
-const izUrmator = (z, sarite = []) => (IZ_PASI.find(([p]) => p === 'gata' || (!sarite.includes(p) && !izGata(z, p) && !(p === 'z' && izAsteaptaZ(z) && z.numerar_z != null))) || [])[0];
+const izUrmator = (z, sarite = []) => (IZ_PASI.find(([p]) => p === 'gata' || (!sarite.includes(p) && !izGata(z, p))) || [])[0];
 // Pașii de sus: „Diferențe” apare numai când există una.
 const izDrum = z => IZ_PASI.filter(([p]) => p !== 'pv' || (z.pv || []).length).map(([p, nume]) => ({ pas: p, nume, gata: izGata(z, p) }));
-const izLipsa = z => (z.de_facut || z.lipsa || []).map(k => ({ cod: k, text: IZ_LIPSA[k] || k, pas: IZ_LA[k] || 'gata' }));
+// Done există numai când nu lipsește nimic; altfel omul poate trimite, dar butonul spune ce face.
+const izButonul = (z, predat) => predat && !(z.lipsa || []).some(k => k !== 'predare') ? 'Done' : z.trimisa_la ? 'Salvează' : 'Trimite, completez mai târziu';
+// „Cum se face”: partea pasului, luată din procedura casei așa cum e scrisă. Rândurile de completat cu pixul nu intră.
+const IZ_CUM = { card: /^verificare card/i, z: /raportul z/i, monetar: /^verificare numerar/i, gata: /^dosarul/i };
+function izCum(body, pas) {
+  const re = IZ_CUM[pas]; if (!re) return []; const L = []; let da = false;
+  for (const r of String(body || '').split('\n')) { const x = r.trim(); if (/^## /.test(x)) { da = re.test(x.slice(3)); continue; } if (!da || !x || /____|^Document intern|^MADAME MAGNIFIQUE/.test(x)) continue; L.push(...x.replace(/^(\d+\.|-)\s+/, '').split('☐').map(t => t.trim()).filter(Boolean)); }
+  return L;
+}
+const izLipsa = z => (z.lipsa || []).map(k => ({ cod: k, text: IZ_LIPSA[k] || k, pas: IZ_LA[k] || 'gata' }));
 // Motivele unui proces-verbal: numai cele ale diferenței lui. La inversiune, direcția o spune semnul.
 function izMotive(motive, pv, z) {
   const alt = (z.pv || []).find(p => p.tip === 'numerar' && p.stare !== 'retras'), opus = pv.tip === 'card' && alt && Math.sign(alt.dif_numerar) === -Math.sign(pv.dif_card), drept = pv.dif_card > 0 ? 'cash_nu_card' : 'card_nu_cash';
@@ -55,4 +63,4 @@ function izGrupe(zile) {
   const des = x => (x.pv || []).some(p => p.stare === 'deschis' && p.motive.length), bun = x => ['verde', 'rezolvata'].includes(x.stare);
   return { lamurit: zile.filter(x => x.trimisa_la && des(x)), magazin: zile.filter(x => !bun(x) && !(x.trimisa_la && des(x))), gata: zile.filter(bun) };
 }
-if (typeof module !== 'undefined') module.exports = { IZ_PASI, izSuma, izBani, izCifre, izLei, izCamp, izCupiura, izDif, izNumara, izGata, izAsteaptaZ, izUrmator, izDrum, izLipsa, izMotive, izCuSuma, izRest, izRestText, izGrupe };
+if (typeof module !== 'undefined') module.exports = { IZ_PASI, izSuma, izBani, izCifre, izLei, izCamp, izCupiura, izDif, izNumara, izGata, izUrmator, izDrum, izButonul, izCum, izLipsa, izMotive, izCuSuma, izRest, izRestText, izGrupe };

@@ -26,7 +26,7 @@ select pg_temp.eu('rla'); select pg_temp.egal(public.inchidere_am(), null, 'nepo
 select pg_temp.refuz($$select public.inchidere_ecran('dumbravita')$$, 'RL la alt magazin', 'responsabilul magazinului');
 select pg_temp.refuz($$select public.inchidere_card('porumbescu', (select azi from c), 1, 1)$$, 'nepornit', 'nu este pornită');
 select pg_temp.eu('rlfara'); select pg_temp.egal(public.inchidere_am(), null, 'RL fără magazin nu intră');
-select pg_temp.eu('v'); select pg_temp.egal(public.inchidere_am(), null, 'vânzătorul nu intră, implicit');
+select pg_temp.eu('v'); select pg_temp.egal(public.inchidere_am(), null, 'nepornit: nici vânzătorul');
 select pg_temp.eu('adm'); select pg_temp.egal(public.inchidere_am(), null, 'ADM nu intră'); select pg_temp.refuz('select public.inchideri_ec()', 'ADM la PV-uri', 'contabilitatea');
 select pg_temp.eu('ae'); select pg_temp.egal(public.inchidere_am(), null, 'AE nu intră');
 select pg_temp.eu('ec'); select pg_temp.egal(public.inchidere_am(), 'EC', 'EC intră'); select pg_temp.refuz($$select public.inchidere_setari()$$, 'EC la setări', 'conducerea'); select pg_temp.refuz($$select public.inchidere_card('porumbescu', (select azi from c), 1, 1)$$, 'EC nu scrie sume', 'responsabilul');
@@ -40,15 +40,16 @@ reset role; update horeca.casa_setari set activ_de = (select ieri from c); selec
 -- ziua care bate: verde numai cu tot
 select pg_temp.eu('rla'); select pg_temp.egal(public.inchidere_am(), 'RL', 'responsabilul are pagina');
 select 'ok' from public.inchidere_card('porumbescu', (select azi from c), 1500.50, 1500.50) x;
-select 'ok' from public.inchidere_z('porumbescu', (select azi from c), 820.10, true) x;
+select pg_temp.refuz($$select public.inchidere_z('porumbescu',(select azi from c),820.10,true)$$, 'Z scos fără poză', 'poza Raportului Z');
+select 'ok' from public.inchidere_z('porumbescu', (select azi from c), 820.10, false) x;
 select 'ok' from public.inchidere_monetar('porumbescu', (select azi from c), pg_temp.mon('{"200":3,"100":4,"20":5,"10":2,"0.1":1}')) x;
 select pg_temp.egal(pg_temp.z('porumbescu',(select azi from c))->>'numerar_gasit', '1120.10', 'totalul pe cupiuri');
 select pg_temp.egal(pg_temp.z('porumbescu',(select azi from c))->>'numerar_net', '820.10', 'fondul scăzut');
 select pg_temp.egal(jsonb_array_length(pg_temp.z('porumbescu',(select azi from c))->'pv')::text, '0', 'fără diferență, fără PV');
 select pg_temp.egal(public.inchidere_trimite('porumbescu',(select azi from c), true)->'ziua'->>'stare', 'galben', 'fără poze rămâne galben');
-select pg_temp.egal(pg_temp.z('porumbescu',(select azi from c))->>'lipsa', '["poza_z", "poza_monetar"]', 'spune ce lipsește');
+select pg_temp.egal(pg_temp.z('porumbescu',(select azi from c))->>'lipsa', '["z_nescos", "poza_z"]', 'spune ce lipsește');
 select pg_temp.refuz($$select public.inchidere_poza('porumbescu',(select azi from c),'z','porumbescu/nu-exista.jpg')$$, 'poză inexistentă', 'nu a ajuns');
-select 'ok' from public.inchidere_poza('porumbescu',(select azi from c),'z', pg_temp.poza('z1')) x; select 'ok' from public.inchidere_poza('porumbescu',(select azi from c),'monetar', pg_temp.poza('m1')) x;
+select 'ok' from public.inchidere_poza('porumbescu',(select azi from c),'z', pg_temp.poza('z1')) x; select 'ok' from public.inchidere_z('porumbescu',(select azi from c),820.10,true,'Z scos') x;
 select pg_temp.egal(pg_temp.z('porumbescu',(select azi from c))->>'stare', 'verde', 'tot bate, tot e scris: verde');
 select pg_temp.egal((select x->>'stare' from jsonb_array_elements(public.rl_ecran('porumbescu')->'tab_azi') x where x->>'auto' = 'inchidere'), 'gata', 'agenda se bifează singură');
 -- corectura după trimitere cere motiv și lasă urmă
@@ -63,13 +64,13 @@ select pg_temp.refuz('update horeca.casa_jurnal set motiv = motiv', 'jurnalul nu
 select pg_temp.eu('rla');
 select pg_temp.egal(public.inchidere_card('porumbescu',(select ieri from c),900,null)->'ziua'->>'dif_card', null, 'POS lipsă: diferența e necunoscută');
 select pg_temp.egal(jsonb_array_length(pg_temp.z('porumbescu',(select ieri from c))->'pv')::text, '0', 'sumă lipsă nu deschide PV');
-select pg_temp.refuz($$select public.inchidere_z('porumbescu',(select ieri from c),100,true)$$, 'Z cu card necunoscut', 'nu se poate marca');
+select pg_temp.refuz($$select public.inchidere_z('porumbescu',(select ieri from c),100,true)$$, 'Z fără poză, card necunoscut', 'poza Raportului Z');
 select pg_temp.egal(public.inchidere_monetar('porumbescu',(select ieri from c),'{"200":1}')->'ziua'->>'numerar_gasit', null, 'cupiuri nenumărate: total de stabilit');
 select pg_temp.refuz($$select public.inchidere_monetar('porumbescu',(select ieri from c),'{"200":1.5}')$$, 'jumătate de bancnotă', 'numere întregi');
 select pg_temp.refuz($$select public.inchidere_monetar('porumbescu',(select ieri from c),'{"30":1}')$$, 'cupiură inventată', 'numere întregi');
 -- cardul nu bate: PV pe loc, Z blocat, numerarul din Raportul X
 select pg_temp.egal(public.inchidere_card('porumbescu',(select ieri from c),900,850)->'ziua'->'pv'->0->>'tip', 'card', 'card diferit: PV de card');
-select pg_temp.refuz($$select public.inchidere_z('porumbescu',(select ieri from c),400,true)$$, 'Z cu card diferit', 'nu se poate marca');
+select pg_temp.refuz($$select public.inchidere_z('porumbescu',(select ieri from c),400,true)$$, 'Z fără poză, card diferit', 'poza Raportului Z');
 select 'ok' from public.inchidere_z('porumbescu',(select ieri from c),400,false) x;
 -- numerarul are 50 în plus: aceeași sumă, semn opus → un singur PV
 select pg_temp.egal((select string_agg(v->>'tip' || ':' || (v->>'dif_card') || ':' || (v->>'dif_numerar') || ':' || (v->'motive'->0->>'cod') || ':' || (v->'motive'->0->>'suma') || ':' || (v->>'rest_card') || ':' || (v->>'rest_numerar'), ',') from jsonb_array_elements(public.inchidere_monetar('porumbescu',(select ieri from c),pg_temp.mon('{"100":7,"50":1}'))->'ziua'->'pv') v), 'inversiune:-50.00:50.00:card_nu_cash:50.00:0.00:0.00', 'inversiunea: un singur PV, motiv preales');
@@ -93,24 +94,24 @@ select pg_temp.egal((select string_agg(distinct p.username, ',') from public.not
 select pg_temp.egal((select fel || ',' || rol || ',' || coalesce(termen::text,'de_stabilit') || ',' || depasit from horeca.casa_deschise('10000000-0000-0000-0000-000000000001') where fel = 'pv'), 'pv,EC,de_stabilit,false', 'urmărire: fără termen nu e nimic depășit');
 update horeca.casa_setari set termen_pv_zile = 0; select pg_temp.egal((select depasit::text from horeca.casa_deschise('10000000-0000-0000-0000-000000000001') where fel = 'pv'), 'true', 'urmărire: termenul trecut');
 select pg_temp.egal((select string_agg(fel || space_id, ',') from horeca.casa_deschise('10000000-0000-0000-0000-000000000001') where fel = 'zi_neinchisa'), 'zi_neinchisadumbravita', 'urmărire: ziua neînchisă la celălalt magazin');
-select pg_temp.egal((select lipsa::text from horeca.casa_deschise('10000000-0000-0000-0000-000000000001') where fel = 'zi_incompleta' and zi = (select ieri from c)), '["poza_monetar"]', 'urmărire: Z-ul blocat de card nu se cere magazinului');
+select pg_temp.egal((select lipsa::text from horeca.casa_deschise('10000000-0000-0000-0000-000000000001') where fel = 'zi_incompleta' and zi = (select ieri from c)), '["z_nescos", "poza_z"]', 'urmărire: ce lipsește, la responsabil');
 -- EC vede tot ce e deschis și închide cu notă
 select pg_temp.eu('ec'); create temp table p as select (v->>'id')::bigint id from jsonb_array_elements(public.inchideri_ec()->'zile') z, jsonb_array_elements(z->'pv') v where v->>'stare' = 'deschis'; select pg_temp.egal((select count(*)::text from p), '1', 'EC vede PV-ul');
 select pg_temp.egal((select string_agg(distinct z->'gesto'->>'stare', ',') from jsonb_array_elements(public.inchideri_ec()->'zile') z), 'de_stabilit', 'fără legătura Gesto: reper de stabilit');
 select pg_temp.refuz('select public.inchidere_pv_inchide((select id from p),''rezolvat'','''')', 'închidere fără notă', 'cum s-a lămurit'); select pg_temp.refuz('select public.inchidere_pv_inchide((select id from p),''sters'',''abc'')', 'stare inventată', 'rezolvat sau acceptat');
 grant select on p to authenticated; select pg_temp.eu('rla'); select pg_temp.refuz('select public.inchidere_pv_inchide((select id from p),''rezolvat'',''eu zic'')', 'RL nu își închide PV-ul', 'contabilitatea');
 select pg_temp.eu('ec'); select 'ok' from public.inchidere_pv_inchide((select id from p),'rezolvat','bonul corectat') x; select pg_temp.refuz('select public.inchidere_pv_inchide((select id from p),''acceptat'',''iar'')', 'a doua oară', 'nu mai este deschis');
-select pg_temp.egal((select z->>'stare' || (z->>'lipsa') from jsonb_array_elements(public.inchideri_ec()->'zile') z where z->>'nume' = 'Magazin A' and z->>'zi' = (select ieri::text from c)), 'galben["z_nescos", "poza_z", "poza_monetar"]', 'PV închis, dar Z-ul nemarcat ține ziua galbenă');
+select pg_temp.egal((select z->>'stare' || (z->>'lipsa') from jsonb_array_elements(public.inchideri_ec()->'zile') z where z->>'nume' = 'Magazin A' and z->>'zi' = (select ieri::text from c)), 'galben["z_nescos", "poza_z"]', 'PV închis, dar Z-ul nemarcat ține ziua galbenă');
 -- acum Z-ul se poate marca, iar ziua devine rezolvată, nu verde
-select pg_temp.eu('rla'); select 'ok' from public.inchidere_z('porumbescu',(select ieri from c),400,true,'Z scos dimineața') x; select 'ok' from public.inchidere_poza('porumbescu',(select ieri from c),'z',pg_temp.poza('z2')) x; select 'ok' from public.inchidere_poza('porumbescu',(select ieri from c),'monetar',pg_temp.poza('m2')) x;
+select pg_temp.eu('rla'); select 'ok' from public.inchidere_poza('porumbescu',(select ieri from c),'z',pg_temp.poza('z2')) x; select 'ok' from public.inchidere_z('porumbescu',(select ieri from c),400,true,'Z scos dimineața') x;
 select pg_temp.egal(pg_temp.z('porumbescu',(select ieri from c))->>'stare', 'rezolvata', 'cu diferențe închise de EC: rezolvată');
 select pg_temp.egal(public.inchidere_card('porumbescu',(select ieri from c),900,840,'am recitit')->'ziua'->>'stare', 'galben', 'altă sumă după închidere: PV nou');
 
 -- celălalt magazin: fondul lui, plata din casă cere poză
-select pg_temp.eu('rlb'); select 'ok' from public.inchidere_card('dumbravita',(select azi from c),10,10) x; select 'ok' from public.inchidere_z('dumbravita',(select azi from c),500,true) x;
+select pg_temp.eu('rlb'); select 'ok' from public.inchidere_card('dumbravita',(select azi from c),10,10) x; select 'ok' from public.inchidere_poza('dumbravita',(select azi from c),'z',pg_temp.poza('zb','dumbravita')) x; select 'ok' from public.inchidere_z('dumbravita',(select azi from c),500,true) x;
 select pg_temp.egal(public.inchidere_monetar('dumbravita',(select azi from c),pg_temp.mon('{"200":3}'))->'ziua'->>'dif_numerar', '-100.00', 'fondul de 200 al magazinului');
 create temp table q as select (pg_temp.z('dumbravita',(select azi from c))->'pv'->0->>'id')::bigint id;
-select pg_temp.egal(public.inchidere_trimite('dumbravita',(select azi from c),true)->'ziua'->'lipsa'->>2, 'motiv_pv', 'PV fără motiv: de stabilit, dar omul pleacă');
+select pg_temp.egal(public.inchidere_trimite('dumbravita',(select azi from c),true)->'ziua'->'lipsa'->>0, 'motiv_pv', 'PV fără motiv: de stabilit, dar omul pleacă');
 select pg_temp.refuz('select public.inchidere_pv((select id from q),''[{"cod":"plata_casa"}]'')', 'plată din casă fără poză', 'obligatorie'); select pg_temp.refuz('select public.inchidere_pv((select id from q),''[{"cod":"alt"}]'')', 'alt motiv fără text', 'într-o propoziție'); select pg_temp.refuz('select public.inchidere_pv((select id from q),''[{"cod":"bon_dublu"}]'')', 'motiv de card la numerar', 'din listă');
 select pg_temp.egal(public.inchidere_pv((select id from q),jsonb_build_array(jsonb_build_object('cod','plata_casa','suma',62.5,'poza',pg_temp.poza('p1','dumbravita'))))->'ziua'->'pv'->0->'motive'->0->>'cod', 'plata_casa', 'cu poză merge');
 create function pg_temp.pvn() returns jsonb language sql as $$ select v from jsonb_array_elements(pg_temp.z('dumbravita',(select azi from c))->'pv') v where v->>'tip' = 'numerar' $$;
@@ -127,15 +128,20 @@ select 'ok' from public.inchidere_card('dumbravita',(select azi from c),10,10,'l
 grant select on q to authenticated; select pg_temp.eu('rla'); select pg_temp.refuz('select public.inchidere_pv((select id from q),''[{"cod":"rest"}]'')', 'PV-ul altui magazin', 'nu este al magazinului');
 
 -- pozele
-select pg_temp.egal((select count(*)::text from storage.objects where bucket_id = 'casa'), '4', 'RL vede numai pozele locului lui'); select pg_temp.refuz($$select pg_temp.poza('x','dumbravita')$$, 'poză la alt magazin', 'row-level security');
+select pg_temp.egal((select count(*)::text from storage.objects where bucket_id = 'casa'), '2', 'RL vede numai pozele locului lui'); select pg_temp.refuz($$select pg_temp.poza('x','dumbravita')$$, 'poză la alt magazin', 'row-level security');
 with s as (delete from storage.objects where bucket_id = 'casa' returning 1) select pg_temp.egal((select count(*)::text from s), '0', 'pozele nu se șterg');
-select pg_temp.eu('ec'); select pg_temp.egal((select count(*)::text from storage.objects where bucket_id = 'casa'), '5', 'EC vede toate pozele');
+select pg_temp.eu('ec'); select pg_temp.egal((select count(*)::text from storage.objects where bucket_id = 'casa'), '4', 'EC vede toate pozele');
 select pg_temp.eu('gm'); select pg_temp.egal((select count(*)::text from storage.objects where bucket_id = 'casa'), '0', 'GM nu vede pozele'); select pg_temp.eu('adm'); select pg_temp.egal((select count(*)::text from storage.objects where bucket_id = 'casa'), '0', 'ADM nu vede pozele');
 
--- vânzătorul, dacă hotărăște conducerea: numai cel de pe tură, numai azi
-select pg_temp.eu('gm'); select 'ok' from public.inchidere_setari_pune('porumbescu','{"inchide_vanzator":true}') x;
-select pg_temp.eu('v'); select pg_temp.egal(public.inchidere_am(), 'RL', 'vânzătorul de pe tură poate închide'); select pg_temp.egal(public.inchidere_ecran('porumbescu')->>'zile', '[]', 'fără istoricul zilelor'); select pg_temp.refuz($$select public.inchidere_ecran('porumbescu',(select ieri from c))$$, 'vânzătorul la ziua de ieri', 'ziua de azi');
+-- vânzătorul de pe tură: numai el, numai azi, numai la magazinul turei; Z-ul se scoate și cu cardul diferit, iar ce rămâne ajunge la responsabil
+reset role; delete from public.notifications; update horeca.casa_inchideri set trimisa_la = null, trimisa_de = null, predat_la = null, z_scos_la = null, poza_z = null where locatie_id = 'MAG-A' and zi = (select azi from c);
+select pg_temp.eu('v'); select pg_temp.egal(public.inchidere_am(), 'V', 'vânzătorul de pe tură poate închide'); select pg_temp.egal(public.inchidere_ecran(null)->>'space_id', 'porumbescu', 'magazinul îl spune tura'); select pg_temp.refuz($$select public.inchidere_card('dumbravita',(select azi from c),1,1)$$, 'vânzătorul la alt magazin', 'responsabilul magazinului'); select pg_temp.egal(public.inchidere_ecran('porumbescu')->>'zile', '[]', 'fără istoricul zilelor'); select pg_temp.refuz($$select public.inchidere_ecran('porumbescu',(select ieri from c))$$, 'vânzătorul la ziua de ieri', 'ziua de azi');
+select 'ok' from public.inchidere_card('porumbescu',(select azi from c),100,90) x; select 'ok' from public.inchidere_poza('porumbescu',(select azi from c),'z',pg_temp.poza('zv')) x;
+select pg_temp.egal(public.inchidere_z('porumbescu',(select azi from c),820.10,true)->'ziua'->>'z_scos', 'true', 'Z-ul se scoate și când cardul nu bate');
+select pg_temp.egal((select (x->>'stare') || (x->>'lipsa') from (select public.inchidere_trimite('porumbescu',(select azi from c),true)->'ziua' x) q), 'galben["motiv_pv"]', 'diferența ține ziua galbenă, nu Z-ul');
+reset role; select pg_temp.egal((select string_agg(p.username || ':' || n.title, ',' order by p.username) from public.notifications n join public.profiles p using (user_id) where n.url like '#/inchidere%' and p.role_code = 'RL' and p.username like '%.i'), 'rla.i:Închidere de completat', 'responsabilul magazinului află ce a rămas');
 select pg_temp.eu('v2'); select pg_temp.egal(public.inchidere_am(), null, 'vânzătorul fără tură nu intră');
+select pg_temp.eu('gm'); select 'ok' from public.inchidere_setari_pune('porumbescu','{"inchide_vanzator":false}') x; select pg_temp.eu('v'); select pg_temp.egal(public.inchidere_am(), null, 'oprit de conducere: nu mai intră');
 -- toleranța conducerii
 select pg_temp.eu('gm'); select 'ok' from public.inchidere_setari_pune('dumbravita','{"toleranta":1}') x; reset role; update horeca.casa_inchideri set trimisa_la = null where locatie_id = 'MAG-B';
 select pg_temp.eu('rlb'); select pg_temp.egal(jsonb_array_length((select jsonb_agg(v) from jsonb_array_elements(public.inchidere_card('dumbravita',(select azi from c),10,10.99)->'ziua'->'pv') v where v->>'tip' = 'card'))::text, null, 'sub toleranță nu e PV');
