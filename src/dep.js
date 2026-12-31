@@ -176,52 +176,24 @@ const dpPleaca = (f, space, sectie, bon, linii) => dpSalveaza(f, () => clCheama(
 // ----- Cere la depozit: responsabilul magazinului și șeful de secție -----
 const NS_UM = ['kg', 'g', 'l', 'ml', 'buc', 'bax', 'cutie', 'sac', 'pachet'];
 function viewNecesar(params) {
-  const L = NS_LOC, vrut = L.find(l => l.space === params.s && (l.sectie || '') === (params.sectie || '')) || L.find(l => l.space === locCurenta()) || L[0], k = vrut.space + '|' + (vrut.sectie || '');
-  if (!NS || NS.k !== k) NS = { k, loc: vrut, linii: [], fel: 'punctual', ale: null, produse: [] }; setTimeout(() => { if (NS) nsArata(); nsIncarca(true); }, 0);
-  return `${acBanda('Cere la depozit', `<p class="ac-unde">${esc(vrut.nume)}</p>`, 'h1')}<div class="ac" id="ns"><div class="ac-card"><p class="ac-text">Se încarcă…</p></div></div>`;
+  const vrut = params.s ? NS_LOC.findIndex(l => l.space === params.s && (l.sectie || '') === (params.sectie || '')) : -1, i = vrut >= 0 ? vrut : Math.max(0, NS_LOC.findIndex(l => l.space === locCurenta()));
+  const L = NS_LOC.map((l, j) => ({ id: String(j), nume: l.nume, loc: l })); psIncepe('necesar', { locuri: vrut >= 0 ? [L[vrut]] : L, loc: String(i) });
+  NS = { loc: NS_LOC[+PS.loc], ale: null }; setTimeout(() => { psArata(); nsIncarca(true); }, 0);
+  return `${acBanda('Cere la depozit', '<p class="ac-unde" id="psSus"></p>', 'h1')}<div class="ac" id="ns"><div class="ac-bloc"><div id="ps"></div><div id="nsLista"></div></div></div>`;
 }
 async function nsIncarca(tot) {
-  const s = NS, a = { p_space: s.loc.space, p_sectie: s.loc.sectie || null }; if (!document.getElementById('ns')) return;
-  try { const [ale, prod] = await Promise.all([cuTimp(clCheama('necesar_ale_mele', a)), tot ? clCheama('necesar_produse', a).catch(() => []) : s.produse]); s.ale = ale; s.produse = prod; s.er = ''; } catch (e) { console.warn('Necesar:', e.message || e); s.er = faraSemnal(e) ? 'Telefonul nu are semnal acum.' : e.message; }
-  if (NS === s) nsLista(true);
+  const s = NS, a = { p_space: s.loc.space, p_sectie: s.loc.sectie || null }, loc = s.loc; if (!document.getElementById('ns')) return; let prod = null;
+  try { [s.ale, prod] = await Promise.all([cuTimp(clCheama('necesar_ale_mele', a)), tot ? clCheama('necesar_produse', a).catch(() => []) : null]); s.er = ''; } catch (e) { console.warn('Necesar:', e.message || e); s.er = faraSemnal(e) ? 'Telefonul nu are semnal acum.' : e.message; }
+  if (NS !== s || s.loc !== loc) return; if (prod && PS && PS.flux === 'necesar') { PS.produse = prod; const g = document.getElementById('psGasite'); if (g) g.innerHTML = psGasite(); } nsLista();
 }
 const nsCand = l => l.pana_la ? (l.pana_la === dpAzi() ? 'azi' : 'până pe ' + dpZi(l.pana_la)) : '';
-function nsArata() {
-  const el = document.getElementById('ns'); if (!el) return; const s = NS;
-  el.innerHTML = `<div class="ac-bloc"><form class="ac-card" id="nsForm" novalidate autocomplete="off">${NS_LOC.length > 1 ? `<label class="lg-camp">Pentru<select class="field" name="loc">${NS_LOC.map((l, i) => `<option value="${i}" ${l === s.loc ? 'selected' : ''}>${esc(l.nume)}</option>`).join('')}</select></label>` : ''}${lgAlege('fel', [['punctual', 'Acum'], ['lunar', 'Pe toată luna']], 'Pentru când').replace('lg-alege', 'lg-alege dp-doi')}
-    <div id="nsScrise"></div>${dpCamp('Ce îți trebuie', 'nume', 'maxlength="120" list="nsProd"')}<div id="nsDL"></div><div class="lg-cat"><span>Cât</span>${dpCant('', '', 'cantitate', 'kg')}<select class="field ns-um" name="unitate" aria-label="Unitatea"><option value="">Unitatea</option>${NS_UM.map(u => `<option>${u}</option>`).join('')}</select></div>
-    <div data-punctual>${dpCamp('Până când', 'pana_la', `type="date" min="${dpAzi()}" value="${plusZile(dpAzi(), 1)}"`)}<label class="ac-rand lg-stop"><input type="checkbox" name="urgent"><b>Urgent</b></label></div><button class="ac-btn2" type="button" data-ns="inca">Încă un produs</button><button class="ac-btn" type="submit">Done</button></form><div id="nsLista"></div></div>`;
-  const f = el.querySelector('form'); f.elements.fel.value = s.fel; nsFel(); nsScrise(); nsLista(true);
-}
-const nsFel = () => { const f = document.getElementById('nsForm'); NS.fel = f.elements.fel.value; f.querySelector('[data-punctual]').hidden = NS.fel === 'lunar'; };
-const nsScrise = () => { const x = document.getElementById('nsScrise'); if (x) x.innerHTML = NS.linii.length ? `<div class="ac-lista">${NS.linii.map((l, i) => `<div class="ac-rand"><b>${esc(l.nume)}, ${dpCat(l.cantitate, l.unitate)}${NS.fel === 'lunar' ? '' : `<small>${esc([l.urgent ? 'urgent' : '', nsCand(l)].filter(Boolean).join(' · '))}</small>`}</b><button class="ac-btn2 lg-mic" type="button" data-ns="minus" data-i="${i}" aria-label="Scoate ${esc(l.nume)}">Scoate</button></div>`).join('')}</div>` : ''; };
-function nsLista(prod) {
-  const x = document.getElementById('nsLista'); if (!x) return; const s = NS; if (prod) document.getElementById('nsDL').innerHTML = dpLista('nsProd', s.produse.map(p => p.nume));
+function nsLista() {
+  const x = document.getElementById('nsLista'); if (!x) return; const s = NS;
   x.innerHTML = s.er && !s.ale ? `<div class="ac-rand"><b>Cererile nu s-au încărcat<small>${esc(s.er)}</small></b><button class="ac-btn2 lg-mic" type="button" data-ns="reia">Din nou</button></div>` : (s.ale || []).map(n => `<div class="ac-rand ${n.urgent && n.stadiu !== 'plecat' ? 'dp-rosu' : ''}"><b>${esc(n.nume)}, ${dpCat(n.cantitate, n.unitate)}<small>${esc([n.fel === 'lunar' ? 'pe lună' : n.stadiu === 'plecat' ? '' : nsCand(n), nsStare(n)].filter(Boolean).join(' · '))}</small></b>${n.stadiu === 'trimis' ? `<button class="ac-btn2 lg-mic" type="button" data-ns="nu" data-id="${n.id}">Nu mai trebuie</button>` : ''}</div>`).join('');
 }
-// Rândul scris acum; null = gol, false = îi lipsește ceva.
-function nsRand(f) {
-  const e = f.elements, l = { nume: e.nume.value.trim(), cantitate: dpNr(e.cantitate), unitate: e.unitate.value, pana_la: NS.fel === 'lunar' ? null : e.pana_la.value, urgent: NS.fel !== 'lunar' && e.urgent.checked }; if (!l.nume && l.cantitate === null) return null;
-  const rau = nsLipsa(l, NS.fel); if (rau) { dpGresit(f, rau); return false; } return l;
-}
-document.addEventListener('change', e => {
-  const f = e.target.closest('#nsForm'); if (!f) return; e.target.removeAttribute('aria-invalid'); if (e.target.name === 'fel') { nsFel(); nsScrise(); }
-  if (e.target.name === 'nume') { const p = NS.produse.find(x => x.nume.toLowerCase() === e.target.value.trim().toLowerCase()); if (p && !f.elements.unitate.value) f.elements.unitate.value = p.unitate; }
-  if (e.target.name === 'loc') { const l = NS_LOC[+e.target.value], h = '#/necesar?s=' + enc(l.space) + (l.sectie ? '&sectie=' + enc(l.sectie) : ''); if (location.hash === h) route(); else location.hash = h; }
-});
-document.addEventListener('submit', async e => {
-  const f = e.target.closest('#nsForm'); if (!f) return; e.preventDefault(); const l = nsRand(f), b = f.querySelector('[type=submit]'), s = NS; if (l === false || b.disabled) return;
-  const L = l ? nsAdauga(s.linii, l) : s.linii; if (!L.length) return dpGresit(f, ['Scrie ce îți trebuie.', 'nume']); const fara = s.fel === 'lunar' ? null : L.find(x => !x.pana_la); if (fara) return dpGresit(f, [`Alege până când îți trebuie: ${fara.nume}.`, 'pana_la']);
-  b.disabled = true; b.textContent = 'Se salvează'; vibreaza();
-  // Retrimiterea aceluiași produs îl corectează, nu îl adună, deci o apăsare reluată nu cere de două ori.
-  try { await cuTimp(clCheama('necesar_trimite', { p_space: s.loc.space, p_sectie: s.loc.sectie || null, p_fel: s.fel, p_linii: L.map(x => ({ ...x, pana_la: s.fel === 'lunar' ? null : x.pana_la, urgent: s.fel !== 'lunar' && x.urgent })) }), 30000); s.linii = []; toast('Depozitul a primit cererea.'); if (NS === s) nsArata(); nsIncarca(); }
-  catch (x) { console.error('Necesar:', x); b.disabled = false; b.textContent = 'Done'; toast(textEroare(x), true); }
-});
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-ns]'); if (!b || b.disabled) return; const ce = b.dataset.ns; if (ce === 'reia') return nsIncarca(true);
-  if (ce === 'minus') { NS.linii.splice(+b.dataset.i, 1); return nsScrise(); }
-  if (ce === 'inca') { const f = b.closest('form'), l = nsRand(f); if (l === null) return dpGresit(f, ['Scrie întâi produsul acesta.', 'nume']); if (!l) return; NS.linii = nsAdauga(NS.linii, l); for (const k of ['nume', 'cantitate', 'unitate']) f.elements[k].value = ''; f.elements.urgent.checked = false; nsScrise(); f.elements.nume.focus(); return; }
-  if (ce === 'nu') { b.disabled = true; try { await cuTimp(clCheama('necesar_anuleaza', { p_id: +b.dataset.id })); toast('Scos. Depozitul află.'); } catch (x) { toast(textEroare(x), true); } nsIncarca(); }
+  const b = e.target.closest('[data-ns]'); if (!b || b.disabled) return; if (b.dataset.ns === 'reia') return nsIncarca(true);
+  b.disabled = true; try { await cuTimp(clCheama('necesar_anuleaza', { p_id: +b.dataset.id })); toast('Scos. Depozitul află.'); } catch (x) { toast(textEroare(x), true); } nsIncarca();
 });
 
 // ----- Documentele: expertul contabil verifică, administrativul vede, responsabilul le introduce pe ale lui -----
