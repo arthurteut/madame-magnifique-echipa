@@ -18,7 +18,7 @@ create function horeca.pas_critic(p_org uuid, p_cheie text, p_pas text) returns 
   select coalesce((select c.critic from horeca.pasi_reminder c where c.organization_id = p_org and c.cheie = p_cheie and c.pas = p_pas), false) $f$;
 
 -- Funcțiile se schimbă numai la rândul lor. Dacă rândul nu mai e cel știut, migrarea se oprește.
-create function pg_temp.schimba(p_f regprocedure, p_vechi text, p_nou text) returns void language plpgsql as $f$
+create or replace function pg_temp.schimba(p_f regprocedure, p_vechi text, p_nou text) returns void language plpgsql as $f$
 declare d text := pg_get_functiondef(p_f);
 begin
   if (length(d) - length(replace(d, p_vechi, ''))) <> length(p_vechi) then raise exception '% nu mai are rândul știut', p_f; end if;

@@ -34,7 +34,7 @@ create function horeca.urmarire_stare(p_fel text, p_depasit boolean, p_blocat te
   select case when p_depasit and p_fel in ('casa_pv', 'bon_corectie') then 'rosu' when p_depasit or p_blocat is not null then 'galben' else 'deschis' end $f$;
 
 -- Funcțiile din 0091 se schimbă numai la rândul lor. Dacă rândul nu mai e cel știut, migrarea se oprește.
-create function pg_temp.schimba(p_f regprocedure, p_vechi text, p_nou text) returns void language plpgsql as $f$
+create or replace function pg_temp.schimba(p_f regprocedure, p_vechi text, p_nou text) returns void language plpgsql as $f$
 declare d text := pg_get_functiondef(p_f);
 begin
   if length(d) - length(replace(d, p_vechi, '')) <> length(p_vechi) then raise exception '% s-a schimbat între timp. Se verifică înainte de rulare.', p_f; end if;
@@ -61,8 +61,10 @@ create function horeca.gm_termene(p_org uuid, p_acum timestamptz default now()) 
   from horeca.urmarire_deschise(p_org, p_acum) d where horeca.urmarire_pornita(p_org) and horeca.urmarire_stare(d.fel, d.depasit, d.blocat) = 'rosu' $f$;
 
 -- Un singur mesaj de om pe zi. Pe lângă ce a trecut de termen: ce ar trece înainte de următoarea lui zi de lucru și factura, o dată, în prima lui zi de lucru din cele 3 dinaintea scadenței.
--- Factura se amintește o dată fiecărui om, și când a fost introdusă târziu: urma stă în jurnal.
-alter table horeca.urmarire_jurnal drop constraint urmarire_jurnal_fapta_check, add constraint urmarire_jurnal_fapta_check check (fapta in ('blocat', 'deblocat', 'escaladat_termen', 'escaladat_blocat', 'escaladat_abatere', 'amintit'));
+-- Factura se amintește o dată fiecărui om, și când a fost introdusă târziu.
+create table horeca.facturi_amintite (organization_id uuid not null references horeca.organizations(id), factura_id text not null, user_id uuid not null, la timestamptz not null default now(), primary key (organization_id, factura_id, user_id));
+alter table horeca.facturi_amintite enable row level security;   -- fără politici: numai prin funcții
+revoke all on horeca.facturi_amintite from public, anon, authenticated;
 create or replace function horeca.memento_termene(p_org uuid, p_acum timestamptz default now()) returns int language plpgsql security definer set search_path to '' as $f$
 declare azi date := (p_acum at time zone 'Europe/Bucharest')::date; r record; n int := 0;
 begin
@@ -70,13 +72,13 @@ begin
         where d.blocat is null and (d.depasit or (d.termen is not null and d.fel in ('casa_pv', 'bon_corectie', 'factura')))),
       om as (select o.id, coalesce((select min(g)::date from generate_series(azi + 1, azi + 14, interval '1 day') g where not horeca.e_liber(o.id, g::date)), azi + 1) urm from (select distinct id from l) o where not horeca.e_liber(o.id, azi)),
       x as (select l.* from l join om on om.id = l.id where l.depasit or (l.fel <> 'factura' and l.termen < (om.urm + time '10:00') at time zone 'Europe/Bucharest')
-        or (l.fel = 'factura' and not exists (select 1 from horeca.urmarire_jurnal j where j.organization_id = p_org and j.fel = 'factura' and j.sursa_id = l.sursa_id and j.fapta = 'amintit' and j.de = l.id)))
+        or (l.fel = 'factura' and not exists (select 1 from horeca.facturi_amintite j where j.organization_id = p_org and j.factura_id = l.sursa_id and j.user_id = l.id)))
       select x.id, count(*)::int cate, count(*) filter (where x.depasit)::int trecute, (array_agg(x.titlu order by x.termen nulls last))[1] prima, (array_agg(x.url order by x.termen nulls last))[1] url, min(x.termen) termen, array_agg(x.sursa_id) filter (where x.fel = 'factura') facturi from x group by x.id loop
     if not public.o_data('termene:' || r.id || ':' || azi) then continue; end if;
     insert into public.notifications (user_id, kind, title, body, url) values (r.id, 'memento',
       case when r.trecute = 1 and r.cate = 1 then 'Un lucru a trecut de termen' when r.trecute = r.cate then r.cate || ' lucruri au trecut de termen' when r.cate = 1 then 'Un lucru are termenul aproape' when r.trecute = 0 then r.cate || ' lucruri au termenul aproape' else r.cate || ' lucruri au termenul trecut sau aproape' end,
       '„' || left(r.prima, 140) || '”' || case when r.trecute = 0 then ', până la ' || to_char((r.termen - interval '1 minute') at time zone 'Europe/Bucharest', 'DD.MM, HH24:MI') else '' end || '. Închide-l sau scrie ce te blochează.', r.url);
-    insert into horeca.urmarire_jurnal (organization_id, fel, sursa_id, fapta, de, la) select p_org, 'factura', f, 'amintit', r.id, p_acum from unnest(r.facturi) f;
+    insert into horeca.facturi_amintite (organization_id, factura_id, user_id, la) select p_org, f, r.id, p_acum from unnest(r.facturi) f on conflict do nothing;
     n := n + 1;
   end loop;
   return n;
