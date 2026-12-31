@@ -1,5 +1,5 @@
 -- Ghidul rolului meu (0078): omul potrivit pentru locul și secția mea, roluri unite, cine citește, cine editează.
--- Rulează după 0057–0070 și 0078, pe o bază de probă. Oameni și texte inventate; totul se dă înapoi la final.
+-- Rulează după 0057–0070, 0078 și 0089, pe o bază de probă. Oameni și texte inventate; totul se dă înapoi la final.
 \set ON_ERROR_STOP 1
 \pset format unaligned
 \pset tuples_only on
@@ -27,7 +27,7 @@ insert into public.ghid_randuri(rol, fel, cheie, text, cand, cat, verificare, un
   ('V', 'regula', 'regula', 'Regula inventată la vânzare', '', '', '', 'oriunde', '{}', '{GM}', false), ('SP', 'regula', 'regula', 'Regula inventată la secție', '', '', '', 'oriunde', '{}', '{GM}', false),
   ('V', 'fac', 'proba-a', 'Fac o probă', 'zilnic', 'una', 'Done', 'eu', '{}', '{GM}', false), ('RL', 'raspund', 'proba-a', 'Răspund de probă', 'zilnic', 'una', 'Done', 'loc', '{}', '{GM}', false),
   ('V', 'anunt', 'stricat', 'S-a stricat ceva', '', '', '', 'loc', '{RL}', '{GM}', true), ('RL', 'anunt', 'stricat', 'S-a stricat ceva la mine', '', '', '', 'oriunde', '{GM}', '{GM}', true), ('V', 'anunt', 'gol', 'Se golește raftul', '', '', '', 'loc', '{"PP + B"}', '{RL}', false),
-  ('PBR', 'anunt', 'lipsa', 'Se termină ceva', '', '', '', 'sectie', '{SP}', '{GM}', false), ('SP', 'anunt', 'cuptor', 'S-a oprit cuptorul', '', '', '', 'oriunde', '{DP}', '{GM}', true), ('GM', 'anunt', 'absent', 'Lipsesc azi', '', '', '', 'oriunde', '{GM}', '{AE}', false);
+  ('PBR', 'anunt', 'lipsa', 'Se termină ceva', '', '', '', 'sectie', '{SP}', '{GM}', false), ('SP', 'anunt', 'cuptor', 'S-a oprit cuptorul', '', '', '', 'oriunde', '{DP}', '{GM}', true), ('GM', 'anunt', 'absent', 'Lipsesc azi', '', '', '', 'oriunde', '{GM}', '{GM}', false);
 
 -- Omul potrivit pentru locul și secția mea
 select pg_temp.eu('t.v1'); select pg_temp.v('vânzător la primul magazin', pg_temp.cui('S-a stricat ceva'), 'Rl P @Porumbescu'); select pg_temp.v('artizanul în tură', pg_temp.cui('Se golește raftul'), 'Artizan');
@@ -53,6 +53,13 @@ select pg_temp.nu('al doilea răspunzător', 'select public.ghid_salveaza(''{"ro
 select public.ghid_salveaza(jsonb_build_object('rol', 'LOG', 'fel', 'fac', 'text', 'Fac lucrul ' || n, 'cand', 'zilnic', 'cat', 'unu', 'verificare', 'Done')) from generate_series(1, 5) n; select pg_temp.nu('al șaselea rând', 'select public.ghid_salveaza(''{"rol":"LOG","fel":"fac","text":"Fac al șaselea","cand":"zilnic","cat":"unu","verificare":"Done"}'')');
 select public.ghid_salveaza(jsonb_build_object('id', current_setting('t.id')::bigint, 'activ', false)); select pg_temp.eu('t.v1'); select pg_temp.v('scos din ghid', pg_temp.cui('S-a stricat ceva la pult'), null);
 select pg_temp.eu('t.gm1'); select public.ghid_salveaza(jsonb_build_object('id', current_setting('t.id')::bigint, 'activ', true)); select pg_temp.eu('t.v1'); select pg_temp.v('pus la loc', pg_temp.cui('S-a stricat ceva la pult'), 'Rl P @Porumbescu');
+-- Un singur GM în ghid (0089)
+reset role; insert into public.ghid_randuri(rol, fel, cheie, text, cand, cat, verificare) values ('GM', 'raspund', 'pret-proba', 'Prețul inventat', 'zilnic', 'unul', 'Done');
+insert into public.ghid_din_umbra(user_id) select user_id from public.profiles where username = 't.gm2';
+select pg_temp.eu('t.sp'); select pg_temp.v('conducerea este un singur om', pg_temp.cui('S-a oprit cuptorul'), 'Gm Unu');
+select pg_temp.eu('t.gm1'); select pg_temp.v('titularul răspunde', jsonb_array_length(public.ghidul_meu()->'raspund')::text, '1'); select pg_temp.v('când lipsește titularul: omul din umbră', pg_temp.cui('Lipsesc azi'), 'Gm Doi');
+select pg_temp.v('editorul nu mai cere hotărâre', (select count(*)::text from jsonb_array_elements_text(public.ghid_editor('GM')->'atentie') x where x like 'Conducerea are%'), '0'); select pg_temp.nu('lista din umbră, direct', 'select * from public.ghid_din_umbra');
+select pg_temp.eu('t.gm2'); select pg_temp.v('din umbră: niciun A', (public.ghidul_meu()->'raspund')::text, '[]'); select pg_temp.v('din umbră: poate edita', public.ghid_pot_edita()::text, 'true');
 reset role; select pg_temp.v('un singur anunț pe zi, spre ghid', (select count(*) || ' ' || max(url) from public.notifications n join public.profiles p using (user_id) where kind = 'ghid' and username = 't.v1'), '1 #/ghidul-meu'); select pg_temp.v('alt rol nu primește', (select count(*)::text from public.notifications n join public.profiles p using (user_id) where kind = 'ghid' and username = 't.pbr'), '0');
 select pg_temp.v('istoricul ține varianta veche', (select inainte->>'text' from public.ghid_istoric where rand_id = current_setting('t.id')::bigint and inainte is not null order by id limit 1), 'S-a stricat ceva'); select pg_temp.nu('ștergerea', 'delete from public.ghid_randuri');
 select case when ok then 'ok   ' else 'PICĂ ' end || ce || case when ok then '' else ' → ' || coalesce(vazut, 'null') end from r order by n;
