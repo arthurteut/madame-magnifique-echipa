@@ -1,0 +1,31 @@
+// Închiderea zilei, partea fără pagină: node tools/banc/test_inchidere.js
+const M = require('../../src/inchidere-motor.js'), a = require('assert'), e = a.deepStrictEqual;
+// Sumele: gol nu e zero, iar ce nu se înțelege se spune.
+e(['', '  ', '0', '80', '1234,5', '1.234,50', '1234.50', '1.234', '12 000', '80 lei'].map(M.izSuma), [null, null, 0, 8000, 123450, 123450, 123450, 123400, 1200000, 8000]);
+for (const x of ['-5', 'abc', '1,234,5', '12.34.5', '1,234', '5..2']) a.ok(Number.isNaN(M.izSuma(x)), x);
+e([M.izLei(null), M.izLei(0), M.izLei(123450), M.izLei(-5), M.izLei(100000000)], ['de stabilit', '0 lei', '1.234,50 lei', '−0,05 lei', '1.000.000 lei']);
+e([500, 1, 0.5, 0.01].map(M.izCupiura), ['500 lei', '1 leu', '50 bani', '1 ban']); e(M.izSuma(M.izCamp(1234.5)), 123450);
+// Numărătoarea: fără erori de virgulă, iar o cupiură goală lasă totalul nedat.
+const C = [500, 200, 100, 50, 20, 10, 5, 1, 0.5, 0.1, 0.05, 0.01]; const zero = Object.fromEntries(C.map(c => [c, '0']));
+e(M.izNumara(C, { ...zero, 200: '3', 20: '1', 0.1: '3', 0.05: '1', 0.01: '7' }), { total: 62042, lipsa: [], rau: [], gata: true });
+e(M.izNumara([200, 0.5], { 200: '3' }), { total: 60000, lipsa: [0.5], rau: [], gata: false }); e(M.izNumara([200], { 200: '1,5' }).rau, [200]);
+// Pasul curent.
+const gol = { pv: [] }, plin = { card_vectron: 100, card_pos: 100, card_ok: true, numerar_z: 50, z_scos: true, poza_z: 'x', numerar_gasit: 350, poza_monetar: 'y', pv: [] };
+e(M.izUrmator(gol), 'card'); e(M.izUrmator(gol, ['card']), 'z'); e(M.izUrmator({ ...plin, poza_z: null }), 'z'); const nb = { ...plin, dif_card: -10, card_ok: false, z_scos: false, poza_z: null }; e([M.izGata(nb, 'z'), M.izUrmator(nb), M.izUrmator({ ...nb, numerar_z: null })], [false, 'gata', 'z']); e(M.izUrmator({ ...plin, card_pos: 90, dif_card: -10, card_ok: false, z_scos: false, poza_z: null, pv: [{ stare: 'deschis', completat_de: null, motive: [] }] }), 'pv', 'cardul nu bate: Z-ul nu oprește omul');
+e(M.izUrmator({ ...plin, z_scos: false }), 'z'); e(M.izUrmator(plin), 'gata'); e(M.izDrum(plin).map(p => p.pas), ['card', 'z', 'monetar', 'gata']);
+// Motivele: numai ale diferenței, inversiunea numai pe direcția semnului.
+const L = [['cash_nu_card', ['inversiune'], 'inversiune'], ['card_nu_cash', ['inversiune'], 'inversiune'], ['plata_casa', ['numerar'], 'minus'], ['rest', ['numerar'], 'ales'], ['bon_dublu', ['card'], 'minus'], ['alt', ['card', 'numerar', 'inversiune'], 'ales']].map(([cod, tipuri, sens]) => ({ cod, tipuri, sens })), cod = (p, z = { pv: [p] }) => M.izMotive(L, p, z).map(m => m.cod);
+const pc = { tip: 'card', dif_card: 60, stare: 'deschis', motive: [] }, pn = { tip: 'numerar', dif_numerar: -100, stare: 'deschis', motive: [] }, pi = { tip: 'inversiune', dif_card: -50, dif_numerar: 50, stare: 'deschis', motive: [] };
+e(cod(pc), ['bon_dublu', 'alt']); e(cod(pn), ['plata_casa', 'rest', 'alt']); e(cod(pi), ['card_nu_cash', 'alt']); e(cod(pc, { pv: [pc, pn] }), ['bon_dublu', 'alt', 'cash_nu_card']); e(cod(pc, { pv: [pc, { ...pn, dif_numerar: 100 }] }), ['bon_dublu', 'alt']);
+// Restul neexplicat, la fel ca în bază (supabase/tests/34).
+const r = (p, l, z = { pv: [p] }) => M.izRest(p, l, z);
+e(r(pn, [{ cod: 'plata_casa', sens: 'minus', suma: 6250 }]), { card: null, numerar: -3750, fara: 0 });
+e(r(pn, [{ cod: 'plata_casa', sens: 'minus', suma: 6250 }, { cod: 'rest', sens: 'ales', semn: 'minus', suma: 4750 }, { cod: 'numarat_gresit', sens: 'ales', semn: 'plus', suma: 1000 }]).numerar, 0);
+e(r(pn, [{ cod: 'rest', sens: 'ales', semn: 'minus', suma: null }]), { card: null, numerar: -10000, fara: 1 });
+e(r(pi, [{ cod: 'card_nu_cash', sens: 'inversiune', suma: 5000 }]), { card: 0, numerar: 0, fara: 0 });
+e(r(pn, [{ cod: 'rest', sens: 'ales', semn: 'minus', suma: 4000 }], { pv: [{ ...pc, motive: [{ cod: 'cash_nu_card', suma: 60 }] }, pn] }).numerar, 0, 'inversiunea de la card explică și numerarul');
+e(M.izRestText({ card: null, numerar: -3750 }), 'Rămân neexplicați: 37,50 lei în minus'); e(M.izRestText({ card: 0, numerar: 1 }), 'Rămân neexplicați: 0,01 lei în plus în numerar'); e(M.izRestText({ card: 0, numerar: 0 }), 'Diferența e explicată toată');
+// Contabilitatea: fără motiv, mingea e la magazin.
+const g = M.izGrupe([{ zi: 1, stare: 'galben', trimisa_la: 'x', pv: [{ stare: 'deschis', motive: [1] }] }, { zi: 2, stare: 'galben', trimisa_la: 'x', pv: [{ stare: 'deschis', motive: [] }] }, { zi: 3, stare: 'verde', trimisa_la: 'x', pv: [] }, { zi: 4, stare: 'neinchisa' }]);
+e([g.lamurit, g.magazin, g.gata].map(x => x.map(y => y.zi)), [[1], [2, 4], [3]]);
+console.log('închiderea zilei: toate probele au trecut');

@@ -1,0 +1,58 @@
+// ---------- Închiderea zilei: partea fără pagină (probe: node tools/banc/test_inchidere.js) ----------
+// Baza socotește și hotărăște starea; aici se citesc sumele scrise de om (în bani, numere întregi), se alege pasul și se aleg cuvintele.
+const IZ_PASI = [['card', 'Card'], ['z', 'Raport Z'], ['monetar', 'Numerar'], ['pv', 'Diferențe'], ['gata', 'Predare']];
+const IZ_STARI = { neinchisa: 'neînchisă', in_lucru: 'neterminată', galben: 'de lămurit', verde: 'în regulă', rezolvata: 'lămurită' };
+const IZ_LIPSA = { card_vectron: 'cardul din Vectron', card_pos: 'cardul de pe POS', numerar_z: 'numerarul din casă', monetar: 'numărătoarea banilor', z_nescos: 'Raportul Z', poza_z: 'poza Raportului Z', poza_monetar: 'poza monetarului', predare: 'folia predată', motiv_pv: 'motivul diferenței' };
+const IZ_LA = { card_vectron: 'card', card_pos: 'card', numerar_z: 'z', z_nescos: 'z', poza_z: 'z', monetar: 'monetar', poza_monetar: 'monetar', motiv_pv: 'pv', predare: 'gata' };
+const IZ_PV = { card: 'Cardul nu bate', numerar: 'Numerarul nu bate', inversiune: 'Card și numerar inversate' };
+// „1.234,50”, „1234.5”, „80” → bani. Gol = null (de stabilit, nu zero). Ce nu e sumă = NaN.
+function izSuma(t) {
+  let x = String(t == null ? '' : t).replace(/\s|lei/gi, ''); if (!x) return null;
+  if (x.includes(',')) { if (!/^(\d+|\d{1,3}(\.\d{3})+),\d{1,2}$/.test(x)) return NaN; x = x.replace(/\./g, '').replace(',', '.'); } else if (/^\d{1,3}(\.\d{3})+$/.test(x)) x = x.replace(/\./g, '');
+  return /^\d{1,8}(\.\d{1,2})?$/.test(x) ? Math.round(+x * 100) : NaN;
+}
+const izBani = v => v == null ? null : Math.round(+v * 100), izNr = b => b == null ? null : b / 100;
+const izCifre = b => { const a = Math.abs(b), l = String(Math.floor(a / 100)).replace(/\B(?=(\d{3})+$)/g, '.'); return l + (a % 100 ? ',' + String(a % 100).padStart(2, '0') : ''); };
+const izLei = b => b == null ? 'de stabilit' : `${b < 0 ? '−' : ''}${izCifre(b)} lei`;
+const izCamp = v => v == null ? '' : izCifre(izBani(v)).replace(/\./g, '');
+const izCupiura = v => +v >= 1 ? `${+v} ${+v === 1 ? 'leu' : 'lei'}` : `${Math.round(v * 100)} ${Math.round(v * 100) === 1 ? 'ban' : 'bani'}`;
+// Diferența, în cuvinte: mereu „ce ai găsit” față de „ce spune casa”.
+const izDif = (b, parte) => !b ? 'bate' : parte === 'card' ? `pe POS sunt ${izCifre(b)} lei în ${b > 0 ? 'plus' : 'minus'}` : `în sertar sunt ${izCifre(b)} lei în ${b > 0 ? 'plus' : 'minus'}`;
+// Numărătoarea: o cupiură lăsată goală rămâne nenumărată și totalul nu se dă.
+function izNumara(cupiuri, scris) {
+  let total = 0; const lipsa = [], rau = [];
+  for (const v of cupiuri) { const t = String(scris[v] == null ? '' : scris[v]).trim(); if (!t) lipsa.push(v); else if (!/^\d{1,5}$/.test(t)) rau.push(v); else total += izBani(v) * +t; }
+  return { total, lipsa, rau, gata: !lipsa.length && !rau.length };
+}
+// Un pas e gata când are tot ce ține de el. Cât timp cardul nu bate, Z-ul nu e gata, dar nici nu oprește omul.
+function izGata(z, pas) {
+  const are = k => z[k] != null;
+  return pas === 'card' ? are('card_vectron') && are('card_pos') : pas === 'z' ? are('numerar_z') && !!z.z_scos && !!z.poza_z : pas === 'monetar' ? are('numerar_gasit') && !!z.poza_monetar
+    : pas === 'pv' ? !izDeScris(z).length : !!z.trimisa_la && !!z.predat;
+}
+const izAsteaptaZ = z => z.dif_card != null && !z.card_ok && !z.z_scos;
+const izDeScris = z => (z.pv || []).filter(p => p.stare === 'deschis' && !p.completat_de);
+const izUrmator = (z, sarite = []) => (IZ_PASI.find(([p]) => p === 'gata' || (!sarite.includes(p) && !izGata(z, p) && !(p === 'z' && izAsteaptaZ(z) && z.numerar_z != null))) || [])[0];
+// Pașii de sus: „Diferențe” apare numai când există una.
+const izDrum = z => IZ_PASI.filter(([p]) => p !== 'pv' || (z.pv || []).length).map(([p, nume]) => ({ pas: p, nume, gata: izGata(z, p) }));
+const izLipsa = z => (z.de_facut || z.lipsa || []).map(k => ({ cod: k, text: IZ_LIPSA[k] || k, pas: IZ_LA[k] || 'gata' }));
+// Motivele unui proces-verbal: numai cele ale diferenței lui. La inversiune, direcția o spune semnul.
+function izMotive(motive, pv, z) {
+  const alt = (z.pv || []).find(p => p.tip === 'numerar' && p.stare !== 'retras'), opus = pv.tip === 'card' && alt && Math.sign(alt.dif_numerar) === -Math.sign(pv.dif_card), drept = pv.dif_card > 0 ? 'cash_nu_card' : 'card_nu_cash';
+  return motive.filter(m => m.sens === 'inversiune' ? (pv.tip === 'inversiune' || opus) && m.cod === drept : m.tipuri.includes(pv.tip)).sort((a, b) => (a.sens === 'inversiune' && pv.tip !== 'inversiune') - (b.sens === 'inversiune' && pv.tip !== 'inversiune') || 0);
+}
+const izCuSuma = (m, pv) => pv.tip !== 'inversiune' || m.sens === 'inversiune';
+// Ce rămâne neexplicat. L: motivele bifate [{ cod, sens (din listă), suma în bani sau null, semn: 'plus' | 'minus' }]. Un motiv fără sumă nu explică nimic.
+function izRest(pv, L, z) {
+  const ef = (m, parte) => m.suma == null || Number.isNaN(m.suma) ? 0 : m.sens === 'inversiune' ? ((m.cod === 'cash_nu_card') === (parte === 'card') ? m.suma : -m.suma) : (m.sens === 'plus' || (m.sens === 'ales' && m.semn === 'plus')) ? m.suma : -m.suma;
+  const card = pv.tip === 'numerar' ? (z.pv || []).filter(p => p.tip === 'card' && p.stare !== 'retras').flatMap(p => p.motive).filter(m => ['cash_nu_card', 'card_nu_cash'].includes(m.cod)).map(m => ({ cod: m.cod, sens: 'inversiune', suma: izBani(m.suma) })) : [];
+  const r = (parte, dif) => dif == null ? null : izBani(dif) - L.concat(card).reduce((s, m) => s + ef(m, parte), 0);
+  return { card: pv.tip === 'numerar' ? null : r('card', pv.dif_card), numerar: pv.tip === 'card' ? null : r('numerar', pv.dif_numerar), fara: L.filter(m => m.suma == null).length };
+}
+const izRestText = r => { const p = [['pe card', r.card], ['în numerar', r.numerar]].filter(([, v]) => v), sigur = r.card == null || r.numerar == null; return p.length ? 'Rămân neexplicați: ' + p.map(([n, v]) => `${izCifre(v)} lei în ${v > 0 ? 'plus' : 'minus'}${sigur ? '' : ' ' + n}`).join(', ') : 'Diferența e explicată toată'; };
+// Contabilitatea: cine are mingea.
+function izGrupe(zile) {
+  const des = x => (x.pv || []).some(p => p.stare === 'deschis' && p.motive.length), bun = x => ['verde', 'rezolvata'].includes(x.stare);
+  return { lamurit: zile.filter(x => x.trimisa_la && des(x)), magazin: zile.filter(x => !bun(x) && !(x.trimisa_la && des(x))), gata: zile.filter(bun) };
+}
+if (typeof module !== 'undefined') module.exports = { IZ_PASI, izSuma, izBani, izCifre, izLei, izCamp, izCupiura, izDif, izNumara, izGata, izAsteaptaZ, izUrmator, izDrum, izLipsa, izMotive, izCuSuma, izRest, izRestText, izGrupe };
