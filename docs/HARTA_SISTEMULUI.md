@@ -114,19 +114,19 @@ Roluri care lucrează în ecranele de mai sus: `BRT`, `PBR`, `PPT`, `PCF` în se
 | Pas | Cine | Azi | Țintă |
 |---|---|---|---|
 | Înregistrare, inclusiv ce preia `GM` | `AE + CB2B` | modul `[live]`, nefolosit în decembrie; `[azi: manual]` în afara lui | toate comenzile prin `CB2B` |
-| Răspunsul de capacitate, înainte de promisiune | `SP`, apoi `GM` la depășire | răspunsul secției `[live]` | alertă de capacitate `[live]`, dar nu poate suna fără maxime, care sunt `de_stabilit` |
+| Răspunsul de capacitate, înainte de promisiune | `SP`, apoi `GM` la depășire | răspunsul secției `[live]` | alertă de capacitate `[live]`, dar nu poate suna fără maxime, care sunt `de_stabilit`; vezi 2.8 C |
 | Preț nou sau reducere | `GM` aprobă | `[azi: manual]` | preț propus de `CB2B`, aprobat de `GM`; valoarea se calculează din prețuri aprobate `[live]`; lista de prețuri este goală |
 | Confirmarea scrisă a clientului | `AE + CB2B` | `[azi: manual]` | text scris de portal, copiat și trimis de om; se confirmă numai după răspunsul clientului și, unde se cere, după avansul scris în portal; o comandă schimbată se confirmă din nou, iar dacă totalul crește se cere diferența de avans, unde se aplică `[live]` |
 | Pregătit, pe secție | `SP`, artizani | `[azi: manual]` | Done pe secție `[live]` |
 | Livrare, cu numele celui care primește | `LOG` | modul `[live]` | aceeași listă de opriri, cu semnătură; după un eveniment, clientul este întrebat cum a fost `[live]` |
-| Facturare și scadență | `ADM`, apoi `EC` | `[azi: manual]`, `[legătură lipsă]` | `[țintă: automatizat]` predare din comandă |
+| Facturare și scadență | `ADM`, apoi `EC` | `[azi: manual]`, `[legătură lipsă]` | `[țintă: automatizat]` predare din comandă; starea clientului și blocajul la restanță, vezi 2.8 B `[urmează]` |
 
 ### 2.3 Producția
 
 | Pas | Cine | Azi | Țintă |
 |---|---|---|---|
 | Program special, 1–6 ianuarie 2027 | `SP`, `PP + B`, `LOG` | magazinele sunt închise, scris în program `[live]`; livrările către clienții B2B continuă; pe 4–6 ianuarie patiseria se pregătește și pleacă la clienți direct de la Peciu | din 7 ianuarie, programul normal |
-| Planul zilei, magazine și clienți | `SP` | `[azi: manual]` | `[țintă: automatizat]` fără dublare; pagina Plan este `[live]`, comenzile magazinelor intră în ea din decizia `RL` `[gata de pornire]` |
+| Planul zilei, magazine și clienți | `SP` | `[azi: manual]` | `[țintă: automatizat]` fără dublare; pagina Plan este `[live]`, comenzile magazinelor intră în ea din decizia `RL` `[gata de pornire]`; ora-limită B2B și evenimentele ca a treia sursă, vezi 2.8 `[urmează]` |
 | Sarcinile secției, Done | oricine e în tură | `[azi: manual]` | `[live]`; rămâne scris cine a apăsat |
 | Realizat față de plan | secția | nu se înregistrează | `[live]`; fără date apare gri |
 | Semifabricate și minime | secția | nu se înregistrează | `[live]`; lista și minimele sunt `de_stabilit` |
@@ -208,6 +208,76 @@ Specificație cerută de conducere la 31 decembrie 2026. Stratul stă între toa
 - Pe ecran apar numele clare: Responsabil magazin (`RL`), Șef secție (`SP`), Depozit (`DEP`), Livrator (`LOG`), Contabilitate (`EC`), Administrativ (`ADM`), Comenzi B2B (`AE + CB2B`), Manager (`GM`). Codurile rămân în bază.
 <!-- sfârșit: validarea automată -->
 
+<!-- început: regulile B2B și evenimente -->
+### 2.8 Regulile B2B și Evenimente: ora-limită, restanțe, capacitate
+
+Cerut de conducere la 31 decembrie 2026. Starea: `[urmează]`, specificație draft, neverificat; nimic nu este construit. Ce scrie la „Există azi” este verificat în baza live la 31 decembrie 2026, numai citire. Procentele de avans nu se scriu aici.
+
+**Planul zilei are trei surse de cerere:** magazinele, clienții B2B și evenimentele. Azi pagina Plan arată două coloane, magazine și clienți; evenimentele primesc coloana lor.
+
+#### A. Ora-limită pentru comenzile B2B
+
+| Ce | Regula |
+|---|---|
+| CE | La ora-limită, comenzile B2B se închid, iar cele confirmate intră în planul secției, pe produs, rețetă și cantitate |
+| CÂND | O valoare pe secție: „cu câte zile înainte” și „ora”. 16:00 este exemplu; valorile sunt `de_stabilit`. Brutăria începe noaptea, iar Cofetăria montează cu zile înainte, deci o singură oră nu ajunge |
+| CINE | `SP` propune ora secției, `AE + CB2B` o verifică cu programul clienților, `GM` o aprobă |
+| CUM SE VERIFICĂ | Baza refuză la minut o comandă după oră. Suma din plan este egală cu suma comenzilor confirmate; diferența apare ca bon de corecție |
+
+- Există azi: o singură oră-limită, 19:00 în ziua dinainte, comună pentru magazine, clienți și B2B. Ea numai marchează comanda „târzie”, nu o oprește. Ora B2B trebuie separată, altfel se mută și ora magazinelor.
+- Există azi: comanda B2B intră în plan imediat ce este scrisă, chiar neconfirmată. Regula nouă lasă în plan numai comanda confirmată: răspunsul secției, preț aprobat, acordul clientului și avansul, unde se cere.
+- Comanda neconfirmată la ora-limită nu intră în plan. `AE + CB2B` este anunțat înainte de oră (cu cât înainte: `de_stabilit`) și alege altă zi sau anulează.
+- După ora-limită, orice comandă nouă, creștere sau anulare devine „cerere târzie”: `SP` răspunde Se poate / Nu se poate, cu motiv. Planul se schimbă numai după răspuns și păstrează varianta veche. `GM` intră numai dacă se depășește maximul secției.
+- Clientul cu contract și program zilnic: portalul știe că are program, dar nu are cantitățile lui. Până atunci `AE + CB2B` scrie comanda fiecărei zile.
+- Rețete: Patiseria are legate de rețetă o parte din produsele active; Brutăria și Cofetăria, niciunul. Produsul fără rețetă intră în plan cu cantitatea lui și cu „rețeta: `de_stabilit`”, vizibil la `SP`. Blocajul „fără rețetă nu există producție” pornește pe secție, după ce toate produsele ei active au rețetă.
+
+#### B. Clientul B2B restanțier
+
+Starea clientului are trei valori, niciodată ghicite:
+
+| Starea | Când | Ce se întâmplă cu o comandă nouă |
+|---|---|---|
+| la zi | toate facturile cu scadența trecută au plata găsită, iar extrasul acoperă scadența | trece |
+| restanțier | există o factură emisă, cu scadența trecută, extrasul acoperă scadența și plata nu apare | blocată; numai `GM` deblochează, cu motiv |
+| `de_stabilit` | lipsește factura, scadența sau extrasul, ori plata este parțială sau neclară | trece, marcată galben; `EC` primește de lămurit starea clientului (hotărât de conducere, 31 decembrie 2026) |
+
+- SPV arată factura emisă și scadența ei, când este scrisă pe factură. Nu arată plata. Plata vine din extrasul bancar sau din evidența încasărilor, cu tot cu numerar, compensări și stornări.
+- Există azi: nimic din acest lanț. Nu există tabel pentru facturile emise către clienți, codul fiscal și termenul de plată nu sunt în fișa clientului, extrasele nu sosesc. Validarea automată (2.7) pregătește liniile de bancă și facturile furnizorilor, nu pe cele emise. Formatul extrasului este `de_stabilit`, de la `EC`.
+- `EC` răspunde de stare și rezolvă neclaritățile prin bon de corecție. `AE + CB2B` vede numai starea, fără sume. `GM` deblochează cu Aprobă + motiv; propunere: pentru o singură comandă, nu pe termen nelimitat.
+- Blocajul oprește numai comenzile noi. Comenzile deja confirmate rămân în plan și apar galben la `GM`.
+- `de_stabilit`: zilele de îngăduință după scadență; dacă blocajul oprește și programul zilnic; cine anunță clientul înainte de blocare.
+- Pornire în două trepte: întâi starea se vede și nu blochează; blocajul pornește după ce `EC` confirmă că stările sunt corecte.
+
+#### C. Evenimente și Candy Bar
+
+| Pas | Cine | Ce face | Există azi |
+|---|---|---|---|
+| 1. Cererea | `AE + CB2B` | dată, loc, produse, cantități; un singur lucru pe ecran | calendarul și comanda există, dar nu se leagă între ele; Candy Bar nu este în catalog |
+| 2. Capacitatea | sistemul, apoi `SP` | verifică fiecare zi de pregătire, nu numai ziua evenimentului | calculul există, fără niciun maxim; în plus, citește modulul zilnic oprit și trebuie mutat pe Planul zilei. Fără maxim, `SP` răspunde de mână |
+| 3. Oferta | `AE + CB2B`, `GM` la preț nou | text din prețuri aprobate, cu avansul și termenul de plată | textul există; lista de prețuri este goală |
+| 4. Documentul de avans | `ADM` | portalul pregătește datele, omul emite documentul | portalul nu emite facturi; programul de emitere este `de_stabilit` |
+| 5. Plata avansului | `EC` | confirmă încasarea după extras și apasă Done | `AE + CB2B` scrie azi suma, fără dovadă din bancă |
+| 6. Data blocată | sistemul | verifică din nou capacitatea și ocupă locul în plan | lipsește; până la plată, cererea apare „în așteptare” și nu ține locul |
+| 7. Cu 48 de ore înainte | sistemul → `DEP`, `LOG`, `SP` | lista: platouri, suporturi, clești, etichete de alergeni; Done pe fiecare rând | lipsește; alergenii nu sunt scriși la niciun produs, iar inventarul de platouri și suporturi nu există |
+| 8. Diferența de plată | sistemul → client | reminder cu suma rămasă | lipsește; mesajele în afara firmei sunt oprite. Până la aprobarea canalului, portalul scrie textul, iar `AE + CB2B` îl trimite |
+
+- Factură sau proformă: o factură fiscală de avans emisă înainte de plată face TVA exigibilă la emitere, iar dacă clientul nu plătește, se stornează. Propunere: proformă întâi, factura fiscală de avans după încasare. `EC` confirmă.
+- „Data blocată” se citește așa: evenimentul își ocupă capacitatea; ziua nu se închide pentru alte comenzi.
+- Un eveniment confirmat cu mai puțin de 48 de ore înainte primește lista imediat.
+- `de_stabilit`: procentul în intervalul cerut și cine îl alege; cât așteaptă o cerere neplătită; ce se întâmplă dacă diferența nu este plătită; restituirea avansului la anulare; canalul, textul și acordul clientului pentru reminder; cine pregătește fiecare rând din listă.
+- 48 de ore pot fi prea puține pentru ca un transfer să apară în extras; termenul reminderului rămâne o valoare separată de cel al listei.
+
+#### D. Ordinea construcției
+
+| Etapa | Ce | Ce trebuie înainte |
+|---|---|---|
+| 1 | Ora-limită B2B pe secție și numai comenzile confirmate în plan | orele de la `SP`; lista de prețuri, ca să se poată confirma comenzi |
+| 2 | Capacitatea citită din Planul zilei | maximul pe zi, de la fiecare `SP` |
+| 3 | Evenimente: legătura cu comanda, coloana din plan, lista de la 48 de ore | etapa 2; alergenii de la `SP`; catalogul Candy Bar |
+| 4 | Starea clientului, numai vizibilă, apoi blocajul | facturile emise și extrasele, prin 2.7 |
+| 5 | Reminderul automat către client | canal, text și acord aprobate de `GM` |
+<!-- sfârșit: regulile B2B și evenimente -->
+
 ## 3. RACI rezumat și „Pe cine anunț”
 
 <!-- început: RACI · se modifică numai de cine lucrează la ghidul rolurilor -->
@@ -275,8 +345,9 @@ Stare la 31 decembrie 2026. [Specificația](https://claude.ai/artifact/K6ca5ytNP
 | Lista de prețuri, valoarea comenzii, capacitatea | `[gata de pornire]` structura este pe live, fără valori |
 | Predarea la facturare | `[legătură lipsă]` |
 | Comanda din portal și avizul din Gesto | `[legătură lipsă]` |
+| Ora-limită B2B, clientul restanțier, evenimente și Candy Bar | `[urmează]`, specificație draft, vezi 2.8 |
 
-`de_stabilit`: lista de prețuri B2B; maximul pe zi al fiecărei secții; datele de facturare ale clienților; de când trec toate comenzile prin portal.
+`de_stabilit`: lista de prețuri B2B; maximul pe zi al fiecărei secții; datele de facturare ale clienților; de când trec toate comenzile prin portal; ora-limită pe secție; vezi și 2.8.
 <!-- sfârșit: AE + CB2B -->
 
 <!-- început: RL -->
@@ -607,6 +678,7 @@ Stare la 30 decembrie 2026. [Documentul complet](https://claude.ai/artifact/U5eJ
 | `EC` nu vede valori | Documentele contabile oficiale conțin sume. `EC` le deschide pe toate, `ADM` fără statul de plată, D112 și extrasele de cont; P&L-ul și marjele rămân închise. |
 | `DEP` | În baza de date rolul se numește `GD`. Este același rol. |
 | Trei secții `SP` | Toate au acum specificație; cea pentru Cofetărie este draft. |
+| Comanda B2B intră în plan după ora-limită | Azi intră imediat, chiar neconfirmată; ora-limită numai o marchează târzie. Vezi 2.8. |
 
 <!-- sfârșit: diferențe -->
 
