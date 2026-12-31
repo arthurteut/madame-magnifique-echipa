@@ -451,6 +451,7 @@ Stare la 31 decembrie 2026.
 | „Comenzile clienților” | `[în lucru]`, ascuns | lipsesc funcțiile din bază |
 | Vânzări din Gesto | `[live]`, numai citire: zilele încheiate, noaptea; azi și orele, cam la 15 minute în program, migrarea 0085 | pentru „Cifre” la `GM`, bilanțul de seară și scorul magazinelor. O zi necitită este „nu știm”, nu zero. `RL` și vânzătorii nu mai scriu încasările |
 | Nota zilei | `[live]` din 31 decembrie 2026, migrarea 0086 | `RL` scrie, `GM` o vede pe „Acum” ca necitită până apasă „Am citit”, fiecare `GM` separat; fără notificare pe telefon |
+| Mesaj important | `[live]` din 31 decembrie 2026, [PR 21](https://github.com/arthurteut/madame-magnifique-echipa/pull/21), migrarea 0097 | `GM` trimite din „Mesaje” către un loc, toată firma sau oameni și roluri alese; mesajul stă cu roșu pe „Acum” până la „Am citit”, iar `GM` vede cine a confirmat |
 | Academia la conducere | `[live]` din 31 decembrie 2026, migrarea 0087 | numai `GM` vede, pe „Acum”, intrările, lecțiile deschise și terminate și testele din ultimele 7 zile |
 | Rebut în cantități | `[live]`, fără înregistrări | folosire în teren |
 | Bilanțul de seară și zilele închise | `[legătură lipsă]`; într-o zi închisă scrie „încasări nescrise” | să țină cont de programul magazinelor |
@@ -459,11 +460,11 @@ Stare la 31 decembrie 2026.
 | SPV → recepție | `[urmează]` | propunere validată de om |
 | SoftPro | `[legătură lipsă]` | `de_stabilit` |
 | Trecerea gestiunii din SoftPro în Gesto | `[în lucru]` variantă aleasă de `GM`, nimic pornit încă | în paralel din 11 ianuarie 2027; verificarea din 28 ianuarie; detalii la 5.3 |
-| Paznicul rapoartelor și zilele oprite din Gesto | `[live]` paznicul și zilele din Gesto, migrarea 0079; martorul din GitHub și raportul de diferență sunt `[în lucru]` | ecranul raportului de diferență; detalii la 5.4 |
+| Paznicul rapoartelor și zilele oprite din Gesto | `[live]` paznicul și zilele din Gesto, migrarea 0079, și martorul din GitHub; raportul de diferență este `[în lucru]` | ecranul raportului de diferență; detalii la 5.4 |
 | Meniul conducerii, orarul unic, Utilizatori | `[live]` din 31 decembrie 2026, [PR 17](https://github.com/arthurteut/madame-magnifique-echipa/pull/17); meniul `GM` începe cu „Acum”, fără „Azi” și fără „Încasări și nota zilei”; orarul are formă de telefon, iar „Câți oameni pe oră” duce în orar | fără acces nou pentru alte roluri; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Structurile noi: pe live sunt 0071–0079, 0081, 0082, 0083 (recomandarea de comandă și oprirea modulului zilnic), 0084, 0085 (vânzările de azi din Gesto), 0086 (nota zilei la `GM`), 0087 (Academia la `GM`), 0088 (alertele la livrări), 0089 (un singur `GM` în ghid), 0090 (închiderea zilei cu monetar, oprită la toate magazinele), 0091 (urmărirea rutinelor, pornește pe 7 ianuarie 2027), 0092 (Done numai cu poză la vitrină și produse, pornește pe 7 ianuarie 2027) și 0093 (fiecare vede numai echipa lui). Ecranele noi încă nu au înregistrări, de aceea pașii din capitolul 2 rămân `[azi: manual]` până la prima folosire.
+Structurile noi: pe live sunt 0071–0079, 0081, 0082, 0083 (recomandarea de comandă și oprirea modulului zilnic), 0084, 0085 (vânzările de azi din Gesto), 0086 (nota zilei la `GM`), 0087 (Academia la `GM`), 0088 (alertele la livrări), 0089 (un singur `GM` în ghid), 0090 (închiderea zilei cu monetar, oprită la toate magazinele), 0091 (urmărirea rutinelor, pornește pe 7 ianuarie 2027), 0092 (Done numai cu poză la vitrină și produse, pornește pe 7 ianuarie 2027), 0093 (fiecare vede numai echipa lui) și 0097 (mesajul important). Ecranele noi încă nu au înregistrări, de aceea pașii din capitolul 2 rămân `[azi: manual]` până la prima folosire.
 
 <!-- sfârșit: module comune -->
 
