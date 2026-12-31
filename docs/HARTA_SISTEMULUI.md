@@ -126,7 +126,7 @@ Roluri care lucrează în ecranele de mai sus: `BRT`, `PBR`, `PPT`, `PCF` în se
 | Pas | Cine | Azi | Țintă |
 |---|---|---|---|
 | Program special, 1–6 ianuarie 2027 | `SP`, `PP + B`, `LOG` | magazinele sunt închise, scris în program `[live]`; livrările către clienții B2B continuă; pe 4–6 ianuarie patiseria se pregătește și pleacă la clienți direct de la Peciu | din 7 ianuarie, programul normal |
-| Planul zilei, magazine și clienți | `SP` | `[azi: manual]` | `[țintă: automatizat]` fără dublare; pagina Plan este `[live]`, comenzile magazinelor intră în ea din decizia `RL` `[gata de pornire]`; ora-limită B2B și evenimentele ca a treia sursă, vezi 2.8 `[urmează]` |
+| Planul zilei, magazine și clienți | `SP` | `[azi: manual]` | `[țintă: automatizat]` fără dublare; pagina Plan este `[live]`, comenzile magazinelor intră în ea din decizia `RL` `[gata de pornire]`; ora-limită B2B `[în lucru]` și evenimentele ca a treia sursă `[urmează]`, vezi 2.8 |
 | Sarcinile secției, Done | oricine e în tură | `[azi: manual]` | `[live]`; rămâne scris cine a apăsat |
 | Realizat față de plan | secția | nu se înregistrează | `[live]`; fără date apare gri |
 | Semifabricate și minime | secția | nu se înregistrează | `[live]`; lista și minimele sunt `de_stabilit` |
@@ -211,7 +211,7 @@ Specificație cerută de conducere la 31 decembrie 2026. Stratul stă între toa
 <!-- început: regulile B2B și evenimente -->
 ### 2.8 Regulile B2B și Evenimente: ora-limită, restanțe, capacitate
 
-Cerut de conducere la 31 decembrie 2026. Starea: `[urmează]`, specificație draft, neverificat; nimic nu este construit. Ce scrie la „Există azi” este verificat în baza live la 31 decembrie 2026, numai citire. Procentele de avans nu se scriu aici.
+Cerut de conducere la 31 decembrie 2026. Starea: `[urmează]`, specificație draft, neverificat; numai ora-limită (etapa 1) este `[în lucru]`, [PR 31](https://github.com/arthurteut/madame-magnifique-echipa/pull/31), migrarea 0098, draft, nimic pe live. Ce scrie la „Există azi” este verificat în baza live la 31 decembrie 2026, numai citire. Procentele de avans nu se scriu aici.
 
 **Planul zilei are trei surse de cerere:** magazinele, clienții B2B și evenimentele. Azi pagina Plan arată două coloane, magazine și clienți; evenimentele primesc coloana lor.
 
@@ -219,15 +219,15 @@ Cerut de conducere la 31 decembrie 2026. Starea: `[urmează]`, specificație dra
 
 | Ce | Regula |
 |---|---|
-| CE | La ora-limită, comenzile B2B se închid, iar cele confirmate intră în planul secției, pe produs, rețetă și cantitate |
+| CE | La ora-limită, comenzile B2B se închid, iar cele confirmate intră în planul secției, pe produs și cantitate `[în lucru]`; desfacerea pe rețete `[urmează]` |
 | CÂND | O valoare pe secție: „cu câte zile înainte” și „ora”. 16:00 este exemplu; valorile sunt `de_stabilit`. Brutăria începe noaptea, iar Cofetăria montează cu zile înainte, deci o singură oră nu ajunge |
-| CINE | `SP` propune ora secției, `AE + CB2B` o verifică cu programul clienților, `GM` o aprobă |
+| CINE | `SP` sau `AE + CB2B` propune ora secției, `GM` o aprobă. Fără oră aprobată, secția rămâne `de_stabilit` și merge ca azi |
 | CUM SE VERIFICĂ | Baza refuză la minut o comandă după oră. Suma din plan este egală cu suma comenzilor confirmate; diferența apare ca bon de corecție |
 
 - Există azi: o singură oră-limită, 19:00 în ziua dinainte, comună pentru magazine, clienți și B2B. Ea numai marchează comanda „târzie”, nu o oprește. Ora B2B trebuie separată, altfel se mută și ora magazinelor.
-- Există azi: comanda B2B intră în plan imediat ce este scrisă, chiar neconfirmată. Regula nouă lasă în plan numai comanda confirmată: răspunsul secției, preț aprobat, acordul clientului și avansul, unde se cere.
+- Există azi: comanda B2B intră în plan imediat ce este scrisă, chiar neconfirmată. Regula nouă lasă în plan numai ce au confirmat și secția, și clientul.
 - Comanda neconfirmată la ora-limită nu intră în plan. `AE + CB2B` este anunțat înainte de oră (cu cât înainte: `de_stabilit`) și alege altă zi sau anulează.
-- După ora-limită, orice comandă nouă, creștere sau anulare devine „cerere târzie”: `SP` răspunde Se poate / Nu se poate, cu motiv. Planul se schimbă numai după răspuns și păstrează varianta veche. `GM` intră numai dacă se depășește maximul secției.
+- După ora-limită, o comandă nouă sau o cantitate schimbată nu mișcă planul până nu răspunde secția: `SP` spune Se poate / Nu se poate, cu motiv. La refuz rămâne cantitatea din plan. O comandă anulată sau un rând scos iese din plan imediat, cu urmă în istoric.
 - Clientul cu contract și program zilnic: portalul știe că are program, dar nu are cantitățile lui. Până atunci `AE + CB2B` scrie comanda fiecărei zile.
 - Rețete: Patiseria are legate de rețetă o parte din produsele active; Brutăria și Cofetăria, niciunul. Produsul fără rețetă intră în plan cu cantitatea lui și cu „rețeta: `de_stabilit`”, vizibil la `SP`. Blocajul „fără rețetă nu există producție” pornește pe secție, după ce toate produsele ei active au rețetă.
 
@@ -271,7 +271,7 @@ Starea clientului are trei valori, niciodată ghicite:
 
 | Etapa | Ce | Ce trebuie înainte |
 |---|---|---|
-| 1 | Ora-limită B2B pe secție și numai comenzile confirmate în plan | orele de la `SP`; lista de prețuri, ca să se poată confirma comenzi |
+| 1 | Ora-limită B2B pe secție și numai comenzile confirmate în plan `[în lucru]` | orele de la `SP`; lista de prețuri, ca să se poată confirma comenzi |
 | 2 | Capacitatea citită din Planul zilei | maximul pe zi, de la fiecare `SP` |
 | 3 | Evenimente: legătura cu comanda, coloana din plan, lista de la 48 de ore | etapa 2; alergenii de la `SP`; catalogul Candy Bar |
 | 4 | Starea clientului, numai vizibilă, apoi blocajul | facturile emise și extrasele, prin 2.7 |
@@ -345,7 +345,7 @@ Stare la 31 decembrie 2026. [Specificația](https://claude.ai/artifact/K6ca5ytNP
 | Lista de prețuri, valoarea comenzii, capacitatea | `[gata de pornire]` structura este pe live, fără valori |
 | Predarea la facturare | `[legătură lipsă]` |
 | Comanda din portal și avizul din Gesto | `[legătură lipsă]` |
-| Ora-limită B2B, clientul restanțier, evenimente și Candy Bar | `[urmează]`, specificație draft, vezi 2.8 |
+| Ora-limită B2B, clientul restanțier, evenimente și Candy Bar | ora-limită `[în lucru]`, restul `[urmează]`, specificație draft, vezi 2.8 |
 
 `de_stabilit`: lista de prețuri B2B; maximul pe zi al fiecărei secții; datele de facturare ale clienților; de când trec toate comenzile prin portal; ora-limită pe secție; vezi și 2.8.
 <!-- sfârșit: AE + CB2B -->
