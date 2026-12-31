@@ -1748,7 +1748,7 @@ function route() {
   $('#baraJosLoc').innerHTML = cuBara ? baraJos(nav) : '';   // după subsol, ca să rămână jos pe toată pagina
   document.body.classList.toggle('are-bara-jos', !!cuBara);
   document.body.classList.toggle('simplu', eAzi() || eSimpluLog());
-  puneDeConfirmat(DE_CONFIRMAT);
+  puneDeConfirmat(DE_CONFIRMAT); miPune();
   const sus = ['tura', 'echipa', 'proceduri', 'ghid', 'tablou'].includes(nav) ? (nav === 'tablou' ? '' : 'home') : nav;
   document.querySelectorAll('[data-nav]').forEach(x => x.classList.toggle('on', x.dataset.nav === sus));
   closeResults();
@@ -5584,7 +5584,7 @@ async function pornesteNotificari() {
   if (SB.channel) SB.channel('notif-' + SB_USER_ID).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${SB_USER_ID}` }, p => {
     NOTIF.unshift(p.new); badge();
     if (document.visibilityState === 'visible') toast(p.new.title);
-    puncteNoiCurand(); mesajeDeConfirmat();
+    puncteNoiCurand(); mesajeDeConfirmat(); if (p.new.kind === 'anunt') miReia();
   }).subscribe();
 }
 function badge() {
@@ -7956,13 +7956,13 @@ async function incarcaMesaje(params) {
   const anunt = a => {
     const trecut = acum > new Date(a.termen).getTime(), nou = a.destinatar && !a.citit_la;
     return `<article class="msg ${nou ? 'nou' : ''}">
-      <span class="eyebrow">${a.space_id ? esc(numeLoc(a.space_id)) : 'Toată firma'} · ${esc(a.al_meu ? 'trimis de tine' : a.de_la || 'conducere')} · ${dataOra(a.created_at)}</span>
-      <h3>${esc(a.title)}</h3>${a.body ? `<p class="msg-text">${esc(a.body)}</p>` : ''}
+      <span class="eyebrow">${a.space_id ? esc(numeLoc(a.space_id)) : a.tinta === 'alesi' ? 'Oameni aleși' : 'Toată firma'} · ${esc(a.al_meu ? 'trimis de tine' : a.de_la || 'conducere')} · ${dataOra(a.created_at)}</span>
+      <h3>${esc(a.title)}</h3>${a.body ? `<p class="msg-text">${miText(a.body)}</p>` : ''}${a.pasi ? `<details class="msg-stare"><summary>Vezi pașii</summary><p class="msg-text">${miText(a.pasi)}</p></details>` : ''}
       ${nou ? `<div class="msg-jos"><button class="btn sm" type="button" data-citit="${a.id}">Am citit</button>
-          <small class="${trecut ? 'minus' : 'muted'}">${trecut ? 'Termenul de 24 de ore a trecut: −2 XP. Confirmă totuși, ca să știe șeful că ai văzut.' : `Confirmă până ${dataOra(a.termen)}; un anunț neconfirmat în 24 de ore înseamnă −2 XP.`}</small></div>`
+          <small class="${trecut && !a.important ? 'minus' : 'muted'}">${a.important ? 'Important' : trecut ? 'Termenul de 24 de ore a trecut: −2 XP. Confirmă totuși, ca să știe șeful că ai văzut.' : `Confirmă până ${dataOra(a.termen)}; un anunț neconfirmat în 24 de ore înseamnă −2 XP.`}</small></div>`
         : a.destinatar ? `<small class="muted">Ai confirmat ${dataOra(a.citit_la)}</small>` : ''}
       ${a.stare ? `<details class="msg-stare"><summary>Citit de ${a.stare.citite} din ${a.stare.total}</summary>${a.stare.necitite.length
-          ? `<p class="mic">Nu au confirmat încă: ${a.stare.necitite.map(esc).join(', ')}</p>` : '<p class="mic">Toată lumea a confirmat.</p>'}</details>` : ''}
+          ? `<p class="mic">Nu au confirmat încă: ${a.stare.necitite.map(esc).join(', ')}</p>` : '<p class="mic">Toată lumea a confirmat.</p>'}${(a.stare.au_citit || []).length ? `<p class="mic">Au confirmat: ${a.stare.au_citit.map(esc).join(', ')}</p>` : ''}</details>` : ''}
       ${a.al_meu ? `<button class="rez-anul" type="button" data-retrage-anunt="${a.id}">Retrage anunțul</button>` : ''}</article>`;
   };
   const fb = f => `<article class="msg fb ${f.fel} ${f.primit && !f.read_at ? 'nou' : ''}">
@@ -7987,16 +7987,18 @@ async function incarcaMesaje(params) {
     if (care === 'anunt') {
       const locuri = locatiiOperative();
       loc.innerHTML = `<form class="calc-card frm" data-trimite="anunt"><span class="eyebrow">Anunț nou</span>
-        <label>Pentru cine<select class="field" name="space_id">${m.pot_anunta_firma ? '<option value="">Toată firma</option>' : ''}${locuri.map(s => `<option value="${esc(s.id)}">Echipa ${esc(numeLoc(s.id))}</option>`).join('')}${D.spatii.some(s => s.id === 'b2b') ? '<option value="b2b" data-tinta="b2b">Doar B2B</option>' : ''}</select></label>
+        <label>Pentru cine<select class="field" name="space_id">${m.pot_anunta_firma ? '<option value="">Toată firma</option><option value="alesi" data-tinta="alesi">Oameni sau roluri alese</option>' : ''}${locuri.map(s => `<option value="${esc(s.id)}">Echipa ${esc(numeLoc(s.id))}</option>`).join('')}${D.spatii.some(s => s.id === 'b2b') ? '<option value="b2b" data-tinta="b2b">Doar B2B</option>' : ''}</select></label>
         <div class="anunt-cine" id="anuntCine" aria-live="polite"></div>
         <label>Titlu<input class="field" name="title" required minlength="3" maxlength="140" placeholder="Ex.: Vitrina de lunch se face la 10:45"></label>
         <label>Text (opțional)<textarea class="field" name="body" rows="4" maxlength="4000" placeholder="Detaliile: de când, de ce, cine răspunde."></textarea></label>
+        ${m.pot_anunta_firma ? miCampuri() : ''}
         <p class="muted mic">Fiecare om din echipă primește notificare și confirmă cu „Am citit” în 24 de ore.</p>
         <div class="calc-act"><button class="btn" type="submit">Trimite anunțul</button><button class="btn ghost" type="button" data-renunt>Renunț</button></div></form>`;
       // Cine primește anunțul, pe roluri, înainte de trimitere.
       const sel = loc.querySelector('[name=space_id]'), cine = loc.querySelector('#anuntCine');
       const arata = async () => {
         const tinta = sel.selectedOptions[0].dataset.tinta || null, ales = sel.value;
+        if (tinta === 'alesi') { cine.innerHTML = ''; return; }
         cine.innerHTML = '<p class="muted mic">Se caută destinatarii…</p>';
         const { data, error } = await SB.rpc('anunt_destinatari', { p_space: ales || null, p_tinta: tinta });
         if (sel.value !== ales) return;
@@ -8030,7 +8032,7 @@ async function incarcaMesaje(params) {
     e.preventDefault();
     const el = f.elements, buton = f.querySelector('[type=submit]'); buton.disabled = true;
     const r = f.dataset.trimite === 'anunt'
-      ? await SB.from('anunturi').insert(Object.assign({ space_id: el.space_id.value || null, title: el.title.value.trim(), body: el.body.value.trim() }, el.space_id.selectedOptions[0].dataset.tinta ? { tinta: el.space_id.selectedOptions[0].dataset.tinta } : {}))
+      ? await SB.from('anunturi').insert(Object.assign({ space_id: el.space_id.value || null, title: el.title.value.trim(), body: el.body.value.trim() }, el.space_id.selectedOptions[0].dataset.tinta ? { tinta: el.space_id.selectedOptions[0].dataset.tinta } : {}, miRand(f)))
       : await SB.from('feedback').insert({ to_user: el.to_user.value, fel: el.fel.value, puncte: +el.puncte.value, text: el.text.value.trim() });
     if (r.error) { buton.disabled = false; return toast(r.error.message || 'Nu s-a trimis.', true); }
     toast(f.dataset.trimite === 'anunt' ? 'Anunțul a plecat. Vezi aici cine l-a confirmat.' : 'Feedbackul a ajuns la om, cu notificare.');
@@ -8844,6 +8846,7 @@ function wireView() {
 /*INCLUDE gesto-motor.js*/
 /*INCLUDE gesto.js*/
 /*INCLUDE note-academie.js*/
+/*INCLUDE important.js*/
 /*INCLUDE recom-motor.js*/
 /*INCLUDE recom.js*/
 /*INCLUDE b2b-motor.js*/

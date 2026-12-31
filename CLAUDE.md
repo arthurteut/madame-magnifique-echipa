@@ -57,6 +57,10 @@
 - `#/rebut` (`src/rebut.js`): anexa deschisă a fiecărui loc, cu total pe produs. Cine ține gestiunea scoate un bon de consum, îi scrie numărul și apasă Done; pe bon trec numai rândurile văzute. Anexa se tipărește. Responsabilul o vede pe a locului lui.
 - Nimic nu pleacă fără o apăsare. „Altundeva” corectează drumul, iar din corecții se învață numai cuvinte, fără om și fără dată; din mesajele personale și de program nu se învață.
 
+## Mesajul important (`src/important.js`, migrarea 0097)
+
+- Un anunț cu `important` stă cu roșu, primul pe „Acum”, până la „Am citit” (cerut de Arthur, 31.12.2026: roșul e pentru el). Îl trimite numai conducerea, la „Mesaje”, unui loc, firmei sau unor oameni și roluri alese (`tinta = 'alesi'`). Conducerea vede pe „Acum” cine a confirmat. Fără puncte pierdute. Nu se face alt mecanism de confirmare. Probe: `node tools/banc/test_important_ecran.js`, `supabase/tests/39_mesaj_important.sql`.
+
 ## Mai puțin înseamnă mai bine
 
 - Pe ecran rămâne numai ce schimbă ce face omul acum. Fiecare rând trece proba: „dacă îl scot, omul face altceva?”. Dacă nu, se scoate.
