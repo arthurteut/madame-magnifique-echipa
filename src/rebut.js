@@ -1,10 +1,10 @@
 // ---------- Rebut: anexa la bonul de consum. Tot ce s-a scos de la vânzare se strânge aici, pe loc, până se scoate bonul ----------
 let RB = null;
-const rbVede = () => !!ME && areRol('GM', 'GD', 'EC', 'RL'), rbMeniu = a => rbVede() ? [['Rebut', '#/rebut', a === 'rebut']] : [];
+const rbVede = () => !!ME && areRol('GM', 'GD', 'EC', 'RL'), rbMeniu = a => rbVede() || rnVede() ? [['Rebut', '#/rebut', a === 'rebut']] : [];
 const rbNr = (n, um) => String(Math.round(n * 1000) / 1000).replace('.', ',') + ' ' + um, rbZi = z => z.slice(8) + '.' + z.slice(5, 7);
 // Pe bon intră un rând de produs, cu totalul lui.
 function rbTotal(linii) { const m = new Map(); for (const l of linii) { const k = [l.cod || '', l.nume, l.unitate].join('|'), x = m.get(k) || { cod: l.cod, nume: l.nume, unitate: l.unitate, cantitate: 0, linii: [] }; x.cantitate += +l.cantitate; x.linii.push(l); m.set(k, x); } return [...m.values()]; }
-function viewRebut() { setTimeout(rbIncarca, 0); return `${acBanda('Rebut', '', 'h1')}<div class="ac rb" id="rb"><p class="ac-text">Se încarcă…</p></div>`; }
+function viewRebut() { setTimeout(rbIncarca, 0); return `${acBanda('Rebut', '', 'h1')}<div class="ac rb">${rnVede() ? '<a class="ac-btn ps-nou" href="#/rebut?nou=1">Scrie rebut</a>' : ''}<div class="rb" id="rb"><p class="ac-text">Se încarcă…</p></div></div>`; }
 async function rbIncarca() {
   try { RB = await clCheama('rebut_anexa', {}); } catch (e) { console.error('Rebut:', e); const el = document.getElementById('rb'); if (el) el.innerHTML = `<div class="ac-card"><div class="ac-stare">Anexa încă nu s-a încărcat.</div><button class="ac-btn2" type="button" data-rb="reia">Încearcă din nou</button></div>`; return; }
   rbArata();

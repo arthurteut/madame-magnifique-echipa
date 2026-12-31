@@ -1599,7 +1599,7 @@
   .ac-rand .dp-st { flex: none; font: 500 .85rem 'Montserrat', sans-serif; color: var(--ink); } .ac-rand .dp-st.gata::before { content: '✓ '; } .dp-et { margin: 16px 0 6px; font: 500 .95rem 'Montserrat', sans-serif; } .dp-nota { margin: 8px 0 0; font-size: .95rem; color: var(--muted); } .dp-atent { color: #9b2c1f; } .dp-img { display: block; width: 100%; margin: 12px 0 0; border-radius: 14px; }
   .dp-l { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 8px 14px 10px; } .dp-l + .dp-l { border-top: 1px solid #ececef; } .dp-l[hidden] { display: none; } .dp-l > span:first-child { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; } .dp-l > span b { font-weight: 500; } .dp-l small { display: block; font-size: .88rem; color: var(--muted); } .dp-l > .ac-rand { flex: 1 1 170px; width: auto; min-height: 48px; padding: 6px 0; justify-content: flex-start; cursor: pointer; } .dp-l .cnt { flex: 0 1 150px; } .dp-u { min-width: 26px; font-weight: 500; }
   .dp-im { margin: 0; padding: 14px 0 16px; border: 0; border-top: 1px solid #dcdce0; } .dp-im:first-child { border-top: 0; } .dp-im:disabled { opacity: .5; } .dp-im legend { float: left; width: 100%; padding: 0; font: 600 1.02rem 'Montserrat', sans-serif; } .dp-im legend em { color: #9b2c1f; font-style: normal; font-size: .85rem; } .dp-im p { clear: both; margin: 4px 0 0; font-size: .95rem; color: var(--muted); } .dp-im .lg-alege { margin-top: 10px; } .lg-alege.dp-doi { grid-template-columns: 1fr 1fr; } #nsForm .lg-alege span { background: var(--bg-soft); } #nsForm .lg-alege input:checked + span { background: var(--ink); }
-  .dp-din + .dp-din { margin-top: 16px; padding-top: 4px; border-top: 1px solid #dcdce0; } #ns .lg-cat { flex-wrap: wrap; } .field.ns-um { flex: 0 1 118px; width: auto; min-height: 52px; padding: 0 10px; } #ns .ac-card { border: 0; border-radius: 0; box-shadow: none; } #ns .ac-btn2::after, #dc .ac-btn2::after, .lg-foaie .ac-btn2::after { content: none; } #dc .cf-tabel { margin-top: 4px; }
+  .dp-din + .dp-din { margin-top: 16px; padding-top: 4px; border-top: 1px solid #dcdce0; } #ns .ac-card { border: 0; border-radius: 0; box-shadow: none; } #ns .ac-btn2::after, #dc .ac-btn2::after, .lg-foaie .ac-btn2::after { content: none; } #dc .cf-tabel { margin-top: 4px; }
   @media (min-width: 1100px) { .ac.dp { max-width: 1120px; } .dp-col { grid-template-columns: 1fr 1fr; gap: 20px; } }
   /* Contabilitatea (#/contabilitate) */
   .kt { min-height: 70vh; } .band.kt-band { padding: 16px 0 22px; } .kt-band p { margin: 4px 0 0; color: #c7c7cc; } .kt-band p:empty { display: none; } .kt-inapoi { display: inline-flex; align-items: center; min-height: 48px; color: #fff; font: 500 .95rem 'Montserrat', sans-serif; text-decoration: none; } .kt-inapoi::before { content: '‹'; margin-right: 8px; font-size: 1.5rem; line-height: 1; }
@@ -1630,6 +1630,9 @@
   .iz-lipsa { margin: 0; padding: 0; list-style: none; } .iz .kt-galben b { display: block; } .iz .kt-galben .iz-leg { color: inherit; } .iz .kt-galben { padding: 14px 16px; border-radius: 14px; background: #fbe6c3; color: #4a3204; } .iz-semn-zi { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #d99a1c; } .iz-semn-zi.bun { background: var(--ink); }
   .iz-citit { display: grid; gap: 8px; padding: 16px 20px; } .iz-citit + .iz-citit { border-top: 1px solid #ececef; } .iz-citit h3 { margin: 0; font: 600 1.05rem/1.3 'Montserrat', sans-serif; } .iz-citit p, .iz-ec > p { margin: 0; line-height: 1.45; } .iz-citit ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; } .iz-citit li b { display: block; font-weight: 600; } .iz-ec { display: grid; gap: 14px; padding: 4px 20px 20px; } .iz-ec .iz-citit { padding: 14px 0 0; border-top: 1px solid #ececef; }
   .iz-ec dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; margin: 0; } .iz-ec dt { color: var(--muted); } .iz-ec dd { margin: 0; text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; } .iz-poze { display: flex; flex-wrap: wrap; gap: 8px; } .iz-doi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  /* Un singur pas odată: rebutul și cererea către depozit (src/pasi.js) */
+  .ac-card.ps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; } #ps .ac-card { border: 0; border-radius: 0; box-shadow: none; } #ps:is(.ac-bloc) { overflow: hidden; } .ps h2 { margin: 0; font: 600 1.35rem/1.25 'Montserrat', sans-serif; letter-spacing: -.01em; } .ps h2:focus { outline: none; } .ps p { margin: 0; } .ps small { font-size: .95rem; color: var(--muted); } .ps .ps-scris { font-weight: 500; overflow-wrap: anywhere; } .ps .iz-leg { justify-self: start; margin: -10px 0; }
+  .ps .field { width: 100%; min-height: 56px; box-sizing: border-box; font-size: 1.1rem; } .ps .mj-cauta, .ps .ac-btn { margin: 0; } .ps .mj-chips { margin-bottom: 0; } .ps .mj-chips:empty { display: none; } .ps .mj-chips button { max-width: 100%; padding: 10px 16px; text-align: left; overflow-wrap: anywhere; } .ps .ps-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .ps .ps-chips button { min-height: 56px; text-align: center; } .ps-nou { display: flex; align-items: center; justify-content: center; margin: 0 0 16px; text-decoration: none; }
 
   /* ---------- Suprafețele portalului: alb și negru (decembrie 2026) ----------
      Aceleași fonturi (Montserrat, Roboto) și același logo, pe două culori: negrul ține antetul, butonul și bara de jos, albul ține lucrul de făcut.
@@ -2162,7 +2165,7 @@ function route() {
   else if (a === 'echipa' && vedeEchipa()) { html = viewEchipa(params); nav = 'echipa'; }
   else if (a === 'mesaje') { html = viewMesaje(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'scrie' && ME) { html = viewScrie(params); nav = areTura() ? 'acum' : 'echipa'; }
-  else if (a === 'rebut' && rbVede()) { html = viewRebut(); nav = areTura() ? 'tura' : 'echipa'; }
+  else if (a === 'rebut' && (rbVede() || rnVede())) { html = rnVede() && (params.nou || !rbVede()) ? viewRebutNou() : viewRebut(); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'semnalari') { html = viewSemnalari(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'comenzi') { html = viewComenzi(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'comanda-agent' && VT_ROL === 'agent') { html = viewComandaAgent(); nav = 'acum'; }
@@ -2322,6 +2325,7 @@ const PICTO = {
   acasa: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>', tura: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   echipa: '<circle cx="9" cy="9" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.700 6 6"/><circle cx="17" cy="8" r="2.4"/><path d="M16 14c2.800 0 5 2.200 5 5"/>',
   comenzi: '<rect x="5" y="4" width="14" height="17" rx="1"/><path d="M9 4V2.500h6V4M8.500 10h7M8.500 14h7M8.500 18h4"/>',
+  rebut: '<path d="M5 7h14M9.500 7V4.500h5V7M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/>',
   mesaje: '<path d="M4 5h16v11H9l-5 4z"/>', mult: '<circle cx="5" cy="12" r="1.600"/><circle cx="12" cy="12" r="1.600"/><circle cx="19" cy="12" r="1.600"/>',
 };
 const picto = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PICTO[k]}</svg>`;
@@ -10042,7 +10046,7 @@ function viewAcum(params) {
   if (!AC || AC.om !== SB_USER_ID || AC.zi !== ziLocala()) { AC = acNou(); AC.amanari = acCitesteAmanari(); }
   AC.html = ''; AC.tine = null; AC.ocupat = false;
   setTimeout(() => { if (AC && AC.s) acDeseneaza(); incarcaAcum(); }, 0);
-  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div class="ac-bloc"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><a class="ac-scrie" href="#/scrie">${picto('mesaje')}<span>Scrie un mesaj</span></a><div id="acInchide"></div><div id="acFab"></div><div id="acZi"></div><div id="acPush"></div></div><div id="acUndo"></div><div id="acMarfa"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
+  return `<div id="acum">${acBanda(numeScurt(), `<p class="ac-unde" id="acLoc"></p><div id="acProg"></div>`, 'p', true)}<section class="ac"><div class="ac-bloc"><div id="acCorp"><p class="ac-text">Se încarcă…</p></div><a class="ac-scrie" href="#/scrie">${picto('mesaje')}<span>Scrie un mesaj</span></a>${rnVede() ? `<a class="ac-scrie" href="#/rebut?nou=1">${picto('rebut')}<span>Scrie rebut</span></a>` : ''}<div id="acInchide"></div><div id="acFab"></div><div id="acZi"></div><div id="acPush"></div></div><div id="acUndo"></div><div id="acMarfa"></div><p class="sr-only" id="acVoce" role="status" aria-live="polite"></p></section></div>`;
 }
 // Antetul negru al ecranelor de lucru: data, salutul la mijloc, fără poză. Pe „Acum” are deasupra un cadran din linii, care se aprinde cu pașii făcuți.
 const CADRAN = 45;
@@ -11727,13 +11731,146 @@ document.addEventListener('click', async e => {
   }
 });
 
+// ---------- Un singur pas odată: ce pas urmează la rebut și la cererea către depozit (funcții pure: node tools/banc/test_pasi.js) ----------
+// Ce a ales omul stă în v. Lista pașilor se face din nou după fiecare răspuns: unitatea se întreabă numai la un produs necunoscut, termenul numai la o cerere de acum.
+const PS_MOTIV = [['expirat', 'Expirat'], ['stricat', 'Stricat'], ['mucegai', 'Mucegai'], ['ars', 'Ars'], ['necopt', 'Necopt'], ['căzut', 'Căzut'], ['rupt', 'Rupt'], ['altul', 'Altul']];
+const psPasi = (flux, v, ctx = {}) => [...(ctx.locuri > 1 ? ['loc'] : []), ...(flux === 'necesar' ? ['fel'] : []), 'produs', ...(v.nume && !v.stiut ? ['unitate'] : []), 'cantitate',
+  ...(flux === 'rebut' ? ['motiv', ...(v.motiv === 'altul' ? ['altul'] : [])] : [...(v.fel === 'lunar' ? [] : ['termen', ...(v.termen === 'alta' ? ['data'] : [])]), 'trimite'])];
+// Ce lipsește la un pas, în cuvinte; '' = se poate merge mai departe.
+function psLipsa(pas, v, ctx = {}) {
+  if (pas === 'loc') return v.loc ? '' : 'Alege locul.';
+  if (pas === 'fel') return v.fel ? '' : 'Alege pentru când.';
+  if (pas === 'produs') return String(v.nume || '').trim().length >= 2 ? '' : 'Alege produsul.';
+  if (pas === 'unitate') return v.unitate ? '' : 'Alege unitatea.';
+  if (pas === 'cantitate') return !(v.cantitate > 0) ? 'Scrie cât.' : v.cantitate > 9999 ? 'Numărul este prea mare. Verifică-l.' : v.unitate === 'buc' && v.cantitate % 1 ? 'Bucățile se scriu întregi.' : '';
+  if (pas === 'motiv') return v.motiv ? '' : 'Alege motivul.';
+  if (pas === 'altul') return String(v.altul || '').trim().length >= 3 ? '' : 'Scrie motivul.';
+  if (pas === 'termen') return v.termen ? '' : 'Alege până când.';
+  if (pas === 'data') return !v.data ? 'Alege ziua.' : v.data < ctx.azi ? 'Ziua a trecut. Alege alta.' : '';
+  return '';
+}
+// Produsul schimbat ia cu el unitatea și cantitatea: 2 bucăți nu devin 2 kilograme.
+const psAlege = (v, p) => v.nume === p.nume && (v.cod || null) === (p.cod || null) ? v : { ...v, nume: p.nume, cod: p.cod || null, unitate: p.unitate || '', stiut: !!p.unitate, cantitate: null };
+const psCurat = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+// Toate cuvintele scrise trebuie să fie în nume, în orice ordine; cele care încep la fel stau primele.
+const psCauta = (t, L, n = 8) => { const w = psCurat(t).split(' ').filter(Boolean); if (!w.length) return []; const x = L.map(p => ({ p, c: psCurat(p.nume) })).filter(x => w.every(k => x.c.includes(k))); return [...x.filter(x => x.c.startsWith(w[0])), ...x.filter(x => !x.c.startsWith(w[0]))].slice(0, n).map(x => x.p); };
+const psExact = (t, L) => L.find(p => psCurat(p.nume) === psCurat(t)) || null;
+const psNr = (n, u) => String(Math.round(n * 1000) / 1000).replace('.', ',') + ' ' + u;
+const psRebutText = v => `Am scos de la vânzare: ${psNr(v.cantitate, v.unitate)} ${v.nume}. Motivul: ${v.motiv === 'altul' ? String(v.altul).trim() : v.motiv}.`;
+const psRebut = (v, loc) => ({ fel: 'neconform', space_id: loc, catre: null, rol: null, urgent: false, motiv: v.motiv === 'altul' ? '' : v.motiv, linii: [{ id: null, cod: v.cod || null, nume: v.nume, unitate: v.unitate, cantitate: v.cantitate }], text: psRebutText(v), propus: 'neconform', cuvinte: [] });
+// „azi” se citește la trimitere: o cerere începută aseară nu pleacă cu ziua de ieri.
+const psCerere = (v, azi, maine) => ({ nume: String(v.nume).trim(), cantitate: v.cantitate, unitate: v.unitate, pana_la: v.fel === 'lunar' ? null : v.termen === 'maine' ? maine : v.termen === 'alta' ? v.data : azi, urgent: v.fel !== 'lunar' && v.termen === 'urgent' });
+if (typeof module !== 'undefined') module.exports = { PS_MOTIV, psPasi, psLipsa, psAlege, psCauta, psExact, psNr, psRebut, psCerere };
+
+// ---------- Un singur pas odată: rebutul scris de pe telefon (#/rebut?nou=1) și cererea către depozit (#/necesar) ----------
+// O întrebare pe ecran, Done, apoi următoarea. Ce s-a scris rămâne în telefon până pleacă. Trimit prin funcțiile care există deja: mesaj_trimite și necesar_trimite.
+let PS = null;      // { flux, loc, locuri, produse, v, pas, linii, cheie, trimis, er, gata }
+const psCheie = f => `mm-pasi-${f}-${SB_USER_ID}`;
+const psTine = () => { try { localStorage.setItem(psCheie(PS.flux), JSON.stringify({ zi: ziLocala(), v: PS.v, pas: PS.pas, linii: PS.linii, cheie: PS.cheie, trimis: PS.trimis, loc: PS.loc })); } catch (e) {} };
+const psUita = f => { try { localStorage.removeItem(psCheie(f)); } catch (e) {} };
+// Ciorna de ieri nu se continuă: marfa și termenele ei nu mai sunt cele de azi.
+const psCiorna = f => { try { const c = JSON.parse(localStorage.getItem(psCheie(f))); return c && c.zi === ziLocala() && c.v ? c : null; } catch (e) { return null; } };
+const psCtx = () => ({ locuri: PS.locuri.length, azi: ziLocala() }), psLista = () => psPasi(PS.flux, PS.v, psCtx());
+function psIncepe(flux, x) {
+  const c = psCiorna(flux), bun = c && (!c.loc || x.locuri.some(l => l.id === c.loc)); PS = { flux, produse: [], linii: [], v: {}, cheie: null, trimis: null, er: '', gata: null, ...x };
+  if (bun) Object.assign(PS, { v: c.v, linii: c.linii || [], cheie: c.cheie, trimis: c.trimis, loc: c.loc || PS.loc, pas: c.pas });
+  if (PS.locuri.length > 1) PS.v.loc = PS.v.loc || PS.loc; else delete PS.v.loc; const L = psLista(); if (!L.includes(PS.pas)) PS.pas = L[0];
+}
+const PS_INTREB = {
+  rebut: { loc: ['Unde ești?', ''], produs: ['Ce scoți de la vânzare?', 'Numele de pe eticheta din vitrină.'], unitate: ['Cum se vinde?', 'Ca pe eticheta de preț.'], motiv: ['De ce?', ''], altul: ['Ce s-a întâmplat?', 'Pe scurt, cu cuvintele tale.'] },
+  necesar: { loc: ['Pentru cine?', ''], fel: ['Pentru când?', ''], produs: ['Ce îți trebuie?', 'Numele de pe ambalaj.'], unitate: ['În ce unitate?', 'Ca pe ambalaj.'], termen: ['Până când?', ''], data: ['În ce zi?', 'Ziua în care trebuie să fie la tine.'], trimite: ['Cererea ta', ''] }
+};
+const psIntreb = () => PS.pas !== 'cantitate' ? PS_INTREB[PS.flux][PS.pas] : PS.flux === 'necesar' ? ['Cât îți trebuie?', 'Cât lipsește de pe raft.'] : PS.v.unitate === 'kg' ? ['Câte kilograme?', 'Cifra de pe cântar.'] : ['Câte bucăți?', 'Numără-le pe cele scoase acum.'];
+const psOptiuni = () => ({ loc: PS.locuri.map(l => [l.id, l.nume]), fel: [['punctual', 'Acum'], ['lunar', 'Pe toată luna']], unitate: (PS.flux === 'rebut' ? ['buc', 'kg'] : NS_UM).map(u => [u, u === 'buc' ? 'bucăți' : u]), motiv: PS_MOTIV, termen: [['urgent', 'Azi, urgent'], ['azi', 'Azi'], ['maine', 'Mâine'], ['alta', 'Altă zi']] })[PS.pas];
+const psScris = () => [PS.v.nume && !['loc', 'fel', 'produs', 'trimite'].includes(PS.pas) ? PS.v.nume + (PS.v.cantitate > 0 && PS.pas !== 'cantitate' && PS.v.unitate ? ', ' + psNr(PS.v.cantitate, PS.v.unitate) : '') : ''].join('');
+function psCamp() {
+  const v = PS.v, p = PS.pas, O = psOptiuni(); if (O) return `<div class="mj-chips ps-chips" role="group" aria-labelledby="psTitlu">${O.map(([k, n]) => `<button type="button" data-ps="alege" data-v="${esc(k)}" aria-pressed="${v[p] === k}">${esc(n)}</button>`).join('')}</div>`;
+  if (p === 'produs') return `<div class="mj-cauta"><input id="psCauta" maxlength="60" autocomplete="off" enterkeyhint="done" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(PS.scris ?? v.nume ?? '')}"><div class="mj-chips" id="psGasite">${psGasite()}</div></div>`;
+  if (p === 'cantitate') return `<div class="fb-cat">${cantHtml(v.cantitate > 0 ? cmdNr(v.cantitate) : '', 'id="psCat" aria-describedby="psAjutor"', v.unitate, v.nume)}<b>${esc(v.unitate)}</b></div>`;
+  if (p === 'altul') return `<input class="field" id="psText" maxlength="160" autocomplete="off" enterkeyhint="done" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(v.altul || '')}">`;
+  if (p === 'data') return `<input class="field" id="psData" type="date" min="${ziLocala()}" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(v.data || '')}">`;
+  return `<div class="ac-lista">${PS.linii.map((l, i) => { const c = psCerere(l, ziLocala(), plusZile(ziLocala(), 1)); return `<div class="ac-rand"><b>${esc(l.nume)}, ${psNr(l.cantitate, l.unitate)}<small>${esc(c.pana_la ? [c.urgent ? 'urgent' : '', nsCand(c)].filter(Boolean).join(' · ') : 'pe toată luna')}</small></b><button class="ac-btn2 lg-mic" type="button" data-ps="scoate" data-i="${i}" aria-label="Scoate ${esc(l.nume)}">Scoate</button></div>`; }).join('')}</div>`;
+}
+function psGasite() {
+  const t = PS.scris ?? PS.v.nume ?? '', L = psCauta(t, PS.produse), are = L.some(p => psCurat(p.nume) === psCurat(t));
+  return L.map(p => `<button type="button" data-ps="produs" data-v="${PS.produse.indexOf(p)}" aria-pressed="${PS.v.nume === p.nume && (PS.v.cod || null) === (p.cod || null)}">${esc(p.nume)}</button>`).join('') + (!are && psCurat(t).length > 1 ? `<button type="button" data-ps="liber" aria-pressed="${PS.v.nume === t.trim() && !PS.v.stiut}">Nu e în listă: ${esc(t.trim())}</button>` : '');
+}
+function psArata(muta) {
+  const el = document.getElementById('ps'); if (!el || !PS) return; const L = psLista(), i = L.indexOf(PS.pas), loc = PS.locuri.find(l => l.id === (PS.v.loc || PS.loc)), sus = document.getElementById('psSus');
+  sus.textContent = [loc && loc.nume, PS.gata ? '' : `pasul ${i + 1} din ${L.length}`].filter(Boolean).join(' · ');
+  if (PS.gata) el.innerHTML = `<div class="ac-card ps" role="status"><h2>Scris</h2><p>${esc(PS.gata.ce)}</p><button class="ac-btn" type="button" data-ps="inca">Încă un produs</button><button class="iz-leg" type="button" data-ps="retrage">Am greșit, scoate-l</button></div>`;
+  else { const [titlu, ajutor] = psIntreb(), scris = psScris();
+    el.innerHTML = `<form class="ac-card ps" id="psForm" data-pas="${PS.pas}" novalidate autocomplete="off">${i ? '<button class="iz-leg" type="button" data-ps="inapoi">Înapoi</button>' : ''}${scris ? `<p class="ps-scris">${esc(scris)}</p>` : ''}<h2 id="psTitlu" tabindex="-1">${titlu}</h2>${psCamp()}${ajutor ? `<small id="psAjutor">${ajutor}</small>` : ''}<p class="kt-err" role="alert" ${PS.er ? '' : 'hidden'}>${esc(PS.er)}</p><button class="ac-btn" type="submit">Done</button>${PS.pas === 'trimite' ? '<button class="iz-leg" type="button" data-ps="inca">Încă un produs</button>' : ''}</form>`; }
+  const jos = document.getElementById('nsLista'); if (jos) jos.hidden = i > 0 || PS.linii.length > 0;       // cererile de dinainte se văd numai la început
+  if (muta) { const c = el.querySelector('#psCauta, #psCat, #psText') || el.querySelector('h2'); c.focus({ preventScroll: true }); scrollTo(0, 0); }
+}
+const psZi = m => { PS.er = m; const e = document.querySelector('#psForm .kt-err'); if (e) { e.textContent = m; e.hidden = !m; } if (m) vibreaza([40, 60, 40]); };
+const psMergi = pas => { PS.pas = pas; PS.er = ''; PS.scris = null; psTine(); psArata(true); };
+function psCiteste() {
+  const x = id => document.getElementById(id), v = PS.v;
+  if (PS.pas === 'cantitate') { const t = x('psCat').value.trim(); v.cantitate = t ? plNr(t) : null; } if (PS.pas === 'altul') v.altul = x('psText').value; if (PS.pas === 'data') v.data = x('psData').value;
+  if (PS.pas === 'produs' && PS.scris != null && psCurat(PS.scris) !== psCurat(v.nume)) {       // a scris, dar nu a ales
+    const e = psExact(PS.scris, PS.produse), t = PS.scris.trim(); if (e) PS.v = psAlege(v, e); else if (t.length < 2) PS.v = psAlege(v, { nume: '' }); else if (psCauta(t, PS.produse).length) return 'Alege din listă.'; else PS.v = psAlege(v, { nume: t }); }
+  return psLipsa(PS.pas, PS.v, psCtx());
+}
+async function psDone(f) {
+  if (PS.pleaca) return; const er = psCiteste(); if (er) return psZi(er); const L = psLista(), i = L.indexOf(PS.pas); PS.er = '';
+  if (PS.pas === 'loc' && PS.flux === 'necesar') { const l = PS.locuri.find(x => x.id === PS.v.loc); if (l.id !== PS.loc) { PS.loc = l.id; NS.loc = l.loc; NS.ale = null; PS.produse = []; nsIncarca(true); } }
+  if (PS.flux === 'necesar' && L[i + 1] === 'trimite') { PS.linii = nsAdauga(PS.linii, { ...PS.v }); PS.v = { loc: PS.v.loc, fel: PS.v.fel }; return psMergi('trimite'); }
+  if (i < L.length - 1) return psMergi(L[i + 1]);
+  const b = f.querySelector('.ac-btn'); PS.pleaca = true; b.disabled = true; b.textContent = 'Se salvează'; vibreaza(); const s = PS;
+  try { await (s.flux === 'rebut' ? psTrimiteRebut(s) : psTrimiteCerere(s)); s.pleaca = false; } catch (e) { console.error('Pas:', e); s.pleaca = false; if (PS !== s) return toast(acEroare(e), true); s.er = acEroare(e); vibreaza([40, 60, 40]); psArata(); }
+}
+async function psTrimiteRebut(s) {
+  const p = psRebut(s.v, s.v.loc || s.loc), t = JSON.stringify(p);
+  // Răspuns pierdut, apoi omul a schimbat ceva: varianta ajunsă se retrage. Aceeași variantă pleacă cu aceeași cheie și rămâne una singură.
+  if (s.cheie && s.trimis !== t) { const a = (await cuTimp(clCheama('mesaj_start', {}), 20000)).fir.find(m => m.cheie === s.cheie); if (a) await cuTimp(clCheama('mesaj_retrage', { p_id: a.id }), 20000); s.cheie = null; }
+  s.cheie = s.cheie || mjCheie(); s.trimis = t; if (PS === s) psTine();
+  const id = await cuTimp(clCheama('mesaj_trimite', { p: { ...p, cheie: s.cheie } }), 20000), iar = s.ultim === id; psUita('rebut');
+  s.gata = { id, ce: `${psNr(s.v.cantitate, s.v.unitate)} ${s.v.nume}, ${s.v.motiv === 'altul' ? s.v.altul.trim() : s.v.motiv}` }; s.ultim = id; s.cheie = s.trimis = null; s.v = { loc: s.v.loc }; s.linii = [];
+  if (iar) toast('Era deja scris o dată. Dacă mai sunt, scoate-l și scrie totalul.', true);      // baza ține același text o singură dată în 90 de secunde
+  if (PS === s) psArata(true);
+}
+async function psTrimiteCerere(s) {
+  const a = ziLocala(), m = plusZile(a, 1), l = NS_LOC[+(s.v.loc || s.loc)];
+  // Retrimiterea aceluiași produs îl corectează, nu îl adună, deci o apăsare reluată nu cere de două ori.
+  await cuTimp(clCheama('necesar_trimite', { p_space: l.space, p_sectie: l.sectie || null, p_fel: s.v.fel, p_linii: s.linii.map(x => psCerere(x, a, m)) }), 30000);
+  psUita('necesar'); s.linii = []; s.v = { loc: s.v.loc }; s.pas = psLista()[0]; toast('Depozitul a primit cererea.'); if (PS === s) psArata(true); nsIncarca();
+}
+const psAici = x => PS && !PS.pleaca && document.getElementById('ps') && x;
+document.addEventListener('submit', e => { if (e.target.id !== 'psForm') return; e.preventDefault(); if (PS) psDone(e.target); });
+document.addEventListener('input', e => {
+  if (!psAici(e.target.closest('#psForm'))) return; if (PS.er) psZi(''); if (e.target.id === 'psCauta') { PS.scris = e.target.value; document.getElementById('psGasite').innerHTML = psGasite(); }
+  if (e.target.id === 'psText') { PS.v.altul = e.target.value; psTine(); } if (e.target.id === 'psCat') { PS.v.cantitate = plNr(e.target.value) || null; psTine(); }
+});
+document.addEventListener('change', e => { if (!psAici(e.target.closest('#psForm'))) return; if (PS.er) psZi(''); if (e.target.id === 'psCat') { PS.v.cantitate = plNr(e.target.value) || null; psTine(); } if (e.target.id === 'psData') { PS.v.data = e.target.value; psTine(); } });
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-ps]'); if (!b) return; const k = b.dataset.ps, v = b.dataset.v; if (k === 'reia') return rnIncarca(); if (!psAici(true)) return;
+  if (k === 'alege') { PS.v[PS.pas] = v; psTine(); psZi(''); for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b); return; }
+  if (k === 'produs' || k === 'liber') { const c = document.getElementById('psCauta'), p = k === 'liber' ? { nume: c.value.trim() } : PS.produse[+v]; PS.v = psAlege(PS.v, p); PS.scris = null; c.value = p.nume; psTine(); psZi(''); for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b); return; }
+  if (k === 'inapoi') { const L = psLista(), i = L.indexOf(PS.pas); if (PS.pas === 'trimite' && PS.linii.length) { PS.v = { ...PS.linii[PS.linii.length - 1] }; PS.linii = PS.linii.slice(0, -1); const M = psLista(); return psMergi(M[M.length - 2]); } if (PS.pas === 'produs' && PS.linii.length) { PS.v = { loc: PS.v.loc, fel: PS.v.fel }; return psMergi('trimite'); } return psMergi(L[i - 1]); }
+  if (k === 'inca') { PS.gata = null; if (PS.flux === 'rebut') PS.v = { loc: PS.v.loc }; return psMergi('produs'); }
+  if (k === 'scoate') { PS.linii.splice(+b.dataset.i, 1); return PS.linii.length ? (psTine(), psArata()) : psMergi('produs'); }
+  if (k === 'retrage') { b.disabled = true; const s = PS; try { await cuTimp(clCheama('mesaj_retrage', { p_id: s.gata.id })); s.gata = null; s.ultim = null; toast('Scos.'); if (PS === s) psMergi('produs'); } catch (x) { console.error('Rebut, retragere:', x); b.disabled = false; toast(acEroare(x), true); } }
+});
+
+// ----- Rebutul, scris pe loc de cine e în magazin. Lista pentru bonul de consum rămâne în rebut.js -----
+const rnLocuri = () => D.spatii.filter(s => s.tip === 'magazin' && locatiiOperative().includes(s)), rnVede = () => !!ME && !ME.vedeTot && areRol('RL', 'V', 'BAR', 'PP + B') && rnLocuri().length > 0;
+function viewRebutNou() { setTimeout(rnIncarca, 0); return `${acBanda('Rebut', '<p class="ac-unde" id="psSus"></p>', 'h1')}<div class="ac"><div class="ac-bloc" id="ps"><div class="ac-card"><p class="ac-text">Se încarcă…</p></div></div></div>`; }
+async function rnIncarca() {
+  const el = document.getElementById('ps'); if (!el) return; let d;
+  try { d = await cuTimp(clCheama('mesaj_start', {})); } catch (e) { console.error('Rebut:', e); if (el.isConnected) el.innerHTML = '<div class="ac-card"><p class="ac-text">Lista de produse încă nu s-a încărcat.</p><button class="ac-btn" type="button" data-ps="reia">Încearcă din nou</button></div>'; return; }
+  if (!el.isConnected) return; const L = rnLocuri().map(s => ({ id: s.id, nume: numeLoc(s.id) })), aici = L.find(l => l.id === d.loc);      // locul turei e sigur; altfel se întreabă
+  psIncepe('rebut', { locuri: aici ? [aici] : L, loc: aici ? aici.id : L.length === 1 ? L[0].id : null, produse: msGestiune(d.gestiune) }); psArata();
+}
+
 // ---------- Rebut: anexa la bonul de consum. Tot ce s-a scos de la vânzare se strânge aici, pe loc, până se scoate bonul ----------
 let RB = null;
-const rbVede = () => !!ME && areRol('GM', 'GD', 'EC', 'RL'), rbMeniu = a => rbVede() ? [['Rebut', '#/rebut', a === 'rebut']] : [];
+const rbVede = () => !!ME && areRol('GM', 'GD', 'EC', 'RL'), rbMeniu = a => rbVede() || rnVede() ? [['Rebut', '#/rebut', a === 'rebut']] : [];
 const rbNr = (n, um) => String(Math.round(n * 1000) / 1000).replace('.', ',') + ' ' + um, rbZi = z => z.slice(8) + '.' + z.slice(5, 7);
 // Pe bon intră un rând de produs, cu totalul lui.
 function rbTotal(linii) { const m = new Map(); for (const l of linii) { const k = [l.cod || '', l.nume, l.unitate].join('|'), x = m.get(k) || { cod: l.cod, nume: l.nume, unitate: l.unitate, cantitate: 0, linii: [] }; x.cantitate += +l.cantitate; x.linii.push(l); m.set(k, x); } return [...m.values()]; }
-function viewRebut() { setTimeout(rbIncarca, 0); return `${acBanda('Rebut', '', 'h1')}<div class="ac rb" id="rb"><p class="ac-text">Se încarcă…</p></div>`; }
+function viewRebut() { setTimeout(rbIncarca, 0); return `${acBanda('Rebut', '', 'h1')}<div class="ac rb">${rnVede() ? '<a class="ac-btn ps-nou" href="#/rebut?nou=1">Scrie rebut</a>' : ''}<div class="rb" id="rb"><p class="ac-text">Se încarcă…</p></div></div>`; }
 async function rbIncarca() {
   try { RB = await clCheama('rebut_anexa', {}); } catch (e) { console.error('Rebut:', e); const el = document.getElementById('rb'); if (el) el.innerHTML = `<div class="ac-card"><div class="ac-stare">Anexa încă nu s-a încărcat.</div><button class="ac-btn2" type="button" data-rb="reia">Încearcă din nou</button></div>`; return; }
   rbArata();
@@ -13342,12 +13479,10 @@ function dpLipsaDoc(v) {
 }
 const dpLipsaPrimire = linii => { const l = linii.find(x => x.primit === null || !(x.primit >= 0)); return l ? [`Scrie cât a venit: ${l.nume}. Dacă nu a venit, scrie 0.`, 'q-' + l.linie] : null; };
 const dpLipsaPreda = (linii, bon) => !linii.length ? ['Alege ce pleacă.', ''] : (l => l ? [`Scrie cât pleacă: ${l.nume}.`, 'q-' + l.cheie] : !dpBonBun(bon) ? ['Scrie numărul bonului de transfer. Fără bon nu pleacă nimic.', 'bon'] : null)(linii.find(x => !(x.cantitate > 0)));
-// O cerere: ce, cât, în ce unitate și până când. Cea lunară nu are termen.
-const nsLipsa = (l, fel) => String(l.nume || '').trim().length < 2 ? ['Scrie ce îți trebuie.', 'nume'] : !(l.cantitate > 0) ? [`Scrie cât: ${l.nume}.`, 'cantitate'] : !l.unitate ? ['Alege unitatea.', 'unitate'] : fel !== 'lunar' && !l.pana_la ? ['Alege până când îți trebuie.', 'pana_la'] : null;
 const nsStare = n => n.stadiu === 'trimis' ? 'Trimis' : n.stadiu === 'preluat' ? 'Preluat' : n.stadiu === 'plecat' ? 'Plecat' + (n.bon ? ', bon ' + n.bon : '') : n.stadiu === 'în depozit' ? 'În depozit' : (n.stadiu === 'la șofer' ? 'La șofer' : 'La furnizor') + (n.zi ? ', ' + dpZi(n.zi) : '');
 // Același produs scris de două ori pe cerere se adună numai dacă are aceeași unitate; altfel rămâne cum l-a scris omul.
 function nsAdauga(L, l) { const k = x => String(x.nume).trim().toLowerCase() + '|' + x.unitate, i = L.findIndex(x => k(x) === k(l)); return i < 0 ? [...L, l] : L.map((x, j) => j === i ? { ...x, ...l, cantitate: Math.round((x.cantitate + l.cantitate) * 1000) / 1000, urgent: x.urgent || l.urgent } : x); }
-if (typeof module !== 'undefined') module.exports = { dpCat, dpCate, dpImparte, dpPredari, dpDublu, dpDeja, dpBlocuri, dpLipsaDoc, dpLipsaPrimire, dpLipsaPreda, dpBonBun, nsLipsa, nsStare, nsAdauga };
+if (typeof module !== 'undefined') module.exports = { dpCat, dpCate, dpImparte, dpPredari, dpDublu, dpDeja, dpBlocuri, dpLipsaDoc, dpLipsaPrimire, dpLipsaPreda, dpBonBun, nsStare, nsAdauga };
 
 // ---------- Depozitul: „Azi” al gestiunii, cererile către depozit (#/necesar) și documentele pentru contabilitate (#/documente) ----------
 // Un rând deschide o foaie cu un singur Done. Ce apare și în ce ordine: src/dep-motor.js; drepturile și socotelile sunt în bază (migrarea 0077).
@@ -13527,52 +13662,24 @@ const dpPleaca = (f, space, sectie, bon, linii) => dpSalveaza(f, () => clCheama(
 // ----- Cere la depozit: responsabilul magazinului și șeful de secție -----
 const NS_UM = ['kg', 'g', 'l', 'ml', 'buc', 'bax', 'cutie', 'sac', 'pachet'];
 function viewNecesar(params) {
-  const L = NS_LOC, vrut = L.find(l => l.space === params.s && (l.sectie || '') === (params.sectie || '')) || L.find(l => l.space === locCurenta()) || L[0], k = vrut.space + '|' + (vrut.sectie || '');
-  if (!NS || NS.k !== k) NS = { k, loc: vrut, linii: [], fel: 'punctual', ale: null, produse: [] }; setTimeout(() => { if (NS) nsArata(); nsIncarca(true); }, 0);
-  return `${acBanda('Cere la depozit', `<p class="ac-unde">${esc(vrut.nume)}</p>`, 'h1')}<div class="ac" id="ns"><div class="ac-card"><p class="ac-text">Se încarcă…</p></div></div>`;
+  const vrut = params.s ? NS_LOC.findIndex(l => l.space === params.s && (l.sectie || '') === (params.sectie || '')) : -1, i = vrut >= 0 ? vrut : Math.max(0, NS_LOC.findIndex(l => l.space === locCurenta()));
+  const L = NS_LOC.map((l, j) => ({ id: String(j), nume: l.nume, loc: l })); psIncepe('necesar', { locuri: vrut >= 0 ? [L[vrut]] : L, loc: String(i) });
+  NS = { loc: NS_LOC[+PS.loc], ale: null }; setTimeout(() => { psArata(); nsIncarca(true); }, 0);
+  return `${acBanda('Cere la depozit', '<p class="ac-unde" id="psSus"></p>', 'h1')}<div class="ac" id="ns"><div class="ac-bloc"><div id="ps"></div><div id="nsLista"></div></div></div>`;
 }
 async function nsIncarca(tot) {
-  const s = NS, a = { p_space: s.loc.space, p_sectie: s.loc.sectie || null }; if (!document.getElementById('ns')) return;
-  try { const [ale, prod] = await Promise.all([cuTimp(clCheama('necesar_ale_mele', a)), tot ? clCheama('necesar_produse', a).catch(() => []) : s.produse]); s.ale = ale; s.produse = prod; s.er = ''; } catch (e) { console.warn('Necesar:', e.message || e); s.er = faraSemnal(e) ? 'Telefonul nu are semnal acum.' : e.message; }
-  if (NS === s) nsLista(true);
+  const s = NS, a = { p_space: s.loc.space, p_sectie: s.loc.sectie || null }, loc = s.loc; if (!document.getElementById('ns')) return; let prod = null;
+  try { [s.ale, prod] = await Promise.all([cuTimp(clCheama('necesar_ale_mele', a)), tot ? clCheama('necesar_produse', a).catch(() => []) : null]); s.er = ''; } catch (e) { console.warn('Necesar:', e.message || e); s.er = faraSemnal(e) ? 'Telefonul nu are semnal acum.' : e.message; }
+  if (NS !== s || s.loc !== loc) return; if (prod && PS && PS.flux === 'necesar') { PS.produse = prod; const g = document.getElementById('psGasite'); if (g) g.innerHTML = psGasite(); } nsLista();
 }
 const nsCand = l => l.pana_la ? (l.pana_la === dpAzi() ? 'azi' : 'până pe ' + dpZi(l.pana_la)) : '';
-function nsArata() {
-  const el = document.getElementById('ns'); if (!el) return; const s = NS;
-  el.innerHTML = `<div class="ac-bloc"><form class="ac-card" id="nsForm" novalidate autocomplete="off">${NS_LOC.length > 1 ? `<label class="lg-camp">Pentru<select class="field" name="loc">${NS_LOC.map((l, i) => `<option value="${i}" ${l === s.loc ? 'selected' : ''}>${esc(l.nume)}</option>`).join('')}</select></label>` : ''}${lgAlege('fel', [['punctual', 'Acum'], ['lunar', 'Pe toată luna']], 'Pentru când').replace('lg-alege', 'lg-alege dp-doi')}
-    <div id="nsScrise"></div>${dpCamp('Ce îți trebuie', 'nume', 'maxlength="120" list="nsProd"')}<div id="nsDL"></div><div class="lg-cat"><span>Cât</span>${dpCant('', '', 'cantitate', 'kg')}<select class="field ns-um" name="unitate" aria-label="Unitatea"><option value="">Unitatea</option>${NS_UM.map(u => `<option>${u}</option>`).join('')}</select></div>
-    <div data-punctual>${dpCamp('Până când', 'pana_la', `type="date" min="${dpAzi()}" value="${plusZile(dpAzi(), 1)}"`)}<label class="ac-rand lg-stop"><input type="checkbox" name="urgent"><b>Urgent</b></label></div><button class="ac-btn2" type="button" data-ns="inca">Încă un produs</button><button class="ac-btn" type="submit">Done</button></form><div id="nsLista"></div></div>`;
-  const f = el.querySelector('form'); f.elements.fel.value = s.fel; nsFel(); nsScrise(); nsLista(true);
-}
-const nsFel = () => { const f = document.getElementById('nsForm'); NS.fel = f.elements.fel.value; f.querySelector('[data-punctual]').hidden = NS.fel === 'lunar'; };
-const nsScrise = () => { const x = document.getElementById('nsScrise'); if (x) x.innerHTML = NS.linii.length ? `<div class="ac-lista">${NS.linii.map((l, i) => `<div class="ac-rand"><b>${esc(l.nume)}, ${dpCat(l.cantitate, l.unitate)}${NS.fel === 'lunar' ? '' : `<small>${esc([l.urgent ? 'urgent' : '', nsCand(l)].filter(Boolean).join(' · '))}</small>`}</b><button class="ac-btn2 lg-mic" type="button" data-ns="minus" data-i="${i}" aria-label="Scoate ${esc(l.nume)}">Scoate</button></div>`).join('')}</div>` : ''; };
-function nsLista(prod) {
-  const x = document.getElementById('nsLista'); if (!x) return; const s = NS; if (prod) document.getElementById('nsDL').innerHTML = dpLista('nsProd', s.produse.map(p => p.nume));
+function nsLista() {
+  const x = document.getElementById('nsLista'); if (!x) return; const s = NS;
   x.innerHTML = s.er && !s.ale ? `<div class="ac-rand"><b>Cererile nu s-au încărcat<small>${esc(s.er)}</small></b><button class="ac-btn2 lg-mic" type="button" data-ns="reia">Din nou</button></div>` : (s.ale || []).map(n => `<div class="ac-rand ${n.urgent && n.stadiu !== 'plecat' ? 'dp-rosu' : ''}"><b>${esc(n.nume)}, ${dpCat(n.cantitate, n.unitate)}<small>${esc([n.fel === 'lunar' ? 'pe lună' : n.stadiu === 'plecat' ? '' : nsCand(n), nsStare(n)].filter(Boolean).join(' · '))}</small></b>${n.stadiu === 'trimis' ? `<button class="ac-btn2 lg-mic" type="button" data-ns="nu" data-id="${n.id}">Nu mai trebuie</button>` : ''}</div>`).join('');
 }
-// Rândul scris acum; null = gol, false = îi lipsește ceva.
-function nsRand(f) {
-  const e = f.elements, l = { nume: e.nume.value.trim(), cantitate: dpNr(e.cantitate), unitate: e.unitate.value, pana_la: NS.fel === 'lunar' ? null : e.pana_la.value, urgent: NS.fel !== 'lunar' && e.urgent.checked }; if (!l.nume && l.cantitate === null) return null;
-  const rau = nsLipsa(l, NS.fel); if (rau) { dpGresit(f, rau); return false; } return l;
-}
-document.addEventListener('change', e => {
-  const f = e.target.closest('#nsForm'); if (!f) return; e.target.removeAttribute('aria-invalid'); if (e.target.name === 'fel') { nsFel(); nsScrise(); }
-  if (e.target.name === 'nume') { const p = NS.produse.find(x => x.nume.toLowerCase() === e.target.value.trim().toLowerCase()); if (p && !f.elements.unitate.value) f.elements.unitate.value = p.unitate; }
-  if (e.target.name === 'loc') { const l = NS_LOC[+e.target.value], h = '#/necesar?s=' + enc(l.space) + (l.sectie ? '&sectie=' + enc(l.sectie) : ''); if (location.hash === h) route(); else location.hash = h; }
-});
-document.addEventListener('submit', async e => {
-  const f = e.target.closest('#nsForm'); if (!f) return; e.preventDefault(); const l = nsRand(f), b = f.querySelector('[type=submit]'), s = NS; if (l === false || b.disabled) return;
-  const L = l ? nsAdauga(s.linii, l) : s.linii; if (!L.length) return dpGresit(f, ['Scrie ce îți trebuie.', 'nume']); const fara = s.fel === 'lunar' ? null : L.find(x => !x.pana_la); if (fara) return dpGresit(f, [`Alege până când îți trebuie: ${fara.nume}.`, 'pana_la']);
-  b.disabled = true; b.textContent = 'Se salvează'; vibreaza();
-  // Retrimiterea aceluiași produs îl corectează, nu îl adună, deci o apăsare reluată nu cere de două ori.
-  try { await cuTimp(clCheama('necesar_trimite', { p_space: s.loc.space, p_sectie: s.loc.sectie || null, p_fel: s.fel, p_linii: L.map(x => ({ ...x, pana_la: s.fel === 'lunar' ? null : x.pana_la, urgent: s.fel !== 'lunar' && x.urgent })) }), 30000); s.linii = []; toast('Depozitul a primit cererea.'); if (NS === s) nsArata(); nsIncarca(); }
-  catch (x) { console.error('Necesar:', x); b.disabled = false; b.textContent = 'Done'; toast(textEroare(x), true); }
-});
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-ns]'); if (!b || b.disabled) return; const ce = b.dataset.ns; if (ce === 'reia') return nsIncarca(true);
-  if (ce === 'minus') { NS.linii.splice(+b.dataset.i, 1); return nsScrise(); }
-  if (ce === 'inca') { const f = b.closest('form'), l = nsRand(f); if (l === null) return dpGresit(f, ['Scrie întâi produsul acesta.', 'nume']); if (!l) return; NS.linii = nsAdauga(NS.linii, l); for (const k of ['nume', 'cantitate', 'unitate']) f.elements[k].value = ''; f.elements.urgent.checked = false; nsScrise(); f.elements.nume.focus(); return; }
-  if (ce === 'nu') { b.disabled = true; try { await cuTimp(clCheama('necesar_anuleaza', { p_id: +b.dataset.id })); toast('Scos. Depozitul află.'); } catch (x) { toast(textEroare(x), true); } nsIncarca(); }
+  const b = e.target.closest('[data-ns]'); if (!b || b.disabled) return; if (b.dataset.ns === 'reia') return nsIncarca(true);
+  b.disabled = true; try { await cuTimp(clCheama('necesar_anuleaza', { p_id: +b.dataset.id })); toast('Scos. Depozitul află.'); } catch (x) { toast(textEroare(x), true); } nsIncarca();
 });
 
 // ----- Documentele: expertul contabil verifică, administrativul vede, responsabilul le introduce pe ale lui -----
@@ -13957,7 +14064,7 @@ const izPozaZ = () => { const z = IZ.d.ziua; return izPasHtml('Poza Raportului Z
 const izScris = () => { const c = IZ.d.ziua.cupiuri || {}; return Object.fromEntries(IZ.d.cupiuri.map(v => [v, izVal('c:' + v, c[v] == null ? '' : String(c[v]))])); };
 // Banii: o cupiură pe ecran, câte bucăți, Done, apoi următoarea; la capăt, totalul, cu întoarcere la oricare.
 const izBaniE = p => p === 'bancnote' || p === 'monede', izCup = p => izCupAcum(p, IZ.d.cupiuri, izScris(), IZ_BAN, !!IZ.d.ziua.trimisa_la);
-const izCupLa = (pas, cup = '', din = false) => { IZ_PAS = pas; IZ_BAN = cup; IZ_DIN = din; IZ_EROARE = ''; izDeseneaza(); if (izCup(pas) === 'total') window.scrollTo(0, 0); };
+const izCupLa = (pas, cup = '', din = false) => { IZ_PAS = cup === 'total' && izCupiuri('monede', IZ.d.cupiuri).length ? 'monede' : pas; IZ_BAN = cup; IZ_DIN = din; IZ_EROARE = ''; izDeseneaza(); if (izCup(IZ_PAS) === 'total') window.scrollTo(0, 0); };
 const izMonLive = cup => {
   const s = izScris(), n = izNumara(IZ.d.cupiuri, s), f = izBani(IZ.d.fond), r = v => /^\d{1,5}$/.test(String(s[v]).trim()) ? izLei(izBani(v) * +s[v]) : '…';
   return cup !== 'total' ? `<span>Fac <b>${r(cup)}</b></span><span>Până acum <b>${izLei(n.total)}</b></span>` : `<span>Total numărat<b>${n.gata ? izLei(n.total) : 'de stabilit'}</b></span><span>Fondul rămâne în casă<b>${izLei(f)}</b></span><span class="tare">În folie<b>${n.gata ? izLei(n.total - f) : 'de stabilit'}</b></span>`;
