@@ -7,7 +7,7 @@ const psUita = f => { try { localStorage.removeItem(psCheie(f)); } catch (e) {} 
 // Ciorna de ieri nu se continuă: marfa și termenele ei nu mai sunt cele de azi.
 const psCiorna = f => { try { const c = JSON.parse(localStorage.getItem(psCheie(f))); return c && c.zi === ziLocala() && c.v ? c : null; } catch (e) { return null; } };
 const psCtx = () => ({ locuri: PS.locuri.length, azi: ziLocala() }), psLista = () => PS.def ? PS.def.pasi(PS.v) : psPasi(PS.flux, PS.v, psCtx());
-// Alte ecrane își aduc pașii prin „def”: pasi, lipsa, intreb, fel (alege, multe, text, numar), optiuni, trimite. Vezi src/plan-lab.js.
+// Alte ecrane își aduc pașii prin „def”: pasi, lipsa, intreb, fel (alege, multe, text, numar, ora), optiuni, trimite. Vezi src/plan-lab.js.
 const psFel = () => PS.def ? PS.def.fel(PS.pas) : '', psUndeText = () => PS.def ? PS.pas : 'altul', psUndeNr = () => PS.def ? PS.pas : 'cantitate';
 function psIncepe(flux, x) {
   const c = psCiorna(flux), bun = c && (!c.loc || x.locuri.some(l => l.id === c.loc)); PS = { flux, produse: [], linii: [], v: {}, cheie: null, trimis: null, er: '', gata: null, ...x };
@@ -29,7 +29,7 @@ function psCamp() {
   if (p === 'produs') return `<div class="mj-cauta"><input id="psCauta" maxlength="60" autocomplete="off" enterkeyhint="done" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(PS.scris ?? v.nume ?? '')}"><div class="mj-chips" id="psGasite">${psGasite()}</div></div>`;
   if (p === 'cantitate') return `<div class="fb-cat">${cantHtml(v.cantitate > 0 ? cmdNr(v.cantitate) : '', 'id="psCat" aria-describedby="psAjutor"', v.unitate, v.nume)}<b>${esc(v.unitate)}</b></div>`;
   if (p === 'altul') return `<input class="field" id="psText" maxlength="160" autocomplete="off" enterkeyhint="done" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(v.altul || '')}">`;
-  if (p === 'ora') return `<input class="field" id="psOra" type="time" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(v.ora || '')}">`;
+  if (p === 'ora' || psFel() === 'ora') return `<input class="field" id="psOra" type="time" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(v[p] || '')}">`;
   if (p === 'data') return `<input class="field" id="psData" type="date" min="${ziLocala()}" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(v.data || '')}">`;
   return `<div class="ac-lista">${PS.linii.map((l, i) => { const c = psCerere(l, ziLocala(), plusZile(ziLocala(), 1)); return `<div class="ac-rand" data-mv="l-${esc(psCurat(l.nume) + l.unitate)}"><b>${esc(l.nume)}, ${psNr(l.cantitate, l.unitate)}<small>${esc(c.pana_la ? [c.urgent ? 'urgent' : '', nsCand(c)].filter(Boolean).join(' · ') : 'pe toată luna')}</small></b><button class="ac-btn2 lg-mic" type="button" data-ps="scoate" data-i="${i}" aria-label="Scoate ${esc(l.nume)}">Scoate</button></div>`; }).join('')}</div>`;
 }
@@ -51,7 +51,7 @@ const psZi = m => { PS.er = m; const e = document.querySelector('#psForm .kt-err
 const psMergi = pas => { PS.pas = pas; PS.er = ''; PS.scris = null; psTine(); psArata(true); };
 function psCiteste() {
   const x = id => document.getElementById(id), v = PS.v;
-  if (x('psCat')) { const t = x('psCat').value.trim(); v[psUndeNr()] = t ? plNr(t) : null; } if (x('psText')) v[psUndeText()] = x('psText').value; if (PS.pas === 'data') v.data = x('psData').value; if (PS.pas === 'ora') v.ora = x('psOra').value;
+  if (x('psCat')) { const t = x('psCat').value.trim(); v[psUndeNr()] = t ? plNr(t) : null; } if (x('psText')) v[psUndeText()] = x('psText').value; if (PS.pas === 'data') v.data = x('psData').value; if (x('psOra')) v[PS.pas] = x('psOra').value;
   if (PS.pas === 'produs' && PS.scris != null && psCurat(PS.scris) !== psCurat(v.nume)) {       // a scris, dar nu a ales
     const e = psExact(PS.scris, PS.produse), t = PS.scris.trim(); if (e) PS.v = psAlege(v, e); else if (t.length < 2) PS.v = psAlege(v, { nume: '' }); else if (psCauta(t, PS.produse).length) return 'Alege din listă.'; else PS.v = psAlege(v, { nume: t }); }
   return PS.def ? PS.def.lipsa(PS.pas, PS.v) : psLipsa(PS.pas, PS.v, psCtx());
@@ -86,7 +86,7 @@ document.addEventListener('input', e => {
   if (!psAici(e.target.closest('#psForm'))) return; if (PS.er) psZi(''); if (e.target.id === 'psCauta') { PS.scris = e.target.value; document.getElementById('psGasite').innerHTML = psGasite(); }
   if (e.target.id === 'psText') { PS.v[psUndeText()] = e.target.value; psTine(); } if (e.target.id === 'psCat') { PS.v[psUndeNr()] = plNr(e.target.value) || null; psTine(); }
 });
-document.addEventListener('change', e => { if (!psAici(e.target.closest('#psForm'))) return; if (PS.er) psZi(''); if (e.target.id === 'psCat') { PS.v[psUndeNr()] = plNr(e.target.value) || null; psTine(); } if (e.target.id === 'psData') { PS.v.data = e.target.value; psTine(); } if (e.target.id === 'psOra') { PS.v.ora = e.target.value; psTine(); } });
+document.addEventListener('change', e => { if (!psAici(e.target.closest('#psForm'))) return; if (PS.er) psZi(''); if (e.target.id === 'psCat') { PS.v[psUndeNr()] = plNr(e.target.value) || null; psTine(); } if (e.target.id === 'psData') { PS.v.data = e.target.value; psTine(); } if (e.target.id === 'psOra') { PS.v[PS.pas] = e.target.value; psTine(); } });
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-ps]'); if (!b) return; const k = b.dataset.ps, v = b.dataset.v; if (k === 'reia') return rnIncarca(); if (!psAici(true)) return;
   if (k === 'alege' && psFel() === 'multe') { const L = PS.v[PS.pas] || []; PS.v[PS.pas] = v === '-' ? ['-'] : L.includes(v) ? L.filter(x => x !== v) : [...L.filter(x => x !== '-'), v]; psTine(); psZi(''); for (const x of b.parentElement.children) x.setAttribute('aria-pressed', PS.v[PS.pas].includes(x.dataset.v)); return; }
