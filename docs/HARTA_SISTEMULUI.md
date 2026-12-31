@@ -182,7 +182,7 @@ Cele patru unități: (1) Porumbescu, (2) Fructus și Fructus Cafe, (3) Dumbrăv
 <!-- început: validarea automată -->
 ### 2.7 Validarea automată: Contabilul ultra-atent
 
-Specificație cerută de conducere la 31 decembrie 2026. Stratul stă între toate sursele și `EC`, respectiv P&L 4+1. Nimic nu îl ocolește. Gesto ține gestiunea, SoftPro ține contabilitatea; din afară vin facturile din SPV ANAF, extrasele bancare și poza bonului. Astăzi verificarea acoperă numai vânzările; restul se face de mână.
+Specificație cerută de conducere la 31 decembrie 2026. Stratul stă între toate sursele și `EC`, respectiv P&L 4+1. Nimic nu îl ocolește. Gesto ține gestiunea, SoftPro ține contabilitatea; din afară vin facturile din SPV ANAF, extrasele bancare și poza bonului. Starea: `[în lucru]`, draft neverificat, [PR 22](https://github.com/arthurteut/madame-magnifique-echipa/pull/22), migrarea 0095, neaplicată pe live. Azi ajung în bază numai vânzările din Gesto; pentru toate celelalte surse legătura lipsește, deci verificarea se face de mână.
 
 | Ce intră | Ce se verifică | Dacă nu trece | Starea |
 |---|---|---|---|
@@ -198,10 +198,10 @@ Specificație cerută de conducere la 31 decembrie 2026. Stratul stă între toa
 | Extrasele bancare | se compară cu plățile, încasările și scadențele | bon de corecție | `[în lucru]` |
 | Plățile din casă | au poza bonului | blocat sau bon de corecție | `[în lucru]` |
 | Închiderea zilei | cardul și numerarul se potrivesc | proces-verbal asistat, la `EC` | `[gata de pornire]`, pornește pe magazin |
-| Bonul de corecție | `EC` îl rezolvă în 48 de ore | Roșu la `GM` | `[în lucru]` |
+| Bonul de corecție | `EC` îl rezolvă în 48 de ore | Roșu la `GM` | `[în lucru]`, migrarea 0094 |
 
-- Validarea nu corectează și nu inventează. Ce trece merge în P&L 4+1 sau în ecrane. Ce lipsește este `de_stabilit`, niciodată 0.
-- `EC` întocmește balanța, salariile și notele în SoftPro și semnalează în Gesto; nu modifică direct în portal.
+- Validarea nu corectează și nu inventează. Ce trece merge în P&L 4+1 sau în ecrane. Ce lipsește este `de_stabilit`, niciodată 0. Un P&L nu devine „verificat” cât timp are bonuri deschise; legătura cu motorul P&L nu este făcută încă.
+- `EC` întocmește balanța, salariile și notele în SoftPro și semnalează în Gesto; nu modifică direct în portal. În pagina „Bonuri de corecție” (`#/validare`), un bon are cel mult 3 rânduri: `EC` corectează la sursă și apasă Done, iar baza verifică din nou. „Diferența rămâne” cere motiv. `GM` numai citește, `ADM` nu intră.
 - P&L 4+1 complet: numai `GM`. `RL` vede starea zilei și procesele-verbale ale magazinului său. `SP` nu vede bani la rebut. `EC` vede marje sau P&L numai cu drept dat explicit; azi nu are.
 - Pe ecran apar numele clare: Responsabil magazin (`RL`), Șef secție (`SP`), Depozit (`DEP`), Livrator (`LOG`), Contabilitate (`EC`), Administrativ (`ADM`), Comenzi B2B (`AE + CB2B`), Manager (`GM`). Codurile rămân în bază.
 <!-- sfârșit: validarea automată -->
