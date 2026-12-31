@@ -44,10 +44,17 @@ const izDeScris = z => (z.pv || []).filter(p => p.stare === 'deschis' && !p.comp
 const izUrmator = (z, sarite = [], C = []) => (IZ_PASI.find(([p]) => p === 'gata' || (!sarite.includes(p) && !izGata(z, p, C))) || [])[0];
 // Pașii zilei: „Diferența” apare numai când există una, iar monedele numai dacă se numără.
 const izDrum = (z, C = []) => IZ_PASI.filter(([p]) => p === 'pv' ? (z.pv || []).length : !['bancnote', 'monede'].includes(p) || izCupiuri(p, C).length).map(([p, nume]) => ({ pas: p, nume, gata: izGata(z, p, C) }));
-// Procesul-verbal, tot pe rând: întâi motivele, apoi la fiecare motiv ce mai cere el, la final rezumatul.
-const izPvPasi = (pv, L) => [{ fel: 'motive' }, ...L.flatMap(m => [m.cere_text && 'text', izCuSuma(m, pv) && 'suma', m.cere_poza && 'poza'].filter(Boolean).map(fel => ({ fel, cod: m.cod }))), { fel: 'final' }];
+// Procesul-verbal, un motiv odată: omul îl bifează, celelalte se strâng, iar motivul își cere pe rând suma, propoziția și poza. Apoi rămâne neexplicatul.
+const izMotPasi = (m, pv) => [izCuSuma(m, pv) && 'suma', m.cere_text && 'text', m.cere_poza && 'poza'].filter(Boolean);
+const izMotLipsa = m => m.cere_text && String(m.text || '').trim().length < 3 ? 'text' : m.cere_poza && !m.poza ? 'poza' : '';
+// B: motivele, cu ce e bifat. ales: motivul deschis; pas: al câtelea lucru al lui; gata: '1' omul nu mai știe altceva, '0' mai adaugă; rest0: diferența e explicată toată.
+function izPvUnde(pv, B, { ales = '', pas = 0, gata = '', rest0 = false } = {}) {
+  const m = B.find(x => x.da && x.cod === ales), S = m ? izMotPasi(m, pv) : [], L = B.filter(x => x.da); if (S.length) { const i = Math.min(+pas || 0, S.length - 1); return { fel: S[i], m, i, din: S.length }; }
+  return { fel: L.length && !L.some(izMotLipsa) && (gata === '1' || (rest0 && gata !== '0')) ? 'final' : 'motive' };
+}
+const izDiferente = z => (z.pv || []).some(p => p.stare === 'deschis');
 // Done există numai când nu lipsește nimic; altfel omul poate trimite, dar butonul spune ce face.
-const izButonul = (z, predat) => predat && !(z.lipsa || []).some(k => k !== 'predare') ? 'Done' : z.trimisa_la ? 'Salvează' : 'Trimite, completez mai târziu';
+const izButonul = (z, predat) => predat && !(z.lipsa || []).some(k => k !== 'predare') ? izDiferente(z) ? 'Done' : 'Confirmă și închide ziua' : z.trimisa_la ? 'Salvează' : 'Trimite, completez mai târziu';
 // „Cum se face”: partea pasului, luată din procedura casei așa cum e scrisă. Rândurile de completat cu pixul nu intră.
 const IZ_CUM = { vectron: /^verificare card/i, pos: /^verificare card/i, numerar: /raportul z/i, poza: /raportul z/i, bancnote: /^verificare numerar/i, monede: /^verificare numerar/i, gata: /^dosarul/i };
 function izCum(body, pas) {
@@ -75,4 +82,4 @@ function izGrupe(zile) {
   const des = x => (x.pv || []).some(p => p.stare === 'deschis' && p.motive.length), bun = x => ['verde', 'rezolvata'].includes(x.stare);
   return { lamurit: zile.filter(x => x.trimisa_la && des(x)), magazin: zile.filter(x => !bun(x) && !(x.trimisa_la && des(x))), gata: zile.filter(bun) };
 }
-if (typeof module !== 'undefined') module.exports = { IZ_PASI, izSuma, izBani, izCifre, izLei, izCamp, izCupiura, izDif, izNumara, izCupiuri, izCupAcum, izAlCatelea, izPvPasi, izGata, izUrmator, izDrum, izButonul, izCum, izLipsa, izMotive, izCuSuma, izRest, izRestText, izGrupe };
+if (typeof module !== 'undefined') module.exports = { IZ_PASI, izSuma, izBani, izCifre, izLei, izCamp, izCupiura, izDif, izNumara, izCupiuri, izCupAcum, izAlCatelea, izMotPasi, izMotLipsa, izPvUnde, izDiferente, izGata, izUrmator, izDrum, izButonul, izCum, izLipsa, izMotive, izCuSuma, izRest, izRestText, izGrupe };
