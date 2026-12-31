@@ -14,16 +14,18 @@ function psIncepe(flux, x) {
 }
 const PS_INTREB = {
   rebut: { loc: ['Unde ești?', ''], produs: ['Ce scoți de la vânzare?', 'Numele de pe eticheta din vitrină.'], unitate: ['Cum se vinde?', 'Ca pe eticheta de preț.'], motiv: ['De ce?', ''], altul: ['Ce s-a întâmplat?', 'Pe scurt, cu cuvintele tale.'] },
-  necesar: { loc: ['Pentru cine?', ''], fel: ['Pentru când?', ''], produs: ['Ce îți trebuie?', 'Numele de pe ambalaj.'], unitate: ['În ce unitate?', 'Ca pe ambalaj.'], termen: ['Până când?', ''], data: ['În ce zi?', 'Ziua în care trebuie să fie la tine.'], trimite: ['Cererea ta', ''] }
+  necesar: { loc: ['Pentru cine?', ''], fel: ['Pentru când?', ''], produs: ['Ce îți trebuie?', 'Numele de pe ambalaj.'], unitate: ['În ce unitate?', 'Ca pe ambalaj.'], termen: ['Până când?', ''], data: ['În ce zi?', 'Ziua în care trebuie să fie la tine.'], trimite: ['Cererea ta', ''] },
+  limita: { loc: ['Ce secție?', ''], zile: ['Când se închid comenzile B2B?', 'Din programul secției: cu cât înainte de livrare începe lucrul.'], ora: ['La ce oră?', 'Ultima oră la care secția mai poate primi o schimbare.'] }
 };
 const psIntreb = () => PS.pas !== 'cantitate' ? PS_INTREB[PS.flux][PS.pas] : PS.flux === 'necesar' ? ['Cât îți trebuie?', 'Cât lipsește de pe raft.'] : PS.v.unitate === 'kg' ? ['Câte kilograme?', 'Cifra de pe cântar.'] : ['Câte bucăți?', 'Numără-le pe cele scoase acum.'];
-const psOptiuni = () => ({ loc: PS.locuri.map(l => [l.id, l.nume]), fel: [['punctual', 'Acum'], ['lunar', 'Pe toată luna']], unitate: (PS.flux === 'rebut' ? ['buc', 'kg'] : NS_UM).map(u => [u, u === 'buc' ? 'bucăți' : u]), motiv: PS_MOTIV, termen: [['urgent', 'Azi, urgent'], ['azi', 'Azi'], ['maine', 'Mâine'], ['alta', 'Altă zi']] })[PS.pas];
+const psOptiuni = () => ({ loc: PS.locuri.map(l => [l.id, l.nume]), fel: [['punctual', 'Acum'], ['lunar', 'Pe toată luna']], unitate: (PS.flux === 'rebut' ? ['buc', 'kg'] : NS_UM).map(u => [u, u === 'buc' ? 'bucăți' : u]), motiv: PS_MOTIV, termen: [['urgent', 'Azi, urgent'], ['azi', 'Azi'], ['maine', 'Mâine'], ['alta', 'Altă zi']], zile: [['0', 'În ziua livrării'], ['1', 'Cu o zi înainte'], ...['2', '3', '4', '5'].map(n => [n, `Cu ${n} zile înainte`])] })[PS.pas];
 const psScris = () => [PS.v.nume && !['loc', 'fel', 'produs', 'trimite'].includes(PS.pas) ? PS.v.nume + (PS.v.cantitate > 0 && PS.pas !== 'cantitate' && PS.v.unitate ? ', ' + psNr(PS.v.cantitate, PS.v.unitate) : '') : ''].join('');
 function psCamp() {
   const v = PS.v, p = PS.pas, O = psOptiuni(); if (O) return `<div class="mj-chips ps-chips" role="group" aria-labelledby="psTitlu">${O.map(([k, n]) => `<button type="button" data-ps="alege" data-v="${esc(k)}" aria-pressed="${v[p] === k}">${esc(n)}</button>`).join('')}</div>`;
   if (p === 'produs') return `<div class="mj-cauta"><input id="psCauta" maxlength="60" autocomplete="off" enterkeyhint="done" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(PS.scris ?? v.nume ?? '')}"><div class="mj-chips" id="psGasite">${psGasite()}</div></div>`;
   if (p === 'cantitate') return `<div class="fb-cat">${cantHtml(v.cantitate > 0 ? cmdNr(v.cantitate) : '', 'id="psCat" aria-describedby="psAjutor"', v.unitate, v.nume)}<b>${esc(v.unitate)}</b></div>`;
   if (p === 'altul') return `<input class="field" id="psText" maxlength="160" autocomplete="off" enterkeyhint="done" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(v.altul || '')}">`;
+  if (p === 'ora') return `<input class="field" id="psOra" type="time" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(v.ora || '')}">`;
   if (p === 'data') return `<input class="field" id="psData" type="date" min="${ziLocala()}" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(v.data || '')}">`;
   return `<div class="ac-lista">${PS.linii.map((l, i) => { const c = psCerere(l, ziLocala(), plusZile(ziLocala(), 1)); return `<div class="ac-rand"><b>${esc(l.nume)}, ${psNr(l.cantitate, l.unitate)}<small>${esc(c.pana_la ? [c.urgent ? 'urgent' : '', nsCand(c)].filter(Boolean).join(' · ') : 'pe toată luna')}</small></b><button class="ac-btn2 lg-mic" type="button" data-ps="scoate" data-i="${i}" aria-label="Scoate ${esc(l.nume)}">Scoate</button></div>`; }).join('')}</div>`;
 }
@@ -33,18 +35,18 @@ function psGasite() {
 }
 function psArata(muta) {
   const el = document.getElementById('ps'); if (!el || !PS) return; const L = psLista(), i = L.indexOf(PS.pas), loc = PS.locuri.find(l => l.id === (PS.v.loc || PS.loc)), sus = document.getElementById('psSus');
-  sus.textContent = [loc && loc.nume, PS.gata ? '' : `pasul ${i + 1} din ${L.length}`].filter(Boolean).join(' · ');
+  sus.textContent = [loc && loc.nume, PS.flux === 'limita' ? ziUman(ziLocala()) : '', PS.gata ? '' : `pasul ${i + 1} din ${L.length}`].filter(Boolean).join(' · ');
   if (PS.gata) el.innerHTML = `<div class="ac-card ps" role="status"><h2>Scris</h2><p>${esc(PS.gata.ce)}</p><button class="ac-btn" type="button" data-ps="inca">Încă un produs</button><button class="iz-leg" type="button" data-ps="retrage">Am greșit, scoate-l</button></div>`;
   else { const [titlu, ajutor] = psIntreb(), scris = psScris();
     el.innerHTML = `<form class="ac-card ps" id="psForm" data-pas="${PS.pas}" novalidate autocomplete="off">${i ? '<button class="iz-leg" type="button" data-ps="inapoi">Înapoi</button>' : ''}${scris ? `<p class="ps-scris">${esc(scris)}</p>` : ''}<h2 id="psTitlu" tabindex="-1">${titlu}</h2>${psCamp()}${ajutor ? `<small id="psAjutor">${ajutor}</small>` : ''}<p class="kt-err" role="alert" ${PS.er ? '' : 'hidden'}>${esc(PS.er)}</p><button class="ac-btn" type="submit">Done</button>${PS.pas === 'trimite' ? '<button class="iz-leg" type="button" data-ps="inca">Încă un produs</button>' : ''}</form>`; }
   const jos = document.getElementById('nsLista'); if (jos) jos.hidden = i > 0 || PS.linii.length > 0;       // cererile de dinainte se văd numai la început
-  if (muta) { const c = el.querySelector('#psCauta, #psCat, #psText') || el.querySelector('h2'); c.focus({ preventScroll: true }); scrollTo(0, 0); }
+  if (muta) { const c = el.querySelector('#psCauta, #psCat, #psText, #psOra') || el.querySelector('h2'); c.focus({ preventScroll: true }); scrollTo(0, 0); }
 }
 const psZi = m => { PS.er = m; const e = document.querySelector('#psForm .kt-err'); if (e) { e.textContent = m; e.hidden = !m; } if (m) vibreaza([40, 60, 40]); };
 const psMergi = pas => { PS.pas = pas; PS.er = ''; PS.scris = null; psTine(); psArata(true); };
 function psCiteste() {
   const x = id => document.getElementById(id), v = PS.v;
-  if (PS.pas === 'cantitate') { const t = x('psCat').value.trim(); v.cantitate = t ? plNr(t) : null; } if (PS.pas === 'altul') v.altul = x('psText').value; if (PS.pas === 'data') v.data = x('psData').value;
+  if (PS.pas === 'cantitate') { const t = x('psCat').value.trim(); v.cantitate = t ? plNr(t) : null; } if (PS.pas === 'altul') v.altul = x('psText').value; if (PS.pas === 'data') v.data = x('psData').value; if (PS.pas === 'ora') v.ora = x('psOra').value;
   if (PS.pas === 'produs' && PS.scris != null && psCurat(PS.scris) !== psCurat(v.nume)) {       // a scris, dar nu a ales
     const e = psExact(PS.scris, PS.produse), t = PS.scris.trim(); if (e) PS.v = psAlege(v, e); else if (t.length < 2) PS.v = psAlege(v, { nume: '' }); else if (psCauta(t, PS.produse).length) return 'Alege din listă.'; else PS.v = psAlege(v, { nume: t }); }
   return psLipsa(PS.pas, PS.v, psCtx());
@@ -55,7 +57,7 @@ async function psDone(f) {
   if (PS.flux === 'necesar' && L[i + 1] === 'trimite') { PS.linii = nsAdauga(PS.linii, { ...PS.v }); PS.v = { loc: PS.v.loc, fel: PS.v.fel }; return psMergi('trimite'); }
   if (i < L.length - 1) return psMergi(L[i + 1]);
   const b = f.querySelector('.ac-btn'); PS.pleaca = true; b.disabled = true; b.textContent = 'Se salvează'; vibreaza(); const s = PS;
-  try { await (s.flux === 'rebut' ? psTrimiteRebut(s) : psTrimiteCerere(s)); s.pleaca = false; } catch (e) { console.error('Pas:', e); s.pleaca = false; if (PS !== s) return toast(acEroare(e), true); s.er = acEroare(e); vibreaza([40, 60, 40]); psArata(); }
+  try { await (s.flux === 'rebut' ? psTrimiteRebut(s) : s.flux === 'limita' ? lmTrimite(s) : psTrimiteCerere(s)); s.pleaca = false; } catch (e) { console.error('Pas:', e); s.pleaca = false; if (PS !== s) return toast(acEroare(e), true); s.er = acEroare(e); vibreaza([40, 60, 40]); psArata(); }
 }
 async function psTrimiteRebut(s) {
   const p = psRebut(s.v, s.v.loc || s.loc), t = JSON.stringify(p);
@@ -79,7 +81,7 @@ document.addEventListener('input', e => {
   if (!psAici(e.target.closest('#psForm'))) return; if (PS.er) psZi(''); if (e.target.id === 'psCauta') { PS.scris = e.target.value; document.getElementById('psGasite').innerHTML = psGasite(); }
   if (e.target.id === 'psText') { PS.v.altul = e.target.value; psTine(); } if (e.target.id === 'psCat') { PS.v.cantitate = plNr(e.target.value) || null; psTine(); }
 });
-document.addEventListener('change', e => { if (!psAici(e.target.closest('#psForm'))) return; if (PS.er) psZi(''); if (e.target.id === 'psCat') { PS.v.cantitate = plNr(e.target.value) || null; psTine(); } if (e.target.id === 'psData') { PS.v.data = e.target.value; psTine(); } });
+document.addEventListener('change', e => { if (!psAici(e.target.closest('#psForm'))) return; if (PS.er) psZi(''); if (e.target.id === 'psCat') { PS.v.cantitate = plNr(e.target.value) || null; psTine(); } if (e.target.id === 'psData') { PS.v.data = e.target.value; psTine(); } if (e.target.id === 'psOra') { PS.v.ora = e.target.value; psTine(); } });
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-ps]'); if (!b) return; const k = b.dataset.ps, v = b.dataset.v; if (k === 'reia') return rnIncarca(); if (!psAici(true)) return;
   if (k === 'alege') { PS.v[PS.pas] = v; psTine(); psZi(''); for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b); return; }

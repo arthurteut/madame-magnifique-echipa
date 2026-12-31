@@ -1,0 +1,83 @@
+-- Probe pentru 0098, cu date inventate. Se rulează ca postgres pe baza locală (tools/banc/refa_baza.sh); totul se anulează la sfârșit.
+\set ON_ERROR_STOP 1
+\pset format unaligned
+\pset tuples_only on
+-- Rolurile: f2 GM, f3 AE + CB2B, a1 patiserie (șef de secție), a2 brutărie, a4 șofer
+begin;
+create or replace function pg_temp.eu(k text) returns text language plpgsql as $$ begin perform set_config('role','authenticated',true); perform set_config('request.jwt.claims', json_build_object('sub','00000000-0000-0000-0000-0000000000'||k,'role','authenticated')::text, true); perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000'||k,true); return '--- ' || k; end $$;
+create or replace function pg_temp.trebuie_refuz(q text, ce text) returns text language plpgsql as $$ declare e text; begin begin execute q; exception when others then e := sqlerrm; end; if e is null then raise exception 'NU A FOST REFUZAT: %', ce; end if; return 'ok refuz · ' || ce || ' → ' || e; end $$;
+create or replace function pg_temp.egal(a text, b text, ce text) returns text language plpgsql as $$ begin if a is distinct from b then raise exception 'GREȘIT %: așteptat %, primit %', ce, b, a; end if; return 'ok · ' || ce || ' = ' || coalesce(a,'null'); end $$;
+set local session_replication_role = replica;
+insert into public.profile_roles(user_id,role_code) values ('00000000-0000-0000-0000-0000000000f3','CB2B'),('00000000-0000-0000-0000-0000000000a1','SP') on conflict do nothing;
+insert into horeca.organizations(id,slug,nume,activa) values ('10000000-0000-0000-0000-000000000001','madame-magnifique','Proba',true) on conflict do nothing;
+insert into horeca.locatii(organization_id,id,nume,tip,portal_space_id) values ('10000000-0000-0000-0000-000000000001','PORUMBESCU','Porumbescu','magazin','porumbescu') on conflict do nothing;
+set local session_replication_role = origin;
+create or replace function pg_temp.v(k text) returns text language sql as $$ select current_setting('t.'||k) $$;
+-- planul patiseriei pe ziua comenzii, pentru croissant
+create or replace function pg_temp.plan() returns text language plpgsql security definer as $$ declare r text; begin select trim_scale(sum((x->>'cantitate')::numeric))::text into r from (select to_jsonb(p) x from (select b.cantitate from horeca.b2b_plan_linii b join public.cmd_comenzi c on c.id=b.comanda_id where c.zi=pg_temp.v('zi')::date and b.sectie='patiserie' and c.stare='trimisa' and b.stare<>'refuzata') p) q; return r; end $$;
+create or replace function pg_temp.fab() returns text language plpgsql security definer as $$ begin return (select trim_scale((to_jsonb(f)->>'plan')::numeric)::text from horeca.fabrica_plan('patiserie',pg_temp.v('zi')::date) f where to_jsonb(f)->>'produs'='Croissant cu unt'); end $$;
+create or replace function pg_temp.linie() returns public.cmd_linii language sql security definer as $$ select * from public.cmd_linii where comanda_id=pg_temp.v('id')::bigint and sectie='patiserie' $$;
+create or replace function pg_temp.muta_ora(p timestamptz) returns void language sql security definer as $$ update public.cmd_limite_b2b set zile_inainte = pg_temp.v('zi')::date - (p at time zone 'Europe/Bucharest')::date, ora = (p at time zone 'Europe/Bucharest')::time where sectie='patiserie' and status='aprobat' $$;
+create or replace function pg_temp.pas() returns text language sql as $$ select x->>'pas' from jsonb_array_elements(public.cb2b_ecran()->'comenzi') x where x->>'id'=pg_temp.v('id') $$;
+create or replace function pg_temp.scrie(cant numeric, det text default '') returns bigint language sql as $$ select public.cmd_salveaza(jsonb_build_object('id',current_setting('t.id',true),'fel','b2b','zi',pg_temp.v('zi'),'client_nume','Client Exemplu','ora','10:00','livrare','Strada Exemplu 1','telefon','0700','pregatit_la','porumbescu','linii',jsonb_build_array(jsonb_build_object('id',current_setting('t.l',true),'produs_id',pg_temp.v('cr'),'cantitate',cant,'detalii',det)))) $$;
+create or replace function pg_temp.confirma() returns void language sql as $$ select public.cmd_client_confirmat(pg_temp.v('id')::bigint,(select x->>'amprenta' from jsonb_array_elements(public.cb2b_ecran()->'comenzi') x where x->>'id'=pg_temp.v('id'))) $$;
+select set_config('t.cr',(select id::text from public.cmd_produse where nume='Croissant cu unt'),true), set_config('t.zi',((now() at time zone 'Europe/Bucharest')::date + 3)::text,true), set_config('t.id','',true), set_config('t.l','',true);
+insert into public.cmd_preturi(organization_id,produs_id,unitate,pret_fara_tva,cota_tva,valabil_de_la,status,propus_de,decis_de,decis_la) values (public.cmag_org(),pg_temp.v('cr')::bigint,'buc',10,11,'2026-01-01','aprobat','00000000-0000-0000-0000-0000000000f3','00000000-0000-0000-0000-0000000000f2',now());
+
+\echo --- A. Fara ora aprobata nu se schimba nimic
+select pg_temp.eu('f3'); select set_config('t.id',pg_temp.scrie(40)::text,true) is not null; reset role; select set_config('t.l',(pg_temp.linie()).id::text,true) is not null;
+insert into public.cmd_client_conditii(organization_id,client_id,contract,program_zilnic,de) select public.cmag_org(),client_id,true,true,'00000000-0000-0000-0000-0000000000f3' from public.cmd_comenzi where id=pg_temp.v('id')::bigint;
+update public.cmd_comenzi set contact='Om Exemplu', ora_predare='09:00' where id=pg_temp.v('id')::bigint;
+select pg_temp.egal(pg_temp.fab(),'40','de stabilit: comanda neconfirmată stă în plan, ca înainte');
+select pg_temp.egal((horeca.b2b_limita_la('patiserie',pg_temp.v('zi')::date))::text,null,'ora secției e de stabilit');
+
+\echo --- B. Cine propune si cine aproba
+select pg_temp.eu('a4'); select pg_temp.trebuie_refuz('select public.cmd_limita_propune(''patiserie'',1,''16:00'')','șoferul propune ora'); select pg_temp.egal(public.cmd_limite_mele()::text,'[]','șoferul nu vede nimic');
+select pg_temp.eu('a2'); select pg_temp.trebuie_refuz('select public.cmd_limita_propune(''brutarie'',1,''16:00'')','brutarul, fără să fie șef'); select pg_temp.eu('a1'); select pg_temp.trebuie_refuz('select public.cmd_limita_propune(''depozit'',1,''16:00'')','depozitul nu are oră-limită'); select pg_temp.trebuie_refuz('select public.cmd_limita_propune(''patiserie'',15,''16:00'')','prea multe zile'); select pg_temp.trebuie_refuz('select public.cmd_limita_propune(''patiserie'',1,null)','fără oră');
+select public.cmd_limita_propune('patiserie',2,'15:00'); select public.cmd_limita_propune('patiserie',1,'16:00'); select pg_temp.trebuie_refuz('select * from public.cmd_limite_b2b','tabela direct'); select pg_temp.trebuie_refuz('select * from public.cmd_plan_istoric','istoricul direct');
+reset role; select set_config('t.p',(select id::text from public.cmd_limite_b2b where status='propus'),true) is not null; select pg_temp.egal((select count(*)::text from public.cmd_limite_b2b),'1','a doua propunere o înlocuiește pe prima'); select pg_temp.egal(pg_temp.fab(),'40','propunerea nu schimbă planul');
+select pg_temp.egal((select (count(*)>0)::text from public.notifications where user_id='00000000-0000-0000-0000-0000000000f2' and title like 'Oră-limită B2B de aprobat%'),'true','conducerea află');
+select pg_temp.eu('a1'); select pg_temp.trebuie_refuz(format('select public.cmd_limita_decide(%s,true)',pg_temp.v('p')),'secția își aprobă ora'); select pg_temp.eu('f3'); select pg_temp.trebuie_refuz(format('select public.cmd_limita_decide(%s,true)',pg_temp.v('p')),'B2B aprobă ora');
+select pg_temp.eu('f2'); select public.cmd_limita_decide(pg_temp.v('p')::bigint,true); select pg_temp.trebuie_refuz(format('select public.cmd_limita_decide(%s,true)',pg_temp.v('p')),'aprobată de două ori');
+reset role; select pg_temp.egal((select to_char(ora_limita,'HH24:MI') from public.cmd_setari where id=1),'19:00','ora magazinelor neatinsă');
+select pg_temp.egal((horeca.b2b_limita_la('patiserie',pg_temp.v('zi')::date) = ((pg_temp.v('zi')::date-1)+time '16:00') at time zone 'Europe/Bucharest')::text,'true','ora 16:00 din ajun');
+
+\echo --- C. In plan numai ce a confirmat si clientul
+select pg_temp.egal(pg_temp.fab(),null,'neconfirmată: nu e în plan'); select pg_temp.eu('a1'); select public.cmd_raspunde(array[pg_temp.v('l')::bigint],'confirmata'); reset role; select pg_temp.egal(pg_temp.fab(),null,'numai secția a confirmat: încă nu');
+select pg_temp.eu('f3'); select pg_temp.egal(pg_temp.pas(),'confirma_clientul','pasul'); select pg_temp.confirma(); reset role; select pg_temp.egal(pg_temp.fab(),'40','confirmată: în plan'); select pg_temp.egal((select count(*)::text from public.cmd_plan_istoric),'0','înainte de oră nu se scrie istoric');
+\echo --- D. Schimbata inainte de ora
+select pg_temp.eu('f3'); select pg_temp.scrie(50) is not null; reset role; select pg_temp.egal(pg_temp.fab(),null,'schimbată: iese din plan până la noua confirmare'); select pg_temp.egal((pg_temp.linie()).tarzie::text,'false','nu e târzie');
+savepoint d; select pg_temp.eu('a1'); select public.cmd_raspunde(array[pg_temp.v('l')::bigint],'confirmata'); reset role; select pg_temp.egal(pg_temp.fab(),null,'50 neconfirmat de client'); select pg_temp.eu('f3'); select pg_temp.confirma(); reset role; select pg_temp.egal(pg_temp.fab(),'50','50 confirmat'); rollback to d;
+select pg_temp.eu('f3'); select pg_temp.scrie(40) is not null; select pg_temp.eu('a1'); select public.cmd_raspunde(array[pg_temp.v('l')::bigint],'confirmata'); reset role; select pg_temp.egal(horeca.cb2b_stare(pg_temp.v('id')::bigint),'confirmat','înapoi la 40, cât confirmase clientul'); select pg_temp.egal(pg_temp.fab(),'40','și revine în plan');
+savepoint z; select set_config('t.zi0',pg_temp.v('zi'),true) is not null; select set_config('t.zi',(pg_temp.v('zi')::date+1)::text,true) is not null; select pg_temp.eu('f3'); select pg_temp.scrie(40) is not null; reset role; select pg_temp.egal(pg_temp.fab(),null,'altă zi: nu e în plan până la confirmare'); select set_config('t.zi',pg_temp.v('zi0'),true) is not null; select pg_temp.egal(pg_temp.fab(),null,'și a plecat din ziua veche'); rollback to z;
+
+\echo --- E. Dupa ora: cererea tarzie
+select pg_temp.muta_ora(now() - interval '1 minute');
+select pg_temp.eu('f3'); select pg_temp.scrie(60) is not null; reset role; select pg_temp.egal((pg_temp.linie()).tarzie::text,'true','cererea e târzie'); select pg_temp.egal(pg_temp.fab(),'40','planul rămâne la 40 până răspunde secția');
+select pg_temp.egal((select count(*)::text from public.notifications where user_id='00000000-0000-0000-0000-0000000000a1' and title like 'Comandă târzie%'),'1','secția află că e târzie');
+select pg_temp.eu('f3'); select pg_temp.egal(pg_temp.pas(),'intreaba_sectia','B2B vede că secția nu a răspuns');
+savepoint e; select pg_temp.eu('a1'); select public.cmd_raspunde(array[pg_temp.v('l')::bigint],'refuzata','Aluatul e deja porționat'); select public.cmd_raspunde(array[pg_temp.v('l')::bigint],'refuzata','Aluatul e deja porționat'); reset role;
+select pg_temp.egal((select stare||'/'||trim_scale(cantitate)||'/'||trim_scale(cerere_refuzata) from pg_temp.linie()),'confirmata/40/60','refuz, trimis de două ori: rămâne 40'); select pg_temp.egal(pg_temp.fab(),'40','planul neatins'); select pg_temp.egal(horeca.cb2b_stare(pg_temp.v('id')::bigint) in ('confirmat','in_productie') || '','true','comanda rămâne confirmată');
+select pg_temp.eu('a1'); select public.cmd_raspunde(array[pg_temp.v('l')::bigint],'refuzata','Cuptorul s-a stricat'); reset role; select pg_temp.egal(pg_temp.fab(),null,'refuz cu alt motiv: comanda chiar nu se mai face'); select pg_temp.egal((select string_agg(trim_scale(vechi)||'>'||coalesce(trim_scale(nou)::text,'-')||' '||motiv,';') from public.cmd_plan_istoric),'40>- Cuptorul s-a stricat','urma'); rollback to e;
+savepoint f; select pg_temp.eu('a1'); select public.cmd_raspunde(array[pg_temp.v('l')::bigint],'confirmata'); reset role; select pg_temp.egal(pg_temp.fab(),'60','secția poate: planul devine 60'); select pg_temp.egal((select string_agg(trim_scale(vechi)||'>'||trim_scale(nou)||' '||(de='00000000-0000-0000-0000-0000000000a1'),';') from public.cmd_plan_istoric),'40>60 true','urma, cu cine'); rollback to f;
+select pg_temp.eu('f3'); select pg_temp.trebuie_refuz(format('select public.cmd_salveaza(%L)',jsonb_build_object('id',pg_temp.v('id'),'fel','b2b','zi',pg_temp.v('zi'),'client_nume','Client Exemplu','pregatit_la','porumbescu','linii',jsonb_build_array(jsonb_build_object('id',pg_temp.v('l'),'produs_nume','Alt produs','sectie','patiserie','cantitate',5)))),'alt produs pe un rând din planul închis');
+savepoint g; reset role; update public.cmd_comenzi set stare='anulata', motiv='Clientul a renunțat' where id=pg_temp.v('id')::bigint; select pg_temp.egal(pg_temp.fab(),null,'anulată: iese din plan'); select pg_temp.egal((select motiv from public.cmd_plan_istoric),'comandă anulată: Clientul a renunțat','cu urmă'); rollback to g;
+
+\echo --- F. Clientul confirma dupa ora
+savepoint h; reset role; select pg_temp.muta_ora(now() + interval '2 hours'); select pg_temp.eu('f3'); select pg_temp.scrie(45) is not null; select pg_temp.eu('a1'); select public.cmd_raspunde(array[pg_temp.v('l')::bigint],'confirmata'); reset role;
+update public.cmd_linii set raspuns_la = now() - interval '2 hours' where id=pg_temp.v('l')::bigint; select pg_temp.muta_ora(now() - interval '1 minute');
+select pg_temp.eu('f3'); select pg_temp.egal(pg_temp.pas(),'cere_tarziu','pasul: întreabă din nou producția'); select pg_temp.trebuie_refuz('select pg_temp.confirma()','confirmare după închidere'); select pg_temp.eu('a1'); select pg_temp.trebuie_refuz(format('select public.cmd_cere_tarziu(%s)',pg_temp.v('id')),'secția cere în locul B2B');
+select pg_temp.eu('f3'); select public.cmd_cere_tarziu(pg_temp.v('id')::bigint); select public.cmd_cere_tarziu(pg_temp.v('id')::bigint); select pg_temp.egal(pg_temp.pas(),'intreaba_sectia','așteaptă răspunsul'); reset role; select pg_temp.egal((pg_temp.linie()).stare||(pg_temp.linie()).tarzie,'nouatrue','cerere târzie'); select pg_temp.egal((select count(*)::text from public.notifications where user_id='00000000-0000-0000-0000-0000000000a1' and title like 'Cerere târzie%'),'1','secția află o singură dată');
+select pg_temp.eu('a1'); select public.cmd_raspunde(array[pg_temp.v('l')::bigint],'confirmata'); reset role; update public.cmd_linii set raspuns_la=now()+interval '1 second' where id=pg_temp.v('l')::bigint; select pg_temp.eu('f3'); select pg_temp.egal(pg_temp.pas(),'confirma_clientul','secția poate'); select pg_temp.confirma(); reset role; select pg_temp.egal(pg_temp.fab(),'45','intră în plan'); rollback to h;
+
+\echo --- G. Semnalele
+reset role; select set_config('request.jwt.claims','',true), set_config('request.jwt.claim.sub','',true);   -- le trimite ceasul bazei, nu un om
+savepoint s; reset role; delete from public.notifications; select pg_temp.egal(horeca.b2b_semnale()::text,'1','la închidere pleacă un semnal'); select pg_temp.egal(horeca.b2b_semnale()::text,'0','o singură dată');
+select pg_temp.egal((select count(*)::text from public.notifications where title like 'Planul B2B e închis%' and user_id='00000000-0000-0000-0000-0000000000a1'),'1','secția află'); select pg_temp.egal((select count(*)::text from public.notifications where user_id='00000000-0000-0000-0000-0000000000f2'),'0','conducerea nu e deranjată'); rollback to s;
+savepoint t; reset role; update public.cmd_linii set plan_cantitate=null where id=pg_temp.v('l')::bigint; delete from public.notifications; select horeca.b2b_semnale(); select pg_temp.egal((select string_agg(distinct body,'') from public.notifications where user_id='00000000-0000-0000-0000-0000000000f3' and title like 'Nu au intrat în plan%'),'Client Exemplu','B2B află ce a rămas pe dinafară'); rollback to t;
+savepoint u; reset role; select pg_temp.muta_ora(now()+interval '30 minutes'); update public.cmd_linii set plan_cantitate=null where id=pg_temp.v('l')::bigint; select pg_temp.egal(horeca.b2b_semnale()::text,'0','avertismentul dinainte e de stabilit: nu pleacă'); insert into horeca.parametri(organization_id,cod,valoare,valabil_de_la) values (public.cmag_org(),'b2b_avert_min',60,'2026-01-01'); select pg_temp.egal(horeca.b2b_semnale()::text,'1','cu 60 de minute scrise, pleacă'); select pg_temp.egal(horeca.b2b_semnale()::text,'0','o dată'); rollback to u;
+
+\echo --- H. Oprirea
+select pg_temp.eu('a1'); select pg_temp.trebuie_refuz('select public.cmd_limita_opreste(''patiserie'')','secția oprește ora'); select pg_temp.eu('f2'); select public.cmd_limita_opreste('patiserie'); reset role; select pg_temp.egal(pg_temp.fab(),'60','oprită: planul se citește ca înainte, cu cantitatea cerută');
+select pg_temp.eu('f3'); select pg_temp.trebuie_refuz('select horeca.b2b_semnale()','funcția internă'); reset role;
+rollback;
