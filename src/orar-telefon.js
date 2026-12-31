@@ -22,7 +22,7 @@ function otPagina(box, d, params, c) {
   const adresa = o => { const q = { luni: d.luni, s: OT.loc, zi: OT.zi, ...o }; return '#/orar?' + Object.entries(q).filter(x => x[1]).map(([k, v]) => k + '=' + enc(v)).join('&'); };
   const reia = () => incarcaOrar({ luni: d.luni, s: OT.loc, zi: OT.zi }), poate = l => ALE.some(x => x.id === l), om = u => d.oameni.find(o => o.user_id === u) || { user_id: u, nume: '—', rol: '' };
   const numar = z => new Set(d.ture.filter(t => t.day === z && (OT.loc === 'toate' || t.space_id === OT.loc)).map(t => t.user_id)).size;
-  const tura = t => { const o = om(t.user_id), st = stare(t), sub = [o.rol, t.opens && 'deschide', t.closes && 'închide', st && ST[st]].filter(Boolean).join(' · ');
+  const tura = t => { const o = om(t.user_id), st = stare(t), sub = [rolName(o.rol), t.opens && 'deschide', t.closes && 'închide', st && ST[st]].filter(Boolean).join(' · ');
     const h = `<b>${esc(o.nume)}<small class="${st === 'lipsa' ? 'ot-rosu' : ''}">${esc(sub)}</small>${t.note ? `<small>${esc(t.note)}</small>` : ''}</b><span>${t.starts}–${t.ends}</span>`;
     return poate(t.space_id) ? `<button class="ac-rand ot-t" type="button" data-ot-tura="${t.id}">${h}</button>` : `<div class="ac-rand ot-t">${h}</div>`; };
   const locul = id => { const T = d.ture.filter(t => t.day === OT.zi && t.space_id === id).sort((a, b) => a.starts.localeCompare(b.starts) || a.ends.localeCompare(b.ends));
@@ -30,7 +30,7 @@ function otPagina(box, d, params, c) {
   function deseneaza() {
     const toate = OT.loc === 'toate', z = OT.zi, pun = toate ? ALE.length > 0 : poate(OT.loc);
     const liberi = pun ? d.oameni.filter(o => toate ? !tureOm(o.user_id, z).length : o.acasa === OT.loc && !tureOm(o.user_id, z).some(t => t.space_id === OT.loc)) : [];
-    const sub = o => { const t = tureOm(o.user_id, z)[0], p = pont(o.user_id, z)[0]; return [o.rol, t ? `la ${numeL(t.space_id)}, ${t.starts}–${t.ends}` : p && `clock-in ${p.in}, fără tură`].filter(Boolean).join(' · '); };
+    const sub = o => { const t = tureOm(o.user_id, z)[0], p = pont(o.user_id, z)[0]; return [rolName(o.rol), t ? `la ${numeL(t.space_id)}, ${t.starts}–${t.ends}` : p && `clock-in ${p.in}, fără tură`].filter(Boolean).join(' · '); };
     box.innerHTML = `<div class="ot">${orarVederi('orar', toate ? '' : OT.loc, d.luni)}
       <select class="field ot-loc" id="otLoc" aria-label="Locația">${L.map(l => `<option value="${esc(l.id)}" ${l.id === OT.loc ? 'selected' : ''}>${esc(l.nume)}</option>`).join('')}<option value="toate" ${toate ? 'selected' : ''}>Toate locațiile</option></select>
       <div class="ot-sapt"><button type="button" data-ot-sapt="-7" aria-label="Săptămâna dinainte">‹</button><b>${otSapt(zile[0], zile[6])}</b><button type="button" data-ot-sapt="7" aria-label="Săptămâna următoare">›</button></div>
@@ -45,7 +45,7 @@ function otPagina(box, d, params, c) {
   const dinTrecut = () => (OT.trecut[SB_USER_ID + d.luni] || {}).ture || [];
   function forma(o, t) {
     const zi = OT.zi, nou = !t, loc0 = t ? t.space_id : OT.loc !== 'toate' && poate(OT.loc) ? OT.loc : (ALE.find(l => l.id === o.acasa) || ALE[0]).id;
-    const f = acFoaie(o.nume, `<form class="ot-f" autocomplete="off" novalidate><p class="ot-nota">${esc(otZiua(zi))}${o.rol ? ' · ' + esc(o.rol) : ''}${t && t.de ? ` · pusă de ${esc(t.de)}` : ''}</p>
+    const f = acFoaie(o.nume, `<form class="ot-f" autocomplete="off" novalidate><p class="ot-nota">${esc(otZiua(zi))}${o.rol ? ' · ' + esc(rolName(o.rol)) : ''}${t && t.de ? ` · pusă de ${esc(t.de)}` : ''}</p>
       ${ALE.length > 1 ? `<label>Locația<select class="field" name="space_id">${ALE.map(l => `<option value="${esc(l.id)}" ${l.id === loc0 ? 'selected' : ''}>${esc(l.nume)}</option>`).join('')}</select></label>` : `<input type="hidden" name="space_id" value="${esc(loc0)}">`}
       <div class="ot-ore"></div>
       <div class="ot-doi"><label>De la<input class="field" type="time" name="starts" value="${t ? t.starts : ''}"></label><label>Până la<input class="field" type="time" name="ends" value="${t ? t.ends : ''}"></label></div>
@@ -72,7 +72,7 @@ function otPagina(box, d, params, c) {
   function altOm() {
     const O = d.oameni.filter(o => !tureOm(o.user_id, OT.zi).some(t => t.space_id === OT.loc) && o.acasa !== OT.loc);
     const f = acFoaie('Alege omul', `<input class="field" type="search" id="otCauta" placeholder="Caută un nume" aria-label="Caută un nume" autocomplete="off"><div class="ac-lista ot-alege">${O.map(o => { const t = tureOm(o.user_id, OT.zi)[0];
-      return `<button class="ac-rand" type="button" data-om="${esc(o.user_id)}" data-q="${esc(plNorm(o.nume + ' ' + o.rol))}"><b>${esc(o.nume)}<small>${esc([o.rol, t ? `la ${numeL(t.space_id)}, ${t.starts}–${t.ends}` : o.acasa && numeL(o.acasa)].filter(Boolean).join(' · '))}</small></b></button>`; }).join('') || '<p class="ot-gol">Toți oamenii sunt deja în listă.</p>'}</div>`, { clasa: 'ot-foaie' });
+      return `<button class="ac-rand" type="button" data-om="${esc(o.user_id)}" data-q="${esc(plNorm(o.nume + ' ' + rolName(o.rol)))}"><b>${esc(o.nume)}<small>${esc([rolName(o.rol), t ? `la ${numeL(t.space_id)}, ${t.starts}–${t.ends}` : o.acasa && numeL(o.acasa)].filter(Boolean).join(' · '))}</small></b></button>`; }).join('') || '<p class="ot-gol">Toți oamenii sunt deja în listă.</p>'}</div>`, { clasa: 'ot-foaie' });
     f.el.querySelector('#otCauta').oninput = e => { const q = plNorm(e.target.value.trim()); f.el.querySelectorAll('[data-q]').forEach(r => { r.hidden = !!q && !r.dataset.q.includes(q); }); };
     f.el.addEventListener('click', e => { const b = e.target.closest('[data-om]'); if (b) forma(om(b.dataset.om)); });
   }
