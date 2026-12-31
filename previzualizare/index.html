@@ -1594,7 +1594,7 @@
   .dp-col, .dp-col1 { display: grid; gap: 16px; align-items: start; } .dp-tura { margin-bottom: 16px; } .dp-rosu > b::before, .dp-galben > b::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 9px; border-radius: 50%; background: var(--rosu); } .dp-galben > b::before { background: #e0a100; }
   .ac-rand .dp-st { flex: none; font: 500 .85rem 'Montserrat', sans-serif; color: var(--ink); } .ac-rand .dp-st.gata::before { content: '✓ '; } .dp-et { margin: 16px 0 6px; font: 500 .95rem 'Montserrat', sans-serif; } .dp-nota { margin: 8px 0 0; font-size: .95rem; color: var(--muted); } .dp-atent { color: #9b2c1f; } .dp-img { display: block; width: 100%; margin: 12px 0 0; border-radius: 14px; }
   .dp-l { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 8px 14px 10px; } .dp-l + .dp-l { border-top: 1px solid #ececef; } .dp-l[hidden] { display: none; } .dp-l > span:first-child { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; } .dp-l > span b { font-weight: 500; } .dp-l small { display: block; font-size: .88rem; color: var(--muted); } .dp-l > .ac-rand { flex: 1 1 170px; width: auto; min-height: 48px; padding: 6px 0; justify-content: flex-start; cursor: pointer; } .dp-l .cnt { flex: 0 1 150px; } .dp-u { min-width: 26px; font-weight: 500; }
-  .dp-im { margin: 0; padding: 14px 0 16px; border: 0; border-top: 1px solid #dcdce0; } .dp-im:first-child { border-top: 0; } .dp-im:disabled { opacity: .5; } .dp-im legend { float: left; width: 100%; padding: 0; font: 600 1.02rem 'Montserrat', sans-serif; } .dp-im legend em { color: #9b2c1f; font-style: normal; font-size: .85rem; } .dp-im p { clear: both; margin: 4px 0 0; font-size: .95rem; color: var(--muted); } .dp-im .lg-alege { margin-top: 10px; } .lg-alege.dp-doi { grid-template-columns: 1fr 1fr; } #nsForm .lg-alege span { background: var(--bg-soft); } #nsForm .lg-alege input:checked + span { background: var(--ink); }
+  .lg-alege.dp-doi { grid-template-columns: 1fr 1fr; } #nsForm .lg-alege span { background: var(--bg-soft); } #nsForm .lg-alege input:checked + span { background: var(--ink); }
   .dp-din + .dp-din { margin-top: 16px; padding-top: 4px; border-top: 1px solid #dcdce0; } #ns .ac-card { border: 0; border-radius: 0; box-shadow: none; } #ns .ac-btn2::after, #dc .ac-btn2::after, .lg-foaie .ac-btn2::after { content: none; } #dc .cf-tabel { margin-top: 4px; }
   @media (min-width: 1100px) { .ac.dp { max-width: 1120px; } .dp-col { grid-template-columns: 1fr 1fr; gap: 20px; } }
   /* Contabilitatea (#/contabilitate) */
@@ -14468,6 +14468,16 @@ function dpPredaLipsa(pas, v) {
   const [k, i] = pas.split('-'); if (k === 'q') return v.q[i] >= 0 && v.q[i] !== null ? '' : 'Scrie cât pleacă. Dacă nu pleacă acum, apasă „Nu pleacă acum”.'; if (pas === 'loc') return v.loc ? '' : 'Alege unde merge.';
   if (k === 'a') return v.linii[i].articol ? '' : 'Alege produsul.'; if (k === 'c') return v.linii[i].cantitate > 0 ? '' : 'Scrie cât pleacă.'; return pas === 'bon' && !dpBonBun(v.bon) ? dpLipsaPreda([{ cantitate: 1 }], v.bon)[0] : '';
 }
+// Celelalte foi ale depozitului, tot un lucru pe ecran.
+const dpNumaraPasi = (A, v) => { const L = A.map(a => 'q-' + a.id), i = L.indexOf(v.pana); return i < 0 ? L : L.slice(0, i + 1); };      // „pana”: omul s-a oprit aici
+const dpImpartePasi = (H, v) => H.flatMap(h => ['c-' + h.articol, ...(dpDublu(h, v.c[h.articol]) && ['furnizor', 'sofer'].includes(v.c[h.articol]) ? ['m-' + h.articol] : [])]);
+const dpComandaPasi = v => ['furnizor', 'l', ...v.l.map(l => 'q-' + l), 'zi'];
+const dpProdusPasi = (v, are) => [...(are ? ['id'] : []), ...(v.id && v.id !== 'nou' ? [] : ['nume', 'tip', 'um']), 'minim'];
+const dpLamurestePasi = (v, n) => [...(n.articol ? [] : ['articol', ...(v.articol === 'nou' ? ['nume', 'tip', 'um'] : [])]), ...(n.articol || v.cere ? ['factor'] : [])];
+// La corectură se trec numai rândurile greșite; ce lipsește de pe document se cere oricum.
+const DC_RANDURI = ['furnizor', 'cui', 'numar', 'data', 'total', 'scadenta'], dcRanduri = fel => DC_RANDURI.filter(r => !(r === 'cui' && fel === 'bon_fiscal' || r === 'total' && fel === 'aviz' || r === 'scadenta' && fel !== 'factura'));
+const dcCorectPasi = v => ['ce', ...dcRanduri(v.fel).filter(r => v.ce.includes(r) || drLipsa(r, v.doc))];
+const dcVerificaPasi = (v, faraScadenta) => ['vezi', ...(v.nu ? ['nota'] : faraScadenta ? ['scadenta'] : [])];
 // Cât a venit față de cât s-a comandat. Gol = încă nu e numărat, deci nu se spune nimic.
 function drStare(l, n) { if (n === null || n === undefined || !(n >= 0)) return null; const d = Math.round((n - l.cantitate) * 1000) / 1000; return !d ? ['verde', 'Cât ai comandat'] : ['galben', d < 0 ? `Lipsesc ${dpCat(-d, l.unitate)}` : `Cu ${dpCat(d, l.unitate)} mai mult`]; }
 const drDiferente = (r, v) => r.linii.map(l => ({ l, s: drStare(l, v.q[l.linie]) })).filter(x => x.s && x.s[0] !== 'verde').map(x => `${x.l.nume}: ${x.s[1].charAt(0).toLowerCase() + x.s[1].slice(1)}`);
@@ -14475,7 +14485,7 @@ const dpLipsaPreda = (linii, bon) => !linii.length ? ['Alege ce pleacă.', ''] :
 const nsStare = n => n.stadiu === 'trimis' ? 'Trimis' : n.stadiu === 'preluat' ? 'Preluat' : n.stadiu === 'plecat' ? 'Plecat' + (n.bon ? ', bon ' + n.bon : '') : n.stadiu === 'în depozit' ? 'În depozit' : (n.stadiu === 'la șofer' ? 'La șofer' : 'La furnizor') + (n.zi ? ', ' + dpZi(n.zi) : '');
 // Același produs scris de două ori pe cerere se adună numai dacă are aceeași unitate; altfel rămâne cum l-a scris omul.
 function nsAdauga(L, l) { const k = x => String(x.nume).trim().toLowerCase() + '|' + x.unitate, i = L.findIndex(x => k(x) === k(l)); return i < 0 ? [...L, l] : L.map((x, j) => j === i ? { ...x, ...l, cantitate: Math.round((x.cantitate + l.cantitate) * 1000) / 1000, urgent: x.urgent || l.urgent } : x); }
-if (typeof module !== 'undefined') module.exports = { dpCat, dpCate, dpImparte, dpPredari, dpDublu, dpDeja, dpBlocuri, dpLipsaDoc, drPasi, dcPasi, dcBonPasi, dpPredaPasi, dpStocPasi, dpPredaLipsa, drLipsa, drStare, drDiferente, dpLipsaPreda, dpBonBun, nsStare, nsAdauga };
+if (typeof module !== 'undefined') module.exports = { dpCat, dpCate, dpImparte, dpPredari, dpDublu, dpDeja, dpBlocuri, dpLipsaDoc, drPasi, dcPasi, dcBonPasi, dpNumaraPasi, dpImpartePasi, dpComandaPasi, dpProdusPasi, dpLamurestePasi, dcRanduri, dcCorectPasi, dcVerificaPasi, dpPredaPasi, dpStocPasi, dpPredaLipsa, drLipsa, drStare, drDiferente, dpLipsaPreda, dpBonBun, nsStare, nsAdauga };
 
 // ---------- Depozitul: „Azi” al gestiunii, cererile către depozit (#/necesar) și documentele pentru contabilitate (#/documente) ----------
 // Un rând deschide o foaie cu un singur Done. Ce apare și în ce ordine: src/dep-motor.js; drepturile și socotelile sunt în bază (migrarea 0077).
@@ -14483,7 +14493,7 @@ let DP = null, DP_AM = false, NS_LOC = [], NS = null, DC = null;
 const dpVerifica = async () => { DP = NS = DC = null; NS_LOC = []; DP_AM = await SB.rpc('necesar_locurile_mele').then(r => { if (r.error) return false; NS_LOC = r.data || []; return true; }, () => false); };      // fără migrarea 0077, nimic nu se vede
 const dpVede = () => DP_AM && areRol('GD') && !ME.vedeTot, nsVede = () => DP_AM && NS_LOC.length > 0, dcVede = () => DP_AM && areRol('EC', 'ADM', 'RL');
 const dpMeniu = a => !ME ? [] : [...(nsVede() ? [['Cere la depozit', '#/necesar', a === 'necesar']] : []), ...(dcVede() ? [['Documente', '#/documente', a === 'documente']] : [])];
-const dpAzi = () => ziLocala(), dpCant = (val, nume, x, unit) => cantHtml(val === '' ? '' : cmdNr(val), `name="${x}"`, unit, nume).replace('placeholder="0"', 'placeholder="cât"');
+const dpAzi = () => ziLocala();
 const dpNr = i => i && i.value.trim() !== '' ? plNr(i.value) : null;
 const dpGresit = (f, r) => { lgGreseala(f, r[0], r[1]); return false; };
 
@@ -14504,7 +14514,6 @@ const dpEcran = () => clCheama('dep_ecran', {}), dpRand = (nume, sub, dr) => `<d
 const dpBifa = (nume, val, et, sub, dr = '', da = true) => `<div class="dp-l"><label class="ac-rand"><input type="checkbox" name="${nume}" value="${esc(val)}" ${da ? 'checked' : ''}><b>${esc(et)}${sub ? `<small>${esc(sub)}</small>` : ''}</b></label>${dr}</div>`;
 const dpCamp = (et, nume, x = '') => `<label class="lg-camp">${et}<input class="field" name="${nume}" ${x}></label>`, dpAlese = (el, nume) => [].concat(el[nume] instanceof RadioNodeList ? [...el[nume]] : el[nume] || []).filter(x => x.checked).map(x => x.value);
 const dpLista = (id, L) => `<datalist id="${id}">${L.map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist>`;
-const dpSelect = (et, nume, L, gol = 'Alege') => `<label class="lg-camp">${et}<select class="field" name="${nume}"><option value="">${gol}</option>${L.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('')}</select></label>`;
 
 // ----- Pagina gestiunii -----
 function viewDep() {
@@ -14541,19 +14550,6 @@ document.addEventListener('click', e => {
 
 // ----- Documentul: aceleași câmpuri la recepție, la bonul fiscal, la responsabil și la corectură -----
 const DC_FEL = [['aviz', 'Aviz'], ['factura', 'Factură'], ['bon_fiscal', 'Bon fiscal']];
-function dcCampuri(v = {}, o = {}) {
-  const fel = o.fel || DC_FEL;
-  return `${fel.length > 1 ? lgAlege('fel', fel, 'Ce document este') : `<input type="hidden" name="fel" value="${fel[0][0]}">`}${v.fix ? '' : dpCamp(fel.length === 1 && fel[0][0] === 'bon_fiscal' ? 'Magazinul' : 'Furnizorul', 'furnizor', `maxlength="120" list="dcFurn" value="${esc(v.furnizor || '')}"`) + dpLista('dcFurn', (o.furnizori || []).map(f => f.nume))}
-    <div data-dc="cui" ${v.fix && v.cui || fel[0][0] === 'bon_fiscal' && fel.length === 1 ? 'hidden' : ''}>${dpCamp('Codul fiscal', 'cui', `inputmode="numeric" maxlength="14" value="${esc(v.cui || '')}"`)}</div>${dpCamp('Numărul', 'numar', `maxlength="40" value="${esc(v.numar || '')}"`)}${dpCamp('Data', 'data', `type="date" max="${plusZile(dpAzi(), 1)}" value="${esc(v.data || dpAzi())}"`)}
-    <div data-dc="total">${dpCamp('Totalul cu TVA, în lei', 'total', `inputmode="decimal" maxlength="14" value="${v.total ? esc(String(v.total).replace('.', ',')) : ''}"`)}</div><div data-dc="scadenta">${dpCamp('Scadența, dacă e scrisă', 'scadenta', `type="date" value="${esc(v.scadenta || '')}"`)}</div><div data-dc="avize"></div>${o.fara_poza ? '' : lgPozaHtml('Fă o poză')}`;
-}
-function dcLeaga(form, v = {}, o = {}) {
-  const el = form.elements, cui = x => String(x || '').replace(/\D/g, ''); if (v.fel && form.querySelector('[type=radio][name=fel]')) el.fel.value = v.fel;
-  const arata = () => { const f = el.fel.value; form.querySelector('[data-dc=total]').hidden = f === 'aviz'; form.querySelector('[data-dc=scadenta]').hidden = f !== 'factura'; if (!(v.fix && v.cui)) form.querySelector('[data-dc=cui]').hidden = f === 'bon_fiscal';
-    const box = form.querySelector('[data-dc=avize]'), A = f === 'factura' && cui(el.cui.value) ? (o.avize || []).filter(a => cui(a.cui) === cui(el.cui.value)) : [], k = A.map(a => a.id).join(); if (box.dataset.k !== k) { box.dataset.k = k; box.innerHTML = A.length ? `<p class="dp-et">Avizele acoperite de factură</p><div class="ac-lista">${A.map(a => dpBifa('aviz', a.id, 'Aviz ' + a.numar, a.data ? dpZi(a.data) : '', '', false)).join('')}</div>` : ''; } };
-  form.addEventListener('change', e => { if (e.target.name === 'furnizor') { const f = (o.furnizori || []).find(x => x.nume.toLowerCase() === e.target.value.trim().toLowerCase()); if (f && f.cui) el.cui.value = f.cui; } arata(); }); arata();
-}
-const dcCiteste = (el, v = {}) => { const f = el.fel.value; return { fel: f, furnizor: v.fix ? v.furnizor : el.furnizor.value.trim(), cui: f === 'bon_fiscal' ? null : el.cui.value.trim() || v.cui || null, numar: el.numar.value.trim(), data: el.data.value, total: f === 'aviz' ? null : plNr(el.total.value) || null, scadenta: f === 'factura' && el.scadenta.value || null, avize: el.aviz ? dpAlese(el, 'aviz') : [] }; };
 async function dcUrca(file) { if (!file) return ''; const cale = `${SB_USER_ID}/${dpAzi()}-${lgCheie()}.jpg`, { error } = await SB.storage.from('documente').upload(cale, await livMicsoreaza(file), { contentType: 'image/jpeg' }); if (error) throw error; return cale; }
 // Răspunsul pierdut pe drum: documentul e deja în bază, deci se folosește acela.
 async function dcPune(v, file, space, dinNou) {
@@ -14664,66 +14660,94 @@ function drDinStoc() {
     trimite: s => { const l = L.find(x => cheie(x) === s.v.loc); return dpPleaca(s.f, l.space, l.sectie, lgBon(s.v.bon), s.v.linii.map(x => ({ articol: x.articol, cantitate: x.cantitate }))); } });
 }
 
+// Restul foilor gestiunii.
+const DR_TIP = [['materie_prima', 'Materie primă'], ['ambalaj', 'Ambalaj'], ['consumabil', 'Consumabil']], DR_UM = [['kg', 'kg'], ['l', 'litri'], ['buc', 'bucăți']], DR_CALE = [['furnizor', 'Furnizor'], ['sofer', 'Șofer']];
+const drZi = (nume, val) => drUn(nume, val, `type="date" min="${dpAzi()}"`), drSelect = (nume, L, ales, nou) => `<select class="field" name="${nume}" aria-labelledby="drTitlu"><option value="">Alege</option>${nou ? `<option value="nou" ${ales === 'nou' ? 'selected' : ''}>Produs nou</option>` : ''}${L.map(([k, n]) => `<option value="${esc(k)}" ${k === ales ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+const drFara = { leg: () => [], fa: () => false }, drText = (x, v) => { v[x.name] = x.value.trim(); };
+const DR_PRODUS = { nume: ['Numele produsului', 'Ca pe factură sau pe etichetă.', 'Scrie numele produsului.'], tip: ['Ce fel de produs este?', '', 'Alege ce fel de produs este.'], um: ['În ce se numără?', '', 'Alege în ce se numără.'] };
+const drProdusCamp = (p, v) => p === 'nume' ? drUn('nume', v.nume, 'maxlength="120" enterkeyhint="done"') : drRadio(p, p === 'tip' ? DR_TIP : DR_UM, v[p]), drProdusLipsa = (p, v) => (p === 'nume' ? String(v.nume || '').length < 2 : !v[p]) ? DR_PRODUS[p][2] : '';
+function drNumara() {
+  const A = DP.d.articole.filter(a => a.in_lista).sort((a, b) => !!a.numarat - !!b.numarat), art = p => A.find(a => 'q-' + a.id === p), scrise = v => A.filter(a => v.q[a.id] >= 0 && v.q[a.id] !== null).map(a => ({ articol: a.id, cantitate: v.q[a.id] }));
+  drIncepe({ titlu: 'Numără stocul', unde: 'Depozit', cheie: drCheie('numara'), azi: true, v0: { q: {}, sar: {}, pana: '' }, pasi: v => dpNumaraPasi(A, v), intreb: p => [art(p).nume, art(p).numarat ? `Numărat ultima dată pe ${dpZi(art(p).numarat)}.` : ''], camp: (p, v) => drCat(v.q[p.slice(2)], art(p).unitate, art(p).nume),
+    citeste: (x, v, p) => { v.q[p.slice(2)] = dpNr(x); delete v.sar[p.slice(2)]; v.pana = ''; }, lipsa: (p, v) => v.sar[p.slice(2)] || v.q[p.slice(2)] >= 0 && v.q[p.slice(2)] !== null ? '' : 'Scrie cât ai numărat.', leg: p => [['zero', 'Nu mai este deloc'], ['sar', 'Sar peste'], ...(p === 'q-' + A[A.length - 1].id ? [] : [['atat', 'Mă opresc aici']])],
+    fa: (k, v, p) => { const id = p.slice(2); if (k === 'zero') { v.q[id] = 0; delete v.sar[id]; } else { if (k === 'sar') v.q[id] = null; if (!(v.q[id] >= 0) || v.q[id] === null) v.sar[id] = 1; if (k === 'atat') v.pana = p; } return true; },
+    trimite: s => { const L = scrise(s.v); if (!L.length) { s.f.inchide(); return true; } return dpSalveaza(s.f, () => clCheama('dep_numara', { p_linii: L }), dpCate(L.length, 'Un produs numărat.', 'produse numărate.')); } });
+}
+function drImparte() {
+  const H = dpImparte(DP.d).hot, h = p => H.find(x => x.articol === p.slice(2)), gata = new Set(), ales = v => H.filter(x => ['furnizor', 'sofer'].includes(v.c[x.articol])); if (!H.length) return dpIncarca();
+  const spune = x => [dpPentru(x.locuri), x.urgent ? 'urgent' : '', x.pana_la ? 'până pe ' + dpZi(x.pana_la) : '', x.liber === null ? '' : 'în depozit ' + dpCat(x.liber, x.unitate), dpDeja(x)].filter(Boolean).join(' · ');
+  drIncepe({ titlu: 'De unde vin cererile', unde: 'Depozit', cheie: drCheie('imparte'), azi: true, v0: { c: {}, m: {} }, pasi: v => dpImpartePasi(H, v), intreb: p => p[0] === 'c' ? [`${h(p).nume}, ${dpCat(h(p).total, h(p).unitate)}`, ''] : [`De ce mai cumperi o dată: ${h(p).nume}?`, dpDeja(h(p))],
+    camp: (p, v) => { const x = h(p); return p[0] === 'm' ? drUn('motiv', v.m[x.articol], 'maxlength="200" enterkeyhint="done"') : `<p class="ac-text">${esc(spune(x))}</p>${x.locuri.filter(l => l.motiv).map(l => `<p class="dp-nota">„${esc(l.motiv)}”</p>`).join('')}${drRadio('cale', DR_CALE, v.c[x.articol], true)}`; },
+    citeste: (x, v, p) => { (p[0] === 'm' ? v.m : v.c)[p.slice(2)] = x.value.trim(); }, lipsa: (p, v) => p[0] === 'm' ? (String(v.m[p.slice(2)] || '').length < 5 ? 'Scrie de ce mai cumperi o dată, în câteva cuvinte.' : '') : v.c[p.slice(2)] ? '' : 'Alege furnizor sau șofer.', leg: p => p[0] === 'c' ? [['apoi', 'Hotărăsc mai târziu']] : [], fa: (k, v, p) => (v.c[p.slice(2)] = 'apoi', true),
+    trimite: s => { const A = ales(s.v); if (!A.length) { s.f.inchide(); return true; } return dpSalveaza(s.f, async () => { for (const x of A) { if (gata.has(x.articol)) continue; const cale = s.v.c[x.articol]; await clCheama('dep_aduna', { p_articol: x.articol, p_cale: cale, p_necesare: x.locuri.map(l => l.necesar), p_exceptie: dpDublu(x, cale) ? s.v.m[x.articol] : null }); gata.add(x.articol); } }, 'Împărțit.', async () => { const d = await dpEcran(); return !A.some(x => d.de_hotarat.some(y => y.articol === x.articol && y.locuri.some(l => x.locuri.some(z => z.necesar === l.necesar)))); }); } });
+}
+function drComanda() {
+  const L = DP.d.de_comandat, F = DP.d.furnizori, lin = p => L.find(l => 'q-' + l.linie === p); if (!L.length) return dpIncarca();
+  drIncepe({ titlu: 'De comandat la furnizor', unde: 'Depozit', cheie: drCheie('comanda'), azi: true, v0: { furnizor: '', l: L.map(l => String(l.linie)), q: Object.fromEntries(L.map(l => [l.linie, +l.cantitate])) }, pasi: v => dpComandaPasi({ l: v.l.filter(i => lin('q-' + i)) }),
+    intreb: p => p === 'furnizor' ? ['Furnizorul', 'De la cine comanzi.'] : p === 'l' ? ['Ce comanzi acum?', ''] : p === 'zi' ? ['Când vine marfa?', ''] : [`Cât comanzi: ${lin(p).nume}`, `Necesar: ${dpCat(lin(p).cantitate, lin(p).unitate)}`],
+    camp: (p, v) => p === 'furnizor' ? drUn(p, v.furnizor, 'maxlength="120" list="dpFurn" enterkeyhint="done"') + dpLista('dpFurn', F.map(x => x.nume)) : p === 'l' ? `<div class="ac-lista">${L.map(l => dpBifa('l', l.linie, l.nume, dpCat(l.cantitate, l.unitate), '', v.l.includes(String(l.linie)))).join('')}</div>` : p === 'zi' ? drZi('zi', v.zi) : drCat(v.q[p.slice(2)], lin(p).unitate, lin(p).nume),
+    citeste: (x, v, p) => { if (x.name === 'l') v.l = dpAlese(x.form.elements, 'l'); else if (x.name === 'cat') v.q[p.slice(2)] = dpNr(x); else drText(x, v); }, leg: p => p[0] === 'q' ? [['scoate', 'Nu mai trebuie']] : [], fa: (k, v, p) => { DP_FOI.scoate(lin(p)); return false; },
+    lipsa: (p, v) => p === 'furnizor' ? (v.furnizor.length < 2 ? 'Scrie furnizorul.' : '') : p === 'l' ? (v.l.some(i => lin('q-' + i)) ? '' : 'Alege ce comanzi.') : p === 'zi' ? (v.zi ? '' : 'Alege ziua în care vine marfa.') : v.q[p.slice(2)] >= +lin(p).cantitate ? '' : `Este nevoie de cel puțin ${dpCat(lin(p).cantitate, lin(p).unitate)}.`,
+    trimite: s => { const v = s.v, X = L.filter(l => v.l.includes(String(l.linie))), k = F.find(x => x.nume.toLowerCase() === v.furnizor.toLowerCase()); return dpSalveaza(s.f, () => clCheama('dep_comanda', { p_furnizor: k ? k.nume : v.furnizor, p_cui: k && k.cui || null, p_zi: v.zi, p_linii: X.map(l => ({ linie: l.linie, cantitate: v.q[l.linie] })) }), `Comanda e notată. O vezi la recepții pe ${dpZi(v.zi)}.`, async () => !(await dpEcran()).de_comandat.some(l => X.some(x => x.linie === l.linie))); } });
+}
+function drCompleteaza(s0) {
+  drIncepe({ ...drFara, titlu: s0.nume, unde: 'Depozit', cheie: drCheie('completeaza', s0.articol), azi: true, v0: { pana: plusZile(dpAzi(), 1) }, pasi: () => ['cat', 'cale', 'pana'], intreb: p => p === 'cat' ? ['Cât aduci?', `Au rămas ${dpCat(s0.cantitate, s0.unitate)}, minimul este ${dpCat(s0.minim, s0.unitate)}.`] : p === 'cale' ? ['De unde?', ''] : ['Până când?', ''],
+    camp: (p, v) => p === 'cat' ? drCat(v.cat, s0.unitate, s0.nume) : p === 'cale' ? drRadio('cale', DR_CALE, v.cale, true) : drZi('pana', v.pana), citeste: (x, v) => { if (x.name === 'cat') v.cat = dpNr(x); else drText(x, v); }, lipsa: (p, v) => p === 'cat' ? (v.cat > 0 ? '' : 'Scrie cât aduci.') : p === 'cale' ? (v.cale ? '' : 'Alege furnizor sau șofer.') : v.pana ? '' : 'Alege până când.',
+    trimite: s => dpSalveaza(s.f, () => clCheama('dep_completeaza', { p_articol: s0.articol, p_cantitate: s.v.cat, p_cale: s.v.cale, p_pana_la: s.v.pana }), s.v.cale === 'sofer' ? 'E pe lista șoferilor.' : 'E la comanda către furnizor.', async () => (await dpEcran()).stoc.sub_minim.some(x => x.articol === s0.articol && x.in_drum)) });
+}
+function drProdus() {
+  const A = DP.d.articole, art = v => A.find(a => a.id === v.id);
+  drIncepe({ titlu: 'Produse și minime', unde: 'Depozit', cheie: drCheie('produs'), azi: true, v0: {}, pasi: v => dpProdusPasi(v, A.length), intreb: (p, v) => DR_PRODUS[p] || (p === 'id' ? ['Ce produs?', ''] : [`Minimul din depozit: ${art(v) ? art(v).nume : v.nume}`, 'Sub cât trebuie adus din nou.']),
+    camp: (p, v) => p === 'id' ? drSelect('id', A.map(a => [a.id, a.nume]), v.id, true) : p === 'minim' ? drCat(v.minim, art(v) ? art(v).unitate : v.um, 'Minimul') : drProdusCamp(p, v), citeste: (x, v) => { if (x.name === 'cat') v.minim = dpNr(x); else { drText(x, v); if (x.name === 'id') { const a = art(v); v.minim = a && a.minim ? +a.minim : null; } } },
+    lipsa: (p, v) => p === 'id' ? (v.id === 'nou' || art(v) ? '' : 'Alege produsul.') : p === 'minim' ? (v.minim >= 0 && v.minim !== null || v.faraMinim ? '' : 'Scrie minimul sau apasă „Nu este stabilit”.') : drProdusLipsa(p, v), leg: p => p === 'minim' ? [['fara', 'Nu este stabilit']] : [], fa: (k, v) => { v.minim = null; v.faraMinim = true; return true; },
+    trimite: s => { const v = s.v, a = art(v), nume = a ? a.nume : v.nume, minim = v.minim ?? null; return dpSalveaza(s.f, () => clCheama('dep_articol', { p_denumire: nume, p_tip: a ? 'materie_prima' : v.tip, p_um: a ? a.unitate : v.um, p_minim: minim, p_id: a ? a.id : null }), `${nume} e în listă.`, async () => (await dpEcran()).articole.some(x => x.nume === nume && x.in_lista && (minim === null || +x.minim === minim))); } });
+}
+function drLamureste(n) {
+  const A = DP.d.articole, um = v => { const a = A.find(x => x.id === (n.articol || v.articol)); return a ? a.unitate : v.um || 'unitatea de bază'; };
+  drIncepe({ ...drFara, titlu: `${n.nume}, ${dpCat(n.cantitate, n.unitate)}`, unde: 'Depozit', cheie: drCheie('lamureste', n.necesar), azi: true, v0: { nume: n.nume }, pasi: v => dpLamurestePasi(v, n), intreb: (p, v) => DR_PRODUS[p] || (p === 'articol' ? ['Ce produs din listă este?', `Cerut de: ${n.loc}`] : [`Cât are 1 ${n.unitate}, în ${um(v)}?`, 'Este scris pe ambalaj.']),
+    camp: (p, v) => p === 'articol' ? drSelect('articol', A.map(a => [a.id, a.nume]), v.articol, true) : p === 'factor' ? drCat(v.factor, um(v), `1 ${n.unitate}`) : drProdusCamp(p, v), citeste: (x, v) => { if (x.name === 'cat') v.factor = dpNr(x); else { drText(x, v); if (x.name === 'articol' || x.name === 'um') { v.cere = false; v.factor = null; } } },
+    lipsa: (p, v) => p === 'articol' ? (v.articol === 'nou' || A.some(a => a.id === v.articol) ? '' : 'Alege produsul.') : p === 'factor' ? (v.factor > 0 ? '' : `Scrie cât are 1 ${n.unitate}, în ${um(v)}.`) : drProdusLipsa(p, v),
+    trimite: s => { const v = s.v, art = n.articol || (v.articol === 'nou' ? null : v.articol); return dpSalveaza(s.f, async () => { try { await clCheama('dep_lamureste', { p_necesar: n.necesar, p_articol: art, p_factor: n.articol || v.cere ? v.factor : null, p_nou: art ? null : { nume: v.nume, tip: v.tip, um: v.um } }); } catch (e) { if (/^Scrie cât are/.test(e.message || '') && DR === s) { v.cere = true; s.pas = 'factor'; drTine(); } throw e; } }, 'Reținut. Data viitoare nu mai întreabă.', async () => !(await dpEcran()).de_lamurit.some(x => x.necesar === n.necesar)); } });
+}
+function drAloca() {
+  const L = DP.d.cumparaturi.filter(c => c.stare !== 'cumparat'), S = DP.d.soferi, ids = v => L.filter(l => v.l.includes(String(l.linie))).map(l => l.linie); if (!L.length) return dpIncarca();
+  drIncepe({ titlu: 'De dat șoferului', unde: 'Depozit', cheie: drCheie('aloca'), azi: true, v0: { l: L.filter(l => l.stare === 'cerut').map(l => String(l.linie)), sofer: S.length === 1 ? S[0].id : '', zi: dpAzi(), de_unde: '' }, pasi: () => ['l', 'sofer', 'zi', 'de_unde'], intreb: p => ({ l: ['Ce cumpără?', ''], sofer: ['Cine cumpără?', ''], zi: ['În ce zi?', ''], de_unde: ['De unde cumpără?', 'Numele magazinului.'] })[p],
+    camp: (p, v) => p === 'l' ? `<div class="ac-lista">${L.map(l => dpBifa('l', l.linie, `${l.nume}, ${dpCat(l.cantitate, l.unitate)}`, l.stare === 'alocat' ? `la ${l.sofer}, ${dpZi(l.zi)}` : dpPentru(l.pentru), '', v.l.includes(String(l.linie)))).join('')}</div>` : p === 'sofer' ? drRadio('sofer', S.map(s => [s.id, s.nume]), v.sofer) : p === 'zi' ? drZi('zi', v.zi) : drUn(p, v.de_unde, 'maxlength="120" enterkeyhint="done"'),
+    citeste: (x, v) => { if (x.name === 'l') v.l = dpAlese(x.form.elements, 'l'); else { drText(x, v); if (x.name === 'de_unde') v.oriunde = false; } }, lipsa: (p, v) => p === 'l' ? (ids(v).length ? '' : 'Alege ce cumpără.') : p === 'sofer' ? (S.some(s => s.id === v.sofer) ? '' : S.length ? 'Alege șoferul.' : 'Nu este niciun șofer în listă.') : p === 'zi' ? (v.zi ? '' : 'Alege ziua.') : v.de_unde || v.oriunde ? '' : 'Scrie magazinul sau apasă „Alege șoferul de unde”.', leg: p => p === 'de_unde' ? [['oriunde', 'Alege șoferul de unde']] : [], fa: (k, v) => { v.de_unde = ''; v.oriunde = true; return true; },
+    trimite: s => { const v = s.v, I = ids(v); return dpSalveaza(s.f, () => clCheama('dep_aloca_sofer', { p_sofer: v.sofer, p_zi: v.zi, p_linii: I, p_de_unde: v.de_unde || null }), 'Șoferul a primit lista.', async () => { const d = await dpEcran(), n = (S.find(x => x.id === v.sofer) || {}).nume; return I.every(i => d.cumparaturi.some(c => c.linie === i && c.stare === 'alocat' && c.sofer === n && c.zi === v.zi)); }); } });
+}
+// Documentul întors de contabilitate: întâi ce e greșit, apoi numai rândurile acelea.
+function drCorecteaza(x, o) {
+  const NUME = { furnizor: 'Furnizorul', cui: 'Codul fiscal', numar: 'Numărul', data: 'Data', total: 'Totalul', scadenta: 'Scadența' }, doc = { fel: x.fel, furnizor: x.furnizor, cui: x.cui || null, numar: x.numar, data: x.data, total: +x.total || null, scadenta: x.scadenta || null }, D = v => ({ ...doc, ...v.nou, fel: x.fel });
+  drIncepe({ titlu: `De corectat: ${dpDoc(x)}`, unde: o.unde, cheie: drCheie('corecteaza', x.id), azi: true, v0: { ce: [], nou: {} }, pasi: v => dcCorectPasi({ fel: x.fel, ce: v.ce, doc }), intreb: (p, v) => p === 'ce' ? ['Ce corectezi?', ''] : dcIntreb(p, D(v)), camp: (p, v) => p === 'ce' ? `<p class="dp-nota dp-atent">${esc(x.nota)}</p><div class="ac-lista">${dcRanduri(x.fel).map(r => dpBifa('ce', r, NUME[r], r === 'data' || r === 'scadenta' ? (doc[r] ? dpZi(doc[r]) + '.' + doc[r].slice(0, 4) : '') : String(doc[r] || '').replace('.', r === 'total' ? ',' : '.'), '', v.ce.includes(r))).join('')}</div>` : dcUn(p, D(v), { furnizori: o.furnizori }),
+    citeste: (t, v) => { if (t.name === 'ce') v.ce = dpAlese(t.form.elements, 'ce'); else v.nou[t.name] = t.name === 'total' ? plNr(t.value) || null : t.value.trim() || null; }, lipsa: (p, v) => p === 'ce' ? (dcCorectPasi({ fel: x.fel, ce: v.ce, doc }).length > 1 ? '' : 'Alege ce corectezi.') : drLipsa(p, D(v)), leg: dcLeg, fa: (k, v) => k === 'farascadenta' ? (v.nou.scadenta = null, true) : false,
+    trimite: s => { const nou = Object.fromEntries(dcCorectPasi({ fel: x.fel, ce: s.v.ce, doc }).slice(1).map(r => [r, D(s.v)[r]])); return dpSalveaza(s.f, () => clCheama('document_corecteaza', { p_id: x.id, p: { ...doc, ...nou, avize: [] } }), 'Corectat. Contabilitatea îl verifică din nou.', async () => { const y = (await dcReciteste()).find(q => q.id === x.id); return !y || y.status !== 'neconcordanta'; }); } });
+}
+function drVerifica(x) {
+  drIncepe({ titlu: dpDoc(x), unde: 'Contabilitate', cheie: drCheie('verifica', x.id), azi: true, v0: { nu: false }, pasi: v => dcVerificaPasi(v, x.fel === 'factura' && !x.scadenta), intreb: p => p === 'vezi' ? ['Se potrivește cu documentul?', ''] : p === 'nota' ? ['Ce nu se potrivește?', 'Cine a scris documentul vede textul.'] : [DC_INTREB.scadenta, DC_AJUTOR.scadenta],
+    camp: (p, v) => p === 'vezi' ? dcDate(x) : p === 'nota' ? drUn('nota', v.nota, 'maxlength="300" enterkeyhint="done"') : dcUn(p, v), citeste: drText, lipsa: (p, v) => p === 'nota' ? (String(v.nota || '').length < 3 ? 'Scrie ce nu se potrivește.' : '') : p === 'scadenta' ? (v.scadenta ? '' : 'Scrie scadența facturii.') : '', leg: p => p === 'vezi' ? [['nu', 'Nu se potrivește']] : [], fa: (k, v) => (v.nu = true),
+    trimite: s => { const v = s.v, st = v.nu ? 'neconcordanta' : 'ok'; return dpSalveaza(s.f, () => clCheama('document_verifica', { p_id: x.id, p_status: st, p_scadenta: v.nu ? null : v.scadenta || null, p_nota: v.nu ? v.nota : '' }), v.nu ? 'Trimis la corectat.' : 'Verificat.', async () => { const y = (await dcReciteste()).find(q => q.id === x.id); return !y || y.status === st; }); } });
+}
+
 // ----- Foile gestiunii -----
 const DP_FOI = {
   primeste(id) { const r = DP.d.receptii.find(x => String(x.comanda) === id); if (!r) return dpIncarca(); drPrimeste(r); },
   document() { dcNou({ unde: 'Depozit', furnizori: DP.d.furnizori, avize: DP.d.avize, space: '', scrise: async () => { const d = await dpEcran(); return [...d.documente, ...d.bonuri.map(x => ({ ...x, fel: 'bon_fiscal' })), ...d.avize.map(x => ({ ...x, fel: 'aviz' }))]; } }); },
-  corecteaza(id) { const x = DP.d.documente.find(q => q.id === id); if (x) dcCorecteaza(x, { furnizori: DP.d.furnizori }); },
+  corecteaza(id) { const x = DP.d.documente.find(q => q.id === id); if (x) drCorecteaza(x, { unde: 'Depozit', furnizori: DP.d.furnizori }); },
   softpro(id) { const x = DP.d.documente.find(q => q.id === id); if (x) dcSoftpro(x); },
   bon() { if (DP.d.cumparaturi_fara_bon.length) drBon(); else dpIncarca(); },
-  lamureste(id) {
-    const n = DP.d.de_lamurit.find(x => String(x.necesar) === id); if (!n) return dpIncarca(); const A = DP.d.articole, UM = [['kg', 'kg'], ['l', 'litri'], ['buc', 'bucăți']];
-    const f = dpFoaie(`${n.nume}, ${dpCat(n.cantitate, n.unitate)}`, `${n.articol ? '' : dpSelect('Ce produs din listă este', 'articol', A.map(a => [a.id, a.nume]), 'Produs nou') + `<div data-nou>${dpCamp('Numele produsului', 'nume', `maxlength="120" value="${esc(n.nume)}"`)}${dpTip}${lgAlege('um', UM, 'Se numără în')}</div>`}<div data-factor ${n.articol ? '' : 'hidden'}><label class="lg-camp"><span>Cât are 1 ${esc(n.unitate)}, în <span data-um></span></span><input class="field" name="factor" inputmode="decimal" maxlength="10"></label></div>`, el => {
-      const art = n.articol || el.articol.value, um = dpUmBaza(art, el), nou = art ? null : { nume: el.nume.value.trim(), tip: el.tip.value, um: el.um.value }, factor = f.form.querySelector('[data-factor]').hidden ? null : plNr(el.factor.value) || null;
-      const rau = nou && nou.nume.length < 2 ? ['Scrie numele produsului.', 'nume'] : nou && !nou.tip ? ['Alege ce fel de produs este.', ''] : nou && !nou.um ? ['Alege în ce se numără.', ''] : !f.form.querySelector('[data-factor]').hidden && !factor ? [`Scrie cât are 1 ${n.unitate}, în ${um}.`, 'factor'] : null; if (rau) return dpGresit(f.form, rau);
-      dpSalveaza(f, async () => { try { await clCheama('dep_lamureste', { p_necesar: n.necesar, p_articol: art || null, p_factor: factor, p_nou: nou }); } catch (e) { if (/^Scrie cât are/.test(e.message || '')) { f.form.querySelector('[data-factor]').hidden = false; arata(); } throw e; } }, 'Reținut. Data viitoare nu mai întreabă.', async () => !(await dpEcran()).de_lamurit.some(x => x.necesar === n.necesar));
-    });
-    const arata = () => { const el = f.form.elements, art = n.articol || el.articol.value, um = dpUmBaza(art, el); if (!n.articol) { f.form.querySelector('[data-nou]').hidden = !!art; } f.form.querySelector('[data-um]').textContent = um || 'unitatea de bază'; }; arata(); f.form.addEventListener('change', arata);
-  },
-  imparte() {
-    const H = dpImparte(DP.d).hot, f = dpFoaie('De unde vin cererile', H.map((h, i) => `<fieldset class="dp-im" data-i="${i}"><legend>${esc(h.nume)}, ${dpCat(h.total, h.unitate)}${h.urgent ? ' <em>urgent</em>' : ''}</legend><p>${esc([dpPentru(h.locuri), h.pana_la ? 'până pe ' + dpZi(h.pana_la) : '', h.liber === null ? '' : 'în depozit ' + dpCat(h.liber, h.unitate), dpDeja(h)].filter(Boolean).join(' · '))}</p>${h.locuri.filter(l => l.motiv).map(l => `<p>„${esc(l.motiv)}”</p>`).join('')}<div class="lg-alege dp-doi">${[['furnizor', 'Furnizor'], ['sofer', 'Șofer']].map(([k, n]) => `<label><input type="radio" name="c${i}" value="${k}"><span>${n}</span></label>`).join('')}</div><div data-motiv hidden>${dpCamp('De ce mai cumperi o dată', 'm' + i, 'maxlength="200"')}</div></fieldset>`).join(''), el => {
-      const A = H.map((h, i) => ({ h, i, cale: el['c' + i].value, motiv: el['m' + i].value.trim() })).filter(x => x.cale), r = A.find(x => dpDublu(x.h, x.cale) && x.motiv.length < 5), rau = !A.length ? ['Alege furnizor sau șofer la cel puțin un produs.', ''] : r ? [`Scrie de ce mai cumperi o dată: ${r.h.nume}.`, 'm' + r.i] : null; if (rau) return dpGresit(f.form, rau);
-      dpSalveaza(f, async () => { for (const x of A) { if (x.gata) continue; await clCheama('dep_aduna', { p_articol: x.h.articol, p_cale: x.cale, p_necesare: x.h.locuri.map(l => l.necesar), p_exceptie: dpDublu(x.h, x.cale) ? x.motiv : null }); x.gata = true; f.form.querySelector(`[data-i="${x.i}"]`).disabled = true; } }, 'Împărțit.', async () => { const d = await dpEcran(); return !A.some(x => d.de_hotarat.some(h => h.articol === x.h.articol && h.locuri.some(l => x.h.locuri.some(y => y.necesar === l.necesar)))); });
-    });
-    f.form.addEventListener('change', e => { const s = e.target.closest('.dp-im'); if (s && e.target.type === 'radio') s.querySelector('[data-motiv]').hidden = !dpDublu(H[+s.dataset.i], e.target.value); });
-  },
-  comanda() {
-    const L = DP.d.de_comandat, f = dpFoaie('De comandat la furnizor', `<div class="ac-lista">${L.map(l => dpBifa('l', l.linie, l.nume, `necesar ${dpCat(l.cantitate, l.unitate)}`, `${dpCant(l.cantitate, l.nume, 'q-' + l.linie, l.unitate)}<button class="ac-btn2 lg-mic" type="button" data-scoate="${l.linie}" aria-label="Scoate ${esc(l.nume)}">Scoate</button>`)).join('')}</div>${dpCamp('Furnizorul', 'furnizor', 'maxlength="120" list="dpFurn"')}${dpLista('dpFurn', DP.d.furnizori.map(x => x.nume))}${dpCamp('Când vine', 'zi', `type="date" min="${dpAzi()}"`)}`, el => {
-      const ids = dpAlese(el, 'l').map(Number), X = L.filter(l => ids.includes(l.linie)).map(l => ({ ...l, scris: dpNr(el['q-' + l.linie]) })), mic = X.find(x => !(x.scris >= x.cantitate)), rau = !X.length ? ['Alege ce comanzi.', ''] : mic ? [`${mic.nume}: este nevoie de cel puțin ${dpCat(mic.cantitate, mic.unitate)}.`, 'q-' + mic.linie] : el.furnizor.value.trim().length < 2 ? ['Scrie furnizorul.', 'furnizor'] : !el.zi.value ? ['Alege ziua în care vine marfa.', 'zi'] : null; if (rau) return dpGresit(f.form, rau);
-      const nume = el.furnizor.value.trim(), k = DP.d.furnizori.find(x => x.nume.toLowerCase() === nume.toLowerCase()); dpSalveaza(f, () => clCheama('dep_comanda', { p_furnizor: k ? k.nume : nume, p_cui: k ? k.cui : null, p_zi: el.zi.value, p_linii: X.map(x => ({ linie: x.linie, cantitate: x.scris })) }), `Comanda e notată. O vezi la recepții pe ${dpZi(el.zi.value)}.`, async () => !(await dpEcran()).de_comandat.some(l => ids.includes(l.linie)));
-    }); f.form.addEventListener('click', e => { const b = e.target.closest('[data-scoate]'); if (b) DP_FOI.scoate(L.find(l => l.linie === +b.dataset.scoate)); });
-  },
-  completeaza(id) {
-    const s = DP.d.stoc.sub_minim.find(x => x.articol === id); if (!s) return dpIncarca();
-    const f = dpFoaie(s.nume, `<p class="ac-text">Au rămas ${dpCat(s.cantitate, s.unitate)}, minimul este ${dpCat(s.minim, s.unitate)}.</p><div class="lg-cat"><span>Cât aduci</span>${dpCant('', s.nume, 'cat', s.unitate)}<b>${s.unitate}</b></div>${lgAlege('cale', [['furnizor', 'Furnizor'], ['sofer', 'Șofer']], 'De unde')}${dpCamp('Până când', 'pana', `type="date" min="${dpAzi()}" value="${plusZile(dpAzi(), 1)}"`)}`, el => {
-      const c = dpNr(el.cat), rau = !(c > 0) ? ['Scrie cât aduci.', 'cat'] : !el.cale.value ? ['Alege furnizor sau șofer.', ''] : !el.pana.value ? ['Alege până când.', 'pana'] : null; if (rau) return dpGresit(f.form, rau);
-      dpSalveaza(f, () => clCheama('dep_completeaza', { p_articol: s.articol, p_cantitate: c, p_cale: el.cale.value, p_pana_la: el.pana.value }), el.cale.value === 'sofer' ? 'E pe lista șoferilor.' : 'E la comanda către furnizor.', async () => (await dpEcran()).stoc.sub_minim.some(x => x.articol === s.articol && x.in_drum));
-    });
-  },
-  numara() {
-    const A = DP.d.articole.filter(a => a.in_lista).sort((a, b) => !!a.numarat - !!b.numarat), f = dpFoaie('Numără stocul', `${A.length > 10 ? dpCamp('Caută', 'caut', 'type="search"') : ''}<div class="ac-lista">${A.map(a => dpRand(a.nume, a.numarat ? `numărat pe ${dpZi(a.numarat)}` : 'nenumărat', `${dpCant('', a.nume, 'q-' + a.id, a.unitate)}<b class="dp-u">${a.unitate}</b>`)).join('')}</div>`, el => {
-      const L = A.map(a => ({ articol: a.id, nume: a.nume, cantitate: dpNr(el['q-' + a.id]) })).filter(x => x.cantitate !== null), rau = L.find(x => !(x.cantitate >= 0)); if (rau) return dpGresit(f.form, [`Scrie numai cifre: ${rau.nume}.`, 'q-' + rau.articol]); if (!L.length) return dpGresit(f.form, ['Scrie cel puțin o cantitate.', 'q-' + A[0].id]); dpSalveaza(f, () => clCheama('dep_numara', { p_linii: L.map(({ articol, cantitate }) => ({ articol, cantitate })) }), dpCate(L.length, 'Un produs numărat.', 'produse numărate.'));
-    }); if (f.form.elements.caut) f.form.elements.caut.addEventListener('input', e => { const t = e.target.value.trim().toLowerCase(); f.form.querySelectorAll('.dp-l').forEach((x, i) => { x.hidden = !A[i].nume.toLowerCase().includes(t); }); });
-  },
-  produs() {
-    const A = DP.d.articole, f = dpFoaie('Produse și minime', `${A.length ? dpSelect('Produsul', 'id', A.map(a => [a.id, a.nume]), 'Produs nou') : ''}<div data-nou>${dpCamp('Numele produsului', 'nume', 'maxlength="120"')}${dpTip}${lgAlege('um', [['kg', 'kg'], ['l', 'litri'], ['buc', 'bucăți']], 'Se numără în')}</div>${dpCamp('Minimul din depozit', 'minim', 'inputmode="decimal" maxlength="10" placeholder="de stabilit"')}`, el => {
-      const a = A.find(x => el.id && x.id === el.id.value), minim = el.minim.value.trim() === '' ? null : plNr(el.minim.value), rau = minim !== null && !(minim >= 0) ? ['Scrie minimul numai în cifre.', 'minim'] : a ? null : el.nume.value.trim().length < 2 ? ['Scrie numele produsului.', 'nume'] : !el.tip.value ? ['Alege ce fel de produs este.', ''] : !el.um.value ? ['Alege în ce se numără.', ''] : null; if (rau) return dpGresit(f.form, rau);
-      const nume = a ? a.nume : el.nume.value.trim(); dpSalveaza(f, () => clCheama('dep_articol', { p_denumire: nume, p_tip: a ? 'materie_prima' : el.tip.value, p_um: a ? a.unitate : el.um.value, p_minim: minim, p_id: a ? a.id : null }), `${nume} e în listă.`, async () => (await dpEcran()).articole.some(x => x.nume === nume && x.in_lista && (minim === null || +x.minim === minim)));
-    }); f.form.addEventListener('change', e => { if (e.target.name !== 'id') return; const a = A.find(x => x.id === e.target.value); f.form.querySelector('[data-nou]').hidden = !!a; f.form.elements.minim.value = a && a.minim ? cmdNr(a.minim) : ''; });
-  },
-  aloca() {
-    const L = DP.d.cumparaturi.filter(c => c.stare !== 'cumparat'), S = DP.d.soferi, f = dpFoaie('De dat șoferului', `<div class="ac-lista">${L.map(l => dpBifa('l', l.linie, `${l.nume}, ${dpCat(l.cantitate, l.unitate)}`, l.stare === 'alocat' ? `la ${l.sofer}, ${dpZi(l.zi)}` : dpPentru(l.pentru), '', l.stare === 'cerut')).join('')}</div>${lgAlege('sofer', S.map(s => [s.id, s.nume]), 'Șoferul')}${dpCamp('Ziua', 'zi', `type="date" min="${dpAzi()}" value="${dpAzi()}"`)}${dpCamp('Magazinul de unde cumpără', 'de_unde', 'maxlength="120"')}`, el => {
-      const ids = dpAlese(el, 'l').map(Number), rau = !ids.length ? ['Alege ce cumpără.', ''] : !S.length || !el.sofer.value ? ['Alege șoferul.', ''] : !el.zi.value ? ['Alege ziua.', 'zi'] : null; if (rau) return dpGresit(f.form, rau);
-      dpSalveaza(f, () => clCheama('dep_aloca_sofer', { p_sofer: el.sofer.value, p_zi: el.zi.value, p_linii: ids, p_de_unde: el.de_unde.value.trim() || null }), 'Șoferul a primit lista.', async () => { const d = await dpEcran(), s = (S.find(x => x.id === el.sofer.value) || {}).nume; return ids.every(i => d.cumparaturi.some(c => c.linie === i && c.stare === 'alocat' && c.sofer === s && c.zi === el.zi.value)); });
-    }); if (S.length === 1) f.form.elements.sofer.checked = true;
-  },
+  lamureste(id) { const n = DP.d.de_lamurit.find(x => String(x.necesar) === id); if (n) drLamureste(n); else dpIncarca(); },
+  imparte() { drImparte(); },
+  comanda() { drComanda(); },
+  completeaza(id) { const s = DP.d.stoc.sub_minim.find(x => x.articol === id); if (s) drCompleteaza(s); else dpIncarca(); },
+  numara() { drNumara(); },
+  produs() { drProdus(); },
+  aloca() { drAloca(); },
   linie(id) { const l = DP.d.cumparaturi.find(x => String(x.linie) === id); if (l) DP_FOI.scoate(l); },
   scoate(l) { const f = dpFoaie('Scoate din listă', `<p class="ac-text">${esc(l.nume)}, ${dpCat(l.cantitate, l.unitate)}${l.sofer ? '. Este la ' + esc(l.sofer) + '.' : ''}</p>${(l.pentru || []).map(p => `<p class="dp-nota">${esc(p.loc)}: ${dpCat(p.cantitate, l.unitate)}</p>`).join('')}${dpCamp('De ce', 'motiv', 'maxlength="200"')}`, el => { const m = el.motiv.value.trim(); if (m.length < 5) return dpGresit(f.form, ['Scrie de ce, în câteva cuvinte.', 'motiv']); dpSalveaza(f, () => clCheama('dep_scoate', { p_linie: l.linie, p_motiv: m }), 'Scos. Cererile s-au întors la împărțit.', async () => { const d = await dpEcran(); return ![...d.cumparaturi, ...d.de_comandat].some(x => x.linie === l.linie); }); }); },
   preda(id) { const g = dpPredari(DP.d).find(x => x.cheie === id); if (g) drPreda(g); else dpIncarca(); },
   dinstoc() { drDinStoc(); }
 };
-const dpTip = lgAlege('tip', [['materie_prima', 'Materie primă'], ['ambalaj', 'Ambalaj'], ['consumabil', 'Consumabil']], 'Ce fel de produs este');
-const dpUmBaza = (art, el) => art ? (DP.d.articole.find(a => a.id === art) || {}).unitate || '' : el.um ? el.um.value : '';
 const dpPleaca = (f, space, sectie, bon, linii) => dpSalveaza(f, () => clCheama('dep_preda', { p_catre_space: space, p_catre_sectie: sectie || null, p_bon: bon, p_linii: linii }), `Bonul ${bon} e scris. Cine primește află.`, async () => (await dpEcran()).predari_azi.some(p => p.bon === bon && p.produse === linii.length));
 
 // ----- Cere la depozit: responsabilul magazinului și șeful de secție -----
@@ -14759,6 +14783,7 @@ async function dcIncarca() {
   if (el.isConnected && !document.querySelector('.ac-voal')) dcArata();
 }
 const dcLocul = () => (NS_LOC.find(l => !l.sectie && l.space === locCurenta()) || NS_LOC.find(l => !l.sectie) || {}).space || locCurenta();
+const dcLocNume = () => (NS_LOC.find(l => l.space === dcLocul() && !l.sectie) || {}).nume || 'Magazin';
 const dcSub = x => [x.furnizor, dpZi(x.data), x.diferente ? 'marfa nu se potrivește' : '', x.status === 'neconcordanta' ? x.nota : ''].filter(Boolean).join(' · ');
 function dcArata() {
   const el = document.getElementById('dc'), D = DC.documente, r = (x, semn) => `<button type="button" class="ac-rand ${semn}" data-dc-b="doc" data-id="${esc(x.id)}"><b>${esc(dpDoc(x))}<small>${esc(dcSub(x))}</small></b></button>`, gr = (t, L, semn = '') => L.length ? `<section class="ac-bloc" data-bloc="${t}"><h2 class="dp-t">${t}</h2>${L.map(x => r(x, semn)).join('')}</section>` : '';
@@ -14771,21 +14796,14 @@ const dcRand = (et, v) => v || v === 0 ? `<div class="cf-rand"><span>${et}</span
 const dcDate = x => `<div class="cf-tabel">${dcRand('Furnizor', x.furnizor)}${dcRand('Cod fiscal', x.cui)}${dcRand('Data', x.data && dpZi(x.data) + '.' + x.data.slice(0, 4))}${dcRand('Total cu TVA', x.total === null || x.total === undefined ? '' : (+x.total).toLocaleString('ro-RO', { minimumFractionDigits: 2 }) + ' lei')}${dcRand('Scadența', x.scadenta && dpZi(x.scadenta) + '.' + x.scadenta.slice(0, 4))}${dcRand('Nr. SoftPro', x.softpro_nr)}${dcRand('Introdus de', x.introdus_de)}</div>${x.diferente ? `<p class="dp-nota dp-atent">${esc(x.diferente)}</p>` : ''}${x.nota ? `<p class="dp-nota dp-atent">${esc(x.nota)}</p>` : ''}${x.poza ? `<button class="ac-btn2" type="button" data-dc-b="poza" data-cale="${esc(x.poza)}">Vezi poza</button>` : ''}`;
 const dcReciteste = async () => DC && DC.cine !== 'RL' ? (await clCheama('documente_de_verificat', {})) : DC && document.getElementById('dc') ? (await clCheama('documente_ale_mele', { p_space: dcLocul() })).documente : (await dpEcran()).documente;
 function dcSoftpro(x) { const f = dpFoaie(dpDoc(x), `${dcDate(x)}${dpCamp('Numărul din SoftPro', 'nr', 'maxlength="40"')}`, el => { const nr = el.nr.value.trim(); if (!nr) return dpGresit(f.form, ['Scrie numărul din SoftPro.', 'nr']); dpSalveaza(f, () => clCheama('document_softpro', { p_id: x.id, p_nr: nr }), 'Scris.', async () => { const y = (await dcReciteste()).find(q => q.id === x.id); return !y || y.softpro_nr === nr; }); }); }
-function dcCorecteaza(x, o) {
-  const f = dpFoaie(`De corectat: ${dpDoc(x)}`, `<p class="dp-nota dp-atent">${esc(x.nota)}</p>${dcCampuri(x, { ...o, fel: DC_FEL.filter(k => k[0] === x.fel), fara_poza: true })}`, el => { const v = dcCiteste(el), rau = dpLipsaDoc(v); if (rau) return dpGresit(f.form, rau); dpSalveaza(f, () => clCheama('document_corecteaza', { p_id: x.id, p: v }), 'Corectat. Contabilitatea îl verifică din nou.', async () => { const y = (await dcReciteste()).find(q => q.id === x.id); return !y || y.status !== 'neconcordanta'; }); });
-  dcLeaga(f.form, x, {});
-}
 function dcVerifica(x) {
   if (DC.cine === 'ADM' || x.al_meu || x.status === 'neconcordanta') { acFoaie(dpDoc(x), dcDate(x)); return; } if (x.status === 'ok') return dcSoftpro(x);
-  const f = dpFoaie(dpDoc(x), `${dcDate(x)}${x.fel === 'factura' && !x.scadenta ? dpCamp('Scadența', 'scadenta', 'type="date"') : ''}`, el => { if (el.scadenta && !el.scadenta.value) return dpGresit(f.form, ['Scrie scadența facturii.', 'scadenta']); trimite('ok', '', el.scadenta ? el.scadenta.value : null, 'Verificat.'); });
-  const trimite = (st, nota, sc, text) => dpSalveaza(f, () => clCheama('document_verifica', { p_id: x.id, p_status: st, p_scadenta: sc, p_nota: nota }), text, async () => { const y = (await dcReciteste()).find(q => q.id === x.id); return !y || y.status === st; });
-  f.form.insertAdjacentHTML('beforeend', '<div data-nu hidden>' + dpCamp('Ce nu se potrivește', 'nota', 'maxlength="300"') + '</div><button class="ac-btn2" type="button" data-nu-b>Nu se potrivește</button>');
-  f.form.querySelector('[data-nu-b]').addEventListener('click', e => { const n = f.form.querySelector('[data-nu]'); if (n.hidden) { n.hidden = false; e.target.textContent = 'Trimite la corectat'; n.querySelector('input').focus(); return; } const t = f.form.elements.nota.value.trim(); if (t.length < 3) return dpGresit(f.form, ['Scrie ce nu se potrivește.', 'nota']); trimite('neconcordanta', t, null, 'Trimis la corectat.'); });
+  drVerifica(x);
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-dc-b]'); if (!b) return; const ce = b.dataset.dcB; if (ce === 'reia') return dcIncarca(); if (ce === 'poza') return dcPoza(b.dataset.cale); if (!DC) return;
-  if (ce === 'nou') { const space = dcLocul(); return dcNou({ unde: (NS_LOC.find(l => l.space === space && !l.sectie) || {}).nume || 'Magazin', furnizori: [], avize: DC.avize, space, scrise: async () => (await clCheama('documente_ale_mele', { p_space: space })).documente }); }
-  const x = DC.documente.find(q => q.id === b.dataset.id); if (!x) return; if (DC.cine !== 'RL') return dcVerifica(x); return x.status === 'neconcordanta' ? dcCorecteaza(x, {}) : dcSoftpro(x);
+  if (ce === 'nou') { const space = dcLocul(); return dcNou({ unde: dcLocNume(), furnizori: [], avize: DC.avize, space, scrise: async () => (await clCheama('documente_ale_mele', { p_space: space })).documente }); }
+  const x = DC.documente.find(q => q.id === b.dataset.id); if (!x) return; if (DC.cine !== 'RL') return dcVerifica(x); return x.status === 'neconcordanta' ? drCorecteaza(x, { unde: dcLocNume(), furnizori: [] }) : dcSoftpro(x);
 });
 
 // ---------- Contabilitatea: partea fără pagină (probe: node tools/banc/test_conta.js) ----------
