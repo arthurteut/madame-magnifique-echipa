@@ -81,6 +81,8 @@ create function public.loc_inchis(p_space text, p_zi date) returns boolean langu
 -- Bilanțul de la 21:30: cifra vine cu ora citirii cât timp ziua nu e întreagă; fără citire spune „nu știm”.
 select pg_temp.schimba('public.bilant_text', '(l -> ''incasari'' ->> ''bonuri'') || '' bonuri''', '(l -> ''incasari'' ->> ''bonuri'') || '' bonuri'' || case when l -> ''incasari'' ->> ''final'' = ''false'' then '' la '' || to_char((l -> ''incasari'' ->> ''la'')::timestamptz at time zone ''Europe/Bucharest'', ''HH24:MI'') else '''' end');
 select pg_temp.schimba('public.bilant_text', '''încasări nescrise''', 'case when public.loc_inchis(l ->> ''id'', (d ->> ''zi'')::date) then ''închis'' else ''încasări: nu știm, Gesto nu a fost citit'' end');
+-- rezumatul de la 21:00 nu mai cere încasări: nimeni nu are ce scrie
+do $$ begin if to_regproc('public.rezumat_linii') is not null then perform pg_temp.schimba('public.rezumat_linii', ''' · încasări nescrise''', ''''''); end if; end $$;   -- funcția vine din agenti-horeca
 select pg_temp.schimba('public.tablou_bord', 'public.incasari_zi i', 'horeca.v_incasari i', 3);
 select pg_temp.schimba('public.tablou_luni', 'public.incasari_zi i', 'horeca.v_incasari_incheiate i', 3);
 

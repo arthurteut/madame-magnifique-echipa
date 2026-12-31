@@ -76,6 +76,8 @@ insert into rez select 'bilanț: cu ora citirii', public.bilant_text('seara', js
 insert into rez select 'bilanț: fără citire, nu știm', public.bilant_text('seara', jsonb_build_object('zi', '2027-01-12', 'locatii', jsonb_build_array(jsonb_build_object('id', 'fructus', 'nume', 'F', 'tip', 'magazin', 'incasari', public.incasari_j('fructus', '2027-01-12'), 'prezenta', '[]'::jsonb, 'fise', '[]'::jsonb)))) like '%nu știm%';
 insert into rez select 'bilanț: închis', public.bilant_text('seara', jsonb_build_object('zi', '2027-01-11', 'locatii', jsonb_build_array(jsonb_build_object('id', 'fructus', 'nume', 'F', 'tip', 'magazin', 'incasari', null, 'prezenta', '[]'::jsonb, 'fise', '[]'::jsonb)))) like 'F: închis';
 
+insert into rez select 'rezumatul de seară nu mai cere încasări', coalesce(pg_get_functiondef(to_regproc('public.rezumat_linii')) not like '%nescrise%', true);
+
 -- 5. Notele zilei
 insert into public.nota_zilei (space_id, zi, text, scris_de, scris_la) values ('porumbescu', (now() at time zone 'Europe/Bucharest')::date - 1, 'Notă inventată unu', pg_temp.u(13), now() - interval '1 day'), ('fructus', (now() at time zone 'Europe/Bucharest')::date - 2, 'Notă inventată doi', pg_temp.u(13), now() - interval '2 days'), ('fructus', (now() at time zone 'Europe/Bucharest')::date - 60, 'Veche', pg_temp.u(13), now() - interval '60 days');
 insert into public.courses (id, title, published, is_common) overriding system value values (9001, 'Curs inventat', true, true); insert into public.lessons (id, course_id, title) overriding system value values (9001, 9001, 'Lecția unu'), (9002, 9001, 'Lecția doi');
