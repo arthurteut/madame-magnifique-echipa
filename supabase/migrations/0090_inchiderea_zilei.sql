@@ -76,7 +76,7 @@ create function horeca.casa_drept(p_space text) returns text language sql stable
   select case when not public.is_member() then null
     when 'RL' in (select public.rolurile_omului(auth.uid())) and exists (select 1 from public.profile_spaces s where s.user_id = auth.uid() and s.space_id = p_space) then 'RL'
     when exists (select 1 from horeca.casa_setari c join horeca.locatii l on l.organization_id = c.organization_id and l.id = c.locatie_id where l.portal_space_id = p_space and c.inchide_vanzator)
-      and exists (select 1 from public.rolurile_omului(auth.uid()) r where r in ('V', 'VT', 'BAR')) and exists (select 1 from public.shifts t where t.user_id = auth.uid() and t.space_id = p_space and t.day = (now() at time zone 'Europe/Bucharest')::date) then 'V' end $f$;
+      and exists (select 1 from public.rolurile_omului(auth.uid()) r where r in ('V', 'VT', 'BAR')) and exists (select 1 from public.shifts t where t.user_id = auth.uid() and t.space_id = p_space and not t.fara_pontaj and t.day = (now() at time zone 'Europe/Bucharest')::date) then 'V' end $f$;
 create function horeca.casa_e_ec() returns boolean language sql stable security definer set search_path to '' as $f$ select public.is_member() and coalesce(horeca.pnl_drept(horeca.casa_org()) = 'control', false) $f$;    -- numai EC; ADM nu
 create function horeca.casa_e_gm() returns boolean language sql stable security definer set search_path to '' as $f$ select public.is_member() and coalesce(horeca.pnl_drept(horeca.casa_org()) = 'complet', false) $f$;
 create function public.inchidere_am() returns text language sql stable security definer set search_path to '' as $f$
