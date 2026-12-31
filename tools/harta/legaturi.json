@@ -8,7 +8,7 @@
  "dep": ["DEP", "Depozitul", "rol"],
  "log": ["LOG", "Șoferii", "rol"],
  "ec": ["EC", "Expert contabil", "rol"],
- "adm": ["ADM", "Administrativ", "Contabilitatea internă. Primește facturile și urmărește scadențele. În ecranul contabilității lucrează la fel ca EC."],
+ "adm": ["ADM", "Administrativ", "Contabilitatea internă. Primește facturile și urmărește scadențele. În ecranul contabilității lucrează alături de EC, fără statul de plată, D112 și extrasele de cont."],
  "echipa": ["Echipa din tură", "", "Oamenii care lucrează azi în secție: brutari, patiseri, artizani."],
  "client": ["Clientul B2B", "", "Firma sau evenimentul pentru care producem."],
  "furn": ["Furnizorul", "", "Aduce marfa cu livrarea lui sau o vinde în magazinul lui."],

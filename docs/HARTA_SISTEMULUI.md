@@ -31,11 +31,11 @@ Regula: P&L complet are numai `GM`. `EC` vede numai ce are de corectat, fără v
 | `SP` Cofetărie | Producția secției | Zero | Numai cantități | `[urmează]` partea proprie, cu specificație draft; ecranul comun al fabricii este `[live]` |
 | `DEP` (în bază: `GD`) | Depozit, achiziții, documente primare | Zero | Stoc, recepții, necesare; totalul facturii, fără marje | `[live]` din 31 decembrie 2026 |
 | `LOG` | Livrări, transferuri, cumpărături de teren | Zero | Numai opririle și cumpărăturile proprii | `[live]` din 31 decembrie 2026 |
-| `EC` | Verificarea și corectarea datelor contabile | Zero valori | Numai `status_sursa ≠ ok`, `de_stabilit` și bonurile de corecție; în ecranul nou: și documentele contabile oficiale | `[live]` din 31 decembrie 2026; documentele sensibile rămân închise |
+| `EC` | Verificarea și corectarea datelor contabile | Zero valori | Numai `status_sursa ≠ ok`, `de_stabilit` și bonurile de corecție; în ecranul nou: și documentele contabile oficiale | `[live]` din 31 decembrie 2026; deschide toate documentele contabile |
 
 Dreptul la P&L este verificat de baza de date, nu de pagină `[live]`: `GM` primește varianta completă, `EC` pe cea de control, coordonatorul de producție (`DP`) numai cantități, ceilalți nimic. Restul coloanei „Ce vede în plus” este ținta. Diferențele față de ea se urmăresc în specificația fiecărui rol, nu aici.
 
-Roluri care lucrează în ecranele de mai sus: `BRT`, `PBR`, `PPT`, `PCF` în secții, `PP + B` (artizani) în secții și magazine, `V` și `BAR` în magazine. `BRT` vede numai secția lui, fără bani și fără alt loc `[live]`. `ADM` (administrativ, contabilitate internă) intră în fluxul facturilor și folosește același ecran de contabilitate ca `EC` `[live]`, cu P&L zero.
+Roluri care lucrează în ecranele de mai sus: `BRT`, `PBR`, `PPT`, `PCF` în secții, `PP + B` (artizani) în secții și magazine, `V` și `BAR` în magazine. `BRT` vede numai secția lui, fără bani și fără alt loc `[live]`. `ADM` (administrativ, contabilitate internă) intră în fluxul facturilor și folosește același ecran de contabilitate ca `EC` `[live]`, fără statul de plată, D112 și extrasele de cont, cu P&L zero.
 
 ## 2. Fluxurile dintre roluri
 
@@ -104,11 +104,11 @@ Același produs nu poate fi deschis pe ambele căi fără un motiv scris.
 | Pas | Cine | Azi | Țintă |
 |---|---|---|---|
 | Documentele primare în SoftPro | `DEP` și `RL` | `[azi: manual]` | `de_stabilit`; nu există legătură cu SoftPro `[legătură lipsă]` |
-| Balanța, jurnalele de TVA, statele de plată, bilanțul anual | `EC` sau `ADM`, din SoftPro | `[azi: manual]`, în afara portalului | întâi încărcare de mână `[gata de pornire]`, închisă până la separarea `EC` / `ADM`, apoi folder de export sau API `[țintă: automatizat]` |
-| Extrasele de cont, pe fiecare cont | `EC` sau `ADM`, de la bancă | `[azi: manual]`, în afara portalului | încărcare de mână `[gata de pornire]`, închisă până la separarea `EC` / `ADM`, apoi import `[țintă: automatizat]` |
-| Declarațiile cu recipisa și dovezile de plată | `EC` sau `ADM`, din SPV și bancă | `[azi: manual]`, în afara portalului | încărcare de mână `[gata de pornire]`, închisă până la separarea `EC` / `ADM`, apoi preluare din SPV `[țintă: automatizat]` |
+| Balanța, jurnalele de TVA, statele de plată, bilanțul anual | `EC` sau `ADM`, din SoftPro; statele de plată numai `EC` | `[azi: manual]`, în afara portalului | întâi încărcare de mână `[live]`, apoi folder de export sau API `[țintă: automatizat]` |
+| Extrasele de cont, pe fiecare cont | numai `EC`, de la bancă | `[azi: manual]`, în afara portalului | încărcare de mână `[live]`, apoi import `[țintă: automatizat]` |
+| Declarațiile cu recipisa și dovezile de plată | `EC` sau `ADM`, din SPV și bancă; D112 numai `EC` | `[azi: manual]`, în afara portalului | încărcare de mână `[live]`, apoi preluare din SPV `[țintă: automatizat]` |
 | Fișa de inventar, recepțiile, transferurile | `EC` sau `ADM`, din Gesto, lămurite cu `RL` / `SP` | `[azi: manual]` | încărcare de mână `[live]`, apoi citire directă din Gesto `[țintă: automatizat]` |
-| Validarea și închiderea lunii | `EC` sau `ADM`; redeschide numai `GM`, cu motiv | `[azi: manual]` | cinci pași, câte un Done `[live]`; semnalarea este automată, validarea rămâne la om |
+| Validarea și închiderea lunii | `EC` sau `ADM`, iar extrasele și salariile numai `EC`; redeschide numai `GM`, cu motiv | `[azi: manual]` | cinci pași, câte un Done `[live]`; semnalarea este automată, validarea rămâne la om |
 | Facturile din SPV | `ADM` / `DEP` | `[azi: manual]` | propunere de import, validată de om `[urmează]` |
 | Recepția în portal | `DEP`, `RL` | modul oprit `[gata de pornire]` | poză, linii citite, cantitate numărată de om |
 | Vânzările din Gesto | sistemul | `[live]`, zile încheiate, numai citire | vânzările de azi și orele, citite cam la 15 minute în program `[în lucru]` |
@@ -240,7 +240,7 @@ Stare la 31 decembrie 2026. [Specificația](https://claude.ai/artifact/AMiaEZeqa
 | Ritmul secției | glazurare luni, miercuri, vineri; montare marți, joi, vineri; blaturi și inserturi luni, miercuri; tartele în zilele de trimitere; torturile odată cu monoporțiile; choux-urile se umplu în ziua livrării; comenzile de client cu 1–2 zile înainte; stocul congelat se ține `[azi: manual]` |
 | Trimiterea la magazine | luni, miercuri, vineri, zile confirmate de `GM` pe 30 decembrie 2026 |
 | Termenul la congelator | `[urmează]` prăjiturile montate se țin de pe o săptămână pe alta; pe ecran, prag propus de 7 zile, de confirmat de `SP` |
-| Contul secției | `[urmează]` rămâne numai cu rolul `SP`, hotărât de `GM` pe 30 decembrie 2026; `DP` este încă pe live, scoaterea lui așteaptă o confirmare |
+| Contul secției | `[live]` din 31 decembrie 2026: numai rolul `SP`, numai secția Cofetărie; celelalte două conturi `SP` păstrează `DP` |
 | Fiecare șef de producție vede și apasă numai în secția lui | `[live]`, ca la 4.4 |
 | Pontajul QR la Laboratorul Fructus | `[live]`, fără tură planificată |
 | Planul în avans și „De montat” | `[urmează]` cod nou: max(0, minimul congelat + ce se cere până la următoarea montare − stocul congelat); ce lipsește este `de_stabilit`, nu 0 |
@@ -308,7 +308,7 @@ Fără P&L, marje sau salarii.
 <!-- început: EC -->
 ### 4.8 EC
 
-Stare la 31 decembrie 2026. Ecranul și migrarea 0082 sunt pe live, [PR 11](https://github.com/arthurteut/madame-magnifique-echipa/pull/11). Documentele sensibile rămân închise pentru `EC` și `ADM`.
+Stare la 31 decembrie 2026. Ecranul și migrarea 0082 sunt pe live, [PR 11](https://github.com/arthurteut/madame-magnifique-echipa/pull/11). Accesul la documente, pe rol, este și el `[live]`.
 
 | Modul | Stare |
 |---|---|
@@ -333,13 +333,13 @@ Pașii lunii, fiecare cu un singur Done:
 Reguli:
 
 - Stările unui document: Încărcat, În verificare, Validat. Versiunea înlocuită rămâne în istoric.
-- Ecranul îl văd numai `EC`, `ADM` și `GM`. Celelalte roluri au zero acces. Documentele sensibile pornesc închise pentru `EC` și `ADM`; se deschid pe rol și pe fel de document, după ce conducerea confirmă separarea dintre cele două roluri. Deschise de la început: fișa de inventar, recepțiile, transferurile. Hotărât la 30 decembrie 2026: `ADM` lucrează la fel ca `EC` (încarcă, validează, bifează pașii). Niciunul nu vede ecranul P&L și marjele.
+- Ecranul îl văd numai `EC`, `ADM` și `GM`. Celelalte roluri au zero acces. Hotărât la 31 decembrie 2026: `EC` deschide toate cele 17 feluri de documente; `ADM` deschide 14, fără statul de plată, D112 și extrasele de cont. De aceea pasul 2, pasul 3 și lista conturilor bancare le lucrează numai `EC`; restul îl pot face amândoi (încarcă, validează, bifează). `GM` vede tot. Niciunul dintre `EC` și `ADM` nu vede ecranul P&L și marjele.
 - Facturile introduse de `DEP` le validează mai departe numai `EC`.
 - O lună închisă nu se schimbă pe tăcute. O lună la care P&L-ul nu a trecut prin verificator apare „nerulat”, nu curată.
 - „Luna închisă” din contabilitate este alt lucru decât luna închisă a punctelor din joc.
 - Raportarea semestrială nu se cere pentru 2026; bilanțul este anual.
 
-`de_stabilit`: separarea `EC` / `ADM` pe documentele sensibile; perioada de TVA și lista declarațiilor, confirmate de `EC` sau `ADM`; lista conturilor bancare; inventarul laboratoarelor; copia de siguranță a fișierelor; cum se face preluarea din SoftPro.
+`de_stabilit`: perioada de TVA și lista declarațiilor, confirmate de `EC` sau `ADM`; lista conturilor bancare; inventarul laboratoarelor; copia de siguranță a fișierelor; cum se face preluarea din SoftPro.
 <!-- sfârșit: EC -->
 
 ## 5. Module comune
@@ -493,7 +493,7 @@ Stare la 30 decembrie 2026. [Documentul complet](https://claude.ai/artifact/U5eJ
 | `vanz` → `cmag` lipsește | Modulul zilnic care o conținea se scoate din flux. O înlocuiește recomandarea de la 5.1, `[în lucru]`; decide `RL`. |
 | Raport de seară la 20:43 | Nu există. La 21:00 pleacă un rezumat către responsabili, iar la 21:30 un bilanț către `GM`. |
 | `EC` este intern | O cerere ulterioară vorbește de contabilitate externă pentru validarea lunară. `de_stabilit`. |
-| `EC` nu vede valori | Documentele contabile oficiale conțin sume. Pornesc închise pentru `EC` și `ADM`, până când conducerea confirmă separarea dintre cele două roluri; P&L-ul și marjele rămân închise. |
+| `EC` nu vede valori | Documentele contabile oficiale conțin sume. `EC` le deschide pe toate, `ADM` fără statul de plată, D112 și extrasele de cont; P&L-ul și marjele rămân închise. |
 | `DEP` | În baza de date rolul se numește `GD`. Este același rol. |
 | Trei secții `SP` | Toate au acum specificație; cea pentru Cofetărie este draft. |
 
