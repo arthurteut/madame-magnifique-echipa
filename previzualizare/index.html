@@ -6878,11 +6878,11 @@ function htmlTablou(spaceId, t, alegeri) {
           <span class="loc-nr">${i + 1}</span><span class="cl-nume"><b>${o.il_conduc ? `<a href="#/progres?u=${enc(o.user_id)}">${esc(o.nume)}</a>` : esc(o.nume)}</b><small>${esc(o.rol)} · nivelul ${n.n}${o.serie >= 3 ? ` · serie ${o.serie}` : ''}</small></span>
           <span class="cl-xp"><b>${cuSemn(o.xp_saptamana).replace('+', '')}</b><small>${o.xp_trecuta ? `${fmtXp(o.xp_trecuta)} săptămâna trecută` : 'puncte'}</small></span></li>`; }).join('')}</ol>`
           : '<p class="mic muted">Încă nimeni. Primele puncte vin la primul clock-in.</p>'}</div>
-      <div class="jt-card"><span class="eyebrow">Magazinele între ele · nota săptămânii, din 100</span>
-        ${loc.length ? `<ol class="clasament">${loc.map((x, i) => `<li class="${x.id === spaceId ? 'aici' : ''} ${i === 0 && x.saptamana.scor != null ? 'p1' : ''}">
+      ${loc.length > 1 ? `<div class="jt-card"><span class="eyebrow">Magazinele între ele · nota săptămânii, din 100</span>
+        <ol class="clasament">${loc.map((x, i) => `<li class="${x.id === spaceId ? 'aici' : ''} ${i === 0 && x.saptamana.scor != null ? 'p1' : ''}">
           <span class="loc-nr">${i + 1}</span><span class="cl-nume"><b>${vad.has(x.id) && x.id !== spaceId ? `<a href="#/echipa?s=${enc(x.id)}">${esc(x.nume)}</a>` : esc(x.nume)}</b>
             <small>săptămâna trecută: ${x.trecuta.scor ?? '—'} · luna asta: ${x.luna.scor ?? '—'}</small></span>
-          <span class="cl-xp"><b>${x.saptamana.scor ?? '—'}</b><small>${fmtXp(x.saptamana.xp)} puncte</small></span></li>`).join('')}</ol>` : '<p class="mic muted">Clasamentul apare după ce rulezi migrarea 0020.</p>'}</div>
+          <span class="cl-xp"><b>${x.saptamana.scor ?? '—'}</b><small>${fmtXp(x.saptamana.xp)} puncte</small></span></li>`).join('')}</ol></div>` : ''}
       <div class="jt-card"><span class="eyebrow">Ce s-a întâmplat azi</span>
         ${(e.azi || []).length ? `<ul class="feed">${stransePuncte(e.azi, 12).map(x => `<li class="${x.puncte < 0 ? 'minus' : ''}"><b>${cuSemn(x.puncte)}</b><span><i>${esc(x.nume)}</i> · ${esc(x.text)}</span><small>${oraLocala(x.la)}</small></li>`).join('')}</ul>`
           : '<p class="mic muted">Nimic încă azi. Aici apare fiecare venire la lucru, pas bifat și problemă rezolvată, cu punctele ei.</p>'}</div>
