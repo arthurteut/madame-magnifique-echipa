@@ -1,5 +1,5 @@
 -- 0094 · Termenele contabilității: proces-verbal de casă și bon de corecție în 48 de ore, apoi Roșu la conducere. Factura se amintește cu 3 zile înainte de scadență.
--- DRAFT, NEVERIFICAT. Nu s-a rulat pe live. Vine după 0091. Merge și fără 0090 și 0095: ce nu există încă nu se citește.
+-- Aplicată pe live la 31.12.2026. Vine după 0091. Merge și fără 0090 și 0095: ce nu există încă nu se citește.
 -- Roșu este o stare pe „Firma azi”, nu o alertă pe loc: motivele care sună rămân cele trei din horeca.motiv_rosu, cel mult 3 pe zi. Pornește odată cu urmarire_pornita.
 begin;
 
