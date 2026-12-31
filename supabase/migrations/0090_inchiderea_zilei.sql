@@ -1,4 +1,4 @@
--- 0090: închiderea de zi cu monetar și proces-verbal asistat (responsabil → contabilitate). DRAFT, NEVERIFICAT: nu se aplică pe live fără acordul conducerii.
+-- 0090: închiderea de zi cu monetar și proces-verbal asistat (responsabil → contabilitate). APLICATĂ pe live la 31.12.2026, cu acordul conducerii; fiecare magazin este oprit până îl pornește GM. Nu se rulează din nou.
 -- Vine după 0057-0074. Nu depinde de 0083 și 0085-0089. Nu scrie în incasari_zi, nu schimbă nota zilei și nu calculează P&L.
 -- Baza socotește tot: totalul pe cupiuri, fondul scăzut, diferențele, inversiunea card/numerar, starea zilei. Ecranul numai întreabă și arată.
 -- Semnul diferenței este mereu „găsit minus casă”: card = POS − Vectron, numerar = (numărat − fond) − numerarul din raportul casei. De aceea o plată bătută invers dă două diferențe egale și de semn opus.
