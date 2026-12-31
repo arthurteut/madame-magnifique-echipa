@@ -538,7 +538,7 @@ Specificația conducerii din 31 decembrie 2026. Starea: `[în lucru]`, draft nev
 - Numerarul: `RL` scrie numerarul din Raportul Z și câte bancnote și monede are; sistemul face totalul și scade fondul magazinului, pus de `GM`.
 - Orice diferență deschide un proces-verbal asistat. Dacă diferențele de la card și numerar sunt apropiate și de semn opus, se deschide unul singur, cu motivul „inversiune” ales dinainte.
 - Procesul-verbal: motive după tipul diferenței, suma pe fiecare motiv și restul neexplicat, socotit de sistem. La „Plată din casă”, poza bonului este obligatorie.
-- Dovezi: poza Raportului Z. Poza monetarului este în curs de lămurire.
+- Dovezi obligatorii: poza Raportului Z și poza bonului la „Plată din casă”. La monetar nu se cere poză, hotărât de conducere la 31 decembrie 2026.
 - Verde numai dacă ambele comparații se potrivesc și nu lipsește nimic; altfel Galben. `RL` poate pleca, dar ziua nu se închide pe tăcute.
 - Procesul-verbal ajunge la `EC`. După 48 de ore nerezolvat este Roșu la `GM`.
 
