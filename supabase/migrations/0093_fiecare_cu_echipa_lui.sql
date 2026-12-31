@@ -1,7 +1,7 @@
--- 0093 · Fiecare cu echipa lui. Aprobat de conducere la 31.12.2026.
+-- 0093 · Fiecare cu echipa lui. Aprobat de conducere la 31.12.2026. Aplicată pe live la 31.12.2026.
 -- Omul: numai ale lui, plus fișele zilei din locul în care lucrează azi (pașii se fac împreună, deci trebuie să vadă ce e bifat).
 -- RL: oamenii care lucrează în magazinul lui. SP: oamenii secției lui. GM: tot. Orarul nu se schimbă: turele se văd ca până acum.
--- Nu șterge nimic. Întoarcerea: /mnt/project-files/manager-operational/0093_intoarcere.sql.
+-- Nu șterge nimic. Întoarcerea: supabase/revenire/0093_inapoi.sql.
 begin;
 
 -- O singură regulă pentru „echipa mea”. Trainingul comun nu face pe nimeni omul unui magazin.

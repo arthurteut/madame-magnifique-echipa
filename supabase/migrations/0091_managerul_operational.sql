@@ -1,5 +1,5 @@
 -- 0091 · Managerul operațional: rutina la ora ei, abaterile care se repetă, fiecare lucru dus la capăt, progresul pe rol.
--- DRAFT, NEVERIFICAT. Nu s-a rulat pe live. După rulare rămâne OPRIT până când conducerea pune horeca.parametri, cod urmarire_pornita = 1.
+-- Aplicată pe live la 31.12.2026, oprită. Pornește singură la 07.01.2027 (horeca.parametri, urmarire_pornita, valabil_de_la); se oprește cu valoarea 0.
 -- Nu ține o a doua stare: fiecare modul își închide singur lucrul, aici doar se citește, se amintește și se urcă la conducere.
 -- Termenele (termen_ore.*) și pragurile de culoare (progres_verde_pct, progres_galben_pct) lipsesc intenționat: fără valoare, răspunsul este „de_stabilit”.
 begin;
