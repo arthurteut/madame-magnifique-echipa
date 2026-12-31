@@ -6,7 +6,9 @@ const psTine = () => { try { localStorage.setItem(psCheie(PS.flux), JSON.stringi
 const psUita = f => { try { localStorage.removeItem(psCheie(f)); } catch (e) {} };
 // Ciorna de ieri nu se continuă: marfa și termenele ei nu mai sunt cele de azi.
 const psCiorna = f => { try { const c = JSON.parse(localStorage.getItem(psCheie(f))); return c && c.zi === ziLocala() && c.v ? c : null; } catch (e) { return null; } };
-const psCtx = () => ({ locuri: PS.locuri.length, azi: ziLocala() }), psLista = () => psPasi(PS.flux, PS.v, psCtx());
+const psCtx = () => ({ locuri: PS.locuri.length, azi: ziLocala() }), psLista = () => PS.def ? PS.def.pasi(PS.v) : psPasi(PS.flux, PS.v, psCtx());
+// Alte ecrane își aduc pașii prin „def”: pasi, lipsa, intreb, fel (alege, multe, text, numar), optiuni, trimite. Vezi src/plan-lab.js.
+const psFel = () => PS.def ? PS.def.fel(PS.pas) : '', psUndeText = () => PS.def ? PS.pas : 'altul', psUndeNr = () => PS.def ? PS.pas : 'cantitate';
 function psIncepe(flux, x) {
   const c = psCiorna(flux), bun = c && (!c.loc || x.locuri.some(l => l.id === c.loc)); PS = { flux, produse: [], linii: [], v: {}, cheie: null, trimis: null, er: '', gata: null, ...x };
   if (bun) Object.assign(PS, { v: c.v, linii: c.linii || [], cheie: c.cheie, trimis: c.trimis, loc: c.loc || PS.loc, pas: c.pas });
@@ -17,11 +19,13 @@ const PS_INTREB = {
   necesar: { loc: ['Pentru cine?', ''], fel: ['Pentru când?', ''], produs: ['Ce îți trebuie?', 'Numele de pe ambalaj.'], unitate: ['În ce unitate?', 'Ca pe ambalaj.'], termen: ['Până când?', ''], data: ['În ce zi?', 'Ziua în care trebuie să fie la tine.'], trimite: ['Cererea ta', ''] },
   limita: { loc: ['Ce secție?', ''], zile: ['Când se închid comenzile B2B?', 'Din programul secției: cu cât înainte de livrare începe lucrul.'], ora: ['La ce oră?', 'Ultima oră la care secția mai poate primi o schimbare.'] }
 };
-const psIntreb = () => PS.pas !== 'cantitate' ? PS_INTREB[PS.flux][PS.pas] : PS.flux === 'necesar' ? ['Cât îți trebuie?', 'Cât lipsește de pe raft.'] : PS.v.unitate === 'kg' ? ['Câte kilograme?', 'Cifra de pe cântar.'] : ['Câte bucăți?', 'Numără-le pe cele scoase acum.'];
-const psOptiuni = () => ({ loc: PS.locuri.map(l => [l.id, l.nume]), fel: [['punctual', 'Acum'], ['lunar', 'Pe toată luna']], unitate: (PS.flux === 'rebut' ? ['buc', 'kg'] : NS_UM).map(u => [u, u === 'buc' ? 'bucăți' : u]), motiv: PS_MOTIV, termen: [['urgent', 'Azi, urgent'], ['azi', 'Azi'], ['maine', 'Mâine'], ['alta', 'Altă zi']], zile: [['0', 'În ziua livrării'], ['1', 'Cu o zi înainte'], ...['2', '3', '4', '5'].map(n => [n, `Cu ${n} zile înainte`])] })[PS.pas];
-const psScris = () => [PS.v.nume && !['loc', 'fel', 'produs', 'trimite'].includes(PS.pas) ? PS.v.nume + (PS.v.cantitate > 0 && PS.pas !== 'cantitate' && PS.v.unitate ? ', ' + psNr(PS.v.cantitate, PS.v.unitate) : '') : ''].join('');
+const psIntreb = () => PS.def ? PS.def.intreb(PS.pas, PS.v) : PS.pas !== 'cantitate' ? PS_INTREB[PS.flux][PS.pas] : PS.flux === 'necesar' ? ['Cât îți trebuie?', 'Cât lipsește de pe raft.'] : PS.v.unitate === 'kg' ? ['Câte kilograme?', 'Cifra de pe cântar.'] : ['Câte bucăți?', 'Numără-le pe cele scoase acum.'];
+const psOptiuni = () => PS.def ? (['alege', 'multe'].includes(psFel()) ? PS.def.optiuni(PS.pas, PS.v) : null) : ({ loc: PS.locuri.map(l => [l.id, l.nume]), fel: [['punctual', 'Acum'], ['lunar', 'Pe toată luna']], unitate: (PS.flux === 'rebut' ? ['buc', 'kg'] : NS_UM).map(u => [u, u === 'buc' ? 'bucăți' : u]), motiv: PS_MOTIV, termen: [['urgent', 'Azi, urgent'], ['azi', 'Azi'], ['maine', 'Mâine'], ['alta', 'Altă zi']], zile: [['0', 'În ziua livrării'], ['1', 'Cu o zi înainte'], ...['2', '3', '4', '5'].map(n => [n, `Cu ${n} zile înainte`])] })[PS.pas];
+const psScris = () => PS.def ? PS.def.scris || '' : [PS.v.nume && !['loc', 'fel', 'produs', 'trimite'].includes(PS.pas) ? PS.v.nume + (PS.v.cantitate > 0 && PS.pas !== 'cantitate' && PS.v.unitate ? ', ' + psNr(PS.v.cantitate, PS.v.unitate) : '') : ''].join('');
 function psCamp() {
-  const v = PS.v, p = PS.pas, O = psOptiuni(); if (O) return `<div class="mj-chips ps-chips" role="group" aria-labelledby="psTitlu">${O.map(([k, n]) => `<button type="button" data-ps="alege" data-v="${esc(k)}" aria-pressed="${v[p] === k}">${esc(n)}</button>`).join('')}</div>`;
+  const v = PS.v, p = PS.pas, O = psOptiuni(); if (O) return `<div class="mj-chips ps-chips" role="group" aria-labelledby="psTitlu">${O.map(([k, n]) => `<button type="button" data-ps="alege" data-v="${esc(k)}" aria-pressed="${psFel() === 'multe' ? (v[p] || []).includes(k) : v[p] === k}">${esc(n)}</button>`).join('')}</div>`;
+  if (psFel() === 'text') return `<input class="field" id="psText" maxlength="200" autocomplete="off" enterkeyhint="done" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(v[p] || '')}">`;
+  if (psFel() === 'numar') { const um = PS.def.um(p, v); return `<div class="fb-cat">${cantHtml(v[p] > 0 ? cmdNr(v[p]) : '', 'id="psCat" aria-describedby="psAjutor"', um, PS.def.titlu)}<b>${esc(um)}</b></div>`; }
   if (p === 'produs') return `<div class="mj-cauta"><input id="psCauta" maxlength="60" autocomplete="off" enterkeyhint="done" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(PS.scris ?? v.nume ?? '')}"><div class="mj-chips" id="psGasite">${psGasite()}</div></div>`;
   if (p === 'cantitate') return `<div class="fb-cat">${cantHtml(v.cantitate > 0 ? cmdNr(v.cantitate) : '', 'id="psCat" aria-describedby="psAjutor"', v.unitate, v.nume)}<b>${esc(v.unitate)}</b></div>`;
   if (p === 'altul') return `<input class="field" id="psText" maxlength="160" autocomplete="off" enterkeyhint="done" aria-labelledby="psTitlu" aria-describedby="psAjutor" value="${esc(v.altul || '')}">`;
@@ -35,11 +39,11 @@ function psGasite() {
 }
 function psArata(muta) {
   const el = document.getElementById('ps'); if (!el || !PS) return; const L = psLista(), i = L.indexOf(PS.pas), loc = PS.locuri.find(l => l.id === (PS.v.loc || PS.loc)), sus = document.getElementById('psSus');
-  sus.textContent = [loc && loc.nume, PS.flux === 'limita' ? ziUman(ziLocala()) : '', PS.gata ? '' : `pasul ${i + 1} din ${L.length}`].filter(Boolean).join(' · ');
+  sus.textContent = PS.def ? PS.def.sus(i + 1, L.length) : [loc && loc.nume, PS.flux === 'limita' ? ziUman(ziLocala()) : '', PS.gata ? '' : `pasul ${i + 1} din ${L.length}`].filter(Boolean).join(' · ');
   const sens = i < PS.ult ? -1 : 1; PS.ult = PS.gata ? -1 : i;
   if (PS.gata) mvPune(el, `<div class="ac-card ps" role="status" data-mv="ps" data-mv-h data-mv-v="gata"><h2>Scris</h2><p>${esc(PS.gata.ce)}</p><button class="ac-btn" type="button" data-ps="inca">Încă un produs</button><button class="iz-leg" type="button" data-ps="retrage">Am greșit, scoate-l</button></div>`, 1);
   else { const [titlu, ajutor] = psIntreb(), scris = psScris();
-    mvPune(el, `<form class="ac-card ps" id="psForm" data-mv="ps" data-mv-h data-mv-v="${PS.pas}" data-pas="${PS.pas}" novalidate autocomplete="off">${i ? '<button class="iz-leg" type="button" data-ps="inapoi">Înapoi</button>' : ''}${scris ? `<p class="ps-scris">${esc(scris)}</p>` : ''}<h2 id="psTitlu" tabindex="-1">${titlu}</h2>${psCamp()}${ajutor ? `<small id="psAjutor">${ajutor}</small>` : ''}<p class="kt-err" role="alert" ${PS.er ? '' : 'hidden'}>${esc(PS.er)}</p><button class="ac-btn" type="submit">Done</button>${PS.pas === 'trimite' ? '<button class="iz-leg" type="button" data-ps="inca">Încă un produs</button>' : ''}</form>`, sens); }
+    mvPune(el, `<form class="ac-card ps" id="psForm" data-mv="ps" data-mv-h data-mv-v="${PS.pas}" data-pas="${PS.pas}" novalidate autocomplete="off">${i || PS.def ? '<button class="iz-leg" type="button" data-ps="inapoi">Înapoi</button>' : ''}${scris ? `<p class="ps-scris">${esc(scris)}</p>` : ''}<h2 id="psTitlu" tabindex="-1">${titlu}</h2>${psCamp()}${ajutor ? `<small id="psAjutor">${ajutor}</small>` : ''}<p class="kt-err" role="alert" ${PS.er ? '' : 'hidden'}>${esc(PS.er)}</p><button class="ac-btn" type="submit">Done</button>${PS.pas === 'trimite' ? '<button class="iz-leg" type="button" data-ps="inca">Încă un produs</button>' : ''}${PS.def && PS.def.jos ? PS.def.jos(PS.pas, PS.v) : ''}</form>`, sens); }
   const jos = document.getElementById('nsLista'); if (jos) jos.hidden = i > 0 || PS.linii.length > 0;       // cererile de dinainte se văd numai la început
   if (muta) { const c = el.querySelector('#psCauta, #psCat, #psText, #psOra') || el.querySelector('h2'); c.focus({ preventScroll: true }); scrollTo(0, 0); }
 }
@@ -47,18 +51,18 @@ const psZi = m => { PS.er = m; const e = document.querySelector('#psForm .kt-err
 const psMergi = pas => { PS.pas = pas; PS.er = ''; PS.scris = null; psTine(); psArata(true); };
 function psCiteste() {
   const x = id => document.getElementById(id), v = PS.v;
-  if (PS.pas === 'cantitate') { const t = x('psCat').value.trim(); v.cantitate = t ? plNr(t) : null; } if (PS.pas === 'altul') v.altul = x('psText').value; if (PS.pas === 'data') v.data = x('psData').value; if (PS.pas === 'ora') v.ora = x('psOra').value;
+  if (x('psCat')) { const t = x('psCat').value.trim(); v[psUndeNr()] = t ? plNr(t) : null; } if (x('psText')) v[psUndeText()] = x('psText').value; if (PS.pas === 'data') v.data = x('psData').value; if (PS.pas === 'ora') v.ora = x('psOra').value;
   if (PS.pas === 'produs' && PS.scris != null && psCurat(PS.scris) !== psCurat(v.nume)) {       // a scris, dar nu a ales
     const e = psExact(PS.scris, PS.produse), t = PS.scris.trim(); if (e) PS.v = psAlege(v, e); else if (t.length < 2) PS.v = psAlege(v, { nume: '' }); else if (psCauta(t, PS.produse).length) return 'Alege din listă.'; else PS.v = psAlege(v, { nume: t }); }
-  return psLipsa(PS.pas, PS.v, psCtx());
+  return PS.def ? PS.def.lipsa(PS.pas, PS.v) : psLipsa(PS.pas, PS.v, psCtx());
 }
 async function psDone(f) {
   if (PS.pleaca) return; const er = psCiteste(); if (er) return psZi(er); const L = psLista(), i = L.indexOf(PS.pas); PS.er = '';
   if (PS.pas === 'loc' && PS.flux === 'necesar') { const l = PS.locuri.find(x => x.id === PS.v.loc); if (l.id !== PS.loc) { PS.loc = l.id; NS.loc = l.loc; NS.ale = null; PS.produse = []; nsIncarca(true); } }
   if (PS.flux === 'necesar' && L[i + 1] === 'trimite') { PS.linii = nsAdauga(PS.linii, { ...PS.v }); PS.v = { loc: PS.v.loc, fel: PS.v.fel }; return psMergi('trimite'); }
-  if (i < L.length - 1) return psMergi(L[i + 1]);
+  { const M = psLista(); if (i < M.length - 1) return psMergi(M[i + 1]); }       // răspunsul poate adăuga un pas
   const b = f.querySelector('.ac-btn'); PS.pleaca = true; b.disabled = true; b.textContent = 'Se salvează'; vibreaza(); const s = PS;
-  try { await (s.flux === 'rebut' ? psTrimiteRebut(s) : s.flux === 'limita' ? lmTrimite(s) : psTrimiteCerere(s)); s.pleaca = false; } catch (e) { console.error('Pas:', e); s.pleaca = false; if (PS !== s) return toast(acEroare(e), true); s.er = acEroare(e); vibreaza([40, 60, 40]); psArata(); }
+  try { await (s.def ? s.def.trimite(s) : s.flux === 'rebut' ? psTrimiteRebut(s) : s.flux === 'limita' ? lmTrimite(s) : psTrimiteCerere(s)); s.pleaca = false; } catch (e) { console.error('Pas:', e); s.pleaca = false; if (PS !== s) return toast(acEroare(e), true); s.er = acEroare(e); vibreaza([40, 60, 40]); psArata(); }
 }
 async function psTrimiteRebut(s) {
   const p = psRebut(s.v, s.v.loc || s.loc), t = JSON.stringify(p);
@@ -80,13 +84,15 @@ const psAici = x => PS && !PS.pleaca && document.getElementById('ps') && x;
 document.addEventListener('submit', e => { if (e.target.id !== 'psForm') return; e.preventDefault(); if (PS) psDone(e.target); });
 document.addEventListener('input', e => {
   if (!psAici(e.target.closest('#psForm'))) return; if (PS.er) psZi(''); if (e.target.id === 'psCauta') { PS.scris = e.target.value; document.getElementById('psGasite').innerHTML = psGasite(); }
-  if (e.target.id === 'psText') { PS.v.altul = e.target.value; psTine(); } if (e.target.id === 'psCat') { PS.v.cantitate = plNr(e.target.value) || null; psTine(); }
+  if (e.target.id === 'psText') { PS.v[psUndeText()] = e.target.value; psTine(); } if (e.target.id === 'psCat') { PS.v[psUndeNr()] = plNr(e.target.value) || null; psTine(); }
 });
-document.addEventListener('change', e => { if (!psAici(e.target.closest('#psForm'))) return; if (PS.er) psZi(''); if (e.target.id === 'psCat') { PS.v.cantitate = plNr(e.target.value) || null; psTine(); } if (e.target.id === 'psData') { PS.v.data = e.target.value; psTine(); } if (e.target.id === 'psOra') { PS.v.ora = e.target.value; psTine(); } });
+document.addEventListener('change', e => { if (!psAici(e.target.closest('#psForm'))) return; if (PS.er) psZi(''); if (e.target.id === 'psCat') { PS.v[psUndeNr()] = plNr(e.target.value) || null; psTine(); } if (e.target.id === 'psData') { PS.v.data = e.target.value; psTine(); } if (e.target.id === 'psOra') { PS.v.ora = e.target.value; psTine(); } });
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-ps]'); if (!b) return; const k = b.dataset.ps, v = b.dataset.v; if (k === 'reia') return rnIncarca(); if (!psAici(true)) return;
+  if (k === 'alege' && psFel() === 'multe') { const L = PS.v[PS.pas] || []; PS.v[PS.pas] = v === '-' ? ['-'] : L.includes(v) ? L.filter(x => x !== v) : [...L.filter(x => x !== '-'), v]; psTine(); psZi(''); for (const x of b.parentElement.children) x.setAttribute('aria-pressed', PS.v[PS.pas].includes(x.dataset.v)); return; }
   if (k === 'alege') { PS.v[PS.pas] = v; psTine(); psZi(''); for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b); return; }
   if (k === 'produs' || k === 'liber') { const c = document.getElementById('psCauta'), p = k === 'liber' ? { nume: c.value.trim() } : PS.produse[+v]; PS.v = psAlege(PS.v, p); PS.scris = null; c.value = p.nume; psTine(); psZi(''); for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b); return; }
+  if (k === 'inapoi' && PS.def && psLista().indexOf(PS.pas) < 1) return PS.def.iesi();
   if (k === 'inapoi') { const L = psLista(), i = L.indexOf(PS.pas); if (PS.pas === 'trimite' && PS.linii.length) { PS.v = { ...PS.linii[PS.linii.length - 1] }; PS.linii = PS.linii.slice(0, -1); const M = psLista(); return psMergi(M[M.length - 2]); } if (PS.pas === 'produs' && PS.linii.length) { PS.v = { loc: PS.v.loc, fel: PS.v.fel }; return psMergi('trimite'); } return psMergi(L[i - 1]); }
   if (k === 'inca') { PS.gata = null; PS.ult = -1; if (PS.flux === 'rebut') PS.v = { loc: PS.v.loc }; return psMergi('produs'); }
   if (k === 'scoate') { PS.linii.splice(+b.dataset.i, 1); return PS.linii.length ? (psTine(), psArata()) : psMergi('produs'); }

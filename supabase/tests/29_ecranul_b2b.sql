@@ -112,13 +112,15 @@ select public.cmd_urmarire_pune(current_setting('t.id')::bigint,false,'Exemplu d
 reset role; select pg_temp.egal((select count(*)::text from public.notifications where user_id='00000000-0000-0000-0000-0000000000f2' and title like 'Client nemulțumit%'),'1','GM află imediat');
 \echo --- D. Capacitate
 reset role; select pg_temp.egal((select stare from horeca.incarcare_sectii(current_setting('t.zi')::date,current_setting('t.zi')::date) where sectie='patiserie'),'gri','fără maxim: gri');
-insert into public.capacitate_sectie values ('10000000-0000-0000-0000-000000000001','patiserie','buc',100);
+insert into public.capacitate_sectie(organization_id,sectie,unitate,maxim_pe_zi) values ('10000000-0000-0000-0000-000000000001','patiserie','buc',100);
+select pg_temp.egal((select coalesce(obisnuit::text,'-')||'/'||stare from horeca.incarcare_sectii(current_setting('t.zi')::date,current_setting('t.zi')::date) where sectie='patiserie'),'-/gri','comenzile magazinelor nescrise încă: nu e verde');
 set local session_replication_role = replica;
-insert into public.cmag_linii(zi,space_id,produs_nume,sectie,fix,propus) select current_setting('t.zi')::date-7*k,'porumbescu','Croissant','patiserie',50+k*4,50 from generate_series(1,2) k;
+insert into public.cmd_comenzi(id,fel,space_id,zi) overriding system value values (9900,'magazin','porumbescu',current_setting('t.zi')::date);
+insert into public.cmd_linii(comanda_id,produs_nume,sectie,cantitate) values (9900,'Croissant','patiserie',56);
 set local session_replication_role = origin;
-select pg_temp.egal((select obisnuit::text||'/'||zile_in_medie||'/'||stare from horeca.incarcare_sectii(current_setting('t.zi')::date,current_setting('t.zi')::date) where sectie='patiserie'),'56.0/2/verde','56 + 40 sub 100, fără prag de atenție');
+select pg_temp.egal((select trim_scale(obisnuit)||'/'||trim_scale(b2b)||'/'||stare from horeca.incarcare_sectii(current_setting('t.zi')::date,current_setting('t.zi')::date) where sectie='patiserie'),'56/40/verde','56 + 40 sub 100, fără prag de atenție');
 insert into horeca.parametri(organization_id,cod,valoare) values ('10000000-0000-0000-0000-000000000001','capacitate_atentie_pct',90); select pg_temp.egal((select stare from horeca.incarcare_sectii(current_setting('t.zi')::date,current_setting('t.zi')::date) where sectie='patiserie'),'galben','96 din 100');
-update public.capacitate_sectie set maxim_pe_zi=90; select pg_temp.egal(horeca.gm_capacitate()->'depasiri'->0->>'cerut','96.0','alerta GM din aceeași socoteală');
+update public.capacitate_sectie set maxim_pe_zi=90; select pg_temp.egal(horeca.gm_capacitate()->'depasiri'->0->>'cerut','96','alerta GM din aceeași socoteală');
 
 \echo --- E. Sarcina de la GM
 select pg_temp.eu('f2'); select set_config('t.s',public.sarcina_da(jsonb_build_object('titlu','Sarcină exemplu','termen',current_setting('t.zi'),'pentru','00000000-0000-0000-0000-0000000000f3'))::text,true);
