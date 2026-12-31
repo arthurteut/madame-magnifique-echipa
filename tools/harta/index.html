@@ -104,11 +104,11 @@ const rupe=(t,w,f)=>{const o=[''];for(const c of t.split(' ')){const u=o[o.lengt
 let mare=null,ales='',caseta='';
 const deseneaza=()=>{const v=innerWidth>=900;if(v===mare)return;mare=v;const D=H.desen[v?'lat':'tel'],f=v?15.5:12,g=v?13.5:10.5,W=D.W;let s='';
  D.zone.forEach((z,i)=>{s+=(i%2?'':`<rect x="0" y="${z[1]}" width="${W}" height="${z[2]-z[1]}" fill="#EBE7DC"/>`)});
- D.zone.forEach((z,i)=>{s+=`<text class="z" x="${D.titlux}" y="${z[1]+(v?27:21)}" font-size="${v?25:19}">${i+1}. ${z[0]}</text>`});
  let et='';
  E.forEach((e,i)=>{const [p,l]=D.linii[i],k=e[3],n=p.length,[x,y]=p[n-1],[a,b]=p[n-2],dx=Math.sign(x-a),dy=Math.sign(y-b),q=v?8:6,z=[...p.slice(0,-1),[x-dx*q,y-dy*q]],d=drum(z,v?8:5),h=v?5:3.6;
   s+=`<g class="e" data-e="${i}"><path d="${d}" ${felul(k)}/><path class="u" d="M${x},${y}L${x-dx*(q+1)-dy*h},${y-dy*(q+1)-dx*h}L${x-dx*(q+1)+dy*h},${y-dy*(q+1)+dx*h}Z" fill="${COL[k]}"/>${k===1&&!calm?`<circle r="${v?4.5:3.4}" fill="#FFE3B0" stroke="#0C662D" stroke-width="2"><animateMotion dur="${(2+Math.hypot(x-p[0][0],y-p[0][1])/160).toFixed(1)}s" begin="-${i%5*.6}s" repeatCount="indefinite" path="${d}"/></circle>`:''}</g>`;
   if(l)et+=`<g class="e" data-e="${i}"><rect x="${l[0]}" y="${l[1]}" width="${l[2]}" height="${l[3]}" rx="${v?5:3}" fill="#fff" stroke="${COL[k]}" stroke-width="1"/><text x="${l[0]+l[2]/2}" y="${l[1]+l[3]/2+g*.34}" font-size="${g}" font-weight="700" text-anchor="middle" style="fill:${k===2?'#5A5A5A':COL[k]}">${e[2]}</text></g>`});
+ D.zone.forEach((z,i)=>{s+=`<text class="z" stroke="${i%2?'#F5F3EE':'#EBE7DC'}" stroke-width="5" stroke-linejoin="round" paint-order="stroke" x="${D.titlux}" y="${z[1]+(v?27:21)}" font-size="${v?25:19}">${i+1}. ${z[0]}</text>`});
  s+=et;
  for(const [id,[x,y,w,h]] of Object.entries(D.casete)){const n=N[id],c=n.fel,bara=h>200;let t='';const rand=(a,X,Y,F,g=800,m='middle')=>`<text x="${X}" y="${Y}" font-size="${F}" font-weight="${g}" text-anchor="${m}">${a}</text>`;
   if(bara&&v){rupe(n.nume,w-8,15.5).forEach((a,j)=>t+=rand(a,x+w/2,y+26+j*18,15.5));D.zone.forEach((z,i)=>{if(n.trepte[i])rupe(n.trepte[i],w-10,13).forEach((a,j)=>t+=rand(a,x+w/2,(z[1]+z[2])/2+j*16,13,700))})}
