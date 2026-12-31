@@ -24,6 +24,8 @@ insert into public.procedure_docs (procedure_code, role_code, space_id, title, b
 insert into public.shifts (user_id, space_id, day, starts, ends, opens) values (pg_temp.u(14), 'porumbescu', '2027-01-12', '07:30', '15:30', true), (pg_temp.u(12), 'porumbescu', '2027-01-12', '09:00', '17:00', false), (pg_temp.u(15), 'fructus', '2027-01-12', '08:00', '16:00', false), (pg_temp.u(13), 'fructus', '2027-01-11', '08:00', '16:00', false);
 insert into public.clockings (user_id, space_id, clock_in) values (pg_temp.u(14), 'porumbescu', pg_temp.t('2027-01-12 07:25')), (pg_temp.u(12), 'porumbescu', pg_temp.t('2027-01-12 08:10'));
 insert into public.checklist_runs (cheie, doc_id, title, space_id, day, steps, due_at, started_at) select 'doc:' || id, id, 'Deschidere', 'porumbescu', '2027-01-12', '[{"t":"Aprinde vitrina"},{"t":"Verifică frigiderul"},{"t":"Pornește cuptorul"}]', pg_temp.t('2027-01-12 08:00'), pg_temp.t('2027-01-12 07:30') from public.procedure_docs where space_id = 'porumbescu';
+-- după 0100, reminderul pleacă numai pentru pașii marcați critici
+do $q$ begin if to_regclass('horeca.pasi_reminder') is not null then execute $i$ insert into horeca.pasi_reminder (organization_id, cheie, pas, critic) select pg_temp.o(), cheie, 'Verifică frigiderul', true from public.checklist_runs $i$; end if; end $q$;
 insert into public.checklist_marks (run_id, idx, status, value, note, marked_by, at) select id, i, 'facut', '', '', pg_temp.u(14), pg_temp.t('2027-01-12 07:40') from public.checklist_runs, unnest(array[0, 2]) i;
 
 -- 1. Pași săriți și întârziați
