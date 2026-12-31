@@ -72,8 +72,19 @@ function drPasi(r, v, ctx = {}) {
 }
 function drLipsa(pas, v, r) {
   if (pas.startsWith('q-')) { const n = v.q[pas.slice(2)]; return n === null || n === undefined || !(n >= 0) ? 'Scrie cât a venit. Dacă nu a venit, apasă „N-a venit”.' : ''; }
-  if (['fel', 'cui', 'numar', 'data', 'total'].includes(pas)) { const x = dpLipsaDoc({ fel: 'factura', furnizor: 'xx', cui: '12', numar: '1', data: '2027-01-01', total: 1, [pas]: v[pas] }); return x ? x[0] : ''; }
+  if (['fel', 'furnizor', 'cui', 'numar', 'data', 'total'].includes(pas)) { const x = dpLipsaDoc({ fel: 'factura', furnizor: 'xx', cui: '12', numar: '1', data: '2027-01-01', total: 1, [pas]: v[pas] }); return x ? x[0] : ''; }
   return '';
+}
+// Documentul nou și bonul fiscal, câte un rând de pe hârtie. Furnizorul știut își aduce codul fiscal; bonul nu are cod.
+const dcPasi = (v, ctx = {}) => [...(ctx.fel ? [] : ['fel']), 'furnizor', ...(v.fel === 'bon_fiscal' || ctx.cui ? [] : ['cui']), 'numar', 'data', ...(v.fel && v.fel !== 'aviz' ? ['total'] : []), ...(v.fel === 'factura' ? ['scadenta', ...(ctx.avize ? ['avize'] : [])] : []), 'poza'];
+const dcBonPasi = (v, ctx = {}) => ctx.scris ? ['l', 'trimite'] : ['l', ...(ctx.bonuri ? ['care'] : []), ...(ctx.bonuri && v.care && v.care !== 'nou' ? [] : dcPasi({ fel: 'bon_fiscal' }, { fel: true }))];
+// Predarea: întâi cât pleacă din fiecare produs, apoi bonul. Dacă nu pleacă nimic, nu există bon.
+const dpPredaPasi = (linii, v) => [...linii.map(l => 'q-' + l.necesar), linii.every(l => v.q[l.necesar] === 0) ? 'nimic' : 'bon'];
+// Din stoc, necerut: locul, apoi produs și cantitate, pe rând, apoi bonul.
+const dpStocPasi = v => ['loc', ...v.linii.flatMap((l, i) => ['a-' + i, 'c-' + i]), 'bon'];
+function dpPredaLipsa(pas, v) {
+  const [k, i] = pas.split('-'); if (k === 'q') return v.q[i] >= 0 && v.q[i] !== null ? '' : 'Scrie cât pleacă. Dacă nu pleacă acum, apasă „Nu pleacă acum”.'; if (pas === 'loc') return v.loc ? '' : 'Alege unde merge.';
+  if (k === 'a') return v.linii[i].articol ? '' : 'Alege produsul.'; if (k === 'c') return v.linii[i].cantitate > 0 ? '' : 'Scrie cât pleacă.'; return pas === 'bon' && !dpBonBun(v.bon) ? dpLipsaPreda([{ cantitate: 1 }], v.bon)[0] : '';
 }
 // Cât a venit față de cât s-a comandat. Gol = încă nu e numărat, deci nu se spune nimic.
 function drStare(l, n) { if (n === null || n === undefined || !(n >= 0)) return null; const d = Math.round((n - l.cantitate) * 1000) / 1000; return !d ? ['verde', 'Cât ai comandat'] : ['galben', d < 0 ? `Lipsesc ${dpCat(-d, l.unitate)}` : `Cu ${dpCat(d, l.unitate)} mai mult`]; }
@@ -82,4 +93,4 @@ const dpLipsaPreda = (linii, bon) => !linii.length ? ['Alege ce pleacă.', ''] :
 const nsStare = n => n.stadiu === 'trimis' ? 'Trimis' : n.stadiu === 'preluat' ? 'Preluat' : n.stadiu === 'plecat' ? 'Plecat' + (n.bon ? ', bon ' + n.bon : '') : n.stadiu === 'în depozit' ? 'În depozit' : (n.stadiu === 'la șofer' ? 'La șofer' : 'La furnizor') + (n.zi ? ', ' + dpZi(n.zi) : '');
 // Același produs scris de două ori pe cerere se adună numai dacă are aceeași unitate; altfel rămâne cum l-a scris omul.
 function nsAdauga(L, l) { const k = x => String(x.nume).trim().toLowerCase() + '|' + x.unitate, i = L.findIndex(x => k(x) === k(l)); return i < 0 ? [...L, l] : L.map((x, j) => j === i ? { ...x, ...l, cantitate: Math.round((x.cantitate + l.cantitate) * 1000) / 1000, urgent: x.urgent || l.urgent } : x); }
-if (typeof module !== 'undefined') module.exports = { dpCat, dpCate, dpImparte, dpPredari, dpDublu, dpDeja, dpBlocuri, dpLipsaDoc, drPasi, drLipsa, drStare, drDiferente, dpLipsaPreda, dpBonBun, nsStare, nsAdauga };
+if (typeof module !== 'undefined') module.exports = { dpCat, dpCate, dpImparte, dpPredari, dpDublu, dpDeja, dpBlocuri, dpLipsaDoc, drPasi, dcPasi, dcBonPasi, dpPredaPasi, dpStocPasi, dpPredaLipsa, drLipsa, drStare, drDiferente, dpLipsaPreda, dpBonBun, nsStare, nsAdauga };
