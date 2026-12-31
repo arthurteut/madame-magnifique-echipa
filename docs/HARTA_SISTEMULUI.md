@@ -22,6 +22,21 @@ Depozitul este public. Aici se scriu roluri, nu nume de oameni sau conturi. Nu s
 
 Cerute de conducere la 31 decembrie 2026, obligatorii pentru orice modul nou. Platforma prelucrează și corelează datele singură. Complexitatea rămâne în motor; pe ecran apar numai rezultatul și o acțiune de 1–2 apăsări.
 
+### Regula supremă: sistemul conduce, oamenii îl operează
+
+Adăugată de conducere la 31 decembrie 2026. Are întâietate față de restul capitolului.
+
+- Orice regulă, rutină și prag se leagă de rol, nu de nume.
+- Un om nou poate lucra urmând numai ecranul, pas cu pas.
+- Disciplina se ține prin blocaje tehnice:
+
+| Blocajul | Starea, 31 decembrie 2026 |
+|---|---|
+| Fără document-mamă nu există mișcare | parțial `[live]`: marfa nu pleacă fără numărul bonului |
+| Fără rețetă și cod nu există producție | `[urmează]` |
+| Fără monetar și PV ziua nu se închide Verde | `[în lucru]`, draft (0090) |
+| Fără poza obligatorie nu se poate bifa Done | parțial `[live]`: standardul produsului și livrarea la client cer poză, dar acceptă un motiv scris în locul ei; pașii din fișe care cer poză se pot bifa fără ea `[urmează]` |
+
 ### 0.1 Contabilul ultra-atent
 
 | Obligația | Starea, 31 decembrie 2026 |
@@ -155,7 +170,7 @@ Același produs nu poate fi deschis pe ambele căi fără un motiv scris.
 | Validarea și închiderea lunii | `EC` sau `ADM`, iar extrasele și salariile numai `EC`; redeschide numai `GM`, cu motiv | `[azi: manual]` | cinci pași, câte un Done `[live]`; semnalarea este automată, validarea rămâne la om |
 | Facturile din SPV | `ADM` / `DEP` | `[azi: manual]` | propunere de import, validată de om `[urmează]` |
 | Recepția în portal | `DEP`, `RL` | modul oprit `[gata de pornire]` | poză, linii citite, cantitate numărată de om |
-| Vânzările din Gesto | sistemul | `[live]`, zile încheiate, numai citire | vânzările de azi și orele, citite cam la 15 minute în program `[în lucru]` |
+| Vânzările din Gesto | sistemul | `[live]`, numai citire: zilele încheiate, iar azi și orele cam la 15 minute în program | la fel |
 | Verificatorul (gatekeeper) | sistemul, apoi `EC` | `[live]` la vânzări; fără surse de cost | bon de corecție de cel mult 3 rânduri |
 | P&L 4+1 | sistemul | motor instalat, nerulat `[gata de pornire]`; lipsesc costurile | patru unități și consolidatul |
 | Break-even și ROI | sistemul | zilele deschise `[live]`; investițiile lipsesc | `[urmează]` |
@@ -207,7 +222,7 @@ Stare la 31 decembrie 2026. [Specificația](https://claude.ai/artifact/Rjk12G2Xx
 | Digestul de la 18:00 | `[live]` |
 | Alertele critice, cel mult 3 pe zi | `[gata de pornire]` verificarea rulează, dar nu poate suna fără praguri |
 | Raportul de la 20:43 | `[urmează]`; azi `GM` primește deschiderea la 10:00, digestul la 18:00 și bilanțul la 21:30 |
-| Pe „Acum”: nota zilei scrisă de `RL` și mersul oamenilor în Academia; pagina „Cifre” cu vânzările de azi și orele | `[în lucru]` construite pe ramură, migrările 0085–0087; nepublicate |
+| Pe „Acum”: nota zilei scrisă de `RL` și mersul oamenilor în Academia; pagina „Cifre” cu vânzările de azi și orele | `[live]` din 31 decembrie 2026, [PR 17](https://github.com/arthurteut/madame-magnifique-echipa/pull/17), migrările 0085–0087 |
 | Scadențar, P&L, break-even, ROI, evaluări | `[urmează]`; pe ecran apar „Nu știm” |
 
 `de_stabilit`: ingredientele critice; pragul pierderii zilnice; minutele după care o locație este „închisă neanunțat”; cine introduce scadențele până pornește SPV; investițiile și costurile lunare; dacă raportul de la 20:43 înlocuiește bilanțul de la 21:30.
@@ -246,7 +261,7 @@ Stare la 31 decembrie 2026. [Specificația](https://claude.ai/artifact/3epR3pryt
 | Comanda trimisă din portal bifează singură sarcina | `[live]` |
 | Programul: `RL` schimbă numai turele din magazinul lui, inclusiv ale artizanilor de acolo; turele din laboratoare le pun șefii de producție | `[live]` din 31 decembrie 2026, migrarea 0074 |
 | Comanda magazinului din aplicație | `[în lucru]` 2–3 comenzi pe săptămână, din recomandare; vezi 5.1 |
-| Închiderea zilei: monetar pe cupiuri și proces-verbal la orice diferență | `[azi: manual]`, pe hârtie; portalul nu are încă ecran și nu trimite nimic la `EC` |
+| Închiderea zilei: monetar pe cupiuri și proces-verbal la orice diferență | `[azi: manual]`, pe hârtie. Pagina „Închiderea zilei” este `[în lucru]`, draft neverificat și nepublicat, [PR 18](https://github.com/arthurteut/madame-magnifique-echipa/pull/18), migrarea 0090: `RL` scrie cardul, Raportul Z, banii pe bancnote și monede și predarea foliei; baza compară și deschide singură procesul-verbal; `EC` îl lămurește; `GM` pune numai regulile. Cardul din Vectron, automat: `de_stabilit` |
 | Recepția, în locul caietului cu produse primite | `[gata de pornire]` oprită |
 | Avize, inventar și stocul prăjiturilor din Gesto | `[urmează]` tabelele sunt în 0074; citirea nu este scrisă |
 | SoftPro | `[legătură lipsă]`; rămâne `[azi: manual]`, cu Done |
@@ -403,9 +418,9 @@ Stare la 31 decembrie 2026.
 | Recomandarea de comandă pentru magazine | `[în lucru]` draft neverificat, PR 12, migrarea 0083; ecran construit pe ramură, nepublicat, nimic pe live | aplicarea după 0076; zilele de livrare la Brutărie și Patiserie; detalii la 5.1 |
 | Lanțul producției | `[gata de pornire]` oprit | după comenzi, cel devreme pe 11 ianuarie 2027 |
 | „Comenzile clienților” | `[în lucru]`, ascuns | lipsesc funcțiile din bază |
-| Vânzări din Gesto | `[live]`, numai citire, zilele încheiate, noaptea | `[în lucru]`, migrarea 0085: azi și orele, cam la 15 minute în program, pentru „Cifre” la `GM`, bilanțul de seară și scorul magazinelor. O zi necitită este „nu știm”, nu zero. `RL` și vânzătorii nu mai scriu încasările |
-| Nota zilei | `[în lucru]` construită pe ramură, migrarea 0086; nepublicată | `RL` scrie, `GM` o vede pe „Acum” ca necitită până apasă „Am citit”, fiecare `GM` separat; fără notificare pe telefon |
-| Academia la conducere | `[în lucru]` construită pe ramură, migrarea 0087; nepublicată | numai `GM` vede, pe „Acum”, intrările, lecțiile deschise și terminate și testele din ultimele 7 zile |
+| Vânzări din Gesto | `[live]`, numai citire: zilele încheiate, noaptea; azi și orele, cam la 15 minute în program, migrarea 0085 | pentru „Cifre” la `GM`, bilanțul de seară și scorul magazinelor. O zi necitită este „nu știm”, nu zero. `RL` și vânzătorii nu mai scriu încasările |
+| Nota zilei | `[live]` din 31 decembrie 2026, migrarea 0086 | `RL` scrie, `GM` o vede pe „Acum” ca necitită până apasă „Am citit”, fiecare `GM` separat; fără notificare pe telefon |
+| Academia la conducere | `[live]` din 31 decembrie 2026, migrarea 0087 | numai `GM` vede, pe „Acum”, intrările, lecțiile deschise și terminate și testele din ultimele 7 zile |
 | Rebut în cantități | `[live]`, fără înregistrări | folosire în teren |
 | Bilanțul de seară și zilele închise | `[legătură lipsă]`; într-o zi închisă scrie „încasări nescrise” | să țină cont de programul magazinelor |
 | Rebut în bani (`rebut` → `rez`) | `[legătură lipsă]` | cost pe produs |
@@ -414,10 +429,10 @@ Stare la 31 decembrie 2026.
 | SoftPro | `[legătură lipsă]` | `de_stabilit` |
 | Trecerea gestiunii din SoftPro în Gesto | `[în lucru]` variantă aleasă de `GM`, nimic pornit încă | în paralel din 11 ianuarie 2027; verificarea din 28 ianuarie; detalii la 5.3 |
 | Paznicul rapoartelor și zilele oprite din Gesto | `[live]` paznicul și zilele din Gesto, migrarea 0079; martorul din GitHub și raportul de diferență sunt `[în lucru]` | ecranul raportului de diferență; detalii la 5.4 |
-| Meniul conducerii, orarul unic, Utilizatori | `[în lucru]` construit și probat local pe ramură separată, fără PR; meniul `GM` începe cu „Acum”, fără „Azi” și fără „Încasări și nota zilei”; orarul are formă de telefon, iar „Câți oameni pe oră” duce în orar | fără acces nou pentru alte roluri; verificarea conducerii, apoi publicare cu acord; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
+| Meniul conducerii, orarul unic, Utilizatori | `[live]` din 31 decembrie 2026, [PR 17](https://github.com/arthurteut/madame-magnifique-echipa/pull/17); meniul `GM` începe cu „Acum”, fără „Azi” și fără „Încasări și nota zilei”; orarul are formă de telefon, iar „Câți oameni pe oră” duce în orar | fără acces nou pentru alte roluri; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Structurile noi: pe live sunt 0071–0079, 0081, 0082, 0084, 0088 (alertele la livrări) și 0089 (un singur `GM` în ghid). Ecranele noi încă nu au înregistrări, de aceea pașii din capitolul 2 rămân `[azi: manual]` până la prima folosire. Urmează 0083 (recomandarea de comandă și oprirea modulului zilnic), 0085 (vânzările de azi din Gesto), 0086 (nota zilei la `GM`), 0087 (Academia la `GM`) și 0091 (urmărirea rutinelor și progresul echipei).
+Structurile noi: pe live sunt 0071–0079, 0081, 0082, 0084, 0085 (vânzările de azi din Gesto), 0086 (nota zilei la `GM`), 0087 (Academia la `GM`), 0088 (alertele la livrări) și 0089 (un singur `GM` în ghid). Ecranele noi încă nu au înregistrări, de aceea pașii din capitolul 2 rămân `[azi: manual]` până la prima folosire. Urmează 0083 (recomandarea de comandă și oprirea modulului zilnic), 0090 (închiderea zilei cu monetar) și 0091 (urmărirea rutinelor și progresul echipei).
 
 <!-- sfârșit: module comune -->
 
@@ -554,4 +569,4 @@ Stare la 30 decembrie 2026. [Documentul complet](https://claude.ai/artifact/U5eJ
 5. Verifică regula de la început: fără nume, conturi, cifre financiare, clienți, furnizori, chei sau probleme de acces deschise.
 6. Fă aceeași modificare în copia din Google Drive, `HARTA_SISTEMULUI_Madame_Magnifique`. Se editează același document, ca linkul să rămână valabil; nu se creează altul.
 7. Fără acces la Drive, spune o singură dată, la final, că documentul trebuie actualizat manual.
-8. Reface harta vizuală: `python3 tools/harta.py DOSAR`, apoi publică `harta.js` în aceeași pagină. Desenul citește stările și textele numai din acest fișier; dacă un rând a fost redenumit, scriptul se oprește și spune care.
+8. Reface harta vizuală: `python3 tools/harta.py DOSAR` (circa două minute), apoi publică `harta.js` în aceeași pagină. Este un singur desen, cu fiecare casetă o singură dată; liniile se așază singure. Desenul citește stările și textele numai din acest fișier; dacă un rând a fost redenumit, scriptul se oprește și spune care.

@@ -9,12 +9,14 @@ Dacă un rând a fost redenumit, scriptul se oprește și spune care.
 """
 import json, pathlib, re, sys
 
+from harta_desen import LAT, TEL, aseaza
+
 RAD = pathlib.Path(__file__).resolve().parent.parent
 STARI = {'live': 1, 'gata de pornire': 2, 'în lucru': 3, 'urmează': 4, 'legătură lipsă': 0, 'azi: manual': 5}
 
 
 def curat(t):
-    return re.sub(r'\[([^\]]+)\]\((https?:[^)]+)\)', r'\1', t.replace('`', '')).strip()
+    return re.sub(r'\[([^\]]+)\]\((https?:[^)]+)\)', r'\1', t.replace('`', '').replace('**', '')).strip()
 
 
 def sus(t):
@@ -96,7 +98,8 @@ def main(dosar):
             s = [x for cel in ([r[t['cap'].index(col[0])]] if col else r[1:]) for x in stari(cel)]
             stare = s[0] if s else 6
             detaliu = ' '.join(f'{h}: {curat(x)}.' for h, x in zip(t['cap'][1:], r[1:]) if h != 'Cine')
-        out['casete'][k] = {'nume': c[0], 'sub': c[1], 'def': c[2], 'stare': stare, 'detaliu': detaliu}
+        out['casete'][k] = {'nume': c[0], 'sub': c[1], 'def': c[2], 'stare': stare, 'detaliu': detaliu,
+                            'fel': next((f for f, l in g['fel'].items() if k in l.split()), 'd'), 'trepte': g['trepte'].get(k, [])}
 
     out['roluri'] = {}
     raci_cap = cap['3']['tabele'][0]
@@ -120,28 +123,31 @@ def main(dosar):
         sys.exit('Un rol din capitolul 3 nu are loc pe hartă.')
     out['raciNota'] = curat(cap['3']['text'][0]).split('. ')[0] + '.'
 
-    out['fluxuri'], atinse = {}, set()
-    for k, (cheie, nume, loc, legaturi) in g['fluxuri'].items():
-        E = []
-        for a, b, ce, ref in legaturi:
-            p = ref.split('|')
-            c = p.pop(0) if re.match(r'\d', p[0]) else cheie
-            t, r = rand(c, p[0])
-            atinse.add((c, r[0]))
-            for x in (a, b):
-                if x not in loc:
-                    sys.exit(f'{nume}: caseta {x} nu are loc.')
-            if cheie == '2.5':            # două căi, câte o coloană; starea stă pe rândul „Azi”
-                j = t['cap'].index(p[1])
-                s, txt = flux(rand(c, 'Azi')[1][j]), [['', curat(r[j])]]
-            else:
-                j = t['cap'].index(p[1]) if len(p) > 1 else t['cap'].index('Azi' if 'Azi' in t['cap'] else 'Stare')
-                s = flux(r[j])
-                txt = [[h if h in ('Azi', 'Țintă') else '', curat(x)] for h, x in list(zip(t['cap'], r))[1:] if h != 'Cine']
-            E.append([a, b, ce, s, curat(r[0]), txt])
-        out['fluxuri'][k] = {'nume': nume, 'loc': loc, 'legaturi': E}
+    out['legaturi'], atinse = [], set()
+    for a, b, ce, *refs in g['legaturi']:
+        for x in (a, b):
+            if x not in g['casete']:
+                sys.exit(f'Legătura {a} > {b}: caseta {x} nu există.')
+        for ref in refs:
+            c, nume, *col = ref.split('|')
+            atinse.add((c, rand(c, nume)[1][0]))
+        c, nume, *col = refs[0].split('|')
+        t, r = rand(c, nume)
+        if c == '2.5':                    # două căi, câte o coloană; starea stă pe rândul „Azi”
+            j = t['cap'].index(col[0])
+            s, txt = flux(rand(c, 'Azi')[1][j]), [['', curat(r[j])]]
+        else:
+            j = t['cap'].index(col[0]) if col else next(i for i, h in enumerate(t['cap']) if h.startswith(('Azi', 'Stare')))
+            s = flux(r[j])
+            txt = [[h if h in ('Azi', 'Țintă') else '', curat(x)] for h, x in list(zip(t['cap'], r))[1:] if h != 'Cine']
+        out['legaturi'].append([a, b, ce, s, curat(r[0]), txt])
+    poz = {f'{e[0]}>{e[1]}': i for i, e in enumerate(out['legaturi'])}
+    out['trasee'] = {k: [n, [poz[x] for x in l.split()]] for k, (n, l) in g['trasee'].items()}
+    if lipsa := set(range(len(poz))) - {i for _, l in out['trasee'].values() for i in l}:
+        sys.exit(f"Legături fără traseu: {[out['legaturi'][i][:2] for i in lipsa]}")
+    out['desen'] = {k: aseaza(g['asezare'][k], m, out['legaturi'], out['casete']) for k, m in (('lat', LAT), ('tel', TEL)) if k in g['asezare']}
 
-    for cheie in {f[0] for f in g['fluxuri'].values()}:
+    for cheie in ('2.1', '2.2', '2.3', '2.4', '2.5', '2.6'):
         lipsa = [r[0] for r in cap[cheie]['tabele'][0]['randuri']
                  if (cheie, r[0]) not in atinse and curat(r[0]) not in ('Azi', 'Țintă', 'Starea structurii comune')
                  and not curat(r[0]).startswith('Program special')]
@@ -164,11 +170,7 @@ def main(dosar):
     (d / 'harta.js').write_text('// Făcut de tools/harta.py din docs/HARTA_SISTEMULUI.md. Nu se editează de mână.\nconst H=' +
                                 json.dumps(out, ensure_ascii=False, indent=1) + ';\n')
     (d / 'index.html').write_text((RAD / 'tools/harta/index.html').read_text())
-    n = {}
-    for f in out['fluxuri'].values():
-        for e in f['legaturi']:
-            n[e[0] + '>' + e[1]] = e[3]
-    v = list(n.values())
+    v = [e[3] for e in out['legaturi']]
     print(f"{len(v)} legături: {v.count(1)} curg, {v.count(3)} manuale, {v.count(2)} așteaptă, {v.count(0)} lipsesc")
 
 
