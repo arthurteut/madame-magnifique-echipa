@@ -66,6 +66,8 @@ Accesul la progres: omul îl vede numai pe al lui, `RL` echipa magazinului său,
 
 Omul de pe tură nu calculează și nu caută. Vede pasul curent și un singur indicator al zilei, apoi apasă Done, Aprobă, Modifică și motiv sau Respinge și motiv. Fără rapoarte stufoase.
 
+**Un singur pas odată**, regulă permanentă, cerută de conducere la 31 decembrie 2026. Pe orice ecran unde omul completează sau bifează apare un singur lucru odată: o sumă, o poză sau o alegere. Apasă Done și apare următorul. Sus se văd locația, data și „pasul X din Y”. Sub câmp scrie ce se completează și de pe ce hârtie. Omul se poate întoarce să corecteze, iar ce a scris nu se pierde, nici dacă se închide telefonul.
+
 ### 0.4 Când sună telefonul
 
 | Ce se întâmplă | Rolul responsabil | `GM` |
