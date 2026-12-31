@@ -1,4 +1,4 @@
--- DRAFT, NEVERIFICAT. Prognoza și recomandarea de comandă pentru magazine. Nu se aplică pe live fără acordul patronului.
+-- Prognoza și recomandarea de comandă pentru magazine. Publicarea, oprită la început, aprobată de patron la 31.12.2026.
 -- RL decide (aprobă, modifică, respinge); GM vede. Ce nu are sursă rămâne null și se scrie „de_stabilit”, niciodată 0.
 -- 2–3 comenzi pe săptămână, fiecare pentru zilele până la livrarea următoare; nu zilnic la 19:00.
 -- Hotărârea RL ajunge direct în planul secției, ca linie în cmd_comenzi / cmd_linii (secțiunea „Legătura cu secțiile”).
@@ -52,9 +52,9 @@ create function public.recom_vanzari(p_space text, p_de date, p_pana date) retur
   p as (select v.produs_id, min(v.zi) prima from v where v.n > 0 group by 1)
   select p.produs_id, z.zi, greatest(0, coalesce(v.n, 0)) from p join z on z.zi >= p.prima left join v on v.produs_id = p.produs_id and v.zi = z.zi $$;
 
--- Produsele magazinului: active, vândute în ultimele 28 de zile bune sau cu minim de vitrină. Nu depind de comanda fixă.
+-- Produsele magazinului: vândute în ultimele 28 de zile bune sau cu minim de vitrină. Intră și cele scoase din lista formularului „Comenzi” (activ = false), dacă încă se vând.
 create function public.recom_produse(p_space text, p_azi date) returns table (produs_id bigint) language sql stable security definer set search_path to '' as $$
-  select p.id from public.cmd_produse p where p.activ and (p.id in (select v.produs_id from public.recom_vanzari(p_space, p_azi - 28, p_azi - 1) v where v.n > 0) or p.id in (select i.produs_id from public.recom_vitrina i where i.space_id = p_space)) $$;
+  select p.id from public.cmd_produse p where p.id in (select v.produs_id from public.recom_vanzari(p_space, p_azi - 28, p_azi - 1) v where v.n > 0) or p.id in (select i.produs_id from public.recom_vitrina i where i.space_id = p_space) $$;
 
 -- Pe produs și zi. p_azi = ziua în care se face comanda; se știe numai până ieri.
 --   zi:    media aceleiași zile din ultimele 8 săptămâni, cu minimum 4 zile bune
@@ -181,7 +181,7 @@ declare l record; begin
 create function public.recomandari_vitrina(p_space text, p_de date, p_pana date, p_linii jsonb) returns jsonb language plpgsql security definer set search_path to '' as $$
 declare l record; begin
   perform public.recom_poate(p_space, p_de, p_linii);
-  for l in select x.id, x.minim, p.nume, p.unitate from jsonb_to_recordset(p_linii) x(id bigint, minim numeric) join public.cmd_produse p on p.id = x.id and p.activ loop
+  for l in select x.id, x.minim, p.nume, p.unitate from jsonb_to_recordset(p_linii) x(id bigint, minim numeric) join public.cmd_produse p on p.id = x.id and (p.activ or p.id in (select q.produs_id from public.recom_produse(p_space, public.cmag_azi()) q)) loop
     if l.minim is null then delete from public.recom_vitrina where space_id = p_space and produs_id = l.id;
     elsif l.minim < 0 or l.minim > 999 or (l.unitate = 'buc' and l.minim <> trunc(l.minim)) then raise exception 'Scrie minimul la %.', l.nume;
     else insert into public.recom_vitrina values (p_space, l.id, l.minim) on conflict (space_id, produs_id) do update set minim = excluded.minim; end if;
@@ -287,6 +287,6 @@ create or replace function horeca.gm_productie(p_org uuid, p_acum timestamptz de
     union all select 1000, 'Artizani, coacere', k.unitate, sum(k.cantitate), null, 'gri' from public.cmd_comenzi c join public.cmd_linii k on k.comanda_id = c.id and k.stare <> 'refuzata'   -- coacerea din magazine nu are încă Done, deci rămâne gri
       where c.fel = 'magazin' and c.stare = 'trimisa' and c.zi = (p_acum at time zone 'Europe/Bucharest')::date and k.sectie = 'patiserie' and c.space_id in ('porumbescu','fructus') and p_org = public.cmag_org() group by k.unitate) t $f$;
 
--- Oprire fără ștergere: tabelele și istoricul rămân, iar cronul „comanda-magazinelor” iese imediat. Repornire: update public.cmag_setari set mod = 'umbra', schimbat_la = now() where id = 1;
+-- Oprire fără ștergere: tabelele și istoricul rămân, iar cronul „comanda-magazinelor” iese imediat. Repornire: update public.cmag_setari set mod = 'pornit', schimbat_la = now() where id = 1; (sau 'umbra', numai probă)
 update public.cmag_setari set mod = 'oprit', schimbat_la = now() where id = 1;
 select public.cmag_scrie('Comanda zilnică este oprită', 'Comanda o hotărăște responsabilul magazinului, de 2–3 ori pe săptămână.', null);
