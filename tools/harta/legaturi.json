@@ -93,6 +93,7 @@
   ["banca", "valid", "extrasele", "2.7|Extrasele", "2.6|Extrasele de cont"],
   ["rl", "valid", "banii zilei", "2.7|Închiderea zilei"],
   ["valid", "ec", "bon de corecție, 48 h", "2.7|Bonul de corecție"],
+  ["plan", "planlab", "comenzile", "5|Planificatorul laboratorului"],
   ["valid", "planlab", "stoc și comenzi verificate", "5|Planificatorul laboratorului"],
   ["planlab", "sp", "propunerea", "5|Planificatorul laboratorului"],
   ["valid", "gm", "peste 48 h", "2.7|Bonul de corecție"],
@@ -104,7 +105,7 @@
  "trasee": {
   "magazin": ["Comanda magazinului", "gesto>rl rl>cmag cmag>plan plan>sp sp>rl sp>echipa sp>bon bon>log log>rl rl>gesto"],
   "client": ["Comanda clientului", "client>cb2b gm>cb2b cb2b>cmd gm>cmd cmd>sp cb2b>client cmd>plan plan>sp sp>echipa sp>bon bon>log cmd>log cmd>adm adm>ec"],
-  "productie": ["Producția zilei", "valid>planlab planlab>sp cmag>plan cmd>plan plan>sp plan>fisa sp>echipa echipa>semi echipa>rebut echipa>plan sp>bon"],
+  "productie": ["Producția zilei", "plan>planlab valid>planlab planlab>sp cmag>plan cmd>plan plan>sp plan>fisa sp>echipa echipa>semi echipa>rebut echipa>plan sp>bon"],
   "furnizor": ["Marfa de la furnizor", "rl>nec sp>nec nec>dep dep>furn furn>dep dep>log log>dep dep>rec rec>valid"],
   "transfer": ["Drumul mărfii", "sp>bon dep>bon bon>pred bon>log log>rl rl>sp"],
   "zi": ["Închiderea zilei", "rl>gesto rl>poza rl>valid poza>valid valid>ec valid>gm"],
