@@ -485,7 +485,7 @@
     .lock-card { animation: rise .9s cubic-bezier(.2, .7, .2, 1) .15s both; }
     .lock-card .logo path { animation: riseT .8s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(.25s + var(--i, 0) * 45ms); }
     .mq-track { animation: mq 38s linear infinite; }
-    html.gs .mq-track { animation: none; }
+    html.cu-gsap .mq-track { animation: none; }
   }
   @keyframes kenburns { from { transform: scale(1.02); } to { transform: scale(1.14) translate(-2%, -2%); } }
   @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
@@ -1802,7 +1802,6 @@
     .cmd-rand, .cmd-prod .cmd-rand { grid-template-columns: minmax(0, 1fr) 92px 48px; } .cmd-rand .cmd-rp { grid-column: 1 / 3; } .cmd-rand .cnt { grid-column: 1; } .cmd-rand .cmd-unit { grid-column: 2 / 4; }
   }
   @media (min-width: 901px) { #acum .ac-card { padding: 34px 34px 26px; } :is(.ac-scrie, #acZi summary, #acPush .push-b) { padding: 0 34px; } :is(.ac-scrie, #acZi summary, #acPush .push-b)::before { left: 34px; right: 34px; } .ac-foaie { border-radius: 22px; } header.top nav a { color: #a1a1a8; } header.top nav a:is(.on, :hover) { color: #fff; } .fisa-sus { margin: 0 0 12px; padding: 12px 0; } }
-  @media screen and (min-width: 901px) { body { min-width: calc(100vw - 40px); } }      /* pe laptop pagina nu rămâne pe lățimea foii de tipărit; 40px lasă loc barei de derulare */
   @media (prefers-reduced-motion: reduce) { .salv::before, .pas-cine::after, .pt-voal, .pt-semn, .pas.facut .bifa svg { animation: none !important; } .btn, .ac-btn, .q-b, .pas, .bifa, .cadran line { transition: none !important; } .ac-btn.bravo::after { animation: none; } }
   @media print { .zb-banda, .act-jos, .cmd-alte, .push-b { display: none !important; } }
 
@@ -9260,7 +9259,7 @@ document.addEventListener('keydown', e => { if (e.key === '/' && !/input|select|
 // ---------- Animații (GSAP + ScrollTrigger, în stilul DiviMotion) ----------
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HAS_GSAP = !!(window.gsap && window.ScrollTrigger) && !REDUCED;
-if (HAS_GSAP) { gsap.registerPlugin(ScrollTrigger); document.documentElement.classList.add('gs'); }
+if (HAS_GSAP) { gsap.registerPlugin(ScrollTrigger); document.documentElement.classList.add('cu-gsap'); }
 let marqueeTween = null;
 document.querySelectorAll('.lock-card .logo path').forEach((p, i) => p.style.setProperty('--i', i));
 function splitWords(el) {
