@@ -27,10 +27,13 @@ create function public.conduce_locul(s text) returns boolean language sql stable
     or (public.my_role() = 'RL' and exists (select 1 from public.profile_spaces x where x.user_id = auth.uid() and x.space_id = s))
     or (public.my_role() = 'SP' and exists (select 1 from public.cmd_sectii c where c.space_id = s and c.cod = any (public.cmd_sectiile_omului(auth.uid()))))) $f$;
 
--- Fișa: șeful locului, omul aflat în tură acolo (și fișa de ieri, dacă tura trece de miezul nopții) și cine lucrează acolo în ziua ei.
+-- Fișa: șeful locului, omul aflat în tură acolo (și fișa de ieri, dacă tura trece de miezul nopții) și cine are tură acolo azi.
+-- Zilele trecute în care a lucrat acolo le vede numai cine vedea locul și înainte: migrarea restrânge, nu deschide.
 create function public.vede_fisa(s text, zi date) returns boolean language sql stable security definer set search_path to '' as $f$
-  select public.is_member() and (public.conduce_locul(s) or public.am_tura(s, zi) or (public.in_tura(s) and zi >= (now() at time zone 'Europe/Bucharest')::date - 1)
-    or exists (select 1 from public.clockings c where c.user_id = auth.uid() and c.space_id = s and (c.clock_in at time zone 'Europe/Bucharest')::date = zi)) $f$;
+  select public.is_member() and (public.conduce_locul(s)
+    or (zi >= (now() at time zone 'Europe/Bucharest')::date - 1 and public.in_tura(s))
+    or (zi = (now() at time zone 'Europe/Bucharest')::date and public.am_tura(s, zi))
+    or (public.can_see_space(s) and (public.am_tura(s, zi) or exists (select 1 from public.clockings c where c.user_id = auth.uid() and c.space_id = s and (c.clock_in at time zone 'Europe/Bucharest')::date = zi)))) $f$;
 
 -- Pontajul: RL vede ce s-a pontat în magazinul lui, SP oamenii secției lui.
 create function public.vede_pontaj(u uuid, s text) returns boolean language sql stable security definer set search_path to '' as $f$
