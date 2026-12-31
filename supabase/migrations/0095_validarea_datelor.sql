@@ -20,8 +20,8 @@ insert into horeca.verif_fluxuri values
   ('inventar', 'Inventar', 'gesto', true, 'Inventarele nu ajung încă automat.', 6),
   ('cost', 'Costuri', 'softpro', true, 'Balanța și cheltuielile din SoftPro nu ajung încă automat.', 7),
   ('salarii', 'Salarii', 'softpro', true, 'Statul de plată din SoftPro nu ajunge încă automat.', 8),
-  ('factura', 'Facturi și scadențe', 'spv', true, 'Facturile din SPV nu ajung încă automat.', 9),
-  ('banca', 'Extrase bancare', 'banca', true, 'Liniile din extrase nu ajung încă automat.', 10),
+  ('factura', 'Facturi și scadențe', 'spv', true, 'Legătura cu SPV este de stabilit, până se confirmă formatul.', 9),
+  ('banca', 'Extrase bancare', 'banca', true, 'Citirea extraselor este de stabilit, până se confirmă formatul.', 10),
   ('plata_casa', 'Plăți din casă', 'casa', false, 'Nicio plată din casă scrisă la închiderea zilei.', 11);
 
 create table horeca.verif_inregistrari (
@@ -154,13 +154,14 @@ create function horeca.verif_receptie(p_org uuid, p_de date) returns setof horec
     from public.rec_linii x where x.factura_id = f.id and not x.scoasa) q on true
   where horeca.are_portal(p_org) and f.inchis_ca is null and coalesce(f.data_facturii, (f.creat_la at time zone 'Europe/Bucharest')::date) >= p_de and not exists (select 1 from horeca.facturi_furnizori d where d.organization_id = p_org and d.rec_factura_id = f.id) $f$;
 
--- Rebutul: produs, cantitate, motiv. Costul numai dacă există; de aici nu iese nicio valoare.
+-- Rebutul: produs, cantitate, motiv. Costul numai din rețetă cu versiune, valabilă în ziua rebutului; o estimare nu ajunge. De aici nu iese nicio valoare.
 create function horeca.verif_rebut(p_org uuid, p_de date) returns setof horeca.verif_rand language sql stable security definer set search_path to '' as $f$
   select 'gesto', r.id::text, l.id, r.zi, 'Rebut: ' || r.nume || ', ' || horeca.verif_cant(r.cantitate) || ' ' || r.unitate, array_remove(array[case when trim(r.motiv) = '' then 'lipsește motivul' end], null),
-    array_remove(array[case when coalesce(trim(r.cod), '') = '' then 'produsul nu are cod în nomenclator' when k.cod is null then 'produsul nu are cost din rețetă' when not k.complet then 'costul din rețetă este incomplet'
-      when k.unitate <> r.unitate and s.kg_pe_bucata is null then 'costul este în altă unitate' end], null), concat_ws('|', r.cod, r.cantitate, r.motiv, k.complet, k.unitate, s.kg_pe_bucata), true
+    array_remove(array[case when coalesce(trim(r.cod), '') = '' then 'produsul nu are cod în nomenclator' when v.de is null then 'produsul nu are rețetă cu versiune' when k.cod is null then 'produsul nu are cost din rețetă' when not k.complet then 'costul din rețetă este incomplet'
+      when k.unitate <> r.unitate and s.kg_pe_bucata is null then 'costul este în altă unitate' end], null), concat_ws('|', r.cod, r.cantitate, r.motiv, v.de, k.complet, k.unitate, s.kg_pe_bucata), true
   from public.rebut_linii r join horeca.locatii l on l.organization_id = p_org and l.portal_space_id = r.space_id
-    left join horeca.costuri_estimate k on k.organization_id = p_org and k.cod = r.cod left join horeca.produse_sursa s on s.organization_id = p_org and s.sursa = 'gesto' and s.cod = r.cod where r.zi >= p_de $f$;
+    left join horeca.costuri_estimate k on k.organization_id = p_org and k.cod = r.cod left join horeca.produse_sursa s on s.organization_id = p_org and s.sursa = 'gesto' and s.cod = r.cod
+    left join lateral (select max(t.valabil_de_la) de from horeca.retete t join horeca.importuri i on i.organization_id = p_org and i.id = t.import_id and i.status like 'acceptat%' where t.organization_id = p_org and t.produs_cod = r.cod and t.valabil_de_la <= r.zi) v on true where r.zi >= p_de $f$;
 
 -- Producția și semifabricatele: cod unic în nomenclator și rețetă cu dată de început. Cât timp nu e încărcată nicio rețetă, lipsa ei e „de stabilit”, nu vina producției.
 create function horeca.verif_productie(p_org uuid, p_de date) returns setof horeca.verif_rand language sql stable security definer set search_path to '' as $f$
@@ -291,6 +292,39 @@ create function horeca.validare_deschise(p_org uuid) returns table (fel text, id
   where horeca.validare_pornita(p_org) and f.organization_id = p_org and f.fel = 'factura' and f.total_cu_tva > 0 and f.scadenta - 3 <= (now() at time zone 'Europe/Bucharest')::date
     and not exists (select 1 from horeca.facturi_plati y where y.factura_id = f.id) and not exists (select 1 from p where p.factura_id = f.id) $f$;
 
+-- ===== 6b. Ce citește planificatorul laboratorului. Numai starea, fără sume; nu blochează și nu mută nimic. =====
+-- Stocul: un rând pentru fiecare cod cerut. „bun” numai dacă ultimul inventar al produsului în acel loc a trecut și nu are niciun bon deschis. Orice nu se știe este „de_stabilit”, niciodată 0.
+-- Locul: codul din portal sau cel din horeca.locatii. Cantitatea este cea din ultima zi cu stoc în Gesto (numărată, altfel cea teoretică) și vine numai la „bun”.
+create function horeca.validare_stoc(p_org uuid, p_loc text, p_coduri text[]) returns table (cod text, stare text, motiv text, cantitate numeric, um text, data date) language sql stable security definer set search_path to '' as $f$
+  with loc as (select id from horeca.locatii where organization_id = p_org and (id = p_loc or portal_space_id = p_loc) order by (id = p_loc) desc, activa desc, id limit 1),
+  c as (select distinct trim(x) cod from unnest(p_coduri) x where trim(x) <> ''),
+  z as (select x.cod_sursa, x.data, x.gestiune, x.um, x.tip_stoc, x.cantitate, max(x.data) over (partition by x.cod_sursa) ultima from horeca.stocuri x join loc on loc.id = x.locatie_id join c on c.cod = x.cod_sursa join horeca.importuri i on i.organization_id = p_org and i.id = x.import_id and i.status like 'acceptat%' where x.organization_id = p_org),
+  g as (select cod_sursa, gestiune, max(data) zi, min(um) um, count(distinct lower(um)) unitati, coalesce(sum(cantitate) filter (where tip_stoc = 'faptic'), sum(cantitate) filter (where tip_stoc = 'scriptic')) q from z where data = ultima group by 1, 2),
+  s as (select cod_sursa, max(zi) zi, min(um) um, max(unitati) + count(distinct lower(um)) - 1 unitati, sum(q) q, bool_or(q is null) gol from g group by 1),
+  inv as (select distinct on (c.cod, v.gest) c.cod, v.rezultat from c join (select w.rezultat, w.zi, split_part(w.cheie, ':', 2) gest, substr(w.cheie, length(concat_ws(':', w.locatie_id, split_part(w.cheie, ':', 2), w.zi)) + 2) cod from horeca.verif_inregistrari w join loc on loc.id = w.locatie_id where w.organization_id = p_org and w.flux = 'inventar' and w.rezultat <> 'retras') v on v.cod = c.cod order by c.cod, v.gest, v.zi desc),
+  d as (select v.flux, v.cheie, v.locatie_id from horeca.verif_inregistrari v where v.organization_id = p_org and v.rezultat in ('corectie', 'carantina') and v.flux in ('inventar', 'transfer', 'receptie', 'rebut', 'productie')),
+  -- bonurile deschise care ating produsul în acel loc; la transfer, la oricare capăt
+  b as (select c.cod, d.flux from d join loc on loc.id = d.locatie_id join c on d.flux = 'inventar' and d.cheie like '%:' || replace(replace(replace(c.cod, '\', '\\'), '%', '\%'), '_', '\_')
+    union select m.cod_sursa, 'transfer' from d join horeca.miscari_stoc m on m.organization_id = p_org and m.tip_miscare in ('transfer_iesire', 'transfer_intrare') and d.cheie = any (array[coalesce(case when m.tip_miscare = 'transfer_iesire' then m.locatie_id else m.locatie_pereche_id end, '?') || ':' || trim(m.document_nr), 'fara:' || m.locatie_id || ':' || m.data || ':' || m.cod_sursa || ':' || m.tip_miscare])
+      join loc on loc.id in (m.locatie_id, m.locatie_pereche_id) join c on c.cod = m.cod_sursa where d.flux = 'transfer'
+    union select k.cod_sursa, 'receptie' from d join loc on loc.id = d.locatie_id or d.locatie_id is null join horeca.facturi_furnizori f on f.id::text = d.cheie join horeca.facturi_furnizori w on w.id = f.id or w.factura_id = f.id join public.aprov_linii x on x.document_id = w.id and x.stare <> 'anulat' join horeca.coduri_sursa k on k.organization_id = p_org and k.articol_id = x.articol_id join c on c.cod = k.cod_sursa where d.flux = 'receptie'
+    union select r.cod, 'rebut' from d join loc on loc.id = d.locatie_id join public.rebut_linii r on r.id::text = d.cheie join c on c.cod = r.cod where d.flux = 'rebut'
+    union select c.cod, 'productie' from d join loc on loc.id = d.locatie_id join c on d.cheie = any (select concat_ws(':', 'gesto', loc.id, m.data, m.cod_sursa, m.um) from horeca.miscari_stoc m where m.organization_id = p_org and m.locatie_id = loc.id and m.tip_miscare = 'productie_intrare' and m.cod_sursa = c.cod) where d.flux = 'productie'),
+  r as (select c.cod, s.q, s.um, s.zi, case when not horeca.validare_pornita(p_org) then 'validarea nu este pornită' when not exists (select 1 from loc) then 'locul nu este cunoscut' end oprit,
+      (select string_agg(f.nume, ', ' order by f.pozitie) from horeca.verif_fluxuri f where f.cod in (select b.flux from b where b.cod = c.cod)) bonuri,
+      case when exists (select 1 from (values ('inventar'), ('transfer'), ('receptie'), ('rebut'), ('productie')) n(x) left join horeca.verif_rulari u on u.organization_id = p_org and u.flux = n.x where u.la is null or u.eroare is not null) then 'verificarea stocului nu a mers' when s.cod_sursa is null or s.gol then 'stocul nu a ajuns din Gesto'
+        when s.unitati > 1 then 'stocul are unități diferite' when s.q < 0 then 'stocul din Gesto este negativ' when not exists (select 1 from inv where inv.cod = c.cod) then 'produsul nu a fost numărat' when exists (select 1 from inv where inv.cod = c.cod and inv.rezultat not in ('trece', 'acceptat')) then 'ultimul inventar nu este complet' end lipsa
+    from c left join s on s.cod_sursa = c.cod)
+  select r.cod, x.stare, coalesce(r.oprit, 'bon de corecție deschis: ' || r.bonuri, r.lipsa), case when x.stare = 'bun' then r.q end, case when x.stare = 'bun' then r.um end, r.zi
+  from r cross join lateral (select case when r.oprit is not null then 'de_stabilit' when r.bonuri is not null then 'bon_deschis' when r.lipsa is not null then 'de_stabilit' else 'bun' end stare) x order by r.cod $f$;
+-- Comanda: legată de bon prin livrarea ei și bonul de transfer al predării. „liber” = niciun bon deschis cunoscut; fără validare pornită nu se știe.
+create function horeca.validare_comenzi(p_org uuid, p_comenzi bigint[]) returns table (comanda_id bigint, stare text, motiv text) language sql stable security definer set search_path to '' as $f$
+  select k.id, case when not horeca.validare_pornita(p_org) or u.eroare is not null or u.la is null then 'de_stabilit' when b.nr is not null then 'bon_deschis' else 'liber' end,
+    case when not horeca.validare_pornita(p_org) then 'validarea nu este pornită' when u.eroare is not null or u.la is null then 'verificarea transferurilor nu a mers' when b.nr is not null then 'bon de corecție deschis: transferul ' || b.nr end
+  from (select distinct x id from unnest(p_comenzi) x where x is not null) k left join horeca.verif_rulari u on u.organization_id = p_org and u.flux = 'transfer'
+    left join lateral (select string_agg(distinct f.bon_numar, ', ') nr from public.livrari l join public.fabrica_predari f on f.livrare_id = l.id and f.organization_id = p_org
+      join horeca.verif_inregistrari v on v.organization_id = p_org and v.flux = 'transfer' and v.rezultat in ('corectie', 'carantina') and v.cheie = coalesce(horeca.verif_loc(p_org, f.space_id), '?') || ':' || f.bon_numar where l.comanda_id = k.id) b on true order by k.id $f$;
+
 -- ===== 7. Ecranul: numai contabilitatea (EC) și conducerea. ADM nu; nicio valoare de P&L, nicio marjă. =====
 create function horeca.verif_org(p_ec boolean default false) returns uuid language plpgsql stable security definer set search_path to '' as $f$ declare o uuid := horeca.cifre_org(); d text := horeca.pnl_drept(o); begin
   if not coalesce(public.is_member() and d in ('complet', 'control'), false) then raise exception 'Validarea o văd numai contabilitatea și conducerea.' using errcode = '42501'; end if;
@@ -333,7 +367,7 @@ create function public.verif_factura_platita(p_id uuid, p_data date) returns voi
 -- ===== 8. Drepturi: tabelele și funcțiile interne sunt închise; se intră numai prin cele cinci funcții publice =====
 do $g$ declare t text; r regprocedure; begin
   foreach t in array array['verif_fluxuri', 'verif_inregistrari', 'verif_jurnal', 'verif_rulari', 'banca_linii', 'facturi_plati'] loop execute format('alter table horeca.%I enable row level security', t); execute format('revoke all on horeca.%I from public, anon, authenticated', t); execute format('grant select on horeca.%I to service_role', t); end loop;
-  for r in select oid::regprocedure from pg_proc where pronamespace in ('horeca'::regnamespace, 'public'::regnamespace) and (proname like 'verif\_%' or proname in ('banca_pune', 'validare_deschise', 'validare_pornita')) and prokind = 'f' loop
+  for r in select oid::regprocedure from pg_proc where pronamespace in ('horeca'::regnamespace, 'public'::regnamespace) and (proname like 'verif\_%' or proname in ('banca_pune', 'validare_deschise', 'validare_pornita', 'validare_stoc', 'validare_comenzi')) and prokind = 'f' loop
     execute format('revoke all on function %s from public, anon, authenticated', r); execute format('grant execute on function %s to service_role', r); end loop;
   grant execute on function public.verif_am(), public.verif_ecran(), public.verif_bon_gata(bigint, text), public.verif_bon_accepta(bigint, text, jsonb), public.verif_factura_platita(uuid, date) to authenticated;
 end $g$;
