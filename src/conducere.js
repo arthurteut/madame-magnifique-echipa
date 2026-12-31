@@ -131,7 +131,8 @@ async function cdTrimite(a) {
     a.x.eroare = /fetch|network|timeout|load failed/i.test(r.error.message || '') ? 'Încă nu s-a salvat, semnalul e slab. Decizia te așteaptă aici: apasă din nou.' : 'Încă nu s-a salvat. ' + (r.error.message || '');
     cdInapoi(a.x); if (!document.getElementById('cdCoada')) toast('O decizie nu s-a salvat încă. Te așteaptă în „Acum”.', true); return; }
   if (r.data && r.data.stare === 'deja' && !r.data.eu) toast(`Hotărât deja${r.data.de ? ' de ' + r.data.de : ''}: ${(CD_FACUT[r.data.decizie] || '').toLowerCase()}.`);
-  else if (r.data && r.data.stare === 'salvat' && a.x.sursa === 'raport' && a.decizie !== 'respinge' && !r.data.anuntati) toast('Notat. Niciun coleg nu a primit mesaj.');
+  boUitaHotarare(a.x);
+  if (r.data && r.data.stare === 'salvat' && a.x.sursa === 'raport' && a.decizie !== 'respinge' && !r.data.anuntati) toast('Notat. Niciun coleg nu a primit mesaj.');
 }
 function cdInapoi(x) { CD.lista = [x, ...(CD.lista || []).filter(y => cdCheie(y) !== cdCheie(x))]; CD.facute = Math.max(0, CD.facute - 1); acInchideFoaia(); cdDeseneaza(); }
 function cdAnuleaza() { const a = [...CD.asteapta.values()].filter(y => !y.pleaca).pop(); if (!a) return; clearTimeout(a.h); CD.asteapta.delete(cdCheie(a.x)); cdInapoi(a.x); }
@@ -151,7 +152,7 @@ function cdApasa(ce, spre) {
   if (ce === 'aproba' && x.plan) return cdHotaraste(x, 'aproba', '', { productie: prAmprenta(x.plan, 'aproba') }, spre);   // ce a văzut la Done, ca schimbările de după să se poată arăta
   if (ce === 'aproba' && (x.direct || x.problema)) return cdHotaraste(x, 'aproba', '', null, spre);
   if (x.sursa === 'comanda' || x.problema) return;
-  cdFoaie(x);
+  boDecide(x);      // foaia, pas cu pas: src/birou-foi.js
 }
 function cdWire() {
   const rad = document.querySelector('.ac.cd'); if (!rad || rad.dataset.gata) return; rad.dataset.gata = 1;
@@ -165,62 +166,6 @@ function cdWire() {
     if (!g.tras) { if (Math.abs(e.clientY - g.y) > 12) { g = null; return; } if (Math.abs(g.dx) < 10) return; g.tras = true; g.card.classList.add('cd-tras'); try { g.card.setPointerCapture(e.pointerId); } catch (x) {} }
     g.card.style.transform = `translateX(${g.dx}px) rotate(${cdMiscare() ? g.dx / 40 : 0}deg)`; g.card.classList.toggle('cd-da', g.dx > 60); g.card.classList.toggle('cd-aj', g.dx < -60 && !g.card.hasAttribute('data-doar-done')); });
   rad.addEventListener('pointerup', () => gata(true)); rad.addEventListener('pointercancel', () => gata(false));
-}
-
-// ----- „Ajustează”: foaia de jos -----
-async function cdFoaie(x) {
-  const camp = (et, nume, val, extra = '') => `<label>${et}<input class="field" name="${nume}" value="${esc(val ?? '')}" ${extra}></label>`;
-  const trimite = (f, decizie, nota, date) => { f.inchide(); CD.pus = 0; cdHotaraste(x, decizie, nota, date, decizie === 'respinge' ? 'stanga' : 'dreapta'); };
-  const porneste = (f, la) => { const form = f.el.querySelector('form'), er = form.querySelector('.err');
-    form.addEventListener('submit', e => { e.preventDefault(); er.textContent = ''; const nu = e.submitter && e.submitter.value === 'nu'; const m = la(form.elements, nu, form); if (m) { er.textContent = m; er.scrollIntoView({ block: 'nearest' }); } }); };
-  const jos = (da, nu) => `<p class="err" role="alert"></p><button class="ac-btn" type="submit" value="da">${da}</button><button class="ac-btn2 cd-nu" type="submit" value="nu" formnovalidate>${nu}</button>`;
-
-  if (x.sursa === 'raport') {
-    const f = acFoaie('Ajustează', `<form class="frm"><p class="ac-text">${esc(x.titlu)}</p><label>Ce schimbi<textarea class="field" name="nota" rows="4" maxlength="600" placeholder="Ex.: doar dacă prețul ține trei luni."></textarea></label>
-      <p class="muted mic">Decizia este o notă pentru echipă. Nu comandă și nu plătește nimic.</p>${jos('Aprobă cu schimbarea', 'Respinge propunerea')}</form>`);
-    return porneste(f, (el, nu) => { const n = el.nota.value.trim(); if (!nu && n.length < 3) return 'Scrie ce schimbi.'; trimite(f, nu ? 'respinge' : 'ajusteaza', n); });
-  }
-  if (x.sursa === 'pontaj') {
-    const zi = ziLocala(new Date(x.iesire || x.intrare));
-    const f = acFoaie(x.titlu, `<form class="frm"><p class="ac-text">Intrare: ${esc(cdOra(x.intrare))}${x.text ? '<br>' + esc(x.text) : ''}</p>
-      ${x.cere_iesire ? `<div class="frm-2">${camp('Ziua ieșirii', 'zi', zi, 'type="date"')}${camp('Ora ieșirii', 'ora', '', 'type="time"')}</div>` : ''}
-      <div class="cd-motive">${['A uitat să iasă', 'A fost la locație', 'Telefon fără GPS', 'Livrare în altă parte'].map(m => `<button type="button" data-motiv>${m}</button>`).join('')}</div>
-      ${camp('Motivul', 'nota', '', 'maxlength="300" autocomplete="off"')}${jos('Acceptă tura', 'Respinge tura')}</form>`);
-    f.el.addEventListener('click', e => { const b = e.target.closest('[data-motiv]'); if (b) { f.el.querySelector('[name=nota]').value = b.textContent; f.el.querySelector('.err').textContent = ''; } });
-    return porneste(f, (el, nu) => { const n = el.nota.value.trim(); if (n.length < 3) return 'Scrie motivul.'; let iesire = null;
-      if (!nu && x.cere_iesire) { if (!el.zi.value || !el.ora.value) return 'Completează ora reală de ieșire.'; iesire = laOra(el.zi.value, el.ora.value); if (Date.parse(iesire) <= Date.parse(x.intrare) || Date.parse(iesire) > Date.now()) return 'Ora de ieșire nu este corectă.'; }
-      trimite(f, nu ? 'respinge' : iesire ? 'ajusteaza' : 'aproba', n, iesire ? { iesire } : null); });
-  }
-  // WhatsApp: comanda se corectează aici, iar fiecare lucru neclar se bifează după ce a fost verificat.
-  const p = x.propunere || {}, ev = x.actiune === 'eveniment', an = x.actiune === 'anulare', peComanda = !ev && !an; let cat = null, comenzi = [];
-  if (x.actiune === 'modificare' && !p.id) { const f = acFoaie('Comandă schimbată', `<form class="frm"><p class="ac-text">Nu este clar care comandă se schimbă. Fă schimbarea în lista de comenzi, apoi respinge propunerea.</p><a class="ac-btn" href="#/comenzi">Deschide comenzile</a>${camp('Motivul', 'nota', 'schimbată din lista de comenzi', 'maxlength="300"')}<p class="err" role="alert"></p><button class="ac-btn2 cd-nu" type="submit" value="nu">Respinge propunerea</button></form>`); return porneste(f, el => { trimite(f, 'respinge', el.nota.value.trim()); }); }
-  try { if (peComanda) cat = await cmdCatalog(); else if (an && !p.id) comenzi = await SB.from('cmd_comenzi').select('id,client_nume,zi,ora').gte('zi', ziLocala()).eq('stare', 'trimisa').order('zi').limit(100).then(r => { if (r.error) throw r.error; return r.data; }); }
-  catch (e) { console.error(e); return toast('Lista nu s-a putut încărca. Verifică internetul și apasă din nou.', true); }
-  if (!CD.lista || CD.lista[0] !== x || !document.getElementById('cdCoada')) return;
-  const linii = (p.linii || []).map(l => ({ ...l })), prod = i => { const l = linii[i];
-    return `<div class="cd-linie" data-i="${i}"><label>Produs<select class="field" data-c="produs">${l.produs_id ? '' : `<option value="">${esc(l.produs_nume || 'Alege produsul')}${l.produs_nume && l.sectie ? '' : ' (alege)'}</option>`}${cat.produse.filter(y => y.activ || y.id === +l.produs_id).map(y => `<option value="${y.id}" ${y.id === +l.produs_id ? 'selected' : ''}>${esc(y.nume)}</option>`).join('')}</select></label>
-      <label>Cantitate<input class="field" data-c="cantitate" inputmode="decimal" value="${esc(l.cantitate ?? '')}"></label><button type="button" class="ac-inchide" data-scoate="${i}" aria-label="Scoate produsul">×</button></div>`; };
-  const loc = peComanda && p.fel !== 'b2b' ? `<label>Locația<select class="field" name="space_id"><option value="">Alege locația</option>${locatiiOperative().map(s => `<option value="${esc(s.id)}" ${s.id === p.space_id ? 'selected' : ''}>${esc(numeLoc(s.id))}</option>`).join('')}</select></label>` : '';
-  const verif = x.de_verificat || [];
-  const f = acFoaie(x.titlu, `<form class="frm">${x.text ? `<p class="ac-text cd-mesaj"><q>${esc(x.text)}</q></p>` : ''}
-    ${an ? (p.id ? '' : `<label>Comanda care se anulează<select class="field" name="id"><option value="">Alege comanda</option>${comenzi.map(c => `<option value="${c.id}">${esc(ziScurta(c.zi))} · ${esc(c.client_nume || 'fără nume')}${c.ora ? ' · ' + esc(c.ora) : ''}</option>`).join('')}</select></label>`) + camp('Motivul anulării', 'motiv', p.motiv || 'anulată pe WhatsApp', 'maxlength="300"')
-      : ev ? `${camp('Eveniment', 'titlu', p.titlu, 'maxlength="160"')}${camp('Client', 'client', p.client, 'maxlength="160"')}<div class="frm-2">${camp('Ziua', 'zi', p.zi, 'type="date"')}${camp('De la', 'ora_start', p.ora_start, 'type="time"')}</div>${camp('Locul', 'loc', p.loc, 'maxlength="200"')}${camp('Detalii', 'detalii', p.detalii, 'maxlength="1000"')}`
-      : `${p.client_id ? '' : camp('Client', 'client_nume', p.client_nume, 'maxlength="160"')}<div class="frm-2">${camp('Ziua', 'zi', p.zi, 'type="date"')}${camp('Ora', 'ora', p.ora, 'maxlength="40"')}</div>${loc}<div id="cdLinii"></div><button type="button" class="ac-btn2" data-adauga>Adaugă un produs</button>${camp('Notă pentru producție', 'nota', p.nota, 'maxlength="1000"')}`}
-    ${verif.length ? `<fieldset class="cd-bife"><legend>Am verificat</legend>${verif.map(v => `<label class="ac-rand"><input type="checkbox" data-verif><b>${esc(v)}</b></label>`).join('')}</fieldset>` : ''}
-    ${jos(an ? 'Anulează comanda' : 'Trimite corectat', 'Respinge propunerea')}</form>`);
-  const box = f.el.querySelector('#cdLinii'), citeste = () => box && box.querySelectorAll('[data-i]').forEach(r => { const l = linii[+r.dataset.i], v = r.querySelector('[data-c=produs]').value, y = v && cat.produse.find(q => q.id === +v);
-    if (y && y.id !== +l.produs_id) Object.assign(l, { produs_id: y.id, produs_nume: y.nume, sectie: y.sectie, unitate: y.unitate }); l.cantitate = r.querySelector('[data-c=cantitate]').value.trim().replace(',', '.'); });
-  const pune = () => { if (box) box.innerHTML = linii.map((_, i) => prod(i)).join(''); }; pune();
-  f.el.addEventListener('click', e => { const s = e.target.closest('[data-scoate]'); if (s) { citeste(); linii.splice(+s.dataset.scoate, 1); pune(); } else if (e.target.closest('[data-adauga]')) { citeste(); linii.push({ cantitate: '', unitate: 'buc' }); pune(); box.lastElementChild.querySelector('select').focus(); } });
-  porneste(f, (el, nu, form) => {
-    if (nu) { trimite(f, 'respinge', ''); return; }
-    const d = { ...p }; for (const n of ['client_nume', 'zi', 'ora', 'nota', 'space_id', 'titlu', 'client', 'ora_start', 'loc', 'detalii', 'motiv', 'id']) if (el[n] && el[n].name === n) d[n] = el[n].value.trim();
-    if (an) { if (!d.id) return 'Alege comanda.'; if ((d.motiv || '').length < 3) return 'Scrie motivul.'; }
-    else { if (!d.zi) return 'Alege ziua.'; if (d.zi < ziLocala()) return 'Ziua a trecut.'; if (ev && (!d.titlu || !d.ora_start)) return 'Scrie numele evenimentului și ora de început.'; }
-    if (peComanda) { citeste(); if (!linii.length) return 'Adaugă cel puțin un produs.'; if (linii.some(l => !l.produs_id && !(l.produs_nume && l.sectie))) return 'Alege fiecare produs din listă.'; if (linii.some(l => !(+l.cantitate > 0))) return 'Fiecare produs are nevoie de o cantitate.'; if (loc && !d.space_id) return 'Alege locația.'; d.linii = linii; }
-    if ([...form.querySelectorAll('[data-verif]')].some(c => !c.checked)) return 'Bifează fiecare lucru verificat.';
-    trimite(f, 'ajusteaza', '', d);
-  });
 }
 
 // ----- Ce e urgent la locații: un rând mic; întreaga listă doar când coada nu e instalată -----

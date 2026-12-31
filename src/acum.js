@@ -500,8 +500,7 @@ async function acLivrare(p, ce) {
     return n ? acSalveaza(() => acRpc('liv_stare', { p_id: l.id, p_stare: 'problema', p: { problema: n } }), () => { acLiv(l).stare = 'problema'; toast('Am anunțat biroul.'); }) : undefined; }
   if (p.ce === 'preiau') return acSalveaza(() => acRpc('liv_pune_sofer', { p_id: l.id, p_sofer: SB_USER_ID }), () => { Object.assign(acLiv(l), { sofer_id: SB_USER_ID, al_meu: true }); AC.fortat = p.id; acSpune('E a ta.'); });
   if (p.ce === 'plec') return acSalveaza(() => acRpc('liv_stare', { p_id: l.id, p_stare: 'pe_drum', p: {} }), () => { acLiv(l).stare = 'pe_drum'; AC.fortat = p.id; acSpune('Drum bun.'); });
-  const f = acFoaie('Predă: ' + livTitlu(l), livDovadaHtml('data-inchide'));
-  livLeagaDovada(f.el.querySelector('form'), AC.s.azi, l.id, () => { f.inchide(); acSalveaza(async () => {}, () => { acLiv(l).stare = 'livrat'; toast('Livrare confirmată.'); acSpune('Livrare confirmată.'); }); });
+  boDovada(l, AC.s.azi, () => acSalveaza(async () => {}, () => { acLiv(l).stare = 'livrat'; acSpune('Livrare confirmată.'); }));
 }
 document.addEventListener('click', e => { const b = e.target.closest('#acum [data-ac]'); if (b && !b.disabled && b.type !== 'submit') acApasa(b.dataset.ac); });
 document.addEventListener('submit', e => { if (e.target.closest('[data-ac-form]')) { e.preventDefault(); acApasa('da'); } });

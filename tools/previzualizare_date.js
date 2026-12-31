@@ -592,7 +592,7 @@
   };
 
   // ----- Bara „Date inventate”, codul QR simulat, paginile din afara probei -----
-  const PAGINI = new Set(['turele-echipei', 'standarde', 'zi', 'fise-magazin', 'planificator', 'mesaje', 'tablou', 'note', 'academia-azi', 'acum', 'tura', 'pontaj', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'scrie', 'rebut', 'pl', 'comanda-agent', 'clienti', 'cifre', 'firma', 'b2b', 'agenda', 'recomandari', 'marfa', 'ghidul-meu', 'ghiduri', 'fabrica', 'depozit', 'necesar', 'limita-b2b', 'documente', 'contabilitate', 'inchidere']), stari = {};
+  const PAGINI = new Set(['evenimente', 'contacte', 'bonus', 'turele-echipei', 'standarde', 'zi', 'fise-magazin', 'planificator', 'mesaje', 'tablou', 'note', 'academia-azi', 'acum', 'tura', 'pontaj', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'scrie', 'rebut', 'pl', 'comanda-agent', 'clienti', 'cifre', 'firma', 'b2b', 'agenda', 'recomandari', 'marfa', 'ghidul-meu', 'ghiduri', 'fabrica', 'depozit', 'necesar', 'limita-b2b', 'documente', 'contabilitate', 'inchidere']), stari = {};
   const D = window.DEMO = {
     // Legăturile se urmează prin hash: într-un iframe fără adresă proprie, replace și replaceState ar duce în altă parte.
     mergi(h) { if (location.hash !== h) location.hash = h; },

@@ -34,21 +34,3 @@ async function miCitit(id) {   // dispare pe loc; la eroare se întoarce, cu mot
 document.addEventListener('click', e => { const b = e.target.closest('[data-mi-citit]'); if (!b || Date.now() - MI_T < 600) return; MI_T = Date.now(); miCitit(+b.closest('[data-mi]').dataset.mi); });
 const miReia = () => { if (document.visibilityState === 'visible' && document.getElementById('miAcum')) miIncarca(); };
 document.addEventListener('visibilitychange', miReia); window.addEventListener('online', miReia); setInterval(miReia, 60000);
-// ----- În formularul „Anunț nou”, numai la conducere -----
-const miCampuri = () => `<div id="miAlesi" hidden></div><label class="mi-bifa"><input type="checkbox" name="important"> Important: stă cu roșu pe „Acum” până apasă „Am citit”</label>
-  <label id="miPasi" hidden>Pașii (opțional)<textarea class="field" name="pasi" rows="6" maxlength="4000"></textarea></label>`;
-let MI_OAMENI = null;
-async function miAlege(f) {
-  const el = f.querySelector('#miAlesi'), da = f.elements.space_id.selectedOptions[0].dataset.tinta === 'alesi'; if (!el) return; el.hidden = !da; if (!da || el.innerHTML) return;
-  el.innerHTML = '<p class="muted mic">Se încarcă oamenii…</p>'; const r = await SB.rpc('anunt_oameni').then(x => x, e => ({ error: e })); if (!el.isConnected) return;
-  if (r.error) { el.innerHTML = ''; f.elements.space_id.value = ''; el.hidden = true; return toast('Lista oamenilor nu s-a încărcat. Încearcă din nou.', true); } MI_OAMENI = r.data;
-  const R = D.roluri.filter(x => MI_OAMENI.some(o => o.roluri.includes(x.cod))), b = (n, v, t) => `<label><input type="checkbox" name="${n}" value="${esc(v)}"> ${esc(t)}</label>`;
-  el.innerHTML = `<fieldset><legend>Roluri</legend>${R.map(x => b('mi_rol', x.cod, x.nume)).join('')}</fieldset><fieldset><legend>Oameni</legend>${MI_OAMENI.map(o => b('mi_om', o.id, o.nume)).join('')}</fieldset><p class="mic" id="miCati"></p>`;
-}
-const miAlesi = f => { const v = n => [...f.querySelectorAll(`[name=${n}]:checked`)].map(x => x.value); return { catre: v('mi_om'), roluri: v('mi_rol') }; };
-document.addEventListener('change', e => {
-  const f = e.target.closest && e.target.closest('[data-trimite=anunt]'); if (!f || !f.elements.important) return;
-  if (e.target.name === 'space_id') miAlege(f); f.querySelector('#miPasi').hidden = !f.elements.important.checked;
-  const c = f.querySelector('#miCati'); if (c && MI_OAMENI) { const a = miAlesi(f), L = MI_OAMENI.filter(o => a.catre.includes(o.id) || o.roluri.some(r => a.roluri.includes(r))); c.textContent = L.length ? `Îl ${L.length === 1 ? 'primește' : 'primesc'}: ${L.map(o => o.nume).join(', ')}` : ''; }
-});
-const miRand = f => f.elements.important ? { ...(f.elements.important.checked ? { important: true, pasi: f.elements.pasi.value.trim() } : {}), ...(f.elements.space_id.selectedOptions[0].dataset.tinta === 'alesi' ? { space_id: null, ...miAlesi(f) } : {}) } : {};

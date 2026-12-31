@@ -204,6 +204,5 @@ document.addEventListener('click', async e => {
 });
 async function lgPentruSofer(id) {
   let v; try { v = ((await clCheama('log_livrare_date', { p_livrare: id })) || [])[0] || {}; } catch (e) { return toast(textEroare(e), true); }
-  const f = acFoaie('Pentru șofer', `<form class="lg-foaie" autocomplete="off"><label class="lg-camp">Cine primește<input class="field" name="contact" maxlength="120" value="${esc(v.contact || '')}"></label><label class="lg-camp">Ce trebuie să știe<input class="field" name="text" maxlength="300" value="${esc(v.pentru_sofer || '')}"></label><button class="ac-btn" type="submit">Done</button></form>`), form = f.el.querySelector('form');
-  form.addEventListener('submit', async e => { e.preventDefault(); if (await mfSalveaza(form.querySelector('[type=submit]'), 's' + id, () => clCheama('log_pentru_sofer', { p_livrare: id, p_contact: form.elements.contact.value, p_text: form.elements.text.value }), 'Șoferul vede la oprirea lui.')) f.inchide(); });
+  boPentruSofer(id, v);
 }

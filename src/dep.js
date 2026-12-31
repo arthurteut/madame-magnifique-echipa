@@ -72,9 +72,9 @@ async function dcPoza(cale) { const f = acFoaie('Documentul', '<p class="ac-text
 // ----- O foaie pas cu pas: o întrebare, Done, următoarea. Ciorna stă în telefon până pleacă. „def” aduce pașii: pasi, intreb, camp, citeste, lipsa, leg, fa, trimite -----
 let DR = null;      // { def, v, pas, poza, doc, f, ult, er }
 const drCui = x => String(x || '').replace(/\D/g, ''), drLista = () => DR.def.pasi(DR.v, DR), drCheie = (fel, id) => `mm-${fel}-${SB_USER_ID}${id ? '-' + id : ''}`;
-const drTine = () => { try { localStorage.setItem(DR.def.cheie, JSON.stringify({ zi: dpAzi(), v: DR.v, pas: DR.pas, doc: DR.doc })); } catch (e) {} }, drUita = s => { try { localStorage.removeItem(s.def.cheie); } catch (e) {} };
+const drTine = () => { if (DR.def.cheie) try { localStorage.setItem(DR.def.cheie, JSON.stringify({ zi: dpAzi(), v: DR.v, pas: DR.pas, doc: DR.doc })); } catch (e) {} }, drUita = s => { try { localStorage.removeItem(s.def.cheie); } catch (e) {} };
 function drIncepe(def) {
-  let c = null; try { c = JSON.parse(localStorage.getItem(def.cheie)); } catch (e) {} if (c && (!c.v || def.azi && c.zi !== dpAzi())) c = null; const v = { ...def.v0, ...(c && c.v) }; if (def.v0.q) v.q = { ...def.v0.q, ...v.q };
+  let c = null; try { c = def.cheie ? JSON.parse(localStorage.getItem(def.cheie)) : null; } catch (e) {} if (c && (!c.v || def.azi && c.zi !== dpAzi())) c = null; const v = { ...def.v0, ...(c && c.v) }; if (def.v0.q) v.q = { ...def.v0.q, ...v.q };
   DR = { def, v, pas: c && c.pas, doc: c && c.doc || null, poza: null, ult: -1, er: '' }; const L = drLista(); if (!L.includes(DR.pas)) DR.pas = L[0];
   { const t = document.getElementById('toast'); if (t && !t.querySelector('button')) t.hidden = true; }      // anunțul de dinainte ar sta peste Done
   const f = DR.f = acFoaie(def.titlu, '<p class="dr-sus" id="drSus"></p><div id="dr"></div>'), x = f.el, ia = t => { if (!t.name || t.name === 'poza') return; def.citeste(t, DR.v, DR.pas); drTine(); drViu(); };

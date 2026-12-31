@@ -36,25 +36,7 @@ function clApasa(p, ce) {
 // ----- Foaia de jos: comanda scrisă de om -----
 async function clFoaie(c, zi, linii, gata, nimic) {
   let cat; try { cat = await cmdCatalog(); } catch (e) { console.error(e); return toast('Produsele nu s-au putut încărca. Verifică internetul și apasă din nou.', true); }
-  const L = (linii.length ? linii : [{ cantitate: '' }]).map(l => ({ ...l, brut: l.cantitate === '' ? '' : String(l.cantitate).replace('.', ',') })), produs = id => cat.produse.find(y => y.id === +id);
-  const rand = (l, i) => { const y = produs(l.produs_id), optiuni = (y && y.optiuni) || '';
-    return `<div class="cd-linie" data-i="${i}"><label>Produs<select class="field" data-c="produs"><option value="">Alege produsul</option>${cat.produse.filter(q => q.activ || q.id === +l.produs_id).map(q => `<option value="${q.id}" ${q.id === +l.produs_id ? 'selected' : ''}>${esc(q.nume)}</option>`).join('')}</select></label>
-      <label>${l.unitate && l.unitate !== 'buc' ? esc(l.unitate) : 'Bucăți'}<input class="field" data-c="cantitate" inputmode="decimal" autocomplete="off" value="${esc(l.brut || '')}"></label><button type="button" class="ac-inchide" data-scoate="${i}" aria-label="Scoate produsul">×</button></div>${optiuni || l.detalii ? `<label class="vt-det">Detalii<input class="field" data-d="${i}" maxlength="120" autocomplete="off" placeholder="${esc(optiuni)}" value="${esc(l.detalii || '')}"></label>` : ''}`; };
-  const f = acFoaie(c.nume, `<form class="frm" novalidate><p class="ac-text">Comanda întreagă pentru ${esc(clZiua(zi))}.</p><div data-linii></div><button type="button" class="ac-btn2" data-adauga>Adaugă un produs</button><p class="err" role="alert"></p><button class="ac-btn" type="submit">Salvează</button>${nimic ? `<button class="ac-btn2 cd-nu" type="button" data-nimic>Nimic ${esc(clZiua(zi))}</button>` : ''}</form>`);
-  const box = f.el.querySelector('[data-linii]'), er = f.el.querySelector('.err'), pune = () => { box.innerHTML = L.map(rand).join(''); };
-  const citeste = () => { for (const x of box.querySelectorAll('[data-i]')) { const l = L[+x.dataset.i], y = produs(x.querySelector('[data-c=produs]').value), n = x.querySelector('[data-c=cantitate]').value.trim(), d = box.querySelector(`[data-d="${x.dataset.i}"]`);
-    if (d) l.detalii = d.value.trim(); if (!y) l.produs_id = null; else if (y.id !== l.produs_id) Object.assign(l, { produs_id: y.id, produs: y.nume, sectie: y.sectie, unitate: y.unitate, detalii: '' });
-    l.brut = n; l.cantitate = clCantitate(n, l.unitate); } };
-  // Foaia se închide numai după ce s-a salvat: altfel, fără internet, s-ar pierde ce a scris omul.
-  const trimite = async linii => { const B = [...f.el.querySelectorAll('form button')]; B.forEach(b => { b.disabled = true; }); er.textContent = ''; const ok = await gata(linii); if (ok) return f.inchide(); B.forEach(b => { b.disabled = false; }); er.textContent = 'Încă nu s-a salvat. Ce ai scris a rămas aici; apasă din nou.'; er.scrollIntoView({ block: 'nearest' }); };
-  pune();
-  box.addEventListener('change', e => { if (e.target.matches('[data-c=produs]')) { citeste(); pune(); } });
-  f.el.addEventListener('click', e => { const s = e.target.closest('[data-scoate]');
-    if (s) { citeste(); L.splice(+s.dataset.scoate, 1); pune(); } else if (e.target.closest('[data-adauga]')) { citeste(); L.push({ brut: '' }); pune(); [...box.querySelectorAll('select')].pop().focus(); } else if (e.target.closest('[data-nimic]')) trimite([]); });
-  f.el.querySelector('form').addEventListener('submit', e => { e.preventDefault(); citeste();
-    const linii = L.map(l => ({ produs_id: l.produs_id, produs: l.produs, sectie: l.sectie, unitate: l.unitate, detalii: l.detalii || '', cantitate: l.cantitate }));
-    er.textContent = !L.length ? 'Adaugă cel puțin un produs.' : L.some(l => !l.produs_id) ? 'Alege fiecare produs din listă.' : L.some(l => !l.brut) ? 'Fiecare produs are nevoie de o cantitate.' : L.some(l => l.cantitate === null) ? (L.find(l => l.cantitate === null).unitate === 'buc' ? 'Scrie bucățile ca număr întreg, de exemplu 10.' : 'Scrie cantitatea cu virgulă, de exemplu 1,5.') : clAplica(null, { fa: 'inlocuieste', linii }) ? '' : 'Același produs apare de două ori.';
-    if (er.textContent) { const g = L.findIndex(l => l.cantitate === null); if (g >= 0) { const c = box.querySelector(`[data-i="${g}"] [data-c=cantitate]`); c.setAttribute('aria-invalid', 'true'); c.focus(); } return er.scrollIntoView({ block: 'nearest' }); } trimite(linii); });
+  boClient(c, zi, linii, gata, nimic, cat);
 }
 
 // ----- Pagina: toată ziua -----
