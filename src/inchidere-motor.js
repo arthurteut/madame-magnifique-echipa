@@ -27,6 +27,13 @@ function izNumara(cupiuri, scris) {
 }
 // Bancnotele sunt de la 1 leu în sus, restul sunt monede; lista vine din bază (cupiuri).
 const izCupiuri = (pas, C) => (C || []).filter(v => (+v >= 1) === (pas === 'bancnote'));
+// Numărătoarea merge cupiură cu cupiură (cerut de Arthur la 31.12.2026). Ce e pe ecran: cea aleasă, altfel prima nenumărată, altfel totalul.
+// „total” e la capătul ultimului pas de numărat; după trimitere se corectează tot de acolo.
+const izCupAcum = (pas, C, scris, ales, trimis) => {
+  const L = izCupiuri(pas, C), t = pas === 'monede' || !izCupiuri('monede', C).length; if (ales === 'total' || L.some(v => String(v) === String(ales))) return ales;
+  const gol = L.find(v => !String(scris[v] == null ? '' : scris[v]).trim()); return gol != null ? gol : t || trimis || !L.length ? 'total' : L[L.length - 1];
+};
+const izAlCatelea = (pas, C, cup) => { const L = izCupiuri(pas, C), i = L.findIndex(v => String(v) === String(cup)); return i < 0 ? '' : `${pas === 'monede' ? 'moneda' : 'bancnota'} ${i + 1} din ${L.length}`; };
 // Un pas e gata când are tot ce ține de el. C: bancnotele și monedele pornite.
 function izGata(z, pas, C) {
   const are = k => z[k] != null, n = z.cupiuri || {};
@@ -68,4 +75,4 @@ function izGrupe(zile) {
   const des = x => (x.pv || []).some(p => p.stare === 'deschis' && p.motive.length), bun = x => ['verde', 'rezolvata'].includes(x.stare);
   return { lamurit: zile.filter(x => x.trimisa_la && des(x)), magazin: zile.filter(x => !bun(x) && !(x.trimisa_la && des(x))), gata: zile.filter(bun) };
 }
-if (typeof module !== 'undefined') module.exports = { IZ_PASI, izSuma, izBani, izCifre, izLei, izCamp, izCupiura, izDif, izNumara, izCupiuri, izPvPasi, izGata, izUrmator, izDrum, izButonul, izCum, izLipsa, izMotive, izCuSuma, izRest, izRestText, izGrupe };
+if (typeof module !== 'undefined') module.exports = { IZ_PASI, izSuma, izBani, izCifre, izLei, izCamp, izCupiura, izDif, izNumara, izCupiuri, izCupAcum, izAlCatelea, izPvPasi, izGata, izUrmator, izDrum, izButonul, izCum, izLipsa, izMotive, izCuSuma, izRest, izRestText, izGrupe };
