@@ -39,11 +39,13 @@ const H = fs.readFileSync(path.resolve(__dirname, '../../previzualizare/index.ht
       SB.rpc = (n, a) => n === 'orar_saptamana' ? Promise.resolve({ data: { luni: z, azi: z, acum: '07:00', pontaj: [], ture: [t(1, 'm1', z), t(2, 'm2', '2027-01-12')], oameni: [{ user_id: 'u1', nume: 'Om Probă', rol: 'V', acasa: 'm2' }],
         locatii: [{ id: 'm1', nume: 'Magazin A', tip: 'magazin' }, { id: 'm2', nume: 'Magazin B', tip: 'magazin' }].map((l, i) => al ? { ...l, al_meu: !i } : l) } }) : window.__c.call(SB, n, a); await incarcaOrar({}); }, al); };
     const locuri = () => p.locator('.or-modal .or-loc label').allInnerTexts(), apasa = q => p.evaluate(q => document.querySelector(q).click(), q);
+    // Tabelul de pe calculator; forma de telefon are probele ei (test_orar.js).
+    const marime = p.viewportSize(); await p.setViewportSize({ width: 1200, height: 800 }); await p.waitForTimeout(350);   // orarul se redesenează după schimbarea lățimii
     await orar(true); assert.match(await p.locator('#orBody').innerText(), /Schimbi numai turele de la Magazin A/); assert.equal(await p.locator('#orBody .or-t').count(), 2);
     await apasa('[data-or-tura="2"]'); assert.equal(await p.locator('.or-modal').count(), 0, 'tura străină se deschide');
     await apasa('[data-or-tura="1"]'); assert.deepEqual((await locuri()).map(x => x.trim()), ['Magazin A']); await apasa('.or-modal [data-or-renunt]');
     await apasa('[data-or-celula="u1|2027-01-13"]'); assert.ok(await p.locator('.or-modal [name=space_id]').first().isChecked(), 'tura nouă fără loc ales'); await poza('5-program');
-    await orar(false); assert.doesNotMatch(await p.locator('#orBody').innerText(), /Schimbi numai/); await apasa('[data-or-tura="2"]'); assert.equal((await locuri()).length, 2); await p.evaluate(() => document.querySelectorAll('.or-modal,#orBody').forEach(x => x.remove()));
+    await orar(false); assert.doesNotMatch(await p.locator('#orBody').innerText(), /Schimbi numai/); await apasa('[data-or-tura="2"]'); assert.equal((await locuri()).length, 2); await p.evaluate(() => document.querySelectorAll('.or-modal,#orBody').forEach(x => x.remove())); await p.setViewportSize(marime);
     // Alt om pe același telefon nu vede ce a rămas.
     await p.selectOption('#demoRol', 'V'); await p.waitForTimeout(500); await dus('#/agenda'); await p.waitForTimeout(250); assert.equal(await p.locator('#rl').count(), 0);
     assert.deepEqual(err, []); console.log(`  ${w}x${h}: bine`); await c.close();

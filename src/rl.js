@@ -25,10 +25,11 @@ const rlSemnHtml = t => { const [x, c] = rlSemn(t); return x ? `<span class="rl-
 const rlDovHtml = t => { const v = rlDovada(t); return v ? `<div class="rl-dov ${v.stare}">${esc(v.text)}${v.lista.length ? `<ul>${v.lista.map(x => `<li><span>${esc(x.ce)}</span><b class="${x.rau ? 'rau' : ''}">${esc(x.val)}</b></li>`).join('')}</ul>` : ''}</div>` : ''; };
 // Partea de lucru, aceeași în card și în rândul deschis: ce știe portalul, un buton, apoi legăturile.
 function rlLucru(t) {
+  const rc = rcSarcina(t, RLD.space_id); if (rc) t = { ...t, unde: rc };   // comanda pornită pe ecranul nou
   const a = rlApasa(t, oraLocala(new Date())), pleaca = RL_PLEACA.has(t.id), leg = (t.unde || '').startsWith('#/'), ziua = t.la_cerere || t.ritm === 'la_nevoie', facutDeOm = a.fel === 'facut' && t.bifat_om;
   return `${rlDovHtml(t)}${RL_ERORI[t.id] ? `<p class="rl-err" role="alert">${esc(RL_ERORI[t.id])}</p>` : ''}
     ${a.fel === 'done' ? `<button class="ac-btn" type="button" data-rl-done="${t.id}" ${pleaca ? 'disabled' : ''}>${pleaca ? 'Se salvează…' : 'Done'}</button>` : a.fel === 'leg' ? `<a class="ac-btn" href="${esc(t.unde)}">${a.text}</a>` : a.fel === 'nu' ? `<p>${esc(a.text)}</p>` : ''}
-    <div class="rl-sub">${leg && a.fel !== 'leg' ? `<a class="rl-leg" href="${esc(t.unde)}">${RL_COMENZI.includes(t.fel) || t.unde === '#/comenzi' ? 'Deschide comenzile' : 'Deschide pagina'}</a>` : ''}${ziua && !t.bifat_azi ? `<button class="rl-leg" type="button" data-rl-zi="${t.id}">Alege o zi</button>` : ''}${facutDeOm ? `<button class="rl-leg" type="button" data-rl-inapoi="${t.id}" ${pleaca ? 'disabled' : ''}>Scoate bifa de azi</button>` : ''}</div>`;
+    <div class="rl-sub">${leg && a.fel !== 'leg' ? `<a class="rl-leg" href="${esc(t.unde)}">${rc ? 'Deschide comanda' : RL_COMENZI.includes(t.fel) || t.unde === '#/comenzi' ? 'Deschide comenzile' : 'Deschide pagina'}</a>` : ''}${ziua && !t.bifat_azi ? `<button class="rl-leg" type="button" data-rl-zi="${t.id}">Alege o zi</button>` : ''}${facutDeOm ? `<button class="rl-leg" type="button" data-rl-inapoi="${t.id}" ${pleaca ? 'disabled' : ''}>Scoate bifa de azi</button>` : ''}</div>`;
 }
 const rlText = t => `${t.detaliu ? `<p>${esc(t.detaliu)}</p>` : ''}${t.unde && !t.unde.startsWith('#/') && !(t.titlu + t.detaliu).includes(t.unde) ? `<p>Se face în ${esc(t.unde)}.</p>` : ''}`;
 const rlCard = (t, alarma) => `<article class="ac-bloc rl-card ${alarma ? 'rl-alarma' : ''}" data-rl-card="${t.id}">${t.stare === 'intarziata' || t.ora ? `<span class="rl-cand">${t.stare === 'intarziata' ? 'În urmă' : `La ${esc(t.ora)}`}</span>` : ''}<h3>${esc(t.titlu)}</h3>${rlText(t)}${rlLucru(t)}</article>`;
@@ -42,7 +43,7 @@ function rlDeseneaza() {
   const d = RLD, z = rlAziLista(d), f = document.activeElement, foc = f && cutie.contains(f) && f.tagName === 'SUMMARY' ? f.parentNode.dataset.rl : '', zi = rlZi(d.azi);
   document.getElementById('rlZi').textContent = `${zi[0].toUpperCase()}${zi.slice(1)}${d.veche ? `. Fără legătură; lista este de la ${oraLocala(new Date(d.la))}.` : ''}`;
   const prima = z.apoi[0], cardul = z.acum ? rlCard(z.acum, z.alarma) : prima ? rlMesaj(`Gata până la ${prima.ora}`, '') : d.inchis ? rlMesaj('Azi este închis', 'Nimic de bifat și nicio alarmă.') : rlMesaj('Ziua e gata', '');
-  col('azi').innerHTML = `${cardul}${rlGrup('Urmează', z.apoi, 'azi', d.azi)}${rlGrup('Făcute azi', z.facute, 'azi', d.azi)}`;
+  col('azi').innerHTML = `${cardul}${rlGrup('Urmează', z.apoi, 'azi', d.azi)}${rcAgenda(d.space_id)}${rlGrup('Făcute azi', z.facute, 'azi', d.azi)}`;
   col('sapt').innerHTML = rlSaptamana(d).map(([t, L]) => rlGrup(t, L, 'sapt', d.azi)).join('') || rlMesaj('Nimic săptămâna asta', '');
   col('luna').innerHTML = `${rlGrup('Luna asta', d.tab_luna, 'luna', d.azi) || rlMesaj('Nimic luna asta', '')}<a class="rl-leg" href="#/agenda?lista=1&s=${enc(d.space_id)}">Adaugă sau programează o sarcină</a>`;
   if (foc) { const x = [...cutie.querySelectorAll('details[data-rl]')].find(y => y.dataset.rl === foc); if (x) x.firstElementChild.focus({ preventScroll: true }); }
