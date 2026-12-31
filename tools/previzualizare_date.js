@@ -162,7 +162,7 @@
       cmd_clienti: CLI.clienti.map(({ nume }, i) => ({ id: i + 1, nume, livrare: 'Strada Exemplu ' + (i + 1), ora: '08:00', aviz_pe: '', nota: '', activ: true, pregatit_la: nume === 'Hotel Imaginar' ? 'parc' : 'centru' })),
       pl_books: [{ id: 1, name: 'P&L demo', year: 2026, settings: {}, position: 1 }],
       pl_months: [{ book_id: 1, month: 12, note: '', publicat: false, data: { bauturi: 40000, food: 60000, retail: 20000, faina: 14000, lapte: 9000, cafea: 6000, ambalaje: 3000, salarii: 30000, mentenanta: 2000, utilitati: 7000, software: 1000, marketing: 2000 } }],
-      semnalari: [{ id: 1, text: 'Mașina de cafea curge puțin', a_mea: false, autor: 'Vânzare Demo (V)', status: 'deschisa', urgent: true, privata: false, raspuns: '', space_id: 'centru', categorie: 'echipament', created_at: iso(la('07:50')), pot_decide: true, preluat_de: null, updated_at: iso(la('07:50')), rezolvat_de: null, rezolvat_la: null }],
+      semnalari: [{ id: 1, text: 'Mașina de cafea curge puțin', a_mea: false, autor: 'Vânzare Demo', status: 'deschisa', urgent: true, privata: false, raspuns: '', space_id: 'centru', categorie: 'echipament', created_at: iso(la('07:50')), pot_decide: true, preluat_de: null, updated_at: iso(la('07:50')), rezolvat_de: null, rezolvat_la: null }],
     };
     const numeS = id => id ? T.spaces.find(s => s.id === id).title : null;
     // Depozitul: produse, cereri, comenzi și documente inventate.

@@ -45,8 +45,8 @@ if (SCRIE) fs.writeFileSync(SCRIE, H);
     assert.match(await rand('x1').innerText(), /dezactivat/i);
     await rand('x0').click(); await poza(p, n + '-cont'); assert.ok(!await foaie.locator('[data-sterge]').isVisible(), 'ștergerea nu stă la vedere');
     await foaie.locator('[data-sec=locatii] summary').click(); await foaie.locator('[data-loc=gara]').check(); await p.waitForFunction(() => /Gară/.test(document.querySelector('[data-om=x0]').textContent)); assert.ok(await foaie.locator('[data-sec=locatii]').evaluate(x => x.open), 'secțiunea rămâne deschisă');
-    await foaie.locator('[data-sec=roluri] summary').click(); await foaie.locator('[data-plus=RL]').check(); await p.waitForFunction(() => /V \+ RL/.test(document.querySelector('[data-om=x0]').textContent));
-    await foaie.locator('[data-rol]').selectOption('RL'); await p.waitForFunction(() => /ana\.v · RL ·/.test(document.querySelector('[data-om=x0]').textContent));      // rolul principal nu rămâne și „în plus”
+    await foaie.locator('[data-sec=roluri] summary').click(); await foaie.locator('[data-plus=RL]').check(); await p.waitForFunction(() => /Vânzător \+ Responsabil magazin/.test(document.querySelector('[data-om=x0]').textContent));
+    await foaie.locator('[data-rol]').selectOption('RL'); await p.waitForFunction(() => /ana\.v · Responsabil magazin ·/.test(document.querySelector('[data-om=x0]').textContent));      // rolul principal nu rămâne și „în plus”
     // Baza refuză: foaia revine la ce era.
     await p.evaluate(() => { window.__f = SB.from; SB.from = t => t === 'profiles' ? { update: () => ({ eq: () => ({ select: async () => ({ data: null, error: { message: 'Numai conducerea.' } }) }) }) } : __f(t); });
     await foaie.locator('[data-rol]').selectOption('GM'); await p.waitForFunction(() => /Numai conducerea/.test(document.getElementById('toast').textContent)); assert.equal(await foaie.locator('[data-rol]').inputValue(), 'RL'); await p.evaluate(() => { SB.from = __f; });
