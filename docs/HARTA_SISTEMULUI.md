@@ -211,7 +211,7 @@ Specificație cerută de conducere la 31 decembrie 2026. Stratul stă între toa
 <!-- început: regulile B2B și evenimente -->
 ### 2.8 Regulile B2B și Evenimente: ora-limită, restanțe, capacitate
 
-Cerut de conducere la 31 decembrie 2026. Starea: `[urmează]`, specificație draft, neverificat; numai ora-limită (etapa 1) este `[în lucru]`, [PR 31](https://github.com/arthurteut/madame-magnifique-echipa/pull/31), migrarea 0098, draft, nimic pe live. Ce scrie la „Există azi” este verificat în baza live la 31 decembrie 2026, numai citire. Procentele de avans nu se scriu aici.
+Cerut de conducere la 31 decembrie 2026. Starea: `[urmează]`, specificație draft, neverificat; numai ora-limită (etapa 1) este `[gata de pornire]`, [PR 31](https://github.com/arthurteut/madame-magnifique-echipa/pull/31), migrarea 0098, pe live din 31 decembrie 2026, oprită la toate secțiile până când `GM` aprobă prima oră; până atunci planul se citește ca înainte. Ce scrie la „Există azi” este verificat în baza live la 31 decembrie 2026, numai citire. Procentele de avans nu se scriu aici.
 
 **Planul zilei are trei surse de cerere:** magazinele, clienții B2B și evenimentele. Azi pagina Plan arată două coloane, magazine și clienți; evenimentele primesc coloana lor.
 
@@ -219,7 +219,7 @@ Cerut de conducere la 31 decembrie 2026. Starea: `[urmează]`, specificație dra
 
 | Ce | Regula |
 |---|---|
-| CE | La ora-limită, comenzile B2B se închid, iar cele confirmate intră în planul secției, pe produs și cantitate `[în lucru]`; desfacerea pe rețete `[urmează]` |
+| CE | La ora-limită, comenzile B2B se închid, iar cele confirmate intră în planul secției, pe produs și cantitate `[gata de pornire]`; desfacerea pe rețete `[urmează]` |
 | CÂND | O valoare pe secție: „cu câte zile înainte” și „ora”. 16:00 este exemplu; valorile sunt `de_stabilit`. Brutăria începe noaptea, iar Cofetăria montează cu zile înainte, deci o singură oră nu ajunge |
 | CINE | `SP` sau `AE + CB2B` propune ora secției, `GM` o aprobă. Fără oră aprobată, secția rămâne `de_stabilit` și merge ca azi |
 | CUM SE VERIFICĂ | Baza refuză la minut o comandă după oră. Suma din plan este egală cu suma comenzilor confirmate; diferența apare ca bon de corecție |
@@ -345,7 +345,7 @@ Stare la 31 decembrie 2026. [Specificația](https://claude.ai/artifact/K6ca5ytNP
 | Lista de prețuri, valoarea comenzii, capacitatea | `[gata de pornire]` structura este pe live, fără valori |
 | Predarea la facturare | `[legătură lipsă]` |
 | Comanda din portal și avizul din Gesto | `[legătură lipsă]` |
-| Ora-limită B2B, clientul restanțier, evenimente și Candy Bar | ora-limită `[în lucru]`, restul `[urmează]`, specificație draft, vezi 2.8 |
+| Ora-limită B2B, clientul restanțier, evenimente și Candy Bar | ora-limită `[gata de pornire]`, pe live, oprită la toate secțiile; restul `[urmează]`, specificație draft, vezi 2.8 |
 
 `de_stabilit`: lista de prețuri B2B; maximul pe zi al fiecărei secții; datele de facturare ale clienților; de când trec toate comenzile prin portal; ora-limită pe secție; vezi și 2.8.
 <!-- sfârșit: AE + CB2B -->
@@ -538,7 +538,7 @@ Stare la 31 decembrie 2026.
 | Meniul conducerii, orarul unic, Utilizatori | `[live]` din 31 decembrie 2026, [PR 17](https://github.com/arthurteut/madame-magnifique-echipa/pull/17); meniul `GM` începe cu „Acum”, fără „Azi” și fără „Încasări și nota zilei”; orarul are formă de telefon, iar „Câți oameni pe oră” duce în orar | fără acces nou pentru alte roluri; `de_stabilit`: filtrul conturilor care nu au intrat niciodată |
 | Structura bazei în depozit, migrările 0057–0070 | `[în lucru]`, [PR 1](https://github.com/arthurteut/madame-magnifique-echipa/pull/1) | îmbinare; nu se rulează pe live, obiectele există deja acolo |
 
-Structurile noi: pe live sunt 0071–0079, 0081, 0082, 0083 (recomandarea de comandă și oprirea modulului zilnic), 0084, 0085 (vânzările de azi din Gesto), 0086 (nota zilei la `GM`), 0087 (Academia la `GM`), 0088 (alertele la livrări), 0089 (un singur `GM` în ghid), 0090 (închiderea zilei cu monetar), 0091 (urmărirea rutinelor, pornește pe 7 ianuarie 2027), 0092 (Done numai cu poză la vitrină și produse, pornește pe 7 ianuarie 2027), 0093 (fiecare vede numai echipa lui) și 0097 (mesajul important). Ecranele noi încă nu au înregistrări, de aceea pașii din capitolul 2 rămân `[azi: manual]` până la prima folosire.
+Structurile noi: pe live sunt 0071–0079, 0081, 0082, 0083 (recomandarea de comandă și oprirea modulului zilnic), 0084, 0085 (vânzările de azi din Gesto), 0086 (nota zilei la `GM`), 0087 (Academia la `GM`), 0088 (alertele la livrări), 0089 (un singur `GM` în ghid), 0090 (închiderea zilei cu monetar), 0091 (urmărirea rutinelor, pornește pe 7 ianuarie 2027), 0092 (Done numai cu poză la vitrină și produse, pornește pe 7 ianuarie 2027), 0093 (fiecare vede numai echipa lui), 0097 (mesajul important), 0098 (ora-limită B2B, oprită la toate secțiile) și 0101 (ora închiderii din ziua respectivă). Ecranele noi încă nu au înregistrări, de aceea pașii din capitolul 2 rămân `[azi: manual]` până la prima folosire.
 
 <!-- sfârșit: module comune -->
 
@@ -609,7 +609,7 @@ Stare la 30 decembrie 2026. Migrarea 0079 este aplicată pe baza live, cu aproba
 <!-- început: închiderea zilei -->
 ### 5.5 Închiderea zilei la magazin
 
-Specificația conducerii din 31 decembrie 2026. Starea: `[live]`, [PR 18](https://github.com/arthurteut/madame-magnifique-echipa/pull/18), migrarea 0090, pagina `#/inchidere`. Este pornită la toate cele trei magazine din 31 decembrie 2026, încă fără înregistrări; `GM` o poate opri pe magazin. Închide `RL` sau vânzătorul de pe tură. `[în lucru]`, draft, nepublicat, [PR 34](https://github.com/arthurteut/madame-magnifique-echipa/pull/34), migrarea 0101, peste PR 30: la vânzătorul de pe tură, rândul de pe „Acum” apare cu o oră înainte de închiderea din ziua respectivă, cu excepțiile din program; nu se dă niciun acces nou.
+Specificația conducerii din 31 decembrie 2026. Starea: `[live]`, [PR 18](https://github.com/arthurteut/madame-magnifique-echipa/pull/18), migrarea 0090, pagina `#/inchidere`. Este pornită la toate cele trei magazine din 31 decembrie 2026, încă fără înregistrări; `GM` o poate opri pe magazin. Închide `RL` sau vânzătorul de pe tură. Publicată pe 31 decembrie 2026, verificarea se confirmă separat, [PR 34](https://github.com/arthurteut/madame-magnifique-echipa/pull/34), migrarea 0101: la vânzătorul de pe tură, rândul de pe „Acum” apare cu o oră înainte de închiderea din ziua respectivă, cu excepțiile din program; nu se dă niciun acces nou.
 
 - Cardul: `RL` scrie totalul din Vectron și pe cel de pe POS; sistemul le compară.
 - Numerarul: `RL` scrie numerarul din Raportul Z și câte bancnote și monede are; sistemul face totalul și scade fondul magazinului, pus de `GM`.
