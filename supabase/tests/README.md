@@ -174,4 +174,4 @@ Migrarea 0036 (orarul general, notificări la fiecare mutare, „Acum”) se ver
 
 Baza locală de probă se reface de la zero cu `bash tools/banc/refa_baza.sh` (clusterul „test”, portul 54329): rulează toate migrările și pune conturile inventate ale bancului din `tools/banc/fixture_*.sql`.
 
-Migrarea 0095 (validarea datelor) se probează cu `39_validarea_datelor.sql`, pe baza locală: își face singură datele inventate și se întoarce la sfârșit. Draft: nu a rulat pe baza live.
+Migrarea 0095 (validarea datelor) se probează cu `40_validarea_datelor.sql`, pe baza locală: își face singură datele inventate și se întoarce la sfârșit. Draft: nu a rulat pe baza live. Are nevoie de `horeca.costuri_estimate`, care există pe live, dar nu are încă migrare în depozit.
