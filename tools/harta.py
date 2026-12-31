@@ -12,6 +12,9 @@ import json, pathlib, re, sys
 from harta_desen import LAT, TEL, aseaza
 
 RAD = pathlib.Path(__file__).resolve().parent.parent
+# pe ecran apar numele clare; codurile rămân în fișier și în bază
+NUME = [(r'AE \+ CB2B', 'Comenzi B2B'), (r'PP \+ B', 'Artizani'), (r'SP \+ DP|SP', 'Șef secție'), ('CB2B|AE', 'Comenzi B2B'), ('GM', 'Manager'),
+        ('EC', 'Contabilitate'), ('RL', 'Responsabil magazin'), ('DEP|GD', 'Depozit'), ('LOG', 'Livrator'), ('ADM', 'Administrativ'), ('DP', 'Coordonator producție')]
 STARI = {'live': 1, 'gata de pornire': 2, 'în lucru': 3, 'urmează': 4, 'legătură lipsă': 0, 'azi: manual': 5}
 
 
@@ -139,7 +142,7 @@ def main(dosar):
         else:
             j = t['cap'].index(col[0]) if col else next(i for i, h in enumerate(t['cap']) if h.startswith(('Azi', 'Stare')))
             s = flux(r[j])
-            txt = [[h if h in ('Azi', 'Țintă') else '', curat(x)] for h, x in list(zip(t['cap'], r))[1:] if h != 'Cine']
+            txt = [[h if h in ('Azi', 'Țintă', 'Ce se verifică', 'Dacă nu trece') else '', curat(x)] for h, x in list(zip(t['cap'], r))[1:] if h != 'Cine']
         out['legaturi'].append([a, b, ce, s, curat(r[0]), txt])
     poz = {f'{e[0]}>{e[1]}': i for i, e in enumerate(out['legaturi'])}
     out['trasee'] = {k: [n, [poz[x] for x in l.split()]] for k, (n, l) in g['trasee'].items()}
@@ -147,7 +150,7 @@ def main(dosar):
         sys.exit(f"Legături fără traseu: {[out['legaturi'][i][:2] for i in lipsa]}")
     out['desen'] = {k: aseaza(g['asezare'][k], m, out['legaturi'], out['casete']) for k, m in (('lat', LAT), ('tel', TEL)) if k in g['asezare']}
 
-    for cheie in ('2.1', '2.2', '2.3', '2.4', '2.5', '2.6'):
+    for cheie in ('2.1', '2.2', '2.3', '2.4', '2.5', '2.6', '2.7'):
         lipsa = [r[0] for r in cap[cheie]['tabele'][0]['randuri']
                  if (cheie, r[0]) not in atinse and curat(r[0]) not in ('Azi', 'Țintă', 'Starea structurii comune')
                  and not curat(r[0]).startswith('Program special')]
@@ -165,10 +168,13 @@ def main(dosar):
     praguri = [[6 if '`de_stabilit`' in v else None, curat(n), curat(v)] for n, v, *_ in cap['Pragurile']['tabele'][0]['randuri']]
     out['standarde'] = list(grup.items()) + [('Praguri', praguri)]
 
+    text = json.dumps(out, ensure_ascii=False, indent=1)
+    for cod, nume in NUME:
+        text = re.sub(rf'(?<![\w/])(?:{cod})(?![\w/])', nume, text)
     d = pathlib.Path(dosar)
     d.mkdir(parents=True, exist_ok=True)
     (d / 'harta.js').write_text('// Făcut de tools/harta.py din docs/HARTA_SISTEMULUI.md. Nu se editează de mână.\nconst H=' +
-                                json.dumps(out, ensure_ascii=False, indent=1) + ';\n')
+                                text + ';\n')
     (d / 'index.html').write_text((RAD / 'tools/harta/index.html').read_text())
     v = [e[3] for e in out['legaturi']]
     print(f"{len(v)} legături: {v.count(1)} curg, {v.count(3)} manuale, {v.count(2)} așteaptă, {v.count(0)} lipsesc")

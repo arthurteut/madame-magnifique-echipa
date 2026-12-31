@@ -77,7 +77,7 @@ details{margin-top:40px;border-top:1.5px solid var(--ink)}summary{font:400 32px/
 <script src="harta.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),ST=['Legătură lipsă','Merge acum','Gata de pornire','În lucru','Urmează','Azi: manual','De stabilit'],FL=['Lipsește','Merge acum','Așteaptă pornirea','O face un om'],COL=['#B3341A','#11883C','#8a867a','#141414'];
+const $=i=>document.getElementById(i),ST=['Legătură lipsă','Merge acum','Gata de pornire','În lucru','Urmează','Azi: manual','De stabilit'],FL=['Lipsește','Merge acum','În lucru sau așteaptă','O face un om'],COL=['#B3341A','#11883C','#8a867a','#141414'];
 const dot=k=>k==null?'':`<i class="s s${k}" role="img" aria-label="${ST[k]}"></i>`,cl=k=>['x','','w','m'][k],ORD=[1,3,2,0],COD={'live':1,'gata de pornire':2,'în lucru':3,'urmează':4,'legătură lipsă':0,'azi: manual':5};
 const N=H.casete,R=H.roluri,E=H.legaturi,T=H.trasee,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const zi=t=>t.replace(/\[(?:azi: )?manual\]/g,'manual').replace(/\[țintă: automatizat\](\s+(?=[^,;.\s]))?/g,(m,x)=>x?'automatizat: ':'automatizat').replace(/\s?\[([^\]]+)\]/g,(m,x)=>` (${x})`).replace(/([,;]) \(([^)]+)\)/g,'$1 $2').replace(/de_stabilit/g,'de stabilit').trim().replace(/^\(([^)]+)\)/,'$1');
@@ -111,8 +111,8 @@ const deseneaza=()=>{const v=innerWidth>=900;if(v===mare)return;mare=v;const D=H
   if(l)et+=`<g class="e" data-e="${i}"><rect x="${l[0]}" y="${l[1]}" width="${l[2]}" height="${l[3]}" rx="${v?5:3}" fill="#fff" stroke="${COL[k]}" stroke-width="1"/><text x="${l[0]+l[2]/2}" y="${l[1]+l[3]/2+g*.34}" font-size="${g}" font-weight="700" text-anchor="middle" style="fill:${k===2?'#5A5A5A':COL[k]}">${e[2]}</text></g>`});
  s+=et;
  for(const [id,[x,y,w,h]] of Object.entries(D.casete)){const n=N[id],c=n.fel,bara=h>200;let t='';const rand=(a,X,Y,F,g=800,m='middle')=>`<text x="${X}" y="${Y}" font-size="${F}" font-weight="${g}" text-anchor="${m}">${a}</text>`;
-  if(bara&&v){t+=rand(n.nume,x+w/2,y+32,24)+rand(n.sub,x+w/2,y+50,13,700);D.zone.forEach((z,i)=>{if(n.trepte[i])rupe(n.trepte[i],w-10,13).forEach((a,j)=>t+=rand(a,x+w/2,(z[1]+z[2])/2+j*16,13,700))})}
-  else if(bara)[.08,.3,.52,.74,.94].forEach(k=>{const Y=y+h*k;t+=`<text transform="translate(${x+w/2+5},${Y})rotate(-90)" font-size="13" font-weight="800" text-anchor="middle">${n.nume} · ${n.sub}</text>`});
+  if(bara&&v){rupe(n.nume,w-8,15.5).forEach((a,j)=>t+=rand(a,x+w/2,y+26+j*18,15.5));D.zone.forEach((z,i)=>{if(n.trepte[i])rupe(n.trepte[i],w-10,13).forEach((a,j)=>t+=rand(a,x+w/2,(z[1]+z[2])/2+j*16,13,700))})}
+  else if(bara)[.08,.3,.52,.74,.94].forEach(k=>{const Y=y+h*k;t+=`<text transform="translate(${x+w/2+5},${Y})rotate(-90)" font-size="13" font-weight="800" text-anchor="middle">${n.nume}</text>`});
   else{const mare=w>200,sub=n.sub&&(c==='r'||c==='p'||n.sub==='ANAF')?rupe(n.sub,w-8,mare&&!v?10.5:g-1.5):[],r=rupe(n.nume,w-6,f),F=mare&&v?18:f,all=[...r.map(a=>[a,F,800]),...sub.map(a=>[a,mare&&!v?10.5:g-1,600])],H0=all.reduce((q,a)=>q+a[1]*1.12,0);let Y=y+(h-H0)/2;all.forEach(([a,q,g])=>{Y+=q*1.12;t+=rand(a,x+w/2,Y-q*.24,q,g)})}
   s+=`<g class="c ${c}" role="button" tabindex="0" data-n="${id}" aria-label="${n.nume}"><path d="M${x+2},${y}H${x+w-12}Q${x+w},${y} ${x+w},${y+12}V${y+h-2}Q${x+w},${y+h} ${x+w-2},${y+h}H${x+2}Q${x},${y+h} ${x},${y+h-2}V${y+2}Q${x},${y} ${x+2},${y}Z" class="cp"/>${t}</g>`}
  s+='<g id="nr"></g>';
@@ -127,7 +127,7 @@ const arata=()=>{const D=H.desen[mare?'lat':'tel'],on=ales?T[ales][1]:caseta?E.m
  const pasi=`<ol>${on.map((i,n)=>{const e=E[i];return`<li><b class="${cl(e[3])}">${n+1}</b><span><strong>${N[e[0]].nume} → ${N[e[1]].nume}: ${e[2]}</strong><em>${txt(e)}</em></span></li>`}).join('')}</ol>`;
  if(ales){I.innerHTML=`<button type="button" class="inchide" data-x aria-label="Închide">×</button><h2>${T[ales][0]}</h2>${pasi}`;return}
  const n=N[caseta],r=R[caseta],l=x=>`<ul>${x.map(y=>`<li>${y}</li>`).join('')}</ul>`;
- I.innerHTML=`<button type="button" class="inchide" data-x aria-label="Închide">×</button><h2>${n.nume}${r?', '+n.sub.toLowerCase():''}</h2>`+(r?`<p>${r.randuri[0][2]}. P&amp;L: ${r.randuri[0][3]}.</p>`:`<p>${n.def}</p>${n.detaliu?`<p>${zi(n.detaliu.replace(/\.\./g,'.'))}</p>`:''}`)+pasi+
+ I.innerHTML=`<button type="button" class="inchide" data-x aria-label="Închide">×</button><h2>${n.nume}${r?'':''}</h2>`+(r?`<p>${r.randuri[0][2]}. P&amp;L: ${r.randuri[0][3]}.</p>`:`<p>${n.def}</p>${n.detaliu?`<p>${zi(n.detaliu.replace(/\.\./g,'.'))}</p>`:''}`)+pasi+
  (r?`<div id="fisa"><p class="aur">„${r.raci[3]}”</p><div class="fr"><section><h3>Ce face</h3>${l(r.raci[0])}</section><section><h3>De ce răspunde</h3>${l(r.raci[1])}</section><section><h3>Pe cine anunță</h3><ul>${r.raci[2].map(anu).join('')}</ul></section></div><div class="rooms">${r.stare.map(s=>`<section><h3>${r.stare.length>1?s.titlu:'Unde suntem'}</h3><ul>${s.module.map(mod).join('')}</ul></section>`).join('')}</div></div>`:'')};
 const mergi=(t,c)=>{ales=t;caseta=c;history.replaceState(null,'',t?'#'+t:c?'#caseta-'+c:location.pathname+location.search);arata()};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-t]'),n=e.target.closest('[data-n]');

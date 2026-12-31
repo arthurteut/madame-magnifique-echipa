@@ -160,12 +160,12 @@ Același produs nu poate fi deschis pe ambele căi fără un motiv scris.
 
 ### 2.6 De la documentul primar la P&L 4+1
 
-Sunt două trasee separate. Contabilitatea (`EC`, cu `ADM`) verifică actele și se oprește la luna verificată. P&L-ul îl calculează sistemul, din cifrele trecute de verificator, și îl vede numai `GM`. `EC` nu îl calculează, nu îl primește și nu îl vede.
+Sunt două trasee separate. Contabilitatea (`EC`, cu `ADM`) verifică actele și se oprește la luna verificată. P&L-ul îl calculează sistemul, din cifrele trecute de validarea automată (2.7), și îl vede numai `GM`. `EC` nu îl calculează, nu îl primește și nu îl vede.
 
 | Pas | Cine | Azi | Țintă |
 |---|---|---|---|
 | Documentele primare în SoftPro | `DEP` și `RL` | `[azi: manual]` | `de_stabilit`; nu există legătură cu SoftPro `[legătură lipsă]` |
-| Balanța, jurnalele de TVA, statele de plată, bilanțul anual | `EC` sau `ADM`, din SoftPro; statele de plată numai `EC` | `[azi: manual]`, în afara portalului | întâi încărcare de mână `[live]`, apoi folder de export sau API `[țintă: automatizat]` |
+| Balanța, jurnalele de TVA, statele de plată, bilanțul anual | `EC` le întocmește în SoftPro, `ADM` ajută; statele de plată numai `EC` | `[azi: manual]`, în afara portalului | întâi încărcare de mână `[live]`, apoi folder de export sau API `[țintă: automatizat]` |
 | Extrasele de cont, pe fiecare cont | numai `EC`, de la bancă | `[azi: manual]`, în afara portalului | încărcare de mână `[live]`, apoi import `[țintă: automatizat]` |
 | Declarațiile cu recipisa și dovezile de plată | `EC` sau `ADM`, din SPV și bancă; D112 numai `EC` | `[azi: manual]`, în afara portalului | încărcare de mână `[live]`, apoi preluare din SPV `[țintă: automatizat]` |
 | Fișa de inventar, recepțiile, transferurile | `EC` sau `ADM`, din Gesto, lămurite cu `RL` / `SP` | `[azi: manual]` | încărcare de mână `[live]`, apoi citire directă din Gesto `[țintă: automatizat]` |
@@ -178,6 +178,33 @@ Sunt două trasee separate. Contabilitatea (`EC`, cu `ADM`) verifică actele și
 | Break-even și ROI | sistemul | zilele deschise `[live]`; investițiile lipsesc | `[urmează]` |
 
 Cele patru unități: (1) Porumbescu, (2) Fructus și Fructus Cafe, (3) Dumbrăvița și Perla, (4) B2B și Evenimente. Plus consolidatul.
+
+<!-- început: validarea automată -->
+### 2.7 Validarea automată: Contabilul ultra-atent
+
+Specificație cerută de conducere la 31 decembrie 2026. Stratul stă între toate sursele și `EC`, respectiv P&L 4+1. Nimic nu îl ocolește. Gesto ține gestiunea, SoftPro ține contabilitatea; din afară vin facturile din SPV ANAF, extrasele bancare și poza bonului. Astăzi verificarea acoperă numai vânzările; restul se face de mână.
+
+| Ce intră | Ce se verifică | Dacă nu trece | Starea |
+|---|---|---|---|
+| Transferul, din Gesto | ieșirea este egală cu intrarea, legate de numărul bonului | bon de corecție | `[în lucru]` |
+| Recepția, din Gesto | comanda, numărătoarea și factura sau avizul se potrivesc | carantină și bon de corecție | `[în lucru]` |
+| Rebutul, din Gesto | are produs, cantitate și motiv; costul numai din rețetar versionat | costul rămâne `de_stabilit` | `[în lucru]` |
+| Vânzarea, din Gesto | are bon, locație, dată și sumă | bon de corecție | `[în lucru]`; zilele vândute se verifică deja |
+| Producția și semifabricatele, din Gesto | au rețetă versionată și cod unic în nomenclator | bon de corecție | `[în lucru]` |
+| Inventarul, din Gesto | se compară cu stocul teoretic | bon de corecție | `[în lucru]` |
+| Costurile, din SoftPro | au centru de cost | `de_stabilit` | `[în lucru]` |
+| Salariile, din SoftPro | au perioadă și sumă | bon de corecție | `[în lucru]` |
+| Facturile, din SPV ANAF | sunt legate de recepție și de scadență | alertă cu 3 zile înainte de termen | `[în lucru]` |
+| Extrasele bancare | se compară cu plățile, încasările și scadențele | bon de corecție | `[în lucru]` |
+| Plățile din casă | au poza bonului | blocat sau bon de corecție | `[în lucru]` |
+| Închiderea zilei | cardul și numerarul se potrivesc | proces-verbal asistat, la `EC` | `[în lucru]` |
+| Bonul de corecție | `EC` îl rezolvă în 48 de ore | Roșu la `GM` | `[în lucru]` |
+
+- Validarea nu corectează și nu inventează. Ce trece merge în P&L 4+1 sau în ecrane. Ce lipsește este `de_stabilit`, niciodată 0.
+- `EC` întocmește balanța, salariile și notele în SoftPro și semnalează în Gesto; nu modifică direct în portal.
+- P&L 4+1 complet: numai `GM`. `RL` vede starea zilei și procesele-verbale ale magazinului său. `SP` nu vede bani la rebut. `EC` vede marje sau P&L numai cu drept dat explicit; azi nu are.
+- Pe ecran apar numele clare: Responsabil magazin (`RL`), Șef secție (`SP`), Depozit (`DEP`), Livrator (`LOG`), Contabilitate (`EC`), Administrativ (`ADM`), Comenzi B2B (`AE + CB2B`), Manager (`GM`). Codurile rămân în bază.
+<!-- sfârșit: validarea automată -->
 
 ## 3. RACI rezumat și „Pe cine anunț”
 
@@ -501,6 +528,22 @@ Stare la 30 decembrie 2026. Migrarea 0079 este aplicată pe baza live, cu aproba
 - Ziua oprită se anunță la 18:00 din prima zi și se reamintește la 7 zile; baza verifică din oră în oră. `[live]`
 - Raportul de diferență: `GM` vede diferența, `EC` numai cauza, celelalte roluri nimic. `[în lucru]`, fără ecran.
 <!-- sfârșit: rapoartele -->
+
+<!-- început: închiderea zilei -->
+### 5.5 Închiderea zilei la magazin
+
+Specificația conducerii din 31 decembrie 2026. Starea: `[în lucru]`, draft neverificat, [PR 18](https://github.com/arthurteut/madame-magnifique-echipa/pull/18), migrarea 0090.
+
+- Cardul: `RL` scrie totalul din Vectron și pe cel de pe POS; sistemul le compară.
+- Numerarul: `RL` scrie numerarul din Raportul Z și câte bancnote și monede are; sistemul face totalul și scade fondul magazinului, pus de `GM`.
+- Orice diferență deschide un proces-verbal asistat. Dacă diferențele de la card și numerar sunt apropiate și de semn opus, se deschide unul singur, cu motivul „inversiune” ales dinainte.
+- Procesul-verbal: motive după tipul diferenței, suma pe fiecare motiv și restul neexplicat, socotit de sistem. La „Plată din casă”, poza bonului este obligatorie.
+- Dovezi: poza Raportului Z. Poza monetarului este în curs de lămurire.
+- Verde numai dacă ambele comparații se potrivesc și nu lipsește nimic; altfel Galben. `RL` poate pleca, dar ziua nu se închide pe tăcute.
+- Procesul-verbal ajunge la `EC`. După 48 de ore nerezolvat este Roșu la `GM`.
+
+De lămurit cu prioritate, toate `de_stabilit`: zilele de livrare pe magazin, minimul de vitrină, sortimentul activ și bucățile pe montare la Cofetărie, fondul de casă și toleranța pe magazin, sursa automată pentru totalul de card din Vectron.
+<!-- sfârșit: închiderea zilei -->
 
 ## 6. Standardele Operaționale Madame Magnifique
 
