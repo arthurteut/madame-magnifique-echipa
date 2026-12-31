@@ -69,7 +69,7 @@ const izPozaZ = () => { const z = IZ.d.ziua; return izPasHtml('Poza Raportului Z
 const izScris = () => { const c = IZ.d.ziua.cupiuri || {}; return Object.fromEntries(IZ.d.cupiuri.map(v => [v, izVal('c:' + v, c[v] == null ? '' : String(c[v]))])); };
 // Banii: o cupiură pe ecran, câte bucăți, Done, apoi următoarea; la capăt, totalul, cu întoarcere la oricare.
 const izBaniE = p => p === 'bancnote' || p === 'monede', izCup = p => izCupAcum(p, IZ.d.cupiuri, izScris(), IZ_BAN, !!IZ.d.ziua.trimisa_la);
-const izCupLa = (pas, cup = '', din = false) => { IZ_PAS = pas; IZ_BAN = cup; IZ_DIN = din; IZ_EROARE = ''; izDeseneaza(); if (izCup(pas) === 'total') window.scrollTo(0, 0); };
+const izCupLa = (pas, cup = '', din = false) => { IZ_PAS = cup === 'total' && izCupiuri('monede', IZ.d.cupiuri).length ? 'monede' : pas; IZ_BAN = cup; IZ_DIN = din; IZ_EROARE = ''; izDeseneaza(); if (izCup(IZ_PAS) === 'total') window.scrollTo(0, 0); };
 const izMonLive = cup => {
   const s = izScris(), n = izNumara(IZ.d.cupiuri, s), f = izBani(IZ.d.fond), r = v => /^\d{1,5}$/.test(String(s[v]).trim()) ? izLei(izBani(v) * +s[v]) : '…';
   return cup !== 'total' ? `<span>Fac <b>${r(cup)}</b></span><span>Până acum <b>${izLei(n.total)}</b></span>` : `<span>Total numărat<b>${n.gata ? izLei(n.total) : 'de stabilit'}</b></span><span>Fondul rămâne în casă<b>${izLei(f)}</b></span><span class="tare">În folie<b>${n.gata ? izLei(n.total - f) : 'de stabilit'}</b></span>`;
