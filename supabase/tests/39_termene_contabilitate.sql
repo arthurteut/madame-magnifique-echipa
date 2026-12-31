@@ -54,6 +54,9 @@ insert into rez (test, ok) select 'Celelalte termene rămân de stabilit', horec
 delete from horeca.t_pv; delete from horeca.bonuri_corectie; delete from public.notifications; delete from public.notificari_trimise;
 insert into horeca.t_val values ('factura', 'f1', 'EC', 'Factură cu scadența 25.01', pg_temp.t('2027-01-22 00:00'), pg_temp.t('2027-01-26 00:00'));
 insert into rez (test, ok) select 'Factura se amintește vineri, o singură dată', horeca.memento_termene(pg_temp.o(), pg_temp.t('2027-01-22 10:00')) = 1 and horeca.memento_termene(pg_temp.o(), pg_temp.t('2027-01-23 10:00')) = 0 and horeca.memento_termene(pg_temp.o(), pg_temp.t('2027-01-25 10:00')) = 0;
+insert into horeca.t_val values ('factura', 'f2', 'EC', 'Factură introdusă târziu', pg_temp.t('2027-01-22 00:00'), pg_temp.t('2027-01-26 00:00'));
+insert into rez (test, ok) select 'Factura introdusă târziu se amintește și ea, o dată', horeca.memento_termene(pg_temp.o(), pg_temp.t('2027-01-25 11:00')) = 1 and horeca.memento_termene(pg_temp.o(), pg_temp.t('2027-01-25 12:00')) = 0;
+delete from horeca.t_val where id = 'f2';
 insert into rez (test, ok) select 'Factura trecută se amintește și nu e roșie', horeca.memento_termene(pg_temp.o(), pg_temp.t('2027-01-26 10:00')) = 1 and horeca.gm_termene(pg_temp.o(), pg_temp.t('2027-01-26 10:00')) = '[]';
 insert into horeca.t_val values ('bon_corectie', 'v1', 'EC', 'Bon de corecție: transfer', pg_temp.t('2027-01-26 09:00'), null);
 insert into rez (test, ok) select 'Bonul din validare primește 48 de ore și devine roșu', termen = pg_temp.t('2027-01-28 09:00') and jsonb_array_length(horeca.gm_termene(pg_temp.o(), pg_temp.t('2027-01-28 09:00'))) = 1 from horeca.urmarire_deschise(pg_temp.o(), pg_temp.t('2027-01-27 09:00')) where fel = 'bon_corectie';

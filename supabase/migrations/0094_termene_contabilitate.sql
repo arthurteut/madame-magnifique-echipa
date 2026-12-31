@@ -56,19 +56,22 @@ create function horeca.gm_termene(p_org uuid, p_acum timestamptz default now()) 
   from horeca.urmarire_deschise(p_org, p_acum) d where horeca.urmarire_pornita(p_org) and horeca.urmarire_stare(d.fel, d.depasit, d.blocat) = 'rosu' $f$;
 
 -- Un singur mesaj de om pe zi. Pe lângă ce a trecut de termen: ce ar trece înainte de următoarea lui zi de lucru și factura, o dată, în prima lui zi de lucru din cele 3 dinaintea scadenței.
+-- Factura se amintește o dată fiecărui om, și când a fost introdusă târziu: urma stă în jurnal.
+alter table horeca.urmarire_jurnal drop constraint urmarire_jurnal_fapta_check, add constraint urmarire_jurnal_fapta_check check (fapta in ('blocat', 'deblocat', 'escaladat_termen', 'escaladat_blocat', 'escaladat_abatere', 'amintit'));
 create or replace function horeca.memento_termene(p_org uuid, p_acum timestamptz default now()) returns int language plpgsql security definer set search_path to '' as $f$
 declare azi date := (p_acum at time zone 'Europe/Bucharest')::date; r record; n int := 0;
 begin
-  for r in with l as materialized (select u.id, d.fel, d.titlu, d.url, d.termen, d.depasit, d.deschis_la from horeca.urmarire_deschise(p_org, p_acum) d cross join lateral horeca.urmarire_cui(d.rol, d.space_id, d.sectie, d.om) u(id)
+  for r in with l as materialized (select u.id, d.fel, d.sursa_id, d.titlu, d.url, d.termen, d.depasit from horeca.urmarire_deschise(p_org, p_acum) d cross join lateral horeca.urmarire_cui(d.rol, d.space_id, d.sectie, d.om) u(id)
         where d.blocat is null and (d.depasit or (d.termen is not null and d.fel in ('casa_pv', 'bon_corectie', 'factura')))),
       om as (select o.id, coalesce((select min(g)::date from generate_series(azi + 1, azi + 14, interval '1 day') g where not horeca.e_liber(o.id, g::date)), azi + 1) urm from (select distinct id from l) o where not horeca.e_liber(o.id, azi)),
       x as (select l.* from l join om on om.id = l.id where l.depasit or (l.fel <> 'factura' and l.termen < (om.urm + time '10:00') at time zone 'Europe/Bucharest')
-        or (l.fel = 'factura' and not exists (select 1 from generate_series((l.deschis_la at time zone 'Europe/Bucharest')::date, azi - 1, interval '1 day') g where not horeca.e_liber(l.id, g::date))))
-      select x.id, count(*)::int cate, count(*) filter (where x.depasit)::int trecute, (array_agg(x.titlu order by x.termen nulls last))[1] prima, (array_agg(x.url order by x.termen nulls last))[1] url, min(x.termen) termen from x group by x.id loop
+        or (l.fel = 'factura' and not exists (select 1 from horeca.urmarire_jurnal j where j.organization_id = p_org and j.fel = 'factura' and j.sursa_id = l.sursa_id and j.fapta = 'amintit' and j.de = l.id)))
+      select x.id, count(*)::int cate, count(*) filter (where x.depasit)::int trecute, (array_agg(x.titlu order by x.termen nulls last))[1] prima, (array_agg(x.url order by x.termen nulls last))[1] url, min(x.termen) termen, array_agg(x.sursa_id) filter (where x.fel = 'factura') facturi from x group by x.id loop
     if not public.o_data('termene:' || r.id || ':' || azi) then continue; end if;
     insert into public.notifications (user_id, kind, title, body, url) values (r.id, 'memento',
       case when r.trecute = 1 and r.cate = 1 then 'Un lucru a trecut de termen' when r.trecute = r.cate then r.cate || ' lucruri au trecut de termen' when r.cate = 1 then 'Un lucru are termenul aproape' when r.trecute = 0 then r.cate || ' lucruri au termenul aproape' else r.cate || ' lucruri au termenul trecut sau aproape' end,
       '„' || left(r.prima, 140) || '”' || case when r.trecute = 0 then ', până la ' || to_char((r.termen - interval '1 minute') at time zone 'Europe/Bucharest', 'DD.MM, HH24:MI') else '' end || '. Închide-l sau scrie ce te blochează.', r.url);
+    insert into horeca.urmarire_jurnal (organization_id, fel, sursa_id, fapta, de, la) select p_org, 'factura', f, 'amintit', r.id, p_acum from unnest(r.facturi) f;
     n := n + 1;
   end loop;
   return n;
