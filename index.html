@@ -1668,7 +1668,7 @@
   /* „Scrie”: firul mesajelor și locul de scris, deasupra barei de jos */
   .mj { padding-bottom: 96px; } .mj-fir { display: grid; gap: 10px; } .mj-zi { margin: 14px 0 2px; text-align: center; font: 500 .82rem 'Montserrat', sans-serif; color: var(--muted); }
   .mj-m { max-width: 86%; padding: 12px 16px; border-radius: 20px; background: #fff; box-shadow: var(--umbra); justify-self: start; border-bottom-left-radius: 6px; } .mj-m.eu { justify-self: end; margin-left: auto; width: fit-content; background: var(--negru); color: #fff; border-radius: 20px 20px 6px 20px; box-shadow: none; }
-  .mj-m p { margin: 0; font-size: 1.05rem; line-height: 1.4; overflow-wrap: anywhere; } .mj-m > small { display: block; margin-bottom: 3px; font-size: .82rem; color: #6c6c72; } .mj-m.eu > small { color: #b4b4ba; } .mj-m > b { display: block; margin-top: 6px; font-weight: 500; } .mj-m q { display: block; margin-top: 6px; font-size: .95rem; }
+  .mj-m p { margin: 0; font-size: 1.05rem; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-line; } .mj-m > small { display: block; margin-bottom: 3px; font-size: .82rem; color: #6c6c72; } .mj-m.eu > small { color: #b4b4ba; } .mj-m > b { display: block; margin-top: 6px; font-weight: 500; } .mj-m q { display: block; margin-top: 6px; font-size: .95rem; }
   .mj-m .mj-p { display: flex; align-items: center; flex-wrap: wrap; gap: 0 14px; margin-top: 4px; font-size: .84rem; color: #6c6c72; } .mj-m.eu .mj-p { color: #b4b4ba; } .mj-m.eu.gata .mj-p > span::before { content: '✓ '; } .mj-m .mj-p button { min-height: 48px; padding: 0; border: 0; background: none; color: inherit; font: 500 .92rem 'Montserrat', sans-serif; text-decoration: underline; text-underline-offset: 3px; } .mj-m .mj-p .mj-gata { min-width: 108px; margin: 6px 0 2px; padding: 0 18px; border-radius: 14px; background: var(--negru); color: #fff; text-decoration: none; }
    .mj-jos { position: sticky; bottom: 16px; z-index: 5; display: flex; align-items: flex-end; gap: 8px; margin-top: 18px; padding: 6px; border-radius: 28px; background: #fff; box-shadow: 0 10px 30px -12px rgba(10, 10, 12, .35); } .mj-jos[hidden] { display: none; } .mj-jos textarea { flex: 1; min-width: 0; min-height: 48px; max-height: 150px; padding: 12px 8px 12px 16px; border: 0; background: none; resize: none; color: var(--ink); font: 400 1.05rem/1.4 'Roboto', sans-serif; outline: none; } .mj-jos:focus-within { box-shadow: 0 0 0 2px var(--ink), 0 10px 30px -12px rgba(10, 10, 12, .35); } .mj-jos button { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--negru); color: #fff; } .mj-jos svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   #mjCard { display: grid; gap: 12px; margin-top: 10px; } #mjCard:empty { display: none; } #mjCard:focus { outline: none; } .mj-card { padding: 20px; } .mj-card h2 { margin: 6px 0 12px; font-size: 1.2rem; } .mj-card .ac-et { margin: 0 0 10px; } .mj-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; } .mj-chips button { min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: #f1f1f3; color: var(--ink); font: 500 .95rem 'Montserrat', sans-serif; } .mj-chips button[aria-pressed=true] { background: var(--negru); color: #fff; } .mj-oameni { max-height: 300px; overflow-y: auto; }
@@ -1843,6 +1843,10 @@
   #ntAcum:empty, #azAcum:empty { display: none; } #ntAcum { margin: 16px 0; } #azAcum { margin-top: 16px; } .nt-text { white-space: pre-wrap; overflow-wrap: anywhere; } .nt-card .ac-titlu { font-size: 1.25rem; } .nt-rand .nt-text { margin: 0; } .nt-rand .ac-btn { margin-top: 14px; }
   .az-om + .az-om { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); } .az-om b { font-weight: 500; } .az-om > span { display: block; color: var(--muted); font-size: .92rem; } .az-om p { margin: 6px 0 0; } .az-om p small { color: var(--muted); font-size: .92rem; }
   @media (min-width: 700px) { .gs-doi { grid-template-columns: 1fr 1fr; } }
+  .mi { position: relative; width: 100%; max-width: 640px; margin: -34px auto 0; padding: 0 16px; } .mi:empty { display: none; } .ac-band:not(.cu-cadran):has(+ .mi:not(:empty)) .wrap > div { padding-bottom: 52px; } #view .mi:not(:empty) + * { margin-top: 0; padding-top: 16px; } .mi-card { padding: 20px; border-radius: var(--r); background: var(--rosu); color: #fff; } .mi-card > span { font: 600 .85rem 'Montserrat', sans-serif; } .mi-card h2 { margin: 6px 0 8px; color: #fff; font-size: 1.3rem; line-height: 1.3; overflow-wrap: anywhere; } .mi-card p, .mi-card details div { margin: 0; color: #fff; font-size: 1.04rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; } .mi-card b { font-weight: 600; } .mi-card .mi-err { margin-top: 12px; font-weight: 600; }
+  .mi-card summary { display: flex; align-items: center; min-height: 48px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; } .mi-card button { width: 100%; min-height: 56px; margin-top: 14px; border: 0; border-radius: var(--r-m); background: #fff; color: var(--rosu); font: 600 1.05rem 'Montserrat', sans-serif; cursor: pointer; } .mi-card :is(button, summary):focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .mi-lista { overflow: hidden; border-radius: var(--r); background: #fff; box-shadow: var(--umbra); } .mi-card + .mi-lista { margin-top: 16px; } .mi-cine + .mi-cine { border-top: 1px solid var(--line); } .mi-cine summary { min-height: 60px; padding: 12px 20px; cursor: pointer; } .mi-cine b { font-weight: 500; overflow-wrap: anywhere; } .mi-cine b small { display: block; color: var(--muted); font-weight: 400; font-size: .92rem; } .mi-cine p { margin: 0; padding: 0 20px 14px; overflow-wrap: anywhere; } .mi-cine p small { color: var(--muted); font-size: .92rem; }
+  .frm .mi-bifa, #miAlesi label { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 0; } :is(.mi-bifa, #miAlesi) input { width: 22px; height: 22px; flex: none; accent-color: var(--ink); } #miAlesi fieldset { margin: 0 0 12px; padding: 0; border: 0; } #miAlesi legend { font-weight: 600; } #miAlesi fieldset:last-of-type { max-height: 320px; overflow-y: auto; }
 
 </style>
 </head>
@@ -2208,7 +2212,7 @@ function route() {
   $('#baraJosLoc').innerHTML = cuBara ? baraJos(nav) : '';   // după subsol, ca să rămână jos pe toată pagina
   document.body.classList.toggle('are-bara-jos', !!cuBara);
   document.body.classList.toggle('simplu', eAzi() || eSimpluLog());
-  puneDeConfirmat(DE_CONFIRMAT);
+  puneDeConfirmat(DE_CONFIRMAT); miPune();
   const sus = ['tura', 'echipa', 'proceduri', 'ghid', 'tablou'].includes(nav) ? (nav === 'tablou' ? '' : 'home') : nav;
   document.querySelectorAll('[data-nav]').forEach(x => x.classList.toggle('on', x.dataset.nav === sus));
   closeResults();
@@ -6044,7 +6048,7 @@ async function pornesteNotificari() {
   if (SB.channel) SB.channel('notif-' + SB_USER_ID).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${SB_USER_ID}` }, p => {
     NOTIF.unshift(p.new); badge();
     if (document.visibilityState === 'visible') toast(p.new.title);
-    puncteNoiCurand(); mesajeDeConfirmat();
+    puncteNoiCurand(); mesajeDeConfirmat(); if (p.new.kind === 'anunt') miReia();
   }).subscribe();
 }
 function badge() {
@@ -8468,13 +8472,13 @@ async function incarcaMesaje(params) {
   const anunt = a => {
     const trecut = acum > new Date(a.termen).getTime(), nou = a.destinatar && !a.citit_la;
     return `<article class="msg ${nou ? 'nou' : ''}">
-      <span class="eyebrow">${a.space_id ? esc(numeLoc(a.space_id)) : 'Toată firma'} · ${esc(a.al_meu ? 'trimis de tine' : a.de_la || 'conducere')} · ${dataOra(a.created_at)}</span>
-      <h3>${esc(a.title)}</h3>${a.body ? `<p class="msg-text">${esc(a.body)}</p>` : ''}
+      <span class="eyebrow">${a.space_id ? esc(numeLoc(a.space_id)) : a.tinta === 'alesi' ? 'Oameni aleși' : 'Toată firma'} · ${esc(a.al_meu ? 'trimis de tine' : a.de_la || 'conducere')} · ${dataOra(a.created_at)}</span>
+      <h3>${esc(a.title)}</h3>${a.body ? `<p class="msg-text">${miText(a.body)}</p>` : ''}${a.pasi ? `<details class="msg-stare"><summary>Vezi pașii</summary><p class="msg-text">${miText(a.pasi)}</p></details>` : ''}
       ${nou ? `<div class="msg-jos"><button class="btn sm" type="button" data-citit="${a.id}">Am citit</button>
-          <small class="${trecut ? 'minus' : 'muted'}">${trecut ? 'Termenul de 24 de ore a trecut: −2 XP. Confirmă totuși, ca să știe șeful că ai văzut.' : `Confirmă până ${dataOra(a.termen)}; un anunț neconfirmat în 24 de ore înseamnă −2 XP.`}</small></div>`
+          <small class="${trecut && !a.important ? 'minus' : 'muted'}">${a.important ? 'Important' : trecut ? 'Termenul de 24 de ore a trecut: −2 XP. Confirmă totuși, ca să știe șeful că ai văzut.' : `Confirmă până ${dataOra(a.termen)}; un anunț neconfirmat în 24 de ore înseamnă −2 XP.`}</small></div>`
         : a.destinatar ? `<small class="muted">Ai confirmat ${dataOra(a.citit_la)}</small>` : ''}
       ${a.stare ? `<details class="msg-stare"><summary>Citit de ${a.stare.citite} din ${a.stare.total}</summary>${a.stare.necitite.length
-          ? `<p class="mic">Nu au confirmat încă: ${a.stare.necitite.map(esc).join(', ')}</p>` : '<p class="mic">Toată lumea a confirmat.</p>'}</details>` : ''}
+          ? `<p class="mic">Nu au confirmat încă: ${a.stare.necitite.map(esc).join(', ')}</p>` : '<p class="mic">Toată lumea a confirmat.</p>'}${(a.stare.au_citit || []).length ? `<p class="mic">Au confirmat: ${a.stare.au_citit.map(esc).join(', ')}</p>` : ''}</details>` : ''}
       ${a.al_meu ? `<button class="rez-anul" type="button" data-retrage-anunt="${a.id}">Retrage anunțul</button>` : ''}</article>`;
   };
   const fb = f => `<article class="msg fb ${f.fel} ${f.primit && !f.read_at ? 'nou' : ''}">
@@ -8499,16 +8503,18 @@ async function incarcaMesaje(params) {
     if (care === 'anunt') {
       const locuri = locatiiOperative();
       loc.innerHTML = `<form class="calc-card frm" data-trimite="anunt"><span class="eyebrow">Anunț nou</span>
-        <label>Pentru cine<select class="field" name="space_id">${m.pot_anunta_firma ? '<option value="">Toată firma</option>' : ''}${locuri.map(s => `<option value="${esc(s.id)}">Echipa ${esc(numeLoc(s.id))}</option>`).join('')}${D.spatii.some(s => s.id === 'b2b') ? '<option value="b2b" data-tinta="b2b">Doar B2B</option>' : ''}</select></label>
+        <label>Pentru cine<select class="field" name="space_id">${m.pot_anunta_firma ? '<option value="">Toată firma</option><option value="alesi" data-tinta="alesi">Oameni sau roluri alese</option>' : ''}${locuri.map(s => `<option value="${esc(s.id)}">Echipa ${esc(numeLoc(s.id))}</option>`).join('')}${D.spatii.some(s => s.id === 'b2b') ? '<option value="b2b" data-tinta="b2b">Doar B2B</option>' : ''}</select></label>
         <div class="anunt-cine" id="anuntCine" aria-live="polite"></div>
         <label>Titlu<input class="field" name="title" required minlength="3" maxlength="140" placeholder="Ex.: Vitrina de lunch se face la 10:45"></label>
         <label>Text (opțional)<textarea class="field" name="body" rows="4" maxlength="4000" placeholder="Detaliile: de când, de ce, cine răspunde."></textarea></label>
+        ${m.pot_anunta_firma ? miCampuri() : ''}
         <p class="muted mic">Fiecare om din echipă primește notificare și confirmă cu „Am citit” în 24 de ore.</p>
         <div class="calc-act"><button class="btn" type="submit">Trimite anunțul</button><button class="btn ghost" type="button" data-renunt>Renunț</button></div></form>`;
       // Cine primește anunțul, pe roluri, înainte de trimitere.
       const sel = loc.querySelector('[name=space_id]'), cine = loc.querySelector('#anuntCine');
       const arata = async () => {
         const tinta = sel.selectedOptions[0].dataset.tinta || null, ales = sel.value;
+        if (tinta === 'alesi') { cine.innerHTML = ''; return; }
         cine.innerHTML = '<p class="muted mic">Se caută destinatarii…</p>';
         const { data, error } = await SB.rpc('anunt_destinatari', { p_space: ales || null, p_tinta: tinta });
         if (sel.value !== ales) return;
@@ -8542,7 +8548,7 @@ async function incarcaMesaje(params) {
     e.preventDefault();
     const el = f.elements, buton = f.querySelector('[type=submit]'); buton.disabled = true;
     const r = f.dataset.trimite === 'anunt'
-      ? await SB.from('anunturi').insert(Object.assign({ space_id: el.space_id.value || null, title: el.title.value.trim(), body: el.body.value.trim() }, el.space_id.selectedOptions[0].dataset.tinta ? { tinta: el.space_id.selectedOptions[0].dataset.tinta } : {}))
+      ? await SB.from('anunturi').insert(Object.assign({ space_id: el.space_id.value || null, title: el.title.value.trim(), body: el.body.value.trim() }, el.space_id.selectedOptions[0].dataset.tinta ? { tinta: el.space_id.selectedOptions[0].dataset.tinta } : {}, miRand(f)))
       : await SB.from('feedback').insert({ to_user: el.to_user.value, fel: el.fel.value, puncte: +el.puncte.value, text: el.text.value.trim() });
     if (r.error) { buton.disabled = false; return toast(r.error.message || 'Nu s-a trimis.', true); }
     toast(f.dataset.trimite === 'anunt' ? 'Anunțul a plecat. Vezi aici cine l-a confirmat.' : 'Feedbackul a ajuns la om, cu notificare.');
@@ -12347,6 +12353,61 @@ function academieIntrare(lectie) {
 }
 document.addEventListener('toggle', e => { const m = e.target.open && /^lectie-(\d+)$/.exec(e.target.id || ''); if (m && document.getElementById('cursPagina')) academieIntrare(+m[1]); }, true);
 document.addEventListener('click', e => { const b = e.target.closest('[data-nt-citit]'); if (!b || Date.now() - NT_T < 500) return; NT_T = Date.now(); const k = b.closest('[data-nt]').dataset.nt, x = (NT.L || []).find(y => ntCheie(y) === k); if (x) ntCitita(x); });
+
+// ---------- Mesajul important (migrarea 0097) ----------
+// Stă cu roșu, primul pe „Acum”, până la „Am citit”. Conducerea vede cine a confirmat. Fără migrare nu apare nimic. Se scrie la „Mesaje”, „Anunț nou”.
+let MI = { uid: null, d: null }, MI_T = 0;
+const MI_ACUM = () => /^#\/acum/.test(location.hash || '#/acum');
+function miPune() {   // sub antet, pe orice formă a paginii „Acum”
+  if (!ME || !MI_ACUM() || document.getElementById('miAcum')) return; const b = document.querySelector('#view section.band'); if (!b) return;
+  b.insertAdjacentHTML('afterend', '<div id="miAcum" class="mi" aria-live="polite"></div>'); miDeseneaza(); miIncarca();
+}
+async function miIncarca() {
+  const uid = SB_USER_ID, r = await SB.rpc('mesaje_importante').then(x => x, e => ({ error: e })); if (uid !== SB_USER_ID) return;
+  if (r.error) { if (!cdLipsaMigrare(r.error)) console.warn('Mesajele importante:', r.error); return; }
+  const inainte = MI.uid === uid && MI.d ? MI.d.ale_mele : [], d = r.data || { ale_mele: [] }; for (const x of d.ale_mele) { const v = inainte.find(y => y.id === x.id); if (v) x.eroare = v.eroare; }
+  MI = { uid, d: { ...d, ale_mele: d.ale_mele.filter(x => !MI_PLEACA.has(x.id)) } }; miDeseneaza();
+}
+const MI_PLEACA = new Set();   // „Am citit” apăsat, încă în drum spre bază
+const miText = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+function miUrmarit(x) {
+  const n = x.da.length, t = n + x.nu.length;
+  return `<details class="mi-cine"><summary><b>${esc(x.titlu)}<small>${x.nu.length ? `au confirmat ${n} din ${t}` : 'au confirmat toți'}</small></b></summary>${x.nu.length ? `<p><small>Încă nu:</small> ${x.nu.map(esc).join(', ')}</p>` : ''}${n ? `<p><small>Au confirmat:</small> ${x.da.map(o => `${esc(o.nume)}, ${oraLocala(o.la)}`).join('; ')}</p>` : ''}</details>`;
+}
+function miDeseneaza() {
+  const el = document.getElementById('miAcum'); if (!el) return; const d = MI.uid === SB_USER_ID && MI.d, x = d && d.ale_mele[0], U = d && d.urmarite || [];
+  const deschis = new Set([...el.querySelectorAll('details[open]')].map(y => y.dataset.k)), h = `${x ? `<article class="mi-card" data-mi="${x.id}"><span>Important${d.ale_mele.length > 1 ? ` · 1 din ${d.ale_mele.length}` : ''}</span><h2>${esc(x.titlu)}</h2>${x.text ? `<p>${miText(x.text)}</p>` : ''}
+    ${x.pasi ? `<details><summary>Vezi pașii</summary><div>${miText(x.pasi)}</div></details>` : ''}${x.eroare ? '<p class="mi-err" role="alert">Încă nu s-a salvat. Apasă din nou.</p>' : ''}<button type="button" data-mi-citit>Am citit</button></article>` : ''}${U.length ? `<div class="mi-lista">${U.map(miUrmarit).join('')}</div>` : ''}`;
+  if (el.dataset.h === h) return; el.innerHTML = h; el.dataset.h = h;
+  el.querySelectorAll('details').forEach((y, i) => { y.dataset.k = (x ? x.id : '') + '|' + i; if (deschis.has(y.dataset.k)) y.open = true; });
+}
+async function miCitit(id) {   // dispare pe loc; la eroare se întoarce, cu motivul
+  const uid = SB_USER_ID, x = MI.d.ale_mele.find(y => y.id === id); if (!x) return; MI_PLEACA.add(id); MI.d.ale_mele = MI.d.ale_mele.filter(y => y !== x); miDeseneaza();
+  const r = await SB.from('anunturi_citiri').update({ read_at: new Date().toISOString() }).eq('anunt_id', id).eq('user_id', uid).then(y => y, e => ({ error: e })); MI_PLEACA.delete(id); if (uid !== SB_USER_ID) return;
+  if (r.error) { console.error('Mesajul important:', r.error); x.eroare = true; if (!MI.d.ale_mele.some(y => y.id === id)) MI.d.ale_mele.unshift(x); miDeseneaza(); if (!document.getElementById('miAcum')) toast('Mesajul nu s-a salvat ca citit. Îl găsești din nou pe „Acum”.', true); return; }
+  mesajeDeConfirmat(); miIncarca();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-mi-citit]'); if (!b || Date.now() - MI_T < 600) return; MI_T = Date.now(); miCitit(+b.closest('[data-mi]').dataset.mi); });
+const miReia = () => { if (document.visibilityState === 'visible' && document.getElementById('miAcum')) miIncarca(); };
+document.addEventListener('visibilitychange', miReia); window.addEventListener('online', miReia); setInterval(miReia, 60000);
+// ----- În formularul „Anunț nou”, numai la conducere -----
+const miCampuri = () => `<div id="miAlesi" hidden></div><label class="mi-bifa"><input type="checkbox" name="important"> Important: stă cu roșu pe „Acum” până apasă „Am citit”</label>
+  <label id="miPasi" hidden>Pașii (opțional)<textarea class="field" name="pasi" rows="6" maxlength="4000"></textarea></label>`;
+let MI_OAMENI = null;
+async function miAlege(f) {
+  const el = f.querySelector('#miAlesi'), da = f.elements.space_id.selectedOptions[0].dataset.tinta === 'alesi'; if (!el) return; el.hidden = !da; if (!da || el.innerHTML) return;
+  el.innerHTML = '<p class="muted mic">Se încarcă oamenii…</p>'; const r = await SB.rpc('anunt_oameni').then(x => x, e => ({ error: e })); if (!el.isConnected) return;
+  if (r.error) { el.innerHTML = ''; f.elements.space_id.value = ''; el.hidden = true; return toast('Lista oamenilor nu s-a încărcat. Încearcă din nou.', true); } MI_OAMENI = r.data;
+  const R = D.roluri.filter(x => MI_OAMENI.some(o => o.roluri.includes(x.cod))), b = (n, v, t) => `<label><input type="checkbox" name="${n}" value="${esc(v)}"> ${esc(t)}</label>`;
+  el.innerHTML = `<fieldset><legend>Roluri</legend>${R.map(x => b('mi_rol', x.cod, x.nume)).join('')}</fieldset><fieldset><legend>Oameni</legend>${MI_OAMENI.map(o => b('mi_om', o.id, o.nume)).join('')}</fieldset><p class="mic" id="miCati"></p>`;
+}
+const miAlesi = f => { const v = n => [...f.querySelectorAll(`[name=${n}]:checked`)].map(x => x.value); return { catre: v('mi_om'), roluri: v('mi_rol') }; };
+document.addEventListener('change', e => {
+  const f = e.target.closest && e.target.closest('[data-trimite=anunt]'); if (!f || !f.elements.important) return;
+  if (e.target.name === 'space_id') miAlege(f); f.querySelector('#miPasi').hidden = !f.elements.important.checked;
+  const c = f.querySelector('#miCati'); if (c && MI_OAMENI) { const a = miAlesi(f), L = MI_OAMENI.filter(o => a.catre.includes(o.id) || o.roluri.some(r => a.roluri.includes(r))); c.textContent = L.length ? `Îl ${L.length === 1 ? 'primește' : 'primesc'}: ${L.map(o => o.nume).join(', ')}` : ''; }
+});
+const miRand = f => f.elements.important ? { ...(f.elements.important.checked ? { important: true, pasi: f.elements.pasi.value.trim() } : {}), ...(f.elements.space_id.selectedOptions[0].dataset.tinta === 'alesi' ? { space_id: null, ...miAlesi(f) } : {}) } : {};
 
 // ---------- Comanda magazinului (#/recomandari): cuvintele și ordinea ----------
 // Funcții pure, fără pagină: node tools/banc/test_recom.js. Cantitatea o calculează baza (recomandari, migrarea 0083); aici nu se socotește și nu se completează nimic.
