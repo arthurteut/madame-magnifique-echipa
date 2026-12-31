@@ -92,7 +92,7 @@ function fbTabHtml(k, d) {
         corp: () => (pot ? fbCant(k, id, p.unitate === 'buc' ? 1 : null, p.unitate, p.nume) + `<div class="fb-motiv" role="group" aria-label="Motivul">${FB_MOTIV.map(([v, et]) => `<button type="button" data-fb="motiv" data-v="${v}" ${fbTableta() ? `aria-pressed="${FB.val['m:' + id] === v}"` : ''}>${et}</button>`).join('')}</div>` + (fbTableta() ? fbDone(d) : '') : fbNuPot(d))
           + azi.filter(r => r.pot_anula && d.pot_apasa).map(r => `<div class="fb-mic"><span>${fbScrie(r.cantitate)} ${esc(r.unitate)}, ${esc(r.motiv)}, ${oraLocala(r.la)}</span>${fbInapoiBtn('rebut_inapoi', `data-c="${esc(r.cheie)}"`)}</div>`).join('') }); }
     const alt = d.produse.filter(p => !are(p)); if (k === 'plan' && !d.productie.length && !x) jos = gol('Pentru azi nu este nicio comandă scrisă.');
-    if (k === 'plan' && d.pot_lista) jos += lmRand(d.sectie);
+    if (k === 'plan') jos += lpRand(d.sectie); if (k === 'plan' && d.pot_lista) jos += lmRand(d.sectie);
     if (alt.length && d.pot_apasa) jos += `<label class="ac-rand fb-alt"><b>Alt produs</b><select class="field" data-fb-alt="${k}" aria-label="Alt produs"><option value="">Alege</option>${alt.map(p => `<option>${esc(p.nume)}</option>`).join('')}</select></label>`;
   }
   if (k === 'predare') {
