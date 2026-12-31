@@ -13997,6 +13997,7 @@ const IZ_PV = { card: 'Cardul nu bate', numerar: 'Numerarul nu bate', inversiune
 // „1.234,50”, „1234.5”, „80” → bani. Gol = null (de stabilit, nu zero). Ce nu e sumă = NaN.
 function izSuma(t) {
   let x = String(t == null ? '' : t).replace(/\s|lei/gi, ''); if (!x) return null;
+  x = x.replace(/(\d)[.,]$/, '$1'); if (/^\d{1,3}(,\d{3})+\.\d{1,2}$/.test(x)) x = x.replace(/,/g, '');   // „1250,” și „1,250.50”, cum le scriu unele tastaturi și aparate
   if (x.includes(',')) { if (!/^(\d+|\d{1,3}(\.\d{3})+),\d{1,2}$/.test(x)) return NaN; x = x.replace(/\./g, '').replace(',', '.'); } else if (/^\d{1,3}(\.\d{3})+$/.test(x)) x = x.replace(/\./g, '');
   return /^\d{1,8}(\.\d{1,2})?$/.test(x) ? Math.round(+x * 100) : NaN;
 }
@@ -14090,7 +14091,7 @@ const izUrl = zi => '#/inchidere' + (zi ? '?zi=' + zi : '');
 
 function viewInchidere(params) {
   const loc = IZ_ROL === 'RL' && !IZ_V ? rlLoc(params) : '', zi = !IZ_V && /^\d{4}-\d\d-\d\d$/.test(params.zi || '') ? params.zi : '';
-  if (IZ && (IZ.uid !== SB_USER_ID || IZ.loc !== loc || IZ.cerut !== zi)) izGoleste(); setTimeout(izIncarca, 0);
+  if (IZ && (IZ.uid !== SB_USER_ID || IZ.loc !== loc || IZ.cerut !== zi)) izGoleste(); IZ_EROARE = ''; setTimeout(izIncarca, 0);
   return `<div class="kt iz ${IZ_ROL === 'RL' ? 'iz-om' : ''}" id="iz" data-loc="${esc(loc)}" data-zi="${zi}"><section class="band kt-band"><div class="wrap">${zi && IZ_ROL === 'RL' ? '<a class="kt-inapoi" href="#/inchidere">Azi</a>' : ''}<h1 id="izTitlu">${IZ_ROL === 'EC' ? 'Închiderile de zi' : IZ_ROL === 'GM' ? 'Reguli la închidere' : loc ? esc(numeLoc(loc)) : 'Închiderea zilei'}</h1><p id="izSus"></p></div></section><div class="kt-corp" id="izCorp"><p>Se încarcă…</p></div></div>`;
 }
 const izCere = (c = document.getElementById('iz')) => IZ_ROL === 'EC' ? ['inchideri_ec', {}] : IZ_ROL === 'GM' ? ['inchidere_setari', {}] : ['inchidere_ecran', { p_space: c.dataset.loc || null, ...(c.dataset.zi ? { p_zi: c.dataset.zi } : {}) }];
@@ -14229,9 +14230,15 @@ function izGm() {
     <details class="kt-d ac-bloc" data-iz-d="cup" ${IZ_DESCHISE.has('cup') ? 'open' : ''}><summary><span class="kt-ce"><b>Bancnote și monede</b></span></summary><div class="iz-ec">${d.cupiuri.map(c => `<label class="iz-bifa"><input type="checkbox" data-iz-cup="${c.valoare}" ${c.activ ? 'checked' : ''} ${IZ_LUCRU ? 'disabled' : ''}><span>${izCupiura(c.valoare)}</span></label>`).join('')}</div></details>`;
 }
 // ----- Salvarea: butonul spune ce face; la eroare rămâne tot ce a scris omul, cu motivul lângă buton -----
+// Omul vede numai motivele scrise pentru el în bază (P0001, P0002, 42501). Orice altceva e o defecțiune a noastră: îi spunem simplu ce face, iar detaliul rămâne în consolă și în jurnalul Supabase.
+const izMotivEroare = e => {
+  if (faraSemnal(e)) return textEroare(e); const m = (e && e.message) || '';
+  if (/^(P0001|P0002|42501)$/.test((e && e.code) || '') && !/permission denied|row-level security/i.test(m)) return m;
+  console.error('Închiderea zilei: nu s-a salvat', (e && e.code) || '', m); return IZ_ROL === 'RL' ? 'Nu s-a salvat. Ce ai scris a rămas aici. Mai încearcă o dată sau închide pe hârtie.' : 'Nu s-a salvat. Mai încearcă o dată.';
+};
 async function izFa(fel, fa, gata) {
   if (IZ_LUCRU) return false; const cine = document.getElementById('iz'), uid = SB_USER_ID; IZ_LUCRU = fel; IZ_EROARE = ''; vibreaza(); izDeseneaza(); let d = null, er = '';
-  try { d = await fa(); } catch (e) { er = textEroare(e); }
+  try { d = await fa(); } catch (e) { er = izMotivEroare(e); }
   if (uid !== SB_USER_ID || document.getElementById('iz') !== cine) { IZ_LUCRU = ''; return false; }
   IZ_LUCRU = ''; IZ_EROARE = er; if (d) { if (gata) gata(d); izPune(d); } else izDeseneaza(); if (er) { const x = document.querySelector('#iz .kt-err'); if (x) x.scrollIntoView({ block: 'center' }); } return !!d;
 }
@@ -14247,7 +14254,7 @@ async function izPoza(k, f) {
   let cale = ''; await izFa('poza-' + k, async () => { cale = await izUrca(f); IZ_C[k] = cale; izTine(); return IZ.d; });   // poza dovezii pleacă odată cu Done
 }
 async function izVezi(cale) {
-  const w = window.open('', '_blank'); if (w) w.opener = null; try { const { data, error } = await cuTimp(SB.storage.from('casa').createSignedUrl(cale, 60)); if (error || !data) throw new Error('Poza nu s-a deschis. Încearcă din nou.'); if (w) w.location.replace(data.signedUrl); else location.assign(data.signedUrl); } catch (e) { if (w) w.close(); toast(textEroare(e, 'Poza nu s-a deschis.'), true); }
+  const w = window.open('', '_blank'); if (w) w.opener = null; try { const { data, error } = await cuTimp(SB.storage.from('casa').createSignedUrl(cale, 60)); if (error || !data) throw new Error('Poza nu s-a deschis. Încearcă din nou.'); if (w) w.location.replace(data.signedUrl); else location.assign(data.signedUrl); } catch (e) { if (w) w.close(); toast('Poza nu s-a deschis. Încearcă din nou.', true); }
 }
 // Ziua neîncepută vine fără câmpuri, iar un argument „undefined” nu mai pleacă deloc și baza nu găsește funcția: ce lipsește se trimite null.
 const izSalvSuma = (k, v) => () => { const z = IZ.d.ziua, m = izMotivul(); return cuTimp(k === 'numerar' ? clCheama('inchidere_z', { ...izZ(), p_numerar: izNr(v), p_scos: false, ...m }) : clCheama('inchidere_card', { ...izZ(), p_vectron: k === 'vectron' ? izNr(v) : z.card_vectron ?? null, p_pos: k === 'pos' ? izNr(v) : z.card_pos ?? null, ...m })); };
@@ -14272,9 +14279,9 @@ const IZ_FA = {
   reia: () => izIncarca(), vezi: b => izVezi(b.dataset.cale),
   pas: b => { IZ_PAS = b.dataset.k; IZ_BAN = ''; IZ_DIN = false; IZ_EROARE = ''; izDeseneaza(); window.scrollTo(0, 0); }, async sari(b) {   // ce s-a scris până aici se salvează; restul rămâne de stabilit
     const k = b.dataset.k, v = izSuma(izVal(k)), s = izScris(), gata = () => { IZ_SARITE.add(k); IZ_PAS = IZ_BAN = ''; IZ_DIN = false; IZ_EROARE = ''; window.scrollTo(0, 0); };
-    if (['vectron', 'pos', 'numerar'].includes(k) && v != null && !Number.isNaN(v)) await izFa('sari', izSalvSuma(k, v), gata);
-    else if (izBaniE(k) && IZ.d.cupiuri.some(c => izVal('c:' + c))) await izFa('sari', izSalvBani(s, k), gata);
-    else { gata(); izDeseneaza(); } },
+    const cere = ['vectron', 'pos', 'numerar'].includes(k) && v != null && !Number.isNaN(v) ? izSalvSuma(k, v) : izBaniE(k) && IZ.d.cupiuri.some(c => izVal('c:' + c)) ? izSalvBani(s, k) : null;
+    if (cere && await izFa('sari', cere, gata)) return; if (!IZ || izPasul() !== k || IZ_LUCRU) return;
+    gata(); izDeseneaza(); if (cere) toast('Nu s-a salvat încă. Ce ai scris a rămas în telefon.', true); },   // și fără salvare omul poate merge mai departe
   inapoi() { IZ_EROARE = ''; if (izPasul() === 'pv' && izPvInapoi()) return; const p = izPasul();
     if (izBaniE(p)) { if (IZ_DIN) return izCupLa(p, 'total'); const C = izCupiuri(p, IZ.d.cupiuri), c = izCup(p), n = c === 'total' ? C.length : C.findIndex(v => String(v) === String(c)); if (n > 0) return izCupLa(p, C[n - 1]); }
     const L = izDrum(IZ.d.ziua, IZ.d.cupiuri), i = L.findIndex(x => x.pas === izPasul()); if (i > 0) { IZ_PAS = L[i - 1].pas; IZ_BAN = ''; if (p === 'monede') IZ_BAN = izCupiuri('bancnote', IZ.d.cupiuri).pop(); izDeseneaza(); window.scrollTo(0, 0); } },
