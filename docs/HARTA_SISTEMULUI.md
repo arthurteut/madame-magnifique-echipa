@@ -387,6 +387,7 @@ Stare la 31 decembrie 2026. [Specificația](https://claude.ai/artifact/RZkbkZpbV
 | Fiecare șef de producție vede și apasă numai în secția lui | `[live]`; întrebările de capacitate la comenzile clienților ajung numai la șeful secției |
 | Laminare și formare numai marți și vineri | `[live]` |
 | „Batch nou”, pas cu pas, din ecranul Patiseriei și din Academia | `[în lucru]`, draft, nepublicat, [PR 42](https://github.com/arthurteut/madame-magnifique-echipa/pull/42), migrarea 0105: fișa de lucru dă mărimea, cantitățile și limitele ca reper, iar termenul la congelator vine din lista de semifabricate; conținutul fișei rămâne intern; niciun drept nou |
+| Calitatea în laborator (`#/calitate`), Patiserie și Brutărie | `[în lucru]`, draft, neverificat, nimic pe live, [PR 43](https://github.com/arthurteut/madame-magnifique-echipa/pull/43), migrarea 0106, după 0105: checklistul zilei, jurnalul de batch al brutăriei și abaterile; `SP` află pe loc, `GM` după 24 de ore, prin digestul de la 18:00; limitele de temperatură vin din bază |
 | Semnalul de oboseală: galben de la 10 ore, roșu de la 12 | `[live]`; gri fără pontaj |
 | Pontajul QR la laboratorul Peciu Nou | `[gata de pornire]` coduri existente, niciun pontaj |
 | Turele de la redeschidere, 7–10 ianuarie | lipsesc din orar, la toate locațiile |
@@ -631,7 +632,7 @@ De lămurit cu prioritate, toate `de_stabilit`: zilele de livrare pe magazin, mi
 Specificația conducerii din 31 decembrie 2026. Starea: `[live]` din 31 decembrie 2026, fără înregistrări încă, [PR 32](https://github.com/arthurteut/madame-magnifique-echipa/pull/32), migrarea 0099, pagina `#/planificator`. `SP` hotărăște; `GM` numai vede. Nicio sumă de bani pe pagină.
 
 - Intră comenzile din planul Fabricii, cu ora-limită B2B (0098), minimul de vitrină din comanda magazinului (0083), stocul și bonurile de corecție (0095, după ce este pornită).
-- Ordinea: B2B cu livrare în 24 de ore, B2B mai târziu, evenimentele, magazinele, apoi magazinele de la care se poate muta. Dependențele dintre proceduri se respectă, iar o șarjă începută nu se mută.
+- Ordinea: B2B cu livrare în 24 de ore, B2B mai târziu, evenimentele, magazinele, apoi magazinele de la care se poate muta. Dependențele dintre proceduri se respectă, iar o șarjă începută nu se mută. Cu [PR 43](https://github.com/arthurteut/madame-magnifique-echipa/pull/43), `[în lucru]`: nici batch-ul început nu se mută, zilele confirmate se respectă, iar maiaua trebuie hrănită în ziua aceea; maiaua nu are stoc folosibil în Gesto.
 - Contează capacitatea declarată de `SP`; cea observată din Gesto numai se arată. Peste ea apar un semnal și o propunere de mutare; nimic nu se mută automat. Fără minim de vitrină nu se propune mutarea.
 - Stocul insuficient, necunoscut sau cu bon deschis este un conflict separat, hotărât de `SP`.
 - Iese ordinea acceptată, cu mutările, în ecranul fabricii. `RL` află ce vine mai târziu. Istoricul nu se modifică.
