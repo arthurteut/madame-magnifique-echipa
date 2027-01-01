@@ -15,7 +15,9 @@ const H = fs.readFileSync(path.resolve(__dirname, '../../previzualizare/index.ht
     await p.waitForFunction(() => typeof ME !== 'undefined' && !!ME); await rol('RL', false); await p.evaluate(() => { location.hash = '#/fabrica'; }); await p.waitForTimeout(250); assert.equal(await p.locator('#fbCorp').count(), 0);
     // Șeful secției. Pe „Acum”, fișa lui are întâietate, iar secția e un rând în aceeași căsuță; pasul spre secție se probează în test_fabrica.js.
     await rol('SP'); await p.evaluate(() => { location.hash = '#/acum'; }); await p.waitForSelector('#acFab a'); await poza('0-acum');
-    const lat = w >= 1100; await p.click('#acFab a'); await p.waitForSelector('#fbCorp .fb-bloc'); await bine(); await poza('1-azi');
+    // Când nu mai e nimic înainte, secția e chiar cardul: se deschide, nu lasă „Acum” pe „Se încarcă…”.
+    await p.evaluate(() => { AC.fortat = pasiiZilei(acCtx(AC.s)).find(x => x.id.startsWith('fab:')).id; acDeseneaza(); }); assert.match(await p.locator('#acCorp').innerText(), /Brutărie[\s\S]*Deschide/); assert.equal(await p.getAttribute('#acCorp a.ac-btn', 'href'), '#/fabrica'); await poza('0-acum-card');
+    const lat = w >= 1100; await p.click('#acCorp a.ac-btn'); await p.waitForSelector('#fbCorp .fb-bloc'); await bine(); await poza('1-azi');
     assert.equal(await p.locator('.fb-taburi').count(), lat ? 0 : 1); assert.equal(await p.locator('#fbCorp [data-fb=done]').count(), 1, 'un singur Done');
     assert.doesNotMatch(await p.locator('#fb').innerText(), /\blei\b|marj|salar|profit/i);
     // O apăsare: gata; „Anulează” o aduce înapoi.

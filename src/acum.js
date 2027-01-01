@@ -269,8 +269,8 @@ function acCard(r) {
   else if (p.fel === 'marfa') { const m = p.marfa; h = acCap(p, 'Bon ' + m.bonuri.join(', '), p.titlu, 'De la ' + esc(m.de || 'șofer')) + lgProd(m.produse) + buton('Done'); jos = '<a class="ac-btn2" href="#/marfa">Diferență sau rebut</a>'; }
   else if (p.fel === 'mesaj') { h = acCap({}, p.cap, p.titlu, esc(p.text)) + buton(p.om ? 'Am citit' : 'Done'); jos = `<a class="ac-btn2" href="#/scrie?m=${p.mesaj}">Răspunde</a>`; }
   else if (p.fel === 'agenda' || p.auto) {
-    const unde = p.unde.startsWith('#/') ? p.unde : p.auto ? '#/zi?s=' + enc(AC.s.loc) : '';
-    h = acCap(p, p.ora ? 'La ' + p.ora : '', p.titlu, esc(p.text) + (p.unde && !unde ? ` <b>${esc(p.unde)}</b>` : '')) + (p.auto ? `<a class="ac-btn" href="${esc(unde)}">Completează acum</a>` : buton('Done'));
+    const unde = (p.unde || '').startsWith('#/') ? p.unde : p.auto ? '#/zi?s=' + enc(AC.s.loc) : '';
+    h = acCap(p, p.ora ? 'La ' + p.ora : '', p.titlu, esc(p.text) + (p.unde && !unde ? ` <b>${esc(p.unde)}</b>` : '')) + (p.auto ? `<a class="ac-btn" href="${esc(unde)}">${esc(p.buton || 'Completează acum')}</a>` : buton('Done'));
   } else if (p.fel === 'comanda') {
     const o = p.comanda;
     h = acCap({}, `Comandă pentru ${cmdZiNume(o.zi)}${o.ora ? ' · ' + o.ora : ''}`, cmdCine(o), esc([o.nota ? 'Notă: ' + o.nota : '', p.linii.some(l => l.tarzie) ? 'Comandă târzie' : ''].filter(Boolean).join(' · ')))

@@ -120,7 +120,7 @@ function acFise(c, T, pune) {
 function acFabrica(c, T, pune) {
   const f = c.fabrica; if (!f || !f.pot_apasa || T.deschis.space_id !== f.space_id) return;
   const L = f.sarcini.filter(s => !s.gata_la && (!s.de_la || c.moment(f.zi, s.de_la.slice(0, 5)) <= c.now)); if (!L.length) return;
-  pune({ id: 'fab:' + f.sectie, fel: 'link', etapa: 'Secția', titlu: f.nume, text: L.map(s => s.titlu).join(', '), href: '#/fabrica', buton: 'Deschide', auto: true, rang: 4 });
+  pune({ id: 'fab:' + f.sectie, fel: 'link', etapa: 'Secția', titlu: f.nume, text: L.map(s => s.titlu).join(', '), unde: '#/fabrica', buton: 'Deschide', auto: true, rang: 4 });
 }
 // Vitrina: dimineața ce a venit, seara ce a rămas. Le face responsabilul; când nu e în tură, cine deschide, respectiv cine închide.
 function acVitrina(c, T, pune) {   // v.inchide: ora zilei acesteia, când diferă de programul obișnuit (31 decembrie)

@@ -8918,7 +8918,7 @@ function acFise(c, T, pune) {
 function acFabrica(c, T, pune) {
   const f = c.fabrica; if (!f || !f.pot_apasa || T.deschis.space_id !== f.space_id) return;
   const L = f.sarcini.filter(s => !s.gata_la && (!s.de_la || c.moment(f.zi, s.de_la.slice(0, 5)) <= c.now)); if (!L.length) return;
-  pune({ id: 'fab:' + f.sectie, fel: 'link', etapa: 'Secția', titlu: f.nume, text: L.map(s => s.titlu).join(', '), href: '#/fabrica', buton: 'Deschide', auto: true, rang: 4 });
+  pune({ id: 'fab:' + f.sectie, fel: 'link', etapa: 'Secția', titlu: f.nume, text: L.map(s => s.titlu).join(', '), unde: '#/fabrica', buton: 'Deschide', auto: true, rang: 4 });
 }
 // Vitrina: dimineața ce a venit, seara ce a rămas. Le face responsabilul; când nu e în tură, cine deschide, respectiv cine închide.
 function acVitrina(c, T, pune) {   // v.inchide: ora zilei acesteia, când diferă de programul obișnuit (31 decembrie)
@@ -9590,8 +9590,8 @@ function acCard(r) {
   else if (p.fel === 'marfa') { const m = p.marfa; h = acCap(p, 'Bon ' + m.bonuri.join(', '), p.titlu, 'De la ' + esc(m.de || 'șofer')) + lgProd(m.produse) + buton('Done'); jos = '<a class="ac-btn2" href="#/marfa">Diferență sau rebut</a>'; }
   else if (p.fel === 'mesaj') { h = acCap({}, p.cap, p.titlu, esc(p.text)) + buton(p.om ? 'Am citit' : 'Done'); jos = `<a class="ac-btn2" href="#/scrie?m=${p.mesaj}">Răspunde</a>`; }
   else if (p.fel === 'agenda' || p.auto) {
-    const unde = p.unde.startsWith('#/') ? p.unde : p.auto ? '#/zi?s=' + enc(AC.s.loc) : '';
-    h = acCap(p, p.ora ? 'La ' + p.ora : '', p.titlu, esc(p.text) + (p.unde && !unde ? ` <b>${esc(p.unde)}</b>` : '')) + (p.auto ? `<a class="ac-btn" href="${esc(unde)}">Completează acum</a>` : buton('Done'));
+    const unde = (p.unde || '').startsWith('#/') ? p.unde : p.auto ? '#/zi?s=' + enc(AC.s.loc) : '';
+    h = acCap(p, p.ora ? 'La ' + p.ora : '', p.titlu, esc(p.text) + (p.unde && !unde ? ` <b>${esc(p.unde)}</b>` : '')) + (p.auto ? `<a class="ac-btn" href="${esc(unde)}">${esc(p.buton || 'Completează acum')}</a>` : buton('Done'));
   } else if (p.fel === 'comanda') {
     const o = p.comanda;
     h = acCap({}, `Comandă pentru ${cmdZiNume(o.zi)}${o.ora ? ' · ' + o.ora : ''}`, cmdCine(o), esc([o.nota ? 'Notă: ' + o.nota : '', p.linii.some(l => l.tarzie) ? 'Comandă târzie' : ''].filter(Boolean).join(' · ')))
