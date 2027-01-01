@@ -5,7 +5,7 @@ const btCheie = id => `mm-batch-${SB_USER_ID}-${id || 'nou'}`, btCiorna = id => 
 const btTine = s => { try { if (Object.keys(s.pend).length) localStorage.setItem(btCheie(s.b.id), JSON.stringify(s.pend)); else localStorage.removeItem(btCheie(s.b.id)); } catch (e) {} };
 
 // Fișele de lucru se citesc o dată; fără migrarea 0105 sau fără semnal, batch-ul se scrie liber.
-async function btFise() { if (btFise.om === SB_USER_ID) return; const r = await SB.from('croissant_fise').select('id,nume,activa,data').then(r => r, () => ({})); if (r.data) { jcPuneFise(r.data); btFise.om = SB_USER_ID; } }
+async function btFise() { if (btFise.om === SB_USER_ID) return; const r = await SB.rpc('batch_fise', {}).then(r => r, () => ({})); if (r.data) { jcPuneFise(r.data); btFise.om = SB_USER_ID; } }
 
 function viewBatch(id) {
   setTimeout(() => btIncarca(id), 0);

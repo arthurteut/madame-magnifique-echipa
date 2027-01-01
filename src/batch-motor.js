@@ -6,7 +6,7 @@ const JC = [
     ['Batch-ul', [['fisa', 'Ce batch faci', '', 'fisa'], ['name', 'Numele batch-ului', '', 'text', 'T65 + unt 84%'], ['day', 'Data', '', 'zi']]],
     ['Condițiile de lucru', [['tempAmbient', 'Temperatura în laborator', '°C', 'num'], ['umiditateMediu', 'Umiditatea', '%', 'num']]],
     ['Ingredientele détrempe-ului', [['cantitati', 'Cantitățile din fișă', '', 'lista'], ['schimbate', 'Ce ai schimbat', '', 'bife'], ['flourType', 'Tipul făinii', '', 'text', 'T65, T55, amestec'], ['flourWeight', 'Făină', 'g', 'num'],
-      ['milkWeight', 'Lapte', 'g', 'num'], ['waterWeight', 'Apă', 'g', 'num'], ['eggWeight', 'Ouă', 'g', 'num'], ['levainWeight', 'Maia', 'g', 'num'], ['maiaHranita', 'Maiaua, hrănită acum', 'ore', 'num'], ['pateWeight', 'Pâte fermentée', 'g', 'num'],
+      ['milkWeight', 'Lapte', 'g', 'num'], ['waterWeight', 'Apă', 'g', 'num'], ['eggWeight', 'Ouă', 'g', 'num'], ['levainWeight', 'Maia', 'g', 'num'], ['maiaHranita', 'Acum câte ore a fost hrănită maiaua', 'ore', 'num'], ['pateWeight', 'Pâte fermentée', 'g', 'num'],
       ['sugarWeight', 'Zahăr', 'g', 'num'], ['saltWeight', 'Sare', 'g', 'num'],
       ['yeastWeight', 'Drojdie', 'g', 'num'], ['yeastType', 'Tipul drojdiei', '', 'select', ['proaspătă', 'instant', 'uscată activă']],
       ['butterWeight', 'Unt în aluat', 'g', 'num'], ['butterType', 'Tipul untului din aluat', '', 'text', '82% grăsime']]],
@@ -71,7 +71,7 @@ const jcNr = v => { const x = parseFloat(String(v ?? '').replace(',', '.')); ret
 const jcProc = x => (Math.round(x * 10) / 10).toLocaleString('ro-RO') + '%';
 // Rapoartele de brutar ale rețetei: hidratarea, untul de laminare față de făină și de détrempe. Ce se adună dintr-o greutate nescrisă nu se arată: lipsa nu este zero.
 function jcRapoarte(d) {
-  const f = jcNr(d.flourWeight), stiu = (...L) => L.every(k => !jcGol(d[k])); if (!f) return [];
+  const f = jcNr(d.flourWeight), fisa = jcFisa(d), stiu = (...L) => L.every(k => !jcGol(d[k]) || fisa && !(k in fisa.cantitati)); if (!f) return [];
   const lichid = jcNr(d.milkWeight) + jcNr(d.waterWeight) + jcNr(d.eggWeight);
   const detrempe = f + lichid + jcNr(d.sugarWeight) + jcNr(d.saltWeight) + jcNr(d.yeastWeight) + jcNr(d.butterWeight) + jcNr(d.levainWeight) + jcNr(d.pateWeight);
   const t = jcNr(d.butterTourageWeight), out = [];
@@ -87,14 +87,14 @@ function jcRapoarte(d) {
 }
 
 // ----- Fișa de lucru (tabela croissant_fise, migrarea 0105): cantități, repere și limite. Stă numai în bază; fără ea, batch-ul se scrie liber. -----
-// O fișă: { id, nume, activa, data: { marimi: [{ id, nume, cantitati: { cheie: valoare }, repere }], temperaturi: { cheie: text }, repere: { cheie: { t, min, max, zile } }, dinFisa: { cheie: valoare }, fara: [chei], cum: { grupa: text } } }. În batch rămâne „id:mărime”.
+// O fișă: { id, nume, activa, termene: { cheie: zile, din prod_semi }, data: { marimi: [{ id, nume, cantitati: { cheie: valoare }, repere }], temperaturi: { cheie: text }, repere: { cheie: { t, min, max, semi } }, dinFisa: { cheie: valoare }, fara: [chei], cum: { grupa: text } } }. În batch rămâne „id:mărime”.
 let JC_FISE = []; const jcPuneFise = L => { JC_FISE = L || []; }, jcFiseleDeAles = () => JC_FISE.filter(f => f.activa).flatMap(f => f.data.marimi.map(m => [f.id + ':' + m.id, m.nume]));
-function jcFisa(v) { const [id, m] = String(v.fisa || '').split(':'), f = m && JC_FISE.find(x => x.id === id), x = f && f.data.marimi.find(y => y.id === m); return x ? { ...f.data, nume: x.nume, cantitati: x.cantitati, repere: { ...f.data.repere, ...x.repere } } : null; }
+function jcFisa(v) { const [id, m] = String(v.fisa || '').split(':'), f = m && JC_FISE.find(x => x.id === id), x = f && f.data.marimi.find(y => y.id === m); return x ? { ...f.data, termene: f.termene || {}, nume: x.nume, cantitati: x.cantitati, repere: { ...f.data.repere, ...x.repere } } : null; }
 const jcDinFisa = (v, k) => { const f = jcFisa(v); return f ? (f.dinFisa || {})[k] : undefined; };
-const jcReper = (k, v) => { const f = jcFisa(v), r = f && (f.repere || {})[k]; return r || null; };
+const jcReper = (k, v) => { const f = jcFisa(v), r = f && (f.repere || {})[k]; return !r ? null : r.semi ? { ...r, zile: f.termene[k] || null, t: f.termene[k] ? `cel mult ${f.termene[k]} zile la congelator.` : 'termenul este de stabilit.' } : r; };
 // Ce e în afara fișei se spune, nu se blochează: se scrie ce s-a măsurat.
 function jcPeste(k, v) {
-  const r = jcReper(k, v), c = jcCamp(k); if (!r || jcGol(v[k])) return ''; if (r.zile) { const z = (Date.parse(v[k]) - Date.parse(v.congelatZi)) / 864e5; return z > r.zile ? `${z} zile la congelator; fișa spune cel mult ${r.zile}.` : ''; }
+  const r = jcReper(k, v), c = jcCamp(k); if (!r || jcGol(v[k])) return ''; if (r.semi) { if (!r.zile || jcGol(v.congelatZi)) return ''; const z = (Date.parse(v[k]) - Date.parse(v.congelatZi)) / 864e5; return z > r.zile ? `${z} zile la congelator; fișa spune cel mult ${r.zile}.` : ''; }
   const n = jcNumar(v[k], c.unit === '°C'); if (n === null || Number.isNaN(n)) return ''; const u = c.unit === '°C' ? '°C' : ' ' + c.unit, s = x => String(x).replace('.', ',') + u; return r.max !== undefined && n > r.max ? `Peste fișă: cel mult ${s(r.max)}.` : r.min !== undefined && n < r.min ? `Sub fișă: cel puțin ${s(r.min)}.` : '';
 }
 // După Done la mărime, la „Exact ca în fișă” sau la ce s-a schimbat: cantitățile din fișă intră singure, cele schimbate se întreabă.
@@ -107,18 +107,19 @@ function jcAplica(k, v) {
 
 const JC_TOATE = JC.flatMap(e => e.grupuri.flatMap(([grup, L]) => L.map(([k, et, unit, fel, x]) => ({ k, et, unit, fel, x, grup, etapa: e.id }))));
 const jcCamp = k => JC_TOATE.find(c => c.k === k), jcAre = (v, n, k) => (v[n] || []).includes(k);
-const jcSeVede = (c, v) => { const f = jcFisa(v); return f && ((f.fara || []).includes(c.k) && jcGol(v[c.k]) || c.k in f.cantitati && jcGol(v[c.k]) && !(v.cantitati === 'nu' && jcAre(v, 'schimbate', c.k))) ? false : jcSeCere(c, v); };
+const jcIngredient = c => ['Ingredientele détrempe-ului', 'Untul de laminare'].includes(c.grup) && !['cantitati', 'schimbate', 'maiaHranita'].includes(c.k);      // cu fișă, rețeta vine numai din ea
+const jcSeVede = (c, v) => { const f = jcFisa(v); return f && ((f.fara || []).includes(c.k) && jcGol(v[c.k]) || jcIngredient(c) && jcGol(v[c.k]) && !(v.cantitati === 'nu' && jcAre(v, 'schimbate', c.k))) ? false : jcSeCere(c, v); };
 const jcSeCere = (c, v) => JC_DACA[c.k] ? JC_DACA[c.k](v) : /^tourageTur3/.test(c.k) ? jcTururi(v) >= 3 || !jcGol(v[c.k]) : true;
 const jcVede = (etapa, v) => JC_TOATE.filter(c => c.etapa === etapa && jcSeVede(c, v));
 const jcLipseste = (c, v) => (jcGol(v[c.k]) || Array.isArray(v[c.k]) && !v[c.k].length) && !jcAre(v, 'sarite', c.k), jcDeScris = (etapa, v) => jcVede(etapa, v).filter(c => jcLipseste(c, v)).map(c => c.k);
 // Pașii unei reluări: ce e scris la început rămâne cu „Înapoi”, apoi numai ce lipsește. Lista se hotărăște la deschidere, ca pasul să nu dispară cât scrii.
 function jcPasi(etapa, v0, v) {
   const gol = jcDeScris(etapa, v0), A = jcVede(etapa, v0).map(c => c.k), inainte = A.slice(0, A.indexOf(gol[0])), vechi = new Set(A);
-  const f = jcFisa(v), dinFisa = k => f && (k === 'name' || k in f.cantitati && !jcAre(v, 'schimbate', k));      // ce vine din fișă nu se întreabă
+  const f = jcFisa(v), dinFisa = k => f && (k === 'name' || jcIngredient(jcCamp(k)) && !jcAre(v, 'schimbate', k));      // ce vine din fișă nu se întreabă
   return jcVede(etapa, v).map(c => c.k).filter(k => inainte.includes(k) || !dinFisa(k) && (gol.includes(k) || !vechi.has(k)));
 }
 // O corectură: numai câmpul ales și ce apare din cauza lui.
-const jcPasiUnul = (k, v0, v) => { const e = jcCamp(k).etapa, era = new Set(jcVede(e, v0).map(c => c.k)); const f = jcFisa(v), dinFisa = x => f && x in f.cantitati && !jcAre(v, 'schimbate', x); return [k, ...jcVede(e, v).map(c => c.k).filter(x => x !== k && !dinFisa(x) && (k === 'cantitati' && jcAre(v, 'schimbate', x) || !era.has(x) && jcLipseste(jcCamp(x), v0)))]; };
+const jcPasiUnul = (k, v0, v) => { const e = jcCamp(k).etapa, era = new Set(jcVede(e, v0).map(c => c.k)); const f = jcFisa(v), dinFisa = x => f && jcIngredient(jcCamp(x)) && !jcAre(v, 'schimbate', x); return [k, ...jcVede(e, v).map(c => c.k).filter(x => x !== k && !dinFisa(x) && (k === 'cantitati' && jcAre(v, 'schimbate', x) || !era.has(x) && jcLipseste(jcCamp(x), v0)))]; };
 const jcStare = (etapa, v) => { const V = jcVede(etapa, v), scris = V.filter(c => !jcLipseste(c, v)).length - (etapa === 'reteta' ? 1 : 0); return !jcDeScris(etapa, v).length ? 'gata' : scris > 0 ? 'inceputa' : 'nou'; };
 const jcUrmeaza = v => (JC.find(e => jcDeScris(e.id, v).length) || {}).id || null;
 // 1.000 înseamnă o mie, 7,5 și 7.5 înseamnă șapte și jumătate. Gol = null, greșit = NaN. Numai temperatura poate fi sub zero.
