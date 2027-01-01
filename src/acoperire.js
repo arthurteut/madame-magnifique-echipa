@@ -33,20 +33,14 @@ async function incarcaAcoperire(params) {
       <a class="ac-btn" href="${orar()}">Deschide ziua în orar</a>
       <details class="acp-nec" ${deschis ? 'open' : ''}><summary>${areNec ? 'Schimbă câți oameni trebuie' : 'Scrie câți oameni trebuie'}</summary>
         ${areNec ? `<div class="ac-lista">${d.necesar.map(n => `<div class="ac-rand" data-nec="${n.id}"><b>${n.de_la}–${n.pana} · ${n.oameni} ${n.oameni === 1 ? 'om' : 'oameni'}<small>${n.zi_sapt ? AG_ZILE[n.zi_sapt] : 'în fiecare zi'}${n.nota ? ' · ' + esc(n.nota) : ''}</small></b><button class="acp-sterge" type="button" data-nec-sterge>Șterge</button></div>`).join('')}</div>` : ''}
-        <form class="ot-f" id="acNou" autocomplete="off" novalidate><div class="ot-doi"><label>De la<input class="field" name="de_la" type="time"></label><label>Până la<input class="field" name="pana" type="time"></label></div>
-          <div class="ot-doi"><label>Câți oameni<input class="field" name="oameni" type="number" inputmode="numeric" min="1" max="20"></label><label>Ziua<select class="field" name="zi_sapt"><option value="">în fiecare zi</option>${AG_ZILE.slice(1).map((z, i) => `<option value="${i + 1}">${z}</option>`).join('')}</select></label></div>
-          <p class="err" role="alert"></p><button class="ac-btn ac-nu" type="submit">Adaugă</button></form></details></div>`;
+        <button class="ac-btn ac-nu" type="button" id="acNou">Adaugă</button></details></div>`;
     box.querySelector('.acp-nec').ontoggle = e => { deschis = e.target.open; };
   }
   deseneaza();
   const reia = () => incarcaAcoperire({ s: loc, luni: d.luni, zi, scrie: deschis });
   box.onchange = e => { if (e.target.id === 'acpLoc') location.hash = url({ s: e.target.value }); };
-  box.onclick = async e => { const z = e.target.closest('[data-acp-zi]'), b = e.target.closest('[data-nec-sterge]');
+  box.onclick = async e => { if (e.target.closest('#acNou')) return foNecesar(loc, reia); const z = e.target.closest('[data-acp-zi]'), b = e.target.closest('[data-nec-sterge]');
     if (z) { zi = z.dataset.acpZi; history.replaceState(null, '', url({})); deseneaza(); box.querySelector(`[data-acp-zi="${zi}"]`).focus({ preventScroll: true }); }
     if (!b) return; if (!b.dataset.sigur) { b.dataset.sigur = 1; b.textContent = 'Sigur?'; return; } b.disabled = true;
     const { error } = await SB.rpc('acoperire_sterge', { p_id: +b.closest('[data-nec]').dataset.nec }); if (error) { b.disabled = false; return toast(error.message || 'Nu s-a șters.', true); } reia(); };
-  box.onsubmit = async e => { const f = e.target.closest('#acNou'); if (!f) return; e.preventDefault(); const el = f.elements, er = f.querySelector('.err'), b = f.querySelector('[type=submit]'), n = +el.oameni.value;
-    er.textContent = !el.de_la.value || !el.pana.value ? 'Pune ora de început și ora de sfârșit.' : el.pana.value <= el.de_la.value ? 'Ora de sfârșit trebuie să fie după cea de început.' : !(Number.isInteger(n) && n >= 1 && n <= 20) ? 'Scrie câți oameni trebuie, între 1 și 20.' : ''; if (er.textContent) return;
-    b.disabled = true; const { error } = await SB.rpc('acoperire_pune', { p: { space_id: loc, de_la: el.de_la.value, pana: el.pana.value, oameni: String(n), zi_sapt: el.zi_sapt.value, nota: '' } }).then(x => x, () => ({ error: {} }));
-    if (error) { b.disabled = false; er.textContent = error.message || 'Nu s-a salvat. Încearcă din nou.'; return; } toast('E scris.'); reia(); };
 }

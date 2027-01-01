@@ -63,7 +63,7 @@ const ctFacturi = () => typeof dcVede === 'function' && dcVede() ? `<a class="ac
 function ctAzi() {
   const T = ctTermene(CT), nB = (CT.gatekeeper.lista_bonuri || []).length, clar = (VL_ROL ? nB ? `<a class="ac-rand" href="#/validare"><b>Bonuri de corecție</b><span>${nB}</span></a>` : '' : ctBonuri()) + ctNeclar();
   return `<h2 class="kt-lunaT">${ctLuna(CT.luna)}</h2>${ctGrup('De lămurit', clar || `<div class="kt-doc"><div class="kt-r"><span class="kt-ce"><b>${ctNeclare(CT) ? 'Sunt facturi neverificate' : 'Nimic de lămurit'}</b></span></div></div>`)}${ctFacturi() || izRandEc() ? `<div class="ac-bloc">${ctFacturi()}${izRandEc()}</div>` : ''}
-    ${ctGrup('Termene', T.map(t => `<details class="kt-d" data-ct-d="t${t.fel}" ${CT_DESCHISE.has('t' + t.fel) ? 'open' : ''}><summary><span class="kt-ce"><b>${esc(t.nume)}</b><small class="${t.tarziu ? 'rau' : ''}">${t.termen ? `${t.tarziu ? 'termen trecut' : 'până pe'} ${ctZi(t.termen)}` : 'termen de stabilit'}</small></span></summary><label class="kt-cu">Termenul din calendarul ANAF<input class="field" type="date" min="${ctUrmatoarea(CT.luna)}" data-ct-camp="t-${t.fel}" value="${t.termen || ''}"></label><div class="kt-jos">${ctBtn('termen', 't-' + t.fel, 'Salvează', `data-fel="${t.fel}"`)}</div>${ctEr('t-' + t.fel)}</details>`).join(''))}${ctContinua()}`;
+    ${ctGrup('Termene', T.map(t => `<div class="kt-doc"><div class="kt-r"><span class="kt-ce"><b>${esc(t.nume)}</b><small class="${t.tarziu ? 'rau' : ''}">${t.termen ? `${t.tarziu ? 'termen trecut' : 'până pe'} ${ctZi(t.termen)}` : 'termen de stabilit'}</small></span>${ctBtn('termen', 't-' + t.fel, t.termen ? 'Schimbă' : 'Alege data', `data-fel="${t.fel}"`)}</div></div>`).join(''))}${ctContinua()}`;
 }
 // ----- Închidere -----
 const ctPasiHtml = () => ctPasi(CT).map((p, i) => `<a class="kt-pas" href="${ctUrl({ l: CT.luna, p: p.pas })}">${ctSemn(p.gata ? 'gata' : p.stare)}<span class="kt-ce"><b>${i + 1}. ${esc(p.nume)}</b>${p.text ? `<small>${p.text}</small>` : ''}</span></a>`).join('');
@@ -74,7 +74,7 @@ function ctInchidere() {
   return `${ctAlege()}${ctNehotarat()}${ctInchisaHtml()}<div class="ac-bloc">${ctPasiHtml()}</div>${CT.inchisa ? cerut ? '<p class="kt-nota">Ai cerut redeschiderea. Conducerea a fost anunțată.</p>' : `<button class="ac-btn2" type="button" data-ct="cere">Cere redeschiderea</button>` : ctContinua()}`;
 }
 // ----- Un pas: documentele lui și un singur Done -----
-const ctContNou = () => CT.conturi_acces && ctLucreaza() ? `<details class="kt-d ac-bloc" data-ct-d="cont" ${CT_DESCHISE.has('cont') || !CT.conturi.length ? 'open' : ''}><summary><span class="kt-ce"><b>Adaugă un cont bancar</b></span></summary><div class="kt-form"><label>Banca<input class="field" data-ct-camp="banca" maxlength="60" autocomplete="off"></label><label>Ultimele 4 caractere din IBAN<input class="field" data-ct-camp="patru" maxlength="4" autocomplete="off" autocapitalize="characters"></label><label>Valuta<select class="field" data-ct-camp="valuta"><option>RON</option><option>EUR</option></select></label></div><div class="kt-jos">${ctBtn('cont', 'cont', 'Adaugă')}</div>${ctEr('cont')}</details>` : '';
+const ctContNou = () => CT.conturi_acces && ctLucreaza() ? '<button class="ac-btn2" type="button" data-ct="cont">Adaugă un cont bancar</button>' : '';
 function ctPasul() {
   const pas = ctTab().p, p = ctPasi(CT).find(x => x.pas === pas), L = ctLocuri(CT, z => z.pas === pas), a = ctDone(CT, pas), g = ctGate(CT), k = 'pas-' + pas;
   const corp = pas === 'inchisa' ? `<div class="ac-bloc">${ctPasi(CT).filter(x => x.pas !== 'inchisa').map(x => `<a class="kt-pas" href="${ctUrl({ l: CT.luna, p: x.pas })}">${ctSemn(x.stare)}<span class="kt-ce"><b>${esc(x.nume)}</b></span></a>`).join('')}<div class="kt-doc"><div class="kt-r">${ctSemn(g[1] === 'gata' ? 'gata' : 'gol')}<span class="kt-ce"><b>${g[0]}</b></span></div></div></div>${ctBonuri() || ctNeclar() ? ctGrup('De lămurit', ctBonuri() + ctNeclar()) : ''}`
@@ -87,7 +87,7 @@ const ctLista = () => `<details class="kt-d ac-bloc" data-ct-d="lista" ${CT_DESC
 function ctDocumente() {
   const L = ctLocuri(CT, z => !z.pas), alte = ctToateLocurile().filter(r => r.ritm === 'la_nevoie');
   return `${ctAlege()}${ctNehotarat()}${ctGrup('Declarații', L.map(ctLoc).join(''))}
-    ${alte.length && CT.drept === 'EC' ? ctGrup('Alt document', `<div class="kt-form"><label>Ce este<input class="field" data-ct-camp="titlu" maxlength="120" autocomplete="off"></label>${alte.length > 1 ? `<label>Felul<select class="field" data-ct-camp="felAlt">${alte.map(r => `<option value="${esc(r.cheie)}">${esc(r.nume)}</option>`).join('')}</select></label>` : ''}</div><div class="kt-jos">${ctAlegeFisier({ cheie: 'alt', titlu: 'Alt document' }, 'Încarcă')}</div>${ctEr('alt')}${alte.map(r => r.documente.filter(k => k.stare !== 'validat').map(k => ctDoc(k, r)).join('')).join('')}`) : ''}${ctIstoric()}${CT.drept === 'EC' ? ctLista() : ''}`;
+    ${alte.length && CT.drept === 'EC' ? ctGrup('Alt document', `<div class="kt-jos">${ctBtn('alt', 'alt', 'Încarcă alt document')}</div>${ctEr('alt')}${alte.map(r => r.documente.filter(k => k.stare !== 'validat').map(k => ctDoc(k, r)).join('')).join('')}`) : ''}${ctIstoric()}${CT.drept === 'EC' ? ctLista() : ''}`;
 }
 // ----- Conducerea: starea lunii, documentele, jurnalul, redeschiderea -----
 function ctConducere() {
@@ -104,15 +104,15 @@ async function ctFa(k, text, fa, gata) {
   delete CT_LUCRU[k]; if (bine && gata) toast(gata); if (slab) ctDeseneaza(); else await ctIncarca(); return bine;
 }
 const ctSha = async f => { if (!window.crypto || !crypto.subtle) throw new Error('Telefonul acesta nu poate verifica fișierul. Încarcă-l de pe alt dispozitiv.'); return [...new Uint8Array(await crypto.subtle.digest('SHA-256', await f.arrayBuffer()))].map(x => x.toString(16).padStart(2, '0')).join(''); };
-async function ctUrca(cheie, f, inlocuieste) {
-  const camp = q => ((document.querySelector(`#ct [data-ct-camp="${q}"]`) || {}).value || '').trim(), titlu = cheie === 'alt' ? camp('titlu') : '', L = ctToateLocurile(), r = cheie === 'alt' ? L.find(x => x.cheie === camp('felAlt')) || L.find(x => x.ritm === 'la_nevoie') : L.find(x => x.cheie === cheie), v = ctFisier(f.name, f.size), luna = CT.luna;
+async function ctUrca(cheie, f, inlocuieste, alt = {}) {
+  const titlu = alt.titlu || '', L = ctToateLocurile(), r = cheie === 'alt' ? L.find(x => x.cheie === alt.cheie) : L.find(x => x.cheie === cheie), v = ctFisier(f.name, f.size), luna = CT.luna;
   if (!r) return; if (v.rau || (cheie === 'alt' && titlu.length < 3)) { CT_ERORI[cheie] = v.rau || 'Scrie întâi ce este documentul.'; return ctDeseneaza(); }
   const ok = await ctFa(cheie, 'Se încarcă…', async () => {
     const b = await cuTimp(clCheama('conta_incarca', { p: { fel: r.fel, luna, cont: r.cont || null, magazin: r.magazin || null, titlu: titlu || null, fisier: v.nume, sha256: await ctSha(f), inlocuieste: !!inlocuieste } }));
     const { error } = await cuTimp(SB.storage.from('contabilitate').upload(b.cale, f, { contentType: v.tip, upsert: false }), 180000); if (error) throw error;
     try { await cuTimp(acRpc('conta_incarcat', { p_id: b.id })); } catch (e) { if (!faraSemnal(e)) throw e; await cuTimp(acRpc('conta_incarcat', { p_id: b.id })).catch(x => { if (!/nu mai este deschisă/.test(x.message || '')) throw x; }); }   // răspuns pierdut: se confirmă încă o dată; dacă era deja confirmat, e bine
   }, 'Documentul a ajuns.');
-  if (ok && cheie === 'alt') { const t = document.querySelector('#ct [data-ct-camp="titlu"]'); if (t) t.value = ''; }
+  return ok;
 }
 function ctDeschide(id) {   // fereastra se deschide din atingere, ca telefonul să nu o blocheze; linkul vine după ce deschiderea a intrat în jurnal
   const w = window.open('', '_blank'); if (w) w.opener = null;
@@ -130,8 +130,9 @@ document.addEventListener('click', e => {
   if (ct === 'deschide') return ctDeschide(k);
   if (ct === 'valideaza') { const cu = document.querySelector(`#ct [data-ct-camp="cu-${id}"]`); if (cu && !cu.value) { CT_ERORI[k] = 'Alege cu cine ai lămurit diferențele.'; return ctDeseneaza(); } return ctFa(k, 'Se salvează…', () => cuTimp(acRpc('conta_valideaza', { p_id: id, p_lamurit_cu: cu ? cu.value : null })), 'Document validat.'); }
   if (ct === 'done') { const pas = ctTab().p; return ctFa(k, 'Se salvează…', () => cuTimp(acRpc('conta_pas_gata', { p_luna: luna, p_pas: pas })), pas === 'inchisa' ? 'Mulțumim. Luna este închisă.' : 'Done.'); }
-  if (ct === 'termen') { const z = camp(k); if (!z) { CT_ERORI[k] = 'Alege data.'; return ctDeseneaza(); } return ctFa(k, 'Se salvează…', () => cuTimp(acRpc('conta_termen', { p_cod: fel, p_luna: luna, p_termen: z })), 'Termen salvat.'); }
-  if (ct === 'cont') { const [banca, patru, valuta] = ['banca', 'patru', 'valuta'].map(camp); if (banca.length < 2 || !/^[0-9A-Za-z]{4}$/.test(patru)) { CT_ERORI.cont = 'Scrie banca și ultimele 4 caractere din IBAN.'; return ctDeseneaza(); } return ctFa(k, 'Se salvează…', async () => { await cuTimp(clCheama('conta_cont_banca', { p_banca: banca, p_ultimele4: patru, p_valuta: valuta, p_din_luna: luna })); document.querySelectorAll('#ct [data-ct-camp="banca"], #ct [data-ct-camp="patru"]').forEach(x => { x.value = ''; }); }, 'Cont adăugat.'); }
+  if (ct === 'termen') return boTermen(ctTermene(CT).find(t => t.fel === fel), luna);
+  if (ct === 'cont') return boCont(luna);
+  if (ct === 'alt') return boAltDocument(ctToateLocurile().filter(r => r.ritm === 'la_nevoie'));
   if (ct === 'cere') return ctCere();
   if (ct === 'redeschide') return ctFa(k, 'Se salvează…', () => cuTimp(acRpc('conta_redeschide', { p_luna: luna, p_motiv: camp('motiv') })), 'Luna este redeschisă.');
 });

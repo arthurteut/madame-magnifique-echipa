@@ -37,6 +37,18 @@ function lgLipsaRidic(g, alese, numere, loc) {
   }
   return '';
 }
+// Pașii foilor șoferului: numai ce lipsește, câte un lucru pe ecran.
+const lgRidicPasi = (g, alese) => [...(g.de_id ? [] : ['loc']), ...g.livrari.filter(l => alese.includes(l.id) && !l.bonuri.length).map(l => 'b-' + l.id)];
+const lgNumere = v => Object.fromEntries(Object.entries(v.q).filter(([k]) => k.startsWith('b-')).map(([k, x]) => [k.slice(2), x]));
+function lgRidicLipsa(pas, v, g, alese) {
+  if (pas === 'loc') return v.loc ? '' : 'Alege de unde iei marfa.'; const A = lgRidicPasi(g, alese), pana = A.slice(0, A.indexOf(pas) + 1).map(x => +x.slice(2));
+  return lgLipsaRidic({ de_id: '-', livrari: g.livrari.filter(l => pana.includes(l.id)) }, pana, lgNumere(v));
+}
+const lgClientPasi = v => ['cine', v.fara ? 'fara' : 'poza'], lgClientLipsa = (pas, v, poza) => lgLipsaClient({ primit_de: pas === 'cine' ? v.primit_de : 'xx', poza: pas === 'cine' || !v.fara && poza, fara: v.fara, fara_poza: v.fara_poza });
+const lgDifPasi = (v, cuPoza) => ['fel', 'produs', 'cat', ...(v.fel === 'rebut' ? ['motiv'] : []), ...(cuPoza ? ['poza'] : [])];
+const lgDifLipsa = (pas, v, poza) => pas === 'poza' ? (poza || v.fara ? '' : 'Fă o poză sau apasă „Fără poză”.') : lgLipsaDif({ fel: 'rebut', produs: 'x', cantitate: 1, motiv: 'x', ...(pas === 'cat' ? { cantitate: v.cantitate } : { [pas]: v[pas] }) });
+const lgMasinaPasi = (v, n) => [...(n > 1 ? ['masina'] : []), 'ce', 'stop', 'text', ...(v.ce === 'problema' ? ['poza'] : [])];
+const lgMasinaLipsa = (pas, v, poza) => ({ masina: () => v.masina ? '' : 'Alege mașina.', ce: () => v.ce ? '' : 'Alege ce are mașina.', stop: () => v.stop ? '' : 'Alege dacă poți pleca.', text: () => v.text || v.nimic ? '' : 'Scrie pe scurt sau apasă „Nimic de adăugat”.', poza: () => poza || v.fara ? '' : 'Fă o poză sau apasă „Fără poză”.' })[pas]();
 const lgBonuri = (g, alese, numere) => g.livrari.filter(l => alese.includes(l.id) && !l.bonuri.length).map(l => ({ livrare: l.id, numar: lgBon(numere[l.id]) }));
 // Se trimite numai ce a bifat omul; restul rămâne pe listă până îl găsește sau spune că nu este.
 const lgLipsaCumpar = linii => !linii.length ? 'Bifează ce ai cumpărat.' : (l => l ? `Scrie cât ai cumpărat: ${l.nume}.` : '')(linii.find(l => !(l.cantitate > 0)));
@@ -51,4 +63,4 @@ const lgSemnal = e => /fetch|network|timeout|load failed|gateway|jwt expired/i.t
 const lgStareGata = l => l.stare === 'problema' ? 'nepredat: ' + l.problema : l.fel === 'comanda' || l.fel === 'sarcina' ? 'gata' : l.primit ? 'magazinul a confirmat' : 'magazinul nu a confirmat încă';
 const lgUnit = u => ['kg', 'l'].includes(u) ? u : 'buc';
 const lgDifText = d => `${({ lipsa: 'Lipsă', in_plus: 'În plus', rebut: 'Rebut' })[d.fel]}: ${String(d.cantitate).replace('.', ',')} ${d.unitate} ${d.produs}${d.motiv ? ' (' + d.motiv + ')' : ''}`;
-if (typeof module !== 'undefined') module.exports = { lgOra, lgBon, lgAplica, lgPasi, lgCurent, lgLipsaRidic, lgBonuri, lgLipsaCumpar, lgLipsaClient, lgLipsaDif, lgDupaRefuz, lgSemnal, lgStareGata, lgLivrari, lgDifText, lgUnit };
+if (typeof module !== 'undefined') module.exports = { lgOra, lgBon, lgRidicPasi, lgRidicLipsa, lgNumere, lgClientPasi, lgClientLipsa, lgDifPasi, lgDifLipsa, lgMasinaPasi, lgMasinaLipsa, lgAplica, lgPasi, lgCurent, lgLipsaRidic, lgBonuri, lgLipsaCumpar, lgLipsaClient, lgLipsaDif, lgDupaRefuz, lgSemnal, lgStareGata, lgLivrari, lgDifText, lgUnit };

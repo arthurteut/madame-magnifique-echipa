@@ -97,35 +97,7 @@ B['necesarul magazinului și comanda de la pult merg ca înainte'] = () => {
 const poza = (p, n) => process.env.POZE ? p.screenshot({ path: path.join(process.env.POZE, n + '.png') }) : null;
 const inchide = async x => { await x.p.addLocatorHandler(x.p.locator('.prez, .felicitare').first(), async l => { await l.locator('button').last().click(); }); return x; };
 const curata = e => assert.deepEqual(e.filter(x => !/Failed to load resource: net::/.test(x)), []);     // biblioteca de scanare vine din afară și aici nu se încarcă
-const produs = (p, n) => p.fill('#cmdCauta', n), pregatit = p => p.locator('#cmdPregatit');
-G['coordonatorul B2B: locul apare odată cu patiseria, e completat din fișă și ajunge pe comandă'] = async b => {
-  const { p, err, ctx } = await inchide(await deschide(b, { k: 'a3', user: 'proba.a3', hash: '#/comenzi?zi=' + ZI }));
-  await p.click('[data-cmd-nou]'); await p.fill('[name=client_nume]', 'Cafenea de probă'); await p.locator('[name=client_nume]').blur(); assert.equal(await pregatit(p).isVisible(), false);
-  await produs(p, 'Pâine albă de probă'); assert.equal(await pregatit(p).isVisible(), false); await produs(p, 'Ecler de probă'); assert.equal(await pregatit(p).isVisible(), true); assert.equal(await p.inputValue('[name=pregatit_la]'), 'porumbescu');
-  await p.locator('[data-rand="0"] .q-n').fill('4'); await p.locator('[data-rand="1"] .q-n').fill('6'); await poza(p, 'loc-formular'); await p.click('#cmdForm [type=submit]'); await p.waitForSelector('.cmd-det'); assert.match(await p.locator('.cmd-det').innerText(), /se pregătește la Porumbescu/); await poza(p, 'loc-comanda');
-  const id = +q('select max(id) from public.cmd_comenzi'); assert.equal(loc(id), 'porumbescu');
-  // cantitatea schimbată pe comandă, apoi excepția din „Schimbă”
-  await p.click(`[data-cmd-schimba="${id}"]`); assert.equal(await p.inputValue('[name=pregatit_la]'), 'porumbescu'); await p.selectOption('[name=pregatit_la]', 'fructus'); await p.click('#cmdForm [type=submit]'); await p.waitForFunction(() => /Fructus/.test((document.querySelector('.cmd-det') || {}).textContent || ''));
-  assert.equal(loc(id), 'fructus'); assert.equal(fisa(), 'porumbescu'); await p.click(`[data-cmd-schimba="${id}"]`); assert.equal(await p.inputValue('[name=pregatit_la]'), 'fructus', 'la schimbare rămâne excepția'); await p.click('[data-renunt]');
-  await p.click(`[data-cmd-copiaza="${id}"]`); assert.equal(await p.inputValue('[name=pregatit_la]'), 'porumbescu', 'la repetare se întoarce locul clientului'); curata(err); await ctx.close();
-};
-G['clientul fără loc: comanda nu pleacă până nu se alege magazinul; a doua oară e completat'] = async b => {
-  const { p, err, ctx } = await inchide(await deschide(b, { k: 'a3', user: 'proba.a3', hash: '#/comenzi?zi=' + ZI })), n = () => q('select count(*) from public.cmd_comenzi');
-  const scrie = async () => { await p.click('[data-cmd-nou]'); await p.fill('[name=client_nume]', 'Hotel de probă'); await p.locator('[name=client_nume]').blur(); await produs(p, 'Ecler de probă'); await p.locator('[data-rand="0"] .q-n').fill('4'); };
-  await scrie(); await p.click('#cmdForm [type=submit]'); await p.waitForTimeout(500); assert.equal(n(), '0'); await p.selectOption('[name=pregatit_la]', 'dumbravita'); await p.click('#cmdForm [type=submit]'); await p.waitForSelector('.cmd-det'); assert.equal(n(), '1');
-  await scrie(); assert.equal(await p.inputValue('[name=pregatit_la]'), 'dumbravita'); curata(err); await ctx.close();
-};
-G['alt client pe comandă: locul se ia din fișa lui, și la schimbare, și după o alegere făcută de mână'] = async b => {
-  q("set session_replication_role = replica; update public.cmd_clienti set pregatit_la = 'fructus' where id = 922"); const id = pune([E]), { p, err, ctx } = await inchide(await deschide(b, { k: 'a3', user: 'proba.a3', hash: `#/comenzi?zi=${ZI}&c=${id}` })), val = () => p.inputValue('[name=pregatit_la]');
-  const client = async n => { await p.fill('[name=client_nume]', n); await p.locator('[name=client_nume]').blur(); }; await p.click(`[data-cmd-schimba="${id}"]`); assert.equal(await val(), 'porumbescu');
-  await client('Hotel de probă'); assert.equal(await val(), 'fructus'); await client('Client fără fișă'); assert.equal(await val(), ''); await client('Cafenea de probă'); assert.equal(await val(), 'porumbescu');
-  await p.selectOption('[name=pregatit_la]', 'dumbravita'); await client('Hotel de probă'); assert.equal(await val(), 'fructus'); await p.click('#cmdForm [type=submit]'); await p.waitForFunction(() => /Hotel de probă[\s\S]*la Fructus/.test((document.querySelector('.cmd-det') || {}).closest ? document.body.innerText : ''));
-  assert.equal(loc(id), 'fructus'); assert.equal(dela(id), 'Fructus'); curata(err); await ctx.close();
-};
-G['numai pâine: câmpul nu apare și comanda pleacă'] = async b => {
-  const { p, err, ctx } = await inchide(await deschide(b, { k: 'a3', user: 'proba.a3', hash: '#/comenzi?zi=' + ZI })); await p.click('[data-cmd-nou]'); await p.fill('[name=client_nume]', 'Hotel de probă'); await produs(p, 'Pâine albă de probă'); await p.locator('[data-rand="0"] .q-n').fill('4');
-  assert.equal(await pregatit(p).isVisible(), false); await p.click('#cmdForm [type=submit]'); await p.waitForSelector('.cmd-det'); curata(err); await ctx.close();
-};
+// Locul în formular (din fișă, cerut când lipsește, schimbat odată cu clientul, absent la pâine) se probează pe foaia nouă: DOAR=loc node tools/banc/test_birou_ecran.js
 G['artizanul pontat vede pe „Acum” comanda clientului, apasă Done, iar o schimbare o aduce înapoi; în alt magazin nu o vede'] = async b => {
   q(`insert into public.shifts (user_id, space_id, day, starts, ends) values ('${U('e3')}', 'porumbescu', '${AZI}', '00:00', '23:59'), ('${U('e4')}', 'fructus', '${AZI}', '00:00', '23:59'); set session_replication_role = replica; insert into public.clockings (user_id, space_id, clock_in) values ('${U('e3')}', 'porumbescu', now() - interval '5 minutes'), ('${U('e4')}', 'fructus', now() - interval '5 minutes')`);
   const id = pune([E, D, P], { zi: AZI, nota: 'cutii separate' }), rand = (p, ce = 'gatit:') => p.evaluate(c => pasiiZilei(acCtx(AC.s)).filter(x => x.id.startsWith(c)).map(x => ({ titlu: x.titlu, linii: x.linii.map(l => l.produs), activ: x.activ })), ce);
@@ -135,10 +107,9 @@ G['artizanul pontat vede pe „Acum” comanda clientului, apasă Done, iar o sc
   pune(linii(id).map(l => ({ ...l, cantitate: 7 })), { id, zi: AZI }); await p.evaluate(() => { AC.scris = 0; return incarcaAcum(); }); assert.equal((await rand(p))[0].activ, true); await ctx.close();
   const f = await inchide(await deschide(b, { k: 'e4', user: 'proba.e4', hash: '#/acum' })); await f.p.waitForSelector('#acCorp .ac-card'); assert.deepEqual(await rand(f.p), []); curata(f.err); await f.ctx.close();
 };
-G['șoferul vede de unde ridică; catalogul primește locul clientului nou'] = async b => {
+G['șoferul vede de unde ridică'] = async b => {
   const id = pune([E], { zi: AZI, pregatit_la: 'fructus' }); q(`update public.livrari set sofer = '${U('a4')}' where comanda_id = ${id}`);
   const { p, err, ctx } = await inchide(await deschide(b, { k: 'a4', user: 'proba.a4', hash: '#/livrari?zi=' + AZI })); await p.waitForFunction(() => /de ridicat din\s*Fructus/i.test(document.body.innerText)); await poza(p, 'loc-sofer'); curata(err); await ctx.close();
-  const c = await inchide(await deschide(b, { k: 'a3', user: 'proba.a3', hash: `#/comenzi?zi=${ZI}&v=catalog` })), F = c.p.locator('[data-cat="client"]'); await F.locator('[name=nume]').fill('Bistro de probă'); await F.locator('[name=pregatit_la]').selectOption('fructus'); await F.locator('[type=submit]').click(); await c.p.waitForFunction(() => /Bistro de probă la Fructus/.test(document.body.innerText)); curata(c.err); await c.ctx.close();
 };
 
 (async () => {
