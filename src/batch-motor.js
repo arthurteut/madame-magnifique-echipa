@@ -45,6 +45,7 @@ const JC = [
     ['Cuptorul', [['coacereTempCuptor', 'Temperatura', '°C', 'num'], ['coacereDurata', 'Durata', 'min', 'num'],
       ['coacereAbur', 'Abur la început', '', 'check'], ['coacereDurataAbur', 'Durata aburului', 'sec', 'num'],
       ['coacereEggWash', 'Dorura', '', 'select', ['ou + lapte', 'ou întreg', 'gălbenuș + smântână', 'doar gălbenuș', 'fără', 'alta']]]],
+    ['Scoaterea din cuptor', [['pozaCuptor', 'Poza tăvii', '', 'poza']]],
   ] },
   { id: 'rezultat', t: 'Rezultatul', grupuri: [
     ['Cum a ieșit', [['score', 'Scorul batch-ului', '', 'scor'], ['rezultatCuloare', 'Culoarea', '', 'select', ['prea deschisă', 'aurie deschisă', 'aurie, corectă', 'aurie închisă', 'prea închisă']],
@@ -128,10 +129,10 @@ function jcNumar(t, minus) {
   s = s.replace(',', '.'); return (minus ? /^-?\d+(\.\d+)?$/ : /^\d+(\.\d+)?$/).test(s) ? +s : NaN;
 }
 const jcGresit = (c, x) => { if (c.fel !== 'num') return ''; const n = jcNumar(x, c.unit === '°C'); return Number.isNaN(n) ? `Scrie un număr${c.unit ? ', în ' + c.unit : ''}.` : c.unit === '%' && n > 100 ? 'Umiditatea este cel mult 100%.' : ''; };
-const JC_CERE = { num: 'Scrie valoarea', text: 'Scrie răspunsul', area: 'Scrie răspunsul', select: 'Alege un răspuns', check: 'Alege un răspuns', scor: 'Alege scorul', time: 'Scrie ora', zi: 'Alege data' };
-const jcSar = c => c.k === 'name' ? 'Fără nume' : c.etapa === 'note' ? 'Nimic de scris' : 'Nu știu acum';
+const JC_CERE = { num: 'Scrie valoarea', text: 'Scrie răspunsul', area: 'Scrie răspunsul', select: 'Alege un răspuns', check: 'Alege un răspuns', scor: 'Alege scorul', time: 'Scrie ora', zi: 'Alege data', poza: 'Fă poza' };
+const jcSar = c => c.k === 'name' ? 'Fără nume' : c.fel === 'poza' ? 'Nu am poza' : c.etapa === 'note' ? 'Nimic de scris' : 'Nu știu acum';
 const jcLipsa = (k, v) => { const c = jcCamp(k); return ['fisa', 'cantitati', 'schimbate'].includes(k) ? !jcLipseste(c, v) ? '' : { fisa: 'Alege batch-ul.', cantitati: 'Alege un răspuns.', schimbate: 'Alege ce ai schimbat.' }[k] : k === 'day' ? jcGol(v.day) ? 'Alege data.' : '' : jcLipseste(c, v) ? `${JC_CERE[c.fel]} sau apasă „${jcSar(c)}”.` : jcGresit(c, v[k]); };
-const jcArata = (c, v) => { const x = v[c.k]; if (jcGol(x)) return jcAre(v, 'sarite', c.k) ? c.etapa === 'note' ? 'nimic' : c.k === 'name' ? 'fără nume' : 'nu știu' : jcGol((v.copiate || {})[c.k]) ? '' : jcArata(c, { [c.k]: v.copiate[c.k] }) + ', de confirmat'; return c.fel === 'fisa' ? x === 'alta' ? 'altă rețetă' : (jcFisa(v) || { nume: 'după fișă' }).nume : c.fel === 'lista' ? x === 'da' ? 'exact ca în fișă' : 'cu schimbări' : c.fel === 'bife' ? x.map(k => jcCamp(k).et.toLowerCase()).join(', ') : c.fel === 'zi' ? x.slice(8, 10) + '.' + x.slice(5, 7) : c.fel === 'check' ? (x === 'da' ? 'da' : 'nu') : c.fel === 'scor' ? x + ' din 10' : c.fel === 'num' ? (c.unit === 'g' ? jcNr(x).toLocaleString('ro-RO') : String(x).replace('.', ',')) + (c.unit === '%' ? '%' : ' ' + c.unit) : String(x); };
+const jcArata = (c, v) => { const x = v[c.k]; if (jcGol(x)) return jcAre(v, 'sarite', c.k) ? c.etapa === 'note' ? 'nimic' : c.k === 'name' ? 'fără nume' : c.fel === 'poza' ? 'nu am poza' : 'nu știu' : jcGol((v.copiate || {})[c.k]) ? '' : jcArata(c, { [c.k]: v.copiate[c.k] }) + ', de confirmat'; return c.fel === 'poza' ? 'făcută' : c.fel === 'fisa' ? x === 'alta' ? 'altă rețetă' : (jcFisa(v) || { nume: 'după fișă' }).nume : c.fel === 'lista' ? x === 'da' ? 'exact ca în fișă' : 'cu schimbări' : c.fel === 'bife' ? x.map(k => jcCamp(k).et.toLowerCase()).join(', ') : c.fel === 'zi' ? x.slice(8, 10) + '.' + x.slice(5, 7) : c.fel === 'check' ? (x === 'da' ? 'da' : 'nu') : c.fel === 'scor' ? x + ' din 10' : c.fel === 'num' ? (c.unit === 'g' ? jcNr(x).toLocaleString('ro-RO') : String(x).replace('.', ',')) + (c.unit === '%' ? '%' : ' ' + c.unit) : String(x); };
 const jcViu = (k, v) => { const r = JC_VIU[k] && !jcGol(v[k]) && !jcGresit(jcCamp(k), v[k]) && jcRapoarte(jcIes(v)).find(x => x[0].startsWith(JC_VIU[k])); return r ? `${r[0]}: ${r[1]}` : ''; };
 // Din rândul bazei în foaie și înapoi. Un număr pe jumătate scris nu pleacă: rămâne cel dinainte.
 const jcIntra = b => { const v = { ...b.data, name: b.name || '', day: b.day, score: b.score ? String(b.score) : '' }; for (const c of JC_TOATE) if (c.fel === 'check' && typeof v[c.k] === 'boolean') v[c.k] = v[c.k] ? 'da' : 'nu'; return v; };
@@ -145,7 +146,7 @@ function jcRand(b, camp) { const { name, day, score, ...d } = camp, data = { ...
 // Un batch pornit de la altul: rețeta se păstrează; temperaturile și timpii se propun și se confirmă pe rând, pentru că sunt ale zilei. Observațiile și rezultatul nu trec.
 function jcDin(vechi, zi) {
   const v = { name: '', day: zi, score: '', copiate: {} }, d = jcIntra({ data: vechi || {} });
-  for (const c of JC_TOATE) if (!jcGol(d[c.k]) && !['name', 'day', 'score'].includes(c.k) && !['rezultat', 'note'].includes(c.etapa) && !['area', 'time', 'zi'].includes(c.fel) && !['maiaHranita', 'nrBucati', 'rebutFormare', 'rebutMotiv', 'congelat'].includes(c.k)) { if (c.etapa === 'reteta' && !/^(tempAmbient|umiditateMediu)$/.test(c.k)) v[c.k] = d[c.k]; else v.copiate[c.k] = d[c.k]; }
+  for (const c of JC_TOATE) if (!jcGol(d[c.k]) && !['name', 'day', 'score'].includes(c.k) && !['rezultat', 'note'].includes(c.etapa) && !['area', 'time', 'zi', 'poza'].includes(c.fel) && !['maiaHranita', 'nrBucati', 'rebutFormare', 'rebutMotiv', 'congelat'].includes(c.k)) { if (c.etapa === 'reteta' && !/^(tempAmbient|umiditateMediu)$/.test(c.k)) v[c.k] = d[c.k]; else v.copiate[c.k] = d[c.k]; }
   if (v.fisa) v.fisa_pusa = v.fisa; return v;
 }
 if (typeof module !== 'undefined') module.exports = { JC, JC_TOATE, jcCamp, jcVede, jcDeScris, jcPasi, jcPasiUnul, jcStare, jcUrmeaza, jcNumar, jcLipsa, jcArata, jcViu, jcIntra, jcIes, jcSchimbat, jcRand, jcDin, jcRapoarte, jcPuneFise, jcAplica, jcPeste, jcReper, jcFisa };

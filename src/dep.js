@@ -96,7 +96,7 @@ function drArata(muta) {
 }
 const drGresit = m => { DR.er = m; const e = DR.f.form.querySelector('.kt-err'); if (e) { e.textContent = m; e.hidden = !m; } if (m) vibreaza([40, 60, 40]); }, drMergi = p => { DR.pas = p; DR.er = ''; drTine(); drArata(true); };
 async function drDone() {
-  const s = DR, er = s.def.lipsa(s.pas, s.v); if (er) return drGresit(er); const L = drLista(), i = L.indexOf(s.pas); if (i < L.length - 1) return drMergi(L[i + 1]);
+  const s = DR, er = s.def.lipsa(s.pas, s.v); if (er) return drGresit(er); if (s.def.inainte && !await s.def.inainte(s)) return; const L = drLista(), i = L.indexOf(s.pas); if (i < L.length - 1) return drMergi(L[i + 1]);
   const gol = L.find(p => s.def.lipsa(p, s.v)); if (gol) return drMergi(gol);
   if (await s.def.trimite(s)) drUita(s); else if (DR === s && s.f.el.isConnected) drArata();
 }

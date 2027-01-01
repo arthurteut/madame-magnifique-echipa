@@ -13175,7 +13175,7 @@ function drArata(muta) {
 }
 const drGresit = m => { DR.er = m; const e = DR.f.form.querySelector('.kt-err'); if (e) { e.textContent = m; e.hidden = !m; } if (m) vibreaza([40, 60, 40]); }, drMergi = p => { DR.pas = p; DR.er = ''; drTine(); drArata(true); };
 async function drDone() {
-  const s = DR, er = s.def.lipsa(s.pas, s.v); if (er) return drGresit(er); const L = drLista(), i = L.indexOf(s.pas); if (i < L.length - 1) return drMergi(L[i + 1]);
+  const s = DR, er = s.def.lipsa(s.pas, s.v); if (er) return drGresit(er); if (s.def.inainte && !await s.def.inainte(s)) return; const L = drLista(), i = L.indexOf(s.pas); if (i < L.length - 1) return drMergi(L[i + 1]);
   const gol = L.find(p => s.def.lipsa(p, s.v)); if (gol) return drMergi(gol);
   if (await s.def.trimite(s)) drUita(s); else if (DR === s && s.f.el.isConnected) drArata();
 }
@@ -13888,6 +13888,7 @@ const JC = [
     ['Cuptorul', [['coacereTempCuptor', 'Temperatura', '°C', 'num'], ['coacereDurata', 'Durata', 'min', 'num'],
       ['coacereAbur', 'Abur la început', '', 'check'], ['coacereDurataAbur', 'Durata aburului', 'sec', 'num'],
       ['coacereEggWash', 'Dorura', '', 'select', ['ou + lapte', 'ou întreg', 'gălbenuș + smântână', 'doar gălbenuș', 'fără', 'alta']]]],
+    ['Scoaterea din cuptor', [['pozaCuptor', 'Poza tăvii', '', 'poza']]],
   ] },
   { id: 'rezultat', t: 'Rezultatul', grupuri: [
     ['Cum a ieșit', [['score', 'Scorul batch-ului', '', 'scor'], ['rezultatCuloare', 'Culoarea', '', 'select', ['prea deschisă', 'aurie deschisă', 'aurie, corectă', 'aurie închisă', 'prea închisă']],
@@ -13971,10 +13972,10 @@ function jcNumar(t, minus) {
   s = s.replace(',', '.'); return (minus ? /^-?\d+(\.\d+)?$/ : /^\d+(\.\d+)?$/).test(s) ? +s : NaN;
 }
 const jcGresit = (c, x) => { if (c.fel !== 'num') return ''; const n = jcNumar(x, c.unit === '°C'); return Number.isNaN(n) ? `Scrie un număr${c.unit ? ', în ' + c.unit : ''}.` : c.unit === '%' && n > 100 ? 'Umiditatea este cel mult 100%.' : ''; };
-const JC_CERE = { num: 'Scrie valoarea', text: 'Scrie răspunsul', area: 'Scrie răspunsul', select: 'Alege un răspuns', check: 'Alege un răspuns', scor: 'Alege scorul', time: 'Scrie ora', zi: 'Alege data' };
-const jcSar = c => c.k === 'name' ? 'Fără nume' : c.etapa === 'note' ? 'Nimic de scris' : 'Nu știu acum';
+const JC_CERE = { num: 'Scrie valoarea', text: 'Scrie răspunsul', area: 'Scrie răspunsul', select: 'Alege un răspuns', check: 'Alege un răspuns', scor: 'Alege scorul', time: 'Scrie ora', zi: 'Alege data', poza: 'Fă poza' };
+const jcSar = c => c.k === 'name' ? 'Fără nume' : c.fel === 'poza' ? 'Nu am poza' : c.etapa === 'note' ? 'Nimic de scris' : 'Nu știu acum';
 const jcLipsa = (k, v) => { const c = jcCamp(k); return ['fisa', 'cantitati', 'schimbate'].includes(k) ? !jcLipseste(c, v) ? '' : { fisa: 'Alege batch-ul.', cantitati: 'Alege un răspuns.', schimbate: 'Alege ce ai schimbat.' }[k] : k === 'day' ? jcGol(v.day) ? 'Alege data.' : '' : jcLipseste(c, v) ? `${JC_CERE[c.fel]} sau apasă „${jcSar(c)}”.` : jcGresit(c, v[k]); };
-const jcArata = (c, v) => { const x = v[c.k]; if (jcGol(x)) return jcAre(v, 'sarite', c.k) ? c.etapa === 'note' ? 'nimic' : c.k === 'name' ? 'fără nume' : 'nu știu' : jcGol((v.copiate || {})[c.k]) ? '' : jcArata(c, { [c.k]: v.copiate[c.k] }) + ', de confirmat'; return c.fel === 'fisa' ? x === 'alta' ? 'altă rețetă' : (jcFisa(v) || { nume: 'după fișă' }).nume : c.fel === 'lista' ? x === 'da' ? 'exact ca în fișă' : 'cu schimbări' : c.fel === 'bife' ? x.map(k => jcCamp(k).et.toLowerCase()).join(', ') : c.fel === 'zi' ? x.slice(8, 10) + '.' + x.slice(5, 7) : c.fel === 'check' ? (x === 'da' ? 'da' : 'nu') : c.fel === 'scor' ? x + ' din 10' : c.fel === 'num' ? (c.unit === 'g' ? jcNr(x).toLocaleString('ro-RO') : String(x).replace('.', ',')) + (c.unit === '%' ? '%' : ' ' + c.unit) : String(x); };
+const jcArata = (c, v) => { const x = v[c.k]; if (jcGol(x)) return jcAre(v, 'sarite', c.k) ? c.etapa === 'note' ? 'nimic' : c.k === 'name' ? 'fără nume' : c.fel === 'poza' ? 'nu am poza' : 'nu știu' : jcGol((v.copiate || {})[c.k]) ? '' : jcArata(c, { [c.k]: v.copiate[c.k] }) + ', de confirmat'; return c.fel === 'poza' ? 'făcută' : c.fel === 'fisa' ? x === 'alta' ? 'altă rețetă' : (jcFisa(v) || { nume: 'după fișă' }).nume : c.fel === 'lista' ? x === 'da' ? 'exact ca în fișă' : 'cu schimbări' : c.fel === 'bife' ? x.map(k => jcCamp(k).et.toLowerCase()).join(', ') : c.fel === 'zi' ? x.slice(8, 10) + '.' + x.slice(5, 7) : c.fel === 'check' ? (x === 'da' ? 'da' : 'nu') : c.fel === 'scor' ? x + ' din 10' : c.fel === 'num' ? (c.unit === 'g' ? jcNr(x).toLocaleString('ro-RO') : String(x).replace('.', ',')) + (c.unit === '%' ? '%' : ' ' + c.unit) : String(x); };
 const jcViu = (k, v) => { const r = JC_VIU[k] && !jcGol(v[k]) && !jcGresit(jcCamp(k), v[k]) && jcRapoarte(jcIes(v)).find(x => x[0].startsWith(JC_VIU[k])); return r ? `${r[0]}: ${r[1]}` : ''; };
 // Din rândul bazei în foaie și înapoi. Un număr pe jumătate scris nu pleacă: rămâne cel dinainte.
 const jcIntra = b => { const v = { ...b.data, name: b.name || '', day: b.day, score: b.score ? String(b.score) : '' }; for (const c of JC_TOATE) if (c.fel === 'check' && typeof v[c.k] === 'boolean') v[c.k] = v[c.k] ? 'da' : 'nu'; return v; };
@@ -13988,7 +13989,7 @@ function jcRand(b, camp) { const { name, day, score, ...d } = camp, data = { ...
 // Un batch pornit de la altul: rețeta se păstrează; temperaturile și timpii se propun și se confirmă pe rând, pentru că sunt ale zilei. Observațiile și rezultatul nu trec.
 function jcDin(vechi, zi) {
   const v = { name: '', day: zi, score: '', copiate: {} }, d = jcIntra({ data: vechi || {} });
-  for (const c of JC_TOATE) if (!jcGol(d[c.k]) && !['name', 'day', 'score'].includes(c.k) && !['rezultat', 'note'].includes(c.etapa) && !['area', 'time', 'zi'].includes(c.fel) && !['maiaHranita', 'nrBucati', 'rebutFormare', 'rebutMotiv', 'congelat'].includes(c.k)) { if (c.etapa === 'reteta' && !/^(tempAmbient|umiditateMediu)$/.test(c.k)) v[c.k] = d[c.k]; else v.copiate[c.k] = d[c.k]; }
+  for (const c of JC_TOATE) if (!jcGol(d[c.k]) && !['name', 'day', 'score'].includes(c.k) && !['rezultat', 'note'].includes(c.etapa) && !['area', 'time', 'zi', 'poza'].includes(c.fel) && !['maiaHranita', 'nrBucati', 'rebutFormare', 'rebutMotiv', 'congelat'].includes(c.k)) { if (c.etapa === 'reteta' && !/^(tempAmbient|umiditateMediu)$/.test(c.k)) v[c.k] = d[c.k]; else v.copiate[c.k] = d[c.k]; }
   if (v.fisa) v.fisa_pusa = v.fisa; return v;
 }
 if (typeof module !== 'undefined') module.exports = { JC, JC_TOATE, jcCamp, jcVede, jcDeScris, jcPasi, jcPasiUnul, jcStare, jcUrmeaza, jcNumar, jcLipsa, jcArata, jcViu, jcIntra, jcIes, jcSchimbat, jcRand, jcDin, jcRapoarte, jcPuneFise, jcAplica, jcPeste, jcReper, jcFisa };
@@ -14055,14 +14056,24 @@ function btFoaie(s, etapa, unul) {
   const prop = (k, v) => !jcGol(v[k]) ? v[k] : v.copiate && !jcGol(v.copiate[k]) ? v.copiate[k] : ['congelatZi', 'scosZi'].includes(k) ? ziLocala() : jcDinFisa(v, k);      // propus; se scrie numai după Done
   drIncepe({ titlu: e.t, get unde() { return jcCamp(DR.pas).grup; }, get zi() { return DR.v.day; }, pas: unul || jcDeScris(e.id, v0)[0], v0, pasi: v => unul ? jcPasiUnul(unul, v0, v) : jcPasi(e.id, v0, v),
     intreb: k => { const c = jcCamp(k); const r = jcReper(k, DR.v); return [['check', 'fisa', 'bife'].includes(c.fel) ? c.et + '?' : c.et, r && r.t ? 'Fișa: ' + r.t : k === 'score' ? '1 = de aruncat, 5 = vandabil, cu defecte, 8 = standardul Madame, 10 = fără nimic de reproșat' : typeof c.x === 'string' && c.x ? 'De exemplu: ' + c.x : '']; },
-    camp: (k, v) => { const c = jcCamp(k), x = prop(k, v); return (c.fel === 'fisa' ? drRadio(k, [...jcFiseleDeAles(), ['alta', 'Altă rețetă']], x, 1) : c.fel === 'lista' ? btLista(v) + drRadio(k, [['da', 'Exact ca în fișă'], ['nu', 'Am schimbat ceva']], x, 1) : c.fel === 'bife' ? foBife(k, Object.keys(jcFisa(v).cantitati).map(q => [q, jcCamp(q).et, jcArata(jcCamp(q), { [q]: jcFisa(v).cantitati[q] })]), x) : c.fel === 'select' ? drRadio(k, c.x.map(o => [o, o]), x, 1) : c.fel === 'check' ? drRadio(k, [['da', 'Da'], ['nu', 'Nu']], x, 2) : c.fel === 'scor' ? `<div class="jb-scor">${drRadio(k, Array.from({ length: 10 }, (_, i) => [String(i + 1), String(i + 1)]), String(x || ''), 0)}</div>` : c.fel === 'area' ? foText(k, x) : c.fel === 'time' ? foOra(k, x) : c.fel === 'zi' ? drUn(k, x, `type="date" ${k === 'scosZi' && v.congelatZi ? `min="${v.congelatZi}"` : ''} max="${ziLocala()}"`)
+    camp: (k, v) => { const c = jcCamp(k), x = prop(k, v); return (c.fel === 'poza' ? lgPozaPas(x ? 'Fă altă poză' : 'Fă o poză') : c.fel === 'fisa' ? drRadio(k, [...jcFiseleDeAles(), ['alta', 'Altă rețetă']], x, 1) : c.fel === 'lista' ? btLista(v) + drRadio(k, [['da', 'Exact ca în fișă'], ['nu', 'Am schimbat ceva']], x, 1) : c.fel === 'bife' ? foBife(k, Object.keys(jcFisa(v).cantitati).map(q => [q, jcCamp(q).et, jcArata(jcCamp(q), { [q]: jcFisa(v).cantitati[q] })]), x) : c.fel === 'select' ? drRadio(k, c.x.map(o => [o, o]), x, 1) : c.fel === 'check' ? drRadio(k, [['da', 'Da'], ['nu', 'Nu']], x, 2) : c.fel === 'scor' ? `<div class="jb-scor">${drRadio(k, Array.from({ length: 10 }, (_, i) => [String(i + 1), String(i + 1)]), String(x || ''), 0)}</div>` : c.fel === 'area' ? foText(k, x) : c.fel === 'time' ? foOra(k, x) : c.fel === 'zi' ? drUn(k, x, `type="date" ${k === 'scosZi' && v.congelatZi ? `min="${v.congelatZi}"` : ''} max="${ziLocala()}"`)
       : c.fel === 'num' ? `<span class="pct jb-nr">${drUn(k, jcGol(x) ? '' : String(x).replace('.', ','), 'inputmode="decimal" maxlength="9" enterkeyhint="done"')}<i>${c.unit}</i></span>` : drUn(k, x, 'maxlength="80" enterkeyhint="done"')) + (JC_VIU[k] || jcReper(k, v) ? '<div id="drViu" class="dr-viu" aria-live="polite"></div>' : ''); },
     citeste: (t, v) => { if (t.type === 'checkbox') { v[t.name] = dpAlese(t.form.elements, t.name); return; } v[t.name] = t.value; if (!jcGol(t.value)) v.sarite = (v.sarite || []).filter(k => k !== t.name); },
     viu: (k, v) => { const p = jcPeste(k, v); return esc(jcViu(k, v)) + (p ? mvSemafor('rosu', esc(p)) : ''); }, jos: (k, v) => { const f = jcFisa(v), t = f && (f.cum || {})[jcCamp(k).grup]; return t ? `<details class="jb-cum"><summary>Cum se face</summary><p>${esc(t)}</p></details>` : ''; },
-    lipsa: (k, v) => { if (k === DR.pas) { const x = prop(k, v); if (jcLipseste(jcCamp(k), v) && !jcGol(x)) v[k] = String(x); if (!jcLipsa(k, v)) jcAplica(k, v); } return jcLipsa(k, v); },
-    leg: k => [...(JC_ZERO.includes(k) ? [['zero', 'Nu pun']] : k === 'rebutFormare' ? [['zero', 'Nu am rebut']] : []), ...(jcCamp(k).fel === 'time' ? [['acum', `Acum, ${oraLocala(new Date())}`]] : []), ...(['day', 'fisa', 'cantitati', 'schimbate'].includes(k) ? [] : [['sar', jcSar(jcCamp(k))]])],
-    fa: (ce, v, k) => { if (ce === 'sar') { v[k] = ''; v.sarite = [...(v.sarite || []).filter(x => x !== k), k]; } else { v[k] = ce === 'zero' ? '0' : oraLocala(new Date()); v.sarite = (v.sarite || []).filter(x => x !== k); } return true; },
+    bt: s, inainte: S => jcCamp(S.pas).fel === 'poza' ? btPoza(s, S) : true,
+    lipsa: (k, v) => { if (jcCamp(k).fel === 'poza' && DR.poza) return ''; if (k === DR.pas) { const x = prop(k, v); if (jcLipseste(jcCamp(k), v) && !jcGol(x)) v[k] = String(x); if (!jcLipsa(k, v)) jcAplica(k, v); } return jcLipsa(k, v); },
+    leg: k => [...(JC_ZERO.includes(k) ? [['zero', 'Nu pun']] : k === 'rebutFormare' ? [['zero', 'Nu am rebut']] : []), ...(jcCamp(k).fel === 'poza' && DR.v[k] ? [['vezi', 'Vezi poza']] : []), ...(jcCamp(k).fel === 'time' ? [['acum', `Acum, ${oraLocala(new Date())}`]] : []), ...(['day', 'fisa', 'cantitati', 'schimbate'].includes(k) ? [] : [['sar', jcSar(jcCamp(k))]])],
+    fa: (ce, v, k) => { if (ce === 'vezi') { stdArataPoza(v[k]); return false; } if (ce === 'sar') { if (jcCamp(k).fel === 'poza') DR.poza = null; v[k] = ''; v.sarite = [...(v.sarite || []).filter(x => x !== k), k]; } else { v[k] = ce === 'zero' ? '0' : oraLocala(new Date()); v.sarite = (v.sarite || []).filter(x => x !== k); } return true; },
     tine: v => btScrie(s, v), trimite: async S => { btScrie(s, S.v); S.f.inchide(); s.desc = unul ? e.id : null; btArata(s); btSalveaza(s); return true; } });
+}
+
+// Poza pleacă la Done, în același loc privat ca pozele de la standarde. Fără semnal, rămâne aleasă și se trimite la următorul Done.
+async function btPoza(s, S) {
+  if (!S.poza) return true; const k = S.pas, b = S.f.form.querySelector('[type=submit]'); if (b.disabled) return false; b.disabled = true; b.textContent = 'Se salvează poza'; const f = S.poza;
+  try {
+    const cale = await stdUrca(f, 'batch', fbCheie()); if (S.poza === f) S.poza = null; for (const x of new Set([S, DR])) if (x && x.def.bt === s) { x.v[k] = cale; x.v.sarite = (x.v.sarite || []).filter(q => q !== k); }
+    btScrie(s, { ...s.v, [k]: cale, sarite: (s.v.sarite || []).filter(q => q !== k) }); btArata(s); return DR === S && S.pas === k && S.f.el.isConnected;
+  } catch (e) { console[faraSemnal(e) ? 'warn' : 'error']('Poza batch-ului:', e); b.disabled = false; b.textContent = 'Done'; if (DR === S && S.pas === k) drGresit('Poza încă nu s-a salvat. Apasă Done din nou.'); return false; }
 }
 
 // Cantitățile din fișă, cu temperatura la care se pregătesc.
