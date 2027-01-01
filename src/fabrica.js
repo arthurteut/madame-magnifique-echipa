@@ -76,7 +76,7 @@ function fbTabHtml(k, d) {
       corp: () => (s.detaliu ? `<p class="fb-nota">${esc(s.detaliu)}</p>` : '') + (s.gata_la ? (d.pot_apasa && s.pot_anula ? fbInapoiBtn('anuleaza', '') : '') : pot ? fbDone(d) : fbNuPot(d)) });
     for (const s of d.date_o_data) R.push({ id: 'o' + s.id, t: s.titlu, s: s.termen ? 'până ' + ziUman(s.termen) : '', corp: () => (s.detaliu ? `<p class="fb-nota">${esc(s.detaliu)}</p>` : '') + (d.pot_apasa ? '<button class="ac-btn" type="button" data-fb="done">Done</button>' : '') });
     if (!d.sarcini.length) jos = gol('Sarcinile secției nu sunt scrise încă.');
-    if (btPeEcran(d.sectie)) jos += btRanduri(FB.batch);
+    if (btPeEcran(d.sectie)) jos += btRanduri(FB.batch); jos += qcRand(d.sectie);
   }
   if (k === 'stoc') {
     for (const s of d.semifabricate) R.push({ id: s.cod, t: s.nume, rau: s.stare === 'rosu', v: s.cantitate === null ? 'nescris' : `${fbScrie(s.cantitate)} ${s.unitate}`, s: [s.minim === null ? 'minim de stabilit' : s.stare === 'rosu' ? `sub minimul de ${fbScrie(s.minim)} ${s.unitate}` : `minim ${fbScrie(s.minim)} ${s.unitate}`, s.numarat_la ? 'numărat ' + fbCand(s.numarat_la) : ''].filter(Boolean).join(' · '),
