@@ -386,6 +386,7 @@ Stare la 31 decembrie 2026. [Specificația](https://claude.ai/artifact/RZkbkZpbV
 | Rolul `BRT` vede laboratorul Peciu Nou și deschide ecranul fabricii | `[live]` |
 | Fiecare șef de producție vede și apasă numai în secția lui | `[live]`; întrebările de capacitate la comenzile clienților ajung numai la șeful secției |
 | Laminare și formare numai marți și vineri | `[live]` |
+| „Batch nou”, pas cu pas, din ecranul Patiseriei și din Academia | `[în lucru]`, draft, nepublicat, [PR 42](https://github.com/arthurteut/madame-magnifique-echipa/pull/42), migrarea 0105: fișa de lucru dă mărimea, cantitățile și limitele ca reper, iar termenul la congelator vine din lista de semifabricate; conținutul fișei rămâne intern; niciun drept nou |
 | Semnalul de oboseală: galben de la 10 ore, roșu de la 12 | `[live]`; gri fără pontaj |
 | Pontajul QR la laboratorul Peciu Nou | `[gata de pornire]` coduri existente, niciun pontaj |
 | Turele de la redeschidere, 7–10 ianuarie | lipsesc din orar, la toate locațiile |
