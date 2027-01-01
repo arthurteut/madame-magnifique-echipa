@@ -79,7 +79,7 @@ function fbTabHtml(k, d) {
   }
   if (k === 'stoc') {
     for (const s of d.semifabricate) R.push({ id: s.cod, t: s.nume, rau: s.stare === 'rosu', v: s.cantitate === null ? 'nescris' : `${fbScrie(s.cantitate)} ${s.unitate}`, s: [s.minim === null ? 'minim de stabilit' : s.stare === 'rosu' ? `sub minimul de ${fbScrie(s.minim)} ${s.unitate}` : `minim ${fbScrie(s.minim)} ${s.unitate}`, s.numarat_la ? 'numărat ' + fbCand(s.numarat_la) : ''].filter(Boolean).join(' · '),
-      corp: () => pot ? fbCant(k, s.cod, s.cantitate, s.unitate, s.nume) + fbDone(d) : fbNuPot(d) });
+      corp: () => (s.termen_zile ? `<p class="fb-nota">Se ține cel mult ${s.termen_zile === 1 ? 'o zi' : s.termen_zile + ' zile'}.</p>` : '') + (pot ? fbCant(k, s.cod, s.cantitate, s.unitate, s.nume) + fbDone(d) : fbNuPot(d)) });
     if (!R.length) jos = gol('Lista de semifabricate nu este scrisă încă.');
     if (d.pot_lista) jos += '<button type="button" class="ac-rand" data-fb="semi"><b>Adaugă un semifabricat</b></button>';
     if (d.pot_apasa && typeof nsVede === 'function' && nsVede()) jos += `<a class="ac-rand" href="#/necesar?s=${enc(d.space_id)}&sectie=${enc(d.sectie)}"><b>Cere la depozit</b></a>`;

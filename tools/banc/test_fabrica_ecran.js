@@ -24,7 +24,7 @@ const H = fs.readFileSync(path.resolve(__dirname, '../../previzualizare/index.ht
     // Bifa colegului se vede cu numele lui.
     assert.match(await rand('Aluaturi').innerText(), /Brutar Demo, 01:50/);
     // Stocul: sub minim, apoi peste.
-    await tab('stoc'); assert.match(await corp(), /sub minimul de 8 kg/); assert.match(await corp(), /minim de stabilit/); await deschide('Aluat de baghetă'); await bine(); await poza('2-stoc'); await p.fill('.fb-r.on [name=cat]', '9,5'); await p.click('.fb-r.on [data-fb=done]'); await vede('9,5 kg'); await vede('sub minimul de 8', false); await linistit();
+    await tab('stoc'); assert.match(await corp(), /sub minimul de 8 kg/); assert.match(await corp(), /minim de stabilit/); await deschide('Aluat de baghetă'); await vede('Se ține cel mult o zi.'); await bine(); await poza('2-stoc'); await p.fill('.fb-r.on [name=cat]', '9,5'); await p.click('.fb-r.on [data-fb=done]'); await vede('9,5 kg'); await vede('sub minimul de 8', false); await linistit();
     // Planul: propune restul, se adună, se scoate.
     await tab('plan'); await deschide('Baghetă'); assert.equal(await p.inputValue('.fb-r.on [name=cat]'), '14'); await bine(); await poza('3-plan'); await p.fill('.fb-r.on [name=cat]', '4'); await p.click('.fb-r.on [data-fb=done]'); await vede('14 din 24'); await linistit(); await p.click('#toast button:has-text("Anulează")'); await vede('10 din 24'); await linistit();
     // Rebutul: motivul trimite.
