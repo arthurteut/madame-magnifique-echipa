@@ -1,23 +1,5 @@
 // Foile echipei, un lucru pe ecran, în previzualizare: node tools/banc/test_foi_ecran.js (POZE=folder pentru capturi)
-const { chromium } = require('/opt/node22/lib/node_modules/playwright'), fs = require('fs'), path = require('path'), assert = require('assert');
-const H = fs.readFileSync(path.resolve(__dirname, '../../previzualizare/index.html'), 'utf8'), POZE = process.env.POZE;
-(async () => {
-  const b = await chromium.launch();
-  const rez = await Promise.allSettled([[1280, 860], [390, 844], [360, 740]].flatMap(([w, h]) => Object.entries(PROBE).map(async ([nume, fa]) => {
-    const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: w < 900, hasTouch: w < 900, locale: 'ro-RO' }), p = await c.newPage(), err = []; p.setDefaultTimeout(9000);
-    p.on('pageerror', e => err.push(String(e.stack).slice(0, 300))); p.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED/.test(m.text())) err.push(m.text().slice(0, 300)); });
-    await c.route('**/*', r => r.request().url() === 'http://demo.test/' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: H }) : r.abort()); await p.goto('http://demo.test/'); await p.waitForFunction(() => document.querySelector('#acCorp .ac-titlu'));
-    const t = { p, w, titlu: () => p.innerText('#drTitlu'), done: () => p.click('.ac-foaie [type=submit]'), leg: k => p.click(`.ac-foaie [data-dr=${k}]`), alege: x => p.locator('.ac-foaie :is(.lg-alege, .ac-lista) label', { hasText: x }).first().click(), scrie: (n, v) => p.fill(`.ac-foaie [name=${n}]`, v), inchis: () => p.waitForSelector('.ac-voal', { state: 'detached' }),
-      grs: x => p.waitForFunction(x => new RegExp(x).test((document.querySelector('#drForm .kt-err') || {}).textContent), x), dus: h => p.evaluate(h => { location.hash = h; }, h), rol: async r => { await p.selectOption('#demoRol', r); await p.waitForFunction(r => ME && ME.role_code === r, r); await p.waitForTimeout(500); },
-      prinde: n => p.evaluate(n => { const r = SB.rpc; SB.rpc = (x, a) => { if (x === n) { window.__a = JSON.parse(JSON.stringify(a)); window.__chei = Object.entries(a).filter(([, v]) => v === undefined).map(([k]) => k); SB.rpc = r; } return r.call(SB, x, a); }; }, n), trimis: async () => { assert.deepEqual(await p.evaluate(() => window.__chei), [], 'un câmp lipsă ar pierde funcția din bază'); return p.evaluate(() => window.__a); } };
-      // Pasul: un singur lucru, un singur Done, zone de minimum 48 px, lățimea cardului, nimic în afara ecranului.
-    t.pe = async k => { await p.waitForSelector(`#drForm[data-pas="${k}"]`); await p.waitForFunction(() => !document.getAnimations().some(a => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity)); await p.waitForTimeout(40); const r = await p.evaluate(() => { const f = document.querySelector('.ac-foaie'), form = document.getElementById('drForm'), v = x => x.offsetParent; return { done: [...f.querySelectorAll('.ac-btn')].filter(v).length, campuri: new Set([...form.querySelectorAll('input:not([type=file]), select, textarea')].map(x => x.name)).size, mici: [...f.querySelectorAll('button, .lg-alege label, .ac-rand, .lg-poza, .field')].filter(v).filter(x => x.getBoundingClientRect().height < 47.5).map(x => x.outerHTML.slice(0, 90)), lat: f.getBoundingClientRect().width, iese: document.documentElement.scrollWidth > innerWidth || f.scrollWidth > f.clientWidth + 1 }; });
-      assert.equal(r.done, 1, k + ': un singur Done'); assert.ok(r.campuri <= 1, k + ': ' + r.campuri + ' câmpuri'); assert.deepEqual(r.mici, [], k); assert.ok(r.lat <= 640 && !r.iese, k + ': lățime ' + r.lat); if (POZE) await p.screenshot({ path: `${POZE}/f${w}-${nume}-${k}.png` }); };
-    try { await fa(t); } catch (e) { e.stack = `${w} ${nume}, pasul ${await p.evaluate(() => (document.getElementById('drForm') || { dataset: {} }).dataset.pas)}: ${e.stack}`; throw e; } assert.deepEqual(err, []); await c.close(); console.log(`  ${w} ${nume}: bine`);
-  })));
-  await b.close(); const rau = rez.filter(r => r.status === 'rejected'); rau.forEach(r => console.error('PICAT', String(r.reason.stack).slice(0, 900))); if (rau.length) process.exit(1); console.log('foile echipei: toate probele de ecran trecute');
-})().catch(e => { console.error(e); process.exit(1); });
-
+const assert = require('assert');
 const PROBE = {
   async comanda({ p, pe, done, leg, alege, scrie, grs, inchis, dus, rol, prinde, trimis, titlu }) {
     await rol('RL'); await dus('#/comenzi'); await p.click('button:has-text("Comandă nouă")'); await pe('fel'); await done(); await grs('Alege felul'); await alege('Un client'); await done(); await pe('loc'); await alege('Parc'); await done();
@@ -49,3 +31,4 @@ const PROBE = {
     await rol('V'); await dus('#/c/1'); await p.waitForSelector('#testBox'); if (!await p.locator('[data-lectie]').first().isVisible()) await p.locator('text=Primele zece secunde').first().click(); await p.click('[data-lectie][data-facut="0"]'); await p.waitForSelector('[data-test]'); await p.click('[data-test]'); await pe('q-0'); await done(); await grs('Alege un răspuns'); await alege('Îl saluți'); await done(); await pe('q-1'); await alege('Îl lași'); await prinde('submit_quiz'); await done(); await inchis(); assert.deepEqual(await trimis(), { p_course: 1, p_answers: [0, 1] }); await p.waitForFunction(() => /2 din 2 răspunsuri corecte/.test(document.getElementById('testBox').textContent));
   },
 };
+require('./foaie_banc.js')(PROBE, 'foile echipei').catch(e => { console.error(e); process.exit(1); });

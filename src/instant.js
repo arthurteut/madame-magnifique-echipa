@@ -117,7 +117,7 @@ async function cqTrimite(id) {
     for (const [k, v] of trimis) { const y = x.linii.get(k); y.vechi = v; if (y.nou === v) x.linii.delete(k); }
     if (x.linii.size) { x.stare = 'asteapta'; return cqTrimite(id); }
     x.stare = 'gata'; cqStare(id);
-    const reia = CMD.reia; setTimeout(() => { if (CQ.get(id) !== x || x.stare !== 'gata') return; CQ.delete(id); if (reia && document.getElementById('cmdBody') && !CQ.size && !CMD.form && !(document.activeElement && document.activeElement.matches('.q-n'))) reia(); else cqStare(id); }, 1500);
+    const reia = CMD.reia; setTimeout(() => { if (CQ.get(id) !== x || x.stare !== 'gata') return; CQ.delete(id); if (reia && document.getElementById('cmdBody') && !CQ.size && !document.querySelector('.ac-voal') && !(document.activeElement && document.activeElement.matches('.q-n'))) reia(); else cqStare(id); }, 1500);
   } catch (e) {
     console.error('Cantitate:', e); x.stare = 'eroare'; x.text = textEroare(e); vibreaza([40, 60, 40]);
     for (const [k, y] of x.linii) { const c = CMD.d && CMD.d.comenzi.find(o => o.id === id), l = c && c.linii.find(z => z.id === k); if (l) l.cantitate = y.vechi; const i = document.querySelector(`#cmd-${id} .q-n[data-l="${k}"]`); if (i) i.value = cmdNr(y.vechi); }

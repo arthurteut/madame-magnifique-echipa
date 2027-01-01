@@ -58,7 +58,7 @@ async function telefon(b, W) {
     await p.locator('.q-n').first().tap(); await w(80); assert(await p.evaluate(() => { const i = document.activeElement; return i.matches('.q-n') && i.inputMode === 'numeric' && i.selectionEnd - i.selectionStart === i.value.length && i.getBoundingClientRect().height >= 70; }), 'atingerea pe număr deschide câmpul mare, selectat');
     await p.keyboard.type('120'); await p.keyboard.press('Enter'); await p.waitForSelector('.cq .salv.gata'); await w(1900); assert.equal(await p.locator('.q-n').first().inputValue(), '120');
     await o.rol('slab'); await p.locator('.q-b[data-q="-1"]').first().click(); assert.equal(await p.locator('.q-n').first().inputValue(), '119'); await p.waitForSelector('[data-cq-reia]'); assert.equal(await p.locator('.q-n').first().inputValue(), '120', 'cantitatea revine'); await o.bun('Comenzi cu eroare'); await o.rol('slab'); await p.click('[data-cq-reia]'); await p.waitForSelector('.cq .salv.gata'); assert.equal(await p.locator('.q-n').first().inputValue(), '119');
-    await w(1700); await p.click('[data-cmd-nou]'); await p.fill('#cmdCauta', 'Croissant cu unt'); await w(400); await o.bun('Comandă nouă');
+    await w(1700); await p.click('[data-cmd-nou]'); await p.waitForSelector('#drForm'); await w(400); await o.bun('Comandă nouă');
     t.calendar = await o.mergi('#/calendar', '.cal-zile, .cal-sus'); await w(400); await o.bun('Calendar');
     assert(!o.er.length, 'erori în pagină: ' + o.er.join(' | ')); for (const [k, x] of Object.entries(t)) assert(x < (/^(azi|fisa|comenzi|calendar)$/.test(k) ? 1500 : 300), `${W}px ${k}: ${x} ms`);
   }));

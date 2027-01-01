@@ -224,13 +224,6 @@ async function vtFa(nume, args, gata) {
   try { await acRpc(nume, args); toast(gata); } catch (e) { console.error(nume, e); toast(acEroare(e), true); return; }
   await vtIncarca();
 }
-function vtFoaieProdus(m, l) {
-  const f = acFoaie(l.produs, `<form class="frm"><p class="ac-text">${esc(m.nume)} · fix ${vtNr(l.fix)}, propus ${vtNr(l.propus)}${l.pastrat ? '. ' + esc(l.pastrat) + '.' : ''}</p><label>Cât pleacă<input class="field" name="cantitate" inputmode="decimal" autocomplete="off" value="${esc(vtNr(vtFinal(VT, m, l)))}"></label>
-    <label>De ce<input class="field" name="motiv" maxlength="200" autocomplete="off"></label><p class="err" role="alert"></p><button class="ac-btn" type="submit">Salvează</button></form>`);
-  f.el.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const el = e.target.elements, x = el.cantitate.value.trim().replace(',', '.'), n = el.motiv.value.trim(), er = f.el.querySelector('.err');
-    if (!/^\d{1,4}(\.\d{1,2})?$/.test(x)) { er.textContent = 'Scrie un număr.'; return; } if (n.length < 3) { er.textContent = 'Scrie motivul, ca să rămână în istoric.'; return; }
-    f.inchide(); vtFa('comanda_agent_schimba', { p_space: m.space_id, p_produs: l.id, p_cantitate: +x, p_motiv: n }, 'Cantitatea e schimbată.'); });
-}
 const vtDurata = n => `${n >= 60 ? Math.floor(n / 60) + 'h' : ''}${n % 60 ? (n >= 60 ? String(n % 60).padStart(2, '0') : n % 60 + ' min') : ''}`;
 // Ora până la care vitrina stă plină, din programul fiecărui magazin. Aceeași peste tot: o singură oră.
 function vtPlinaPana(d) {
@@ -245,26 +238,11 @@ function vtLimite(d) {
     + (L.saptamani === undefined ? '' : rand('saptamani', 'Câte săptămâni compară', L.saptamani === null ? 'de stabilit' : vtNr(L.saptamani), 'aceeași zi a săptămânii'))
     + (L.vitrina ? rand('vitrina', 'O vitrină plină are', L.vitrina.every(x => x.bucati === null) ? 'de stabilit' : 'bucăți', L.vitrina.map(x => `${esc(x.nume)} ${x.bucati === null ? '—' : vtNr(x.bucati)}`).join(' · ')) : '');
 }
-function vtFoaieLimite(ce) {
-  const L = VT.limite, camp = (et, n, v) => `<label>${et}<input class="field" name="${n}" inputmode="numeric" autocomplete="off" value="${esc(v)}"></label>`;
-  const [titlu, text, corp, ia] = {
-    maxim: ['Cel mult pe produs, pe zi', 'Agentul nu poate schimba singur mai mult de atât. Se ia valoarea mai mare.', camp('În procente', 'procent', L.procent) + camp('În bucăți', 'bucati', L.bucati), v => ({ procent: v('procent'), bucati: v('bucati') })],
-    plina: ['Vitrina plină până la', 'Până la ora asta vitrina nu arată goală. După ea, marfa poate scădea.', camp('Minute înainte de închidere', 'plina_minute', L.plina_minute), v => ({ plina_minute: v('plina_minute') })],
-    inchidere: ['La închidere rămân', 'Doar cele mai vândute, câte bucăți din fiecare. La restul rămâne 0.', `<div class="ac-lista">${L.la_inchidere.map(x => `<label class="ac-rand vt-camp"><b>${esc(x.produs)}</b><input class="field vt-nr" name="p${esc(x.id)}" inputmode="numeric" autocomplete="off" value="${esc(x.bucati ?? '')}"></label>`).join('')}</div>`, v => ({ la_inchidere: L.la_inchidere.map(x => ({ id: x.id, bucati: v('p' + x.id, true) })) })],
-    saptamani: ['Câte săptămâni compară', 'Agentul ia media acelorași zile ale săptămânii, din același magazin.', camp('Săptămâni', 'saptamani', L.saptamani ?? ''), v => ({ saptamani: v('saptamani') })],
-    vitrina: ['O vitrină plină are', 'Câte bucăți de patiserie are dimineața. Sub jumătate, vitrina arată goală, deci agentul nu mai scade comanda.', (L.vitrina || []).map((x, i) => camp(esc(x.nume), 'v' + i, x.bucati ?? '')).join(''), v => ({ vitrina: L.vitrina.map((x, i) => ({ id: x.id, bucati: v('v' + i, true) })) })],
-  }[ce];
-  const f = acFoaie(titlu, `<form class="frm"><p class="ac-text">${text}</p>${corp}<label>De ce<input class="field" name="motiv" maxlength="200" autocomplete="off"></label><p class="err" role="alert"></p><button class="ac-btn" type="submit">Salvează</button></form>`);
-  f.el.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const el = e.target.elements, er = f.el.querySelector('.err'), n = el.motiv.value.trim(); let bun = true;
-    const p = ia((k, gol) => { const x = el[k].value.trim(); if (gol && !x) return null; if (!/^\d{1,3}$/.test(x)) bun = false; return +x; });
-    if (!bun || p.procent > 100) { er.textContent = 'Scrie numere întregi' + (ce === 'maxim' ? '; procentul, cel mult 100.' : '.'); return; } if (n.length < 3) { er.textContent = 'Scrie motivul, ca să rămână în istoric.'; return; }
-    f.inchide(); vtFa('comanda_agent_limite', { p_limite: p, p_motiv: n }, 'Limita e schimbată.'); });
-}
 document.addEventListener('click', async e => {
   const b = e.target.closest('#vtCorp [data-vt]'); if (!b || b.disabled) return; const ce = b.dataset.vt; if (ce === 'reia') return vtIncarca();
   if (!VT) return; const m = VT.magazine.find(x => x.space_id === b.dataset.s);
-  if (ce === 'produs') return vtFoaieProdus(m, m.linii.find(l => String(l.id) === b.dataset.p));
-  if (ce === 'limite') return vtFoaieLimite(b.dataset.l);
+  if (ce === 'produs') return boVtProdus(m, m.linii.find(l => String(l.id) === b.dataset.p));
+  if (ce === 'limite') return boVtLimite(b.dataset.l);
   const motiv = (titlu, text, buton) => intreaba(titlu, { text, loc: 'Motivul rămâne în istoric.', obligatoriu: true, buton });
   if (ce === 'mod') { const M = { umbra: ['Pornești proba?', 'Calculează în fiecare zi, numai pentru tine.', 'Pornește', 'Proba e pornită.'], pornit: ['Pornești comanda magazinelor?', 'De la ora-limită, comenzile pleacă singure la producție. Magazinele și cine aprobă văd cardurile și primesc mesaje.', 'Pornește', 'Comanda magazinelor e pornită.'],
       oprit: ['Oprești tot?', 'Nu mai pleacă nicio comandă, nici cea fixă. Ce a plecat deja rămâne.', 'Oprește', 'Totul e oprit.'] }[b.dataset.m], n = await motiv(M[0], M[1], M[2]);
