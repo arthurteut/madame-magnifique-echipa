@@ -20,8 +20,8 @@ function viewFabrica(params) {
 async function fbIncarca() {
   clearTimeout(fbIncarca.h); if (!document.getElementById('fb')) return; const f = FB, nr = f.nr || 0;
   try {
-    const [d, dif] = await Promise.all([cuTimp(clCheama('fabrica_ecran', { p_sectie: f.sectie })), typeof LG_AM !== 'undefined' && LG_AM ? SB.rpc('log_diferente_deschise', {}).then(r => (r.data || []).filter(x => x.pot_lamuri).length, () => 0) : 0]);
-    if (f !== FB) return; if (!f.coada.length && nr === (f.nr || 0)) { f.d = fbCurat(d); f.dif = dif; f.veche = false; }      // altfel lista e mai veche decât ultima apăsare
+    const [d, dif, batch] = await Promise.all([cuTimp(clCheama('fabrica_ecran', { p_sectie: f.sectie })), typeof LG_AM !== 'undefined' && LG_AM ? SB.rpc('log_diferente_deschise', {}).then(r => (r.data || []).filter(x => x.pot_lamuri).length, () => 0) : 0, btPeEcran(f.sectie) ? btDeschise() : []]);
+    if (f !== FB) return; if (!f.coada.length && nr === (f.nr || 0)) { f.d = fbCurat(d); f.dif = dif; f.batch = batch; f.veche = false; }      // altfel lista e mai veche decât ultima apăsare
   } catch (e) { console.warn('Fabrica:', e.message || e); if (f !== FB) return; f.veche = true; if (!f.d) { const c = document.getElementById('fbCorp'); if (c) c.innerHTML = `<div class="ac-card"><p class="ac-text">${esc(faraSemnal(e) ? 'Semnalul e slab și secția nu s-a încărcat încă.' : e.message)}</p><button class="ac-btn" type="button" data-fb="reia">Încearcă din nou</button></div>`; } }
   fbDeseneaza(); if (!f.coada.length) fbIncarca.h = setTimeout(fbIncarca, 60000);
 }
@@ -76,6 +76,7 @@ function fbTabHtml(k, d) {
       corp: () => (s.detaliu ? `<p class="fb-nota">${esc(s.detaliu)}</p>` : '') + (s.gata_la ? (d.pot_apasa && s.pot_anula ? fbInapoiBtn('anuleaza', '') : '') : pot ? fbDone(d) : fbNuPot(d)) });
     for (const s of d.date_o_data) R.push({ id: 'o' + s.id, t: s.titlu, s: s.termen ? 'până ' + ziUman(s.termen) : '', corp: () => (s.detaliu ? `<p class="fb-nota">${esc(s.detaliu)}</p>` : '') + (d.pot_apasa ? '<button class="ac-btn" type="button" data-fb="done">Done</button>' : '') });
     if (!d.sarcini.length) jos = gol('Sarcinile secției nu sunt scrise încă.');
+    if (btPeEcran(d.sectie)) jos += btRanduri(FB.batch);
   }
   if (k === 'stoc') {
     for (const s of d.semifabricate) R.push({ id: s.cod, t: s.nume, rau: s.stare === 'rosu', v: s.cantitate === null ? 'nescris' : `${fbScrie(s.cantitate)} ${s.unitate}`, s: [s.minim === null ? 'minim de stabilit' : s.stare === 'rosu' ? `sub minimul de ${fbScrie(s.minim)} ${s.unitate}` : `minim ${fbScrie(s.minim)} ${s.unitate}`, s.numarat_la ? 'numărat ' + fbCand(s.numarat_la) : ''].filter(Boolean).join(' · '),

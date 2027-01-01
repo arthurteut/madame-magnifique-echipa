@@ -1030,34 +1030,8 @@
   .jc-scor { text-align: right; white-space: nowrap; }
   .jc-scor b { font: 500 2rem/1 'Montserrat', sans-serif; color: var(--ink); }
   .jc-scor i { font-style: normal; color: var(--muted); font-size: .9rem; }
-  .jc-cap { display: grid; grid-template-columns: minmax(0, 1fr) 190px auto; gap: 12px 16px; align-items: end; margin-bottom: 20px; }
-  .jc-cap label { display: grid; gap: 8px; }
-  .jc-cap .field { padding: 12px 14px; }
-  .jc-nume .field { font-size: 1.1rem; }
-  @media (max-width: 640px) { .jc-cap { grid-template-columns: 1fr; } }
-  .jc-pasi { display: flex; gap: 0; overflow-x: auto; border-bottom: 1px solid var(--line); margin-bottom: 26px; scrollbar-width: none; }
-  .jc-pasi button { flex: none; display: flex; gap: 8px; align-items: baseline; padding: 14px 16px; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; font: 500 .76rem/1 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
-  .jc-pasi button span { font-size: .68rem; color: var(--stone); letter-spacing: .04em; }
-  .jc-pasi button.on { color: var(--ink); border-bottom-color: var(--ink); }
-  .jc-pasi button.on span { color: var(--gold); }
-  .jc-h2 { display: flex; gap: 12px; align-items: baseline; font-size: clamp(1.4rem, 3vw, 1.8rem); margin: 0 0 18px; }
-  .jc-h2 span { font-size: .9rem; color: var(--gold); letter-spacing: .08em; }
-  .jc-corp:not(.calc) .calc-form { max-width: 820px; }
-  .jc .calc-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
-  @media (max-width: 520px) { .jc .calc-grid { grid-template-columns: 1fr 1fr; } .jc .calc-grid > label:has(select), .jc .calc-grid > label:has(input[type=text]:not([inputmode])) { grid-column: 1 / -1; } }
-  .jc-lat { grid-column: 1 / -1; }
-  .jc-lat textarea { resize: vertical; min-height: 84px; font: inherit; color: var(--ink-soft); }
-  .jc-check { grid-column: 1 / -1; }
-  .jc-scoruri { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
-  .jc-scoruri button { aspect-ratio: 1; max-height: 52px; border: 1px solid var(--line); background: #fff; font: 500 1rem/1 'Montserrat', sans-serif; color: var(--ink-soft); }
-  .jc-scoruri button:hover { border-color: var(--ink); }
-  .jc-scoruri button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
   .jc-rap td:first-child { color: var(--ink-soft); }
-  .jc-jos { display: flex; justify-content: space-between; gap: 12px; max-width: 820px; margin-top: 8px; }
   .jc-act { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); max-width: 820px; }
-  @media print {
-    .jc-pasi, .jc-jos, .jc-act, .jc-cap .pl-status { display: none !important; }
-  }
   /* ---------- Locațiile fiecărui cont ---------- */
   .loc-cap h3 a { text-decoration: none; } .loc-cap h3 a:hover { text-decoration: underline; }
   .loc-link { font-size: .86rem; padding-top: 10px; padding-bottom: 10px; }
@@ -1611,6 +1585,14 @@
   .lp summary { list-style: none; cursor: pointer; } .lp summary::-webkit-details-marker { display: none; } .lp .ac-rand { min-height: 60px; padding: 10px 20px; } .lp .ps .ac-rand { padding: 10px 14px; } .lp-s i { flex: none; width: 1.6em; font: 600 1.05rem 'Montserrat', sans-serif; font-variant-numeric: tabular-nums; } .lp-s span { flex: none; color: var(--ink); font-variant-numeric: tabular-nums; } .lp-s.lp-nu :is(i, summary b, summary span) { color: var(--muted); } .lp-in { padding: 0 20px 14px 58px; } .lp-in p { margin: 0 0 6px; } .lp-in .ac-btn2 { background: rgba(10, 10, 12, .055); color: var(--ink); text-decoration: none; } .lp-galben { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #d99a1c; }
   .lp #ps { animation: lp-intra .24s ease-out; } @keyframes lp-intra { from { opacity: 0; transform: translateY(8px); } } @media (prefers-reduced-motion: reduce) { .lp #ps { animation: none; } } body:has(:is(#lp, #fm) #psForm) .bara-jos { display: none; }
   .fm-b { flex: none; width: 28px; height: 28px; border: 1.5px solid #c7c7cc; border-radius: 50%; display: grid; place-items: center; font: 600 .95rem 'Montserrat', sans-serif; } [aria-pressed=true] > .fm-b, div > .fm-b:not(:empty) { background: var(--ink); border-color: var(--ink); color: #fff; } #fm button.ac-rand[aria-pressed]::after { content: none; } #fm .fm-dif { color: var(--ink); font-weight: 600; flex: none; } #fm .lp-chips a { flex: none; min-height: 48px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: #fff; color: var(--ink); text-decoration: none; } #fm .lp-chips a[aria-current] { background: var(--ink); color: #fff; }
+  /* Batch-ul de croissant: etapele ca reper, apoi un lucru pe ecran */
+  .jb { display: grid; gap: 16px; } .jb .jb-urm { width: 100%; max-width: 640px; margin: 0; } .jb-doi { display: grid; gap: 16px; align-items: start; } .jb-doi > * { max-width: 640px; } @media (min-width: 1000px) { .jb-doi:has(.jb-rap) { grid-template-columns: minmax(0, 640px) minmax(0, 380px); } }
+  .jb-et + .jb-et { border-top: 1px solid #ececef; } .jb-et > .ac-rand { min-height: 60px; padding: 10px 22px; } .jb-et > .ac-rand > b { font-weight: 500; } .jb-et > .ac-rand > i { flex: none; width: 1.4em; font: 500 .9rem 'Montserrat', sans-serif; color: var(--muted); } .jb-et .inceputa { color: var(--muted); }
+  .jb-et > .ac-rand[aria-expanded]::after { content: '+'; } .jb-et.on > .ac-rand::after { content: '–'; } .jb-corp { display: none; padding: 0 0 14px; background: #fafafb; } .on > .jb-corp { display: block; } .jb-corp h3 { margin: 0; padding: 16px 22px 4px; font: 600 .88rem 'Montserrat', sans-serif; color: var(--muted); } .jb-corp .ac-rand { min-height: 48px; padding: 8px 22px; } .jb-corp .ac-rand > span { flex: 0 1 auto; max-width: 60%; color: var(--ink); text-align: right; overflow-wrap: anywhere; } .jb-corp .ac-btn2 { width: calc(100% - 44px); margin: 12px 22px 0; }
+  .jb-rap { padding: 18px 22px; } .jb-rap h2 { margin: 0 0 8px; font: 600 1.02rem 'Montserrat', sans-serif; } .jb-er { max-width: 640px; padding: 14px 22px; background: #fbe6c3; color: #4a3204; } .jb-er p { margin: 0; } .jb-er .iz-leg { color: inherit; } .jb-nr .field { padding-right: 56px; } .jb-scor .lg-alege { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  @media print { .jb-urm, .jb .jc-act, .jb-er, .jb-corp .ac-btn2 { display: none !important; } .jb-corp { display: block; } .jb-et .ac-rand::after { content: none !important; } .jb-et .ac-rand { min-height: 0; padding-block: 3px; } }
+  .jb-lista { width: 100%; border-collapse: collapse; font-size: .98rem; } .jb-lista :is(th, td) { padding: 7px 0; border-top: 1px solid #e4e4e7; font-weight: 400; text-align: left; } .jb-lista tr:first-child > * { border-top: 0; } .jb-lista td { padding-left: 10px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } .jb-lista td:last-child { color: var(--muted); } .jb-lista td:nth-child(2) { font-weight: 500; }
+  .jb-cum summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 4px; font: 500 1rem 'Montserrat', sans-serif; } .jb-cum summary::-webkit-details-marker { display: none; } .jb-cum p { white-space: pre-line; }
 
   /* ---------- Suprafețele portalului: alb și negru (decembrie 2026) ----------
      Aceleași fonturi (Montserrat, Roboto) și același logo, pe două culori: negrul ține antetul, butonul și bara de jos, albul ține lucrul de făcut.
@@ -1956,7 +1938,7 @@ input.field::-webkit-date-and-time-value { min-height: 1.4em; }
     lab_capacitate: ({ p_unitate, p_maxim }) => { labSp().maxime[p_unitate] = p_maxim; return null; }, lab_procedura_noua: ({ p_nume }) => { const L = labSp(), id = ++nr; L.proceduri.push({ ...L.proceduri[1], id, nume: p_nume, declansator: null, pasi: null, produse: [] }); return id; },
     lab_procedura_camp: ({ p_id, p_camp, p_val }) => { labSp().proceduri.find(p => p.id === p_id)[p_camp] = p_val; return null; }
   };
-  const fbSec = k => { if (!['SP', 'GM'].includes(rol)) eroare('Ecranul este pentru producție.'); if (rol === 'SP' && k !== 'brutarie') eroare('Secția aceasta nu este a ta.'); return FAB[k]; }, fbOm = (k, o) => { const f = fbSec(k); if (rol !== 'SP') eroare('Secția aceasta nu este a ta.'); if (!o) { if (!T.clockings.some(c => c.user_id === eu() && !c.clock_out)) eroare('Întâi pontajul.'); return ROLURI[rol][1] + ' Demo'; } return (f.in_tura.find(x => x[0] === o) || [0, ROLURI[rol][1] + ' Demo'])[1]; };
+  const fbSec = k => { if (!['SP', 'GM'].includes(rol)) eroare('Ecranul este pentru producție.'); if (rol === 'SP' && k !== (window.DEMO.spSectie || 'brutarie')) eroare('Secția aceasta nu este a ta.'); return FAB[k]; }, fbOm = (k, o) => { const f = fbSec(k); if (rol !== 'SP') eroare('Secția aceasta nu este a ta.'); if (!o) { if (!T.clockings.some(c => c.user_id === eu() && !c.clock_out)) eroare('Întâi pontajul.'); return ROLURI[rol][1] + ' Demo'; } return (f.in_tura.find(x => x[0] === o) || [0, ROLURI[rol][1] + ' Demo'])[1]; };
   const fbSarcina = id => { for (const k of Object.keys(FAB)) { const s = FAB[k].sarcini.find(x => x.id === id); if (s) return [k, s]; } eroare('Sarcina nu mai este în listă.'); };
   // Clienții: fiecare cu comanda lui obișnuită și cu regula lui. Numele, mesajele și cifrele sunt inventate.
   const clL = (produs, cantitate, detalii = '') => { const p = CATALOG.find(x => x.nume === produs); return { produs_id: p.id, produs, sectie: p.sectie, cantitate, unitate: 'buc', detalii }; };
@@ -2028,6 +2010,10 @@ input.field::-webkit-date-and-time-value { min-height: 1.4em; }
       cmd_sectii: [{ cod: 'patiserie', nume: 'Patiserie', roluri: ['PPT', 'PP + B'], position: 1 }, { cod: 'brutarie', nume: 'Brutărie', roluri: [], position: 2 }],
       cmd_produse: CATALOG.map(({ id, nume, sectie, optiuni }) => ({ id, nume, sectie, unitate: 'buc', optiuni, activ: true, position: id })),
       cmd_clienti: CLI.clienti.map(({ nume }, i) => ({ id: i + 1, nume, livrare: 'Strada Exemplu ' + (i + 1), ora: '08:00', aviz_pe: '', nota: '', activ: true, pregatit_la: nume === 'Hotel Imaginar' ? 'parc' : 'centru' })),
+      // O fișă de lucru inventată, în forma celei din bază (0105).
+      croissant_fise: [{ id: 'demo', nume: 'Aluat demo', activa: true, termene: { scosZi: 4 }, data: { marimi: [{ id: 'S', nume: 'Batch S, 1 kg făină', cantitati: { flourType: 'Făină demo', flourWeight: '1000', waterWeight: '250', milkWeight: '250', eggWeight: '50', levainWeight: '100', pateWeight: '100', sugarWeight: '100', saltWeight: '20', yeastWeight: '40', yeastType: 'proaspătă', butterWeight: '50', butterTourageWeight: '500' }, repere: { detrempeV1: { t: '5 min' } } }, { id: 'M', nume: 'Batch M, 2 kg făină', cantitati: { flourType: 'Făină demo', flourWeight: '2000', waterWeight: '500', milkWeight: '500', eggWeight: '100', levainWeight: '200', pateWeight: '200', sugarWeight: '200', saltWeight: '40', yeastWeight: '80', yeastType: 'proaspătă', butterWeight: '100', butterTourageWeight: '1000' }, repere: { detrempeV1: { t: '6 min' } } }, { id: 'L', nume: 'Batch L, 3 kg făină', cantitati: { flourType: 'Făină demo', flourWeight: '3000', waterWeight: '750', milkWeight: '750', eggWeight: '150', levainWeight: '300', pateWeight: '300', sugarWeight: '300', saltWeight: '60', yeastWeight: '120', yeastType: 'proaspătă', butterWeight: '150', butterTourageWeight: '1500' }, repere: { detrempeV1: { t: '7 min' } } }], temperaturi: { flourWeight: '20°C', waterWeight: '4°C', saltWeight: 'congelator' }, repere: { tempAmbient: { t: 'cel mult 23°C.', max: 23 }, maiaHranita: { t: '5–9 ore.', max: 24 }, detrempeTempFinala: { t: 'cel mult 25°C.', max: 25 }, scosZi: { semi: 'demo' }, dospireDurata: { t: '120–150 min.', min: 120, max: 150 } }, dinFisa: { tourageNrTururi: '1 dublu + 1 simplu' }, fara: ['tourageMethod', 'touragePauza1', 'touragePauza2'], cum: { 'Frământarea': 'Text de probă: întâi apa, apoi făina. Sarea la final.' } } }],
+      // Jurnalul de croissant: un batch încheiat, scris cu formularul dinainte, și unul pe la mijloc.
+      croissant_batches: [{ id: 1, day: zi(-7), name: 'Batch demo 1', score: 8, created_by: U(2), data: { flourType: 'T65', flourWeight: '1000', milkWeight: '300', waterWeight: '200', eggWeight: '0', sugarWeight: '120', saltWeight: '20', yeastWeight: '40', yeastType: 'proaspătă', butterWeight: '100', butterType: '82% grăsime', butterTourageWeight: '500', butterTourageType: 'foi 84%', tempAmbient: '21', umiditateMediu: '55', detrempeMethod: 'spirală', detrempeMixTime: '8', detrempeTempFinala: '24', detrempeConsistenta: 'neted, elastic', detrempeFermentareTimpAmb: '30', detrempeFermentareTempAmb: '22', detrempeFermentareTimpFrig: '12', detrempeFermentareTempFrig: '4', tourageMethod: 'simplu', tourageNrTururi: '2 simple', tourageTempUntAmbalare: '14', tourageGrosimeUnt: '7', tourageTur1Timp: '10:05', tourageTur1TempAluat: '16', tourageTur1Obs: 'aluatul trage înapoi', touragePauza1: '30', tourageTur2Timp: '10:50', tourageTur2TempAluat: '14', touragePauza2: '30', grosimeLaminare: '4', dimensiuneTriunghi: '10 × 25 cm', greutatePerBuc: '80', nrBucati: '28', dospireTempCam: '26', dospireUmiditate: '75', dospireDurata: '120', dospireAspect: 'volum dublu', coacereTempCuptor: '180', coacereDurata: '18', pozaCuptor: 'batch/demo.jpg', coacereAbur: false, coacereEggWash: 'ou + lapte', rezultatCuloare: 'aurie, corectă', rezultatVolum: 'bun', rezultatStraturi: 'bine definite', rezultatTextura: 'fagure corect', rezultatGust: 'gust de unt', notes: 'Cel mai bun de până acum', imbunatatiri: 'Pauza dintre tururi mai lungă' } }, { id: 2, day: zi(0), name: 'Batch demo 2', score: null, created_by: U(2), data: { flourType: 'T65', flourWeight: '1000', milkWeight: '300', waterWeight: '200', eggWeight: '0', sugarWeight: '120', saltWeight: '20', yeastWeight: '40', yeastType: 'proaspătă', butterWeight: '100', butterType: '82% grăsime', butterTourageWeight: '500', butterTourageType: 'foi 84%', tempAmbient: '21', umiditateMediu: '55', detrempeMethod: 'spirală', detrempeV1: '5', detrempeV2: '10', blast: false, levainWeight: '0', pateWeight: '0', detrempeTempFinala: '24', detrempeConsistenta: 'neted, elastic', detrempeFermentareTimpAmb: '30', detrempeFermentareTempAmb: '22', detrempeFermentareTimpFrig: '12', detrempeFermentareTempFrig: '4', tourageMethod: 'simplu', tourageNrTururi: '3 simple' } }],
       pl_books: [{ id: 1, name: 'P&L demo', year: 2026, settings: {}, position: 1 }],
       pl_months: [{ book_id: 1, month: 12, note: '', publicat: false, data: { bauturi: 40000, food: 60000, retail: 20000, faina: 14000, lapte: 9000, cafea: 6000, ambalaje: 3000, salarii: 30000, mentenanta: 2000, utilitati: 7000, software: 1000, marketing: 2000 } }],
       semnalari: [{ id: 1, text: 'Mașina de cafea curge puțin', a_mea: false, autor: 'Vânzare Demo', status: 'deschisa', urgent: true, privata: false, raspuns: '', space_id: 'centru', categorie: 'echipament', created_at: iso(la('07:50')), pot_decide: true, preluat_de: null, updated_at: iso(la('07:50')), rezolvat_de: null, rezolvat_la: null }],
@@ -2355,7 +2341,9 @@ input.field::-webkit-date-and-time-value { min-height: 1.4em; }
     cmd_urmarire_pune: ({ p_comanda }) => { cbC(p_comanda).pas = null; return null; },
     sarcina_da: ({ p }) => { CBX.sarcini.push({ id: ++nr, titlu: p.titlu, detaliu: '', termen: p.termen, de_la: 'Patron Demo' }); return nr; }, sarcina_gata: ({ p_id }) => { CBX.sarcini = CBX.sarcini.filter(x => x.id !== p_id); return null; },
     // Fabrica: aceleași reguli ca în bază (0076), pe secțiile inventate.
-    fabrica_ecran: ({ p_sectie }) => { const k = p_sectie || 'brutarie', f = fbSec(k), eSp = rol === 'SP', c = eSp && T.clockings.find(x => x.user_id === eu() && !x.clock_out); return { sectie: k, nume: f.nume, zi: zi(0), citit_la: iso(acum()), pot_apasa: eSp, pot_lista: eSp, space_id: 'laborator', loc: 'Laborator', sectii: Object.entries(FAB).filter(([cod]) => !eSp || cod === 'brutarie').map(([cod, x]) => ({ cod, nume: x.nume })), in_tura: [...(c ? [{ id: eu(), nume: ROLURI[rol][1] + ' Demo', intrat: c.clock_in, eu: true }] : []), ...f.in_tura.map(([id, nume, o]) => ({ id, nume, intrat: iso(la(o)), eu: false }))],
+    batch_fise: () => T.croissant_fise,
+    autori_jurnal: () => Object.values(ROLURI).map(r => ({ user_id: r[0], full_name: r[1] + ' Demo' })),
+    fabrica_ecran: ({ p_sectie }) => { const k = p_sectie || rol === 'SP' && window.DEMO.spSectie || 'brutarie', f = fbSec(k), eSp = rol === 'SP', c = eSp && T.clockings.find(x => x.user_id === eu() && !x.clock_out); return { sectie: k, nume: f.nume, zi: zi(0), citit_la: iso(acum()), pot_apasa: eSp, pot_lista: eSp, space_id: 'laborator', loc: 'Laborator', sectii: Object.entries(FAB).filter(([cod]) => !eSp || cod === (window.DEMO.spSectie || 'brutarie')).map(([cod, x]) => ({ cod, nume: x.nume })), in_tura: [...(c ? [{ id: eu(), nume: ROLURI[rol][1] + ' Demo', intrat: c.clock_in, eu: true }] : []), ...f.in_tura.map(([id, nume, o]) => ({ id, nume, intrat: iso(la(o)), eu: false }))],
       sarcini: f.sarcini.map(s => ({ ...s, pot_anula: eSp })), date_o_data: f.date_o_data, semifabricate: f.semifabricate.map(s => ({ ...s, stare: s.cantitate === null || s.minim === null ? 'gri' : s.cantitate < s.minim ? 'rosu' : 'verde' })), productie: f.productie.map(p => ({ ...p, stare: p.plan === null ? 'in_plus' : p.realizat === null ? 'nescris' : p.realizat < p.plan ? 'sub_plan' : 'gata' })), rebut: f.rebut.map(r => ({ ...r, pot_anula: eSp })), predari: f.predari, produse: f.produse.map(nume => ({ nume, unitate: 'buc' })), destinatii: MAGAZINE.map(m => m.nume), program: f.program }; },
     fabrica_gata: ({ p_sarcina, p_om }) => { const [k, s] = fbSarcina(p_sarcina), de = fbOm(k, p_om); if (!s.gata_la) Object.assign(s, { gata_de: de, gata_la: iso(acum()) }); return { de: s.gata_de, la: s.gata_la }; }, fabrica_anuleaza: ({ p_sarcina }) => { Object.assign(fbSarcina(p_sarcina)[1], { gata_de: null, gata_la: null }); return null; },
     sarcina_gata: ({ p_id }) => { for (const f of Object.values(FAB)) f.date_o_data = f.date_o_data.filter(x => x.id !== p_id); return null; },
@@ -2455,8 +2443,9 @@ input.field::-webkit-date-and-time-value { min-height: 1.4em; }
   };
 
   // ----- Bara „Date inventate”, codul QR simulat, paginile din afara probei -----
-  const PAGINI = new Set(['evenimente', 'contacte', 'bonus', 'turele-echipei', 'standarde', 'zi', 'fise-magazin', 'planificator', 'mesaje', 'tablou', 'note', 'academia-azi', 'acum', 'tura', 'pontaj', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'scrie', 'rebut', 'pl', 'comanda-agent', 'clienti', 'cifre', 'firma', 'b2b', 'agenda', 'recomandari', 'marfa', 'ghidul-meu', 'ghiduri', 'fabrica', 'depozit', 'necesar', 'limita-b2b', 'documente', 'contabilitate', 'inchidere']), stari = {};
+  const PAGINI = new Set(['jurnal', 'evenimente', 'contacte', 'bonus', 'turele-echipei', 'standarde', 'zi', 'fise-magazin', 'planificator', 'mesaje', 'tablou', 'note', 'academia-azi', 'acum', 'tura', 'pontaj', 's', 'calendar', 'cursuri', 'c', 'fisa', 'comenzi', 'livrari', 'orarul-meu', 'semnalari', 'scrie', 'rebut', 'pl', 'comanda-agent', 'clienti', 'cifre', 'firma', 'b2b', 'agenda', 'recomandari', 'marfa', 'ghidul-meu', 'ghiduri', 'fabrica', 'depozit', 'necesar', 'limita-b2b', 'documente', 'contabilitate', 'inchidere']), stari = {};
   const D = window.DEMO = {
+    get T() { return T; }, slab(x) { SLAB = x; },      // numai pentru probe
     // Legăturile se urmează prin hash: într-un iframe fără adresă proprie, replace și replaceState ar duce în altă parte.
     mergi(h) { if (location.hash !== h) location.hash = h; },
     inlocuieste(a, b, h) { try { history.replaceState(a, b, h); } catch (e) { D.mergi(h); } },
@@ -9053,80 +9042,6 @@ function leagaNota(box) {
 // rezultatul. Jurnalul e comun patiseriei și șefilor; se salvează automat, pe măsură ce scrii.
 const JURNAL_ROLURI = ['PPT', 'PBP', 'PP + B', 'SP', 'DP', 'GM', 'AE'];
 const poateJurnal = () => !!ME && (ME.admin || JURNAL_ROLURI.includes(ME.role_code));
-// Câmpurile: [cheie, etichetă, unitate, tip (num | text | select | area | time | check), exemplu sau variante]
-const JC = [
-  { id: 'reteta', t: 'Rețeta', grupuri: [
-    ['Condițiile de lucru', [['tempAmbient', 'Temperatura în laborator', '°C', 'num', '22'], ['umiditateMediu', 'Umiditatea', '%', 'num', '55']]],
-    ['Ingredientele détrempe-ului', [['flourType', 'Tipul făinii', '', 'text', 'ex.: T65, T55, amestec'], ['flourWeight', 'Făină', 'g', 'num', '1000'],
-      ['milkWeight', 'Lapte', 'g', 'num', '300'], ['waterWeight', 'Apă', 'g', 'num', '200'], ['eggWeight', 'Ouă', 'g', 'num', '0'],
-      ['sugarWeight', 'Zahăr', 'g', 'num', '120'], ['saltWeight', 'Sare', 'g', 'num', '20'],
-      ['yeastType', 'Tipul drojdiei', '', 'select', ['proaspătă', 'instant', 'uscată activă']], ['yeastWeight', 'Drojdie', 'g', 'num', '40'],
-      ['butterType', 'Tipul untului din aluat', '', 'text', 'ex.: 82% grăsime'], ['butterWeight', 'Unt în aluat', 'g', 'num', '100']]],
-    ['Untul de laminare', [['butterTourageType', 'Tipul untului de tourage', '', 'text', 'ex.: foi 84%'], ['butterTourageWeight', 'Unt de tourage', 'g', 'num', '500']]],
-  ] },
-  { id: 'detrempe', t: 'Détrempe', grupuri: [
-    ['Frământarea', [['detrempeMethod', 'Metoda', '', 'select', ['spirală', 'planetară', 'manuală', 'autoliză + frământare']],
-      ['detrempeMixTime', 'Timp de frământare', 'min', 'num', '8'], ['detrempeTempFinala', 'Temperatura finală a aluatului', '°C', 'num', '24'],
-      ['detrempeConsistenta', 'Consistența aluatului', '', 'area', 'ex.: neted, elastic, ușor lipicios']]],
-    ['Fermentarea la temperatura camerei', [['detrempeFermentareTimpAmb', 'Durata', 'min', 'num', '30'], ['detrempeFermentareTempAmb', 'Temperatura', '°C', 'num', '22']]],
-    ['Odihna la frigider', [['detrempeFermentareTimpFrig', 'Durata', 'ore', 'num', '12'], ['detrempeFermentareTempFrig', 'Temperatura', '°C', 'num', '4']]],
-  ] },
-  { id: 'tourage', t: 'Tourage', grupuri: [
-    ['Laminarea', [['tourageMethod', 'Metoda', '', 'select', ['simplu', 'dublu', 'mixt']],
-      ['tourageNrTururi', 'Tururile', '', 'select', ['3 simple', '2 simple', '1 dublu + 1 simplu', '2 duble', '2 simple + 1 dublu', 'altfel (scrie la observații)']],
-      ['tourageTempUntAmbalare', 'Temperatura untului la închidere', '°C', 'num', '14'], ['tourageGrosimeUnt', 'Grosimea plăcii de unt', 'mm', 'num', '7']]],
-    ['Turul 1', [['tourageTur1Timp', 'Ora', '', 'time'], ['tourageTur1TempAluat', 'Temperatura aluatului', '°C', 'num', '16'],
-      ['tourageTur1Obs', 'Observații', '', 'area', 'ex.: untul s-a fisurat, aluatul trage înapoi'], ['touragePauza1', 'Pauza la frigider după tur', 'min', 'num', '30']]],
-    ['Turul 2', [['tourageTur2Timp', 'Ora', '', 'time'], ['tourageTur2TempAluat', 'Temperatura aluatului', '°C', 'num', '14'],
-      ['tourageTur2Obs', 'Observații', '', 'area', 'ex.: se simte untul prin aluat, straturi vizibile'], ['touragePauza2', 'Pauza la frigider după tur', 'min', 'num', '30']]],
-    ['Turul 3', [['tourageTur3Timp', 'Ora', '', 'time'], ['tourageTur3TempAluat', 'Temperatura aluatului', '°C', 'num', '13'],
-      ['tourageTur3Obs', 'Observații', '', 'area', 'ex.: aluat neted, straturi definite']]],
-  ] },
-  { id: 'modelare', t: 'Modelarea', grupuri: [
-    ['Laminarea finală și tăierea', [['grosimeLaminare', 'Grosimea finală', 'mm', 'num', '4'], ['dimensiuneTriunghi', 'Triunghiul', '', 'text', 'ex.: 10 × 25 cm'],
-      ['greutatePerBuc', 'Greutatea pe bucată', 'g', 'num', '80'], ['nrBucati', 'Bucăți obținute', 'buc', 'num', '40']]],
-  ] },
-  { id: 'dospire', t: 'Dospirea', grupuri: [
-    ['Dospitorul', [['dospireTempCam', 'Temperatura', '°C', 'num', '26'], ['dospireUmiditate', 'Umiditatea', '%', 'num', '75'], ['dospireDurata', 'Durata', 'min', 'num', '120'],
-      ['dospireAspect', 'Cum arată la final', '', 'area', 'ex.: volum dublu, tremură la atingere, straturi vizibile']]],
-  ] },
-  { id: 'coacere', t: 'Coacerea', grupuri: [
-    ['Cuptorul', [['coacereTempCuptor', 'Temperatura', '°C', 'num', '180'], ['coacereDurata', 'Durata', 'min', 'num', '18'],
-      ['coacereAbur', 'Abur la început', '', 'check'], ['coacereDurataAbur', 'Durata aburului', 'sec', 'num', '5'],
-      ['coacereEggWash', 'Dorura', '', 'select', ['ou + lapte', 'ou întreg', 'gălbenuș + smântână', 'doar gălbenuș', 'fără', 'alta']]]],
-  ] },
-  { id: 'rezultat', t: 'Rezultatul', grupuri: [
-    ['Cum a ieșit', [['rezultatCuloare', 'Culoarea', '', 'select', ['', 'prea deschisă', 'aurie deschisă', 'aurie, corectă', 'aurie închisă', 'prea închisă']],
-      ['rezultatVolum', 'Volumul', '', 'select', ['', 'subdezvoltat', 'acceptabil', 'bun', 'excelent', 'excesiv']],
-      ['rezultatStraturi', 'Straturile', '', 'select', ['', 'inexistente', 'puțin vizibile', 'vizibile', 'bine definite', 'excepționale']],
-      ['rezultatTextura', 'Interiorul (fagurele)', '', 'select', ['', 'dens, neaerisit', 'parțial aerisit', 'aerisit uniform', 'fagure corect', 'goluri mari']],
-      ['rezultatGust', 'Gustul', '', 'area', 'ex.: echilibru dulce-sărat, gust de unt, aromă de fermentare']]],
-  ] },
-  { id: 'note', t: 'Concluzii', grupuri: [
-    ['Ce reții din batch', [['notes', 'Note generale', '', 'area', 'Ce ai observat la batch-ul ăsta'],
-      ['probleme', 'Ce nu a mers', '', 'area', 'ex.: untul a ieșit prin aluat la turul 2, dospire insuficientă'],
-      ['imbunatatiri', 'Ce schimbi data viitoare', '', 'area', 'ex.: aluatul cu 2 °C mai rece, pauza dintre tururi mai lungă']]],
-  ] },
-];
-const JC_IMPLICIT = { yeastType: 'proaspătă', detrempeMethod: 'spirală', tourageMethod: 'simplu', tourageNrTururi: '3 simple', coacereEggWash: 'ou + lapte', coacereAbur: false };
-const jcNr = v => { const x = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
-const jcProc = x => (Math.round(x * 10) / 10).toLocaleString('ro-RO') + '%';
-// Rapoartele de brutar ale rețetei: hidratarea, untul de laminare față de făină și de détrempe.
-function jcRapoarte(d) {
-  const f = jcNr(d.flourWeight); if (!f) return [];
-  const lichid = jcNr(d.milkWeight) + jcNr(d.waterWeight) + jcNr(d.eggWeight);
-  const detrempe = f + lichid + jcNr(d.sugarWeight) + jcNr(d.saltWeight) + jcNr(d.yeastWeight) + jcNr(d.butterWeight);
-  const t = jcNr(d.butterTourageWeight), out = [];
-  if (lichid) out.push(['Hidratare (lichide / făină)', jcProc(lichid / f * 100)]);
-  if (jcNr(d.sugarWeight)) out.push(['Zahăr', jcProc(jcNr(d.sugarWeight) / f * 100)]);
-  if (jcNr(d.saltWeight)) out.push(['Sare', jcProc(jcNr(d.saltWeight) / f * 100)]);
-  if (jcNr(d.yeastWeight)) out.push(['Drojdie', jcProc(jcNr(d.yeastWeight) / f * 100)]);
-  if (t) out.push(['Unt de tourage / făină', jcProc(t / f * 100)], ['Unt de tourage / détrempe', jcProc(t / detrempe * 100)]);
-  out.push(['Détrempe total', Math.round(detrempe).toLocaleString('ro-RO') + ' g']);
-  if (t) out.push(['Aluat laminat total', Math.round(detrempe + t).toLocaleString('ro-RO') + ' g']);
-  return out;
-}
-
 const jurnalBand = (crumb, titlu, sub, foto) => `
   <section class="band"><div class="wrap"><div>
     <div class="crumbs"><a href="#/cursuri">Academia Madame</a> / <a href="#/cursuri">Patiserie</a>${crumb ? ` / <a href="#/jurnal">Jurnalul de croissant</a>` : ''}</div>
@@ -9168,104 +9083,7 @@ function viewJurnal(parts) {
     + `<section class="block"><div class="wrap" id="jurnalBody"><p class="muted">Se încarcă…</p></div></section>`;
 }
 
-function viewBatch(id) {
-  setTimeout(() => incarcaBatch(id), 0);
-  return jurnalBand('batch', '<span id="jcTitlu">Batch</span>', '', '')
-    + `<section class="block jc"><div class="wrap" id="batchBody"><p class="muted">Se încarcă…</p></div></section>`;
-}
-async function incarcaBatch(id) {
-  const box = document.getElementById('batchBody'); if (!box) return;
-  let b;
-  const { params } = parseHash();
-  if (id === 'nou') {
-    b = { id: null, day: ziLocala(), name: '', score: null, data: { ...JC_IMPLICIT }, created_by: SB_USER_ID };
-    if (params.din) {
-      const r = await SB.from('croissant_batches').select('name,data').eq('id', +params.din).maybeSingle();
-      if (r.data) {
-        // pornești de la un batch vechi: rețeta și procesul se păstrează, rezultatul și concluziile nu
-        const d = { ...r.data.data };
-        for (const k of Object.keys(d)) if (/^(rezultat|notes|probleme|imbunatatiri|tourageTur\dTimp|tourageTur\dObs|dospireAspect|detrempeConsistenta)/.test(k)) delete d[k];
-        b.data = d; b.name = '';
-      }
-    }
-  } else {
-    const r = await SB.from('croissant_batches').select('*').eq('id', +id).maybeSingle();
-    if (r.error || !r.data) { box.innerHTML = '<p class="lvl4">Batch-ul nu există.</p>'; return; }
-    b = r.data;
-  }
-  if (!document.getElementById('batchBody')) return;
-  let sec = Math.max(0, JC.findIndex(s => s.id === params.sec));
-  let timer = null, zbor = Promise.resolve(), stare = '';
-  const status = (t, err) => { stare = t; const el = document.getElementById('jcStare'); if (el) { el.textContent = t; el.classList.toggle('err', !!err); } };
-  const salveaza = async () => {
-    const rand = { day: b.day, name: b.name.trim(), score: b.score, data: b.data };
-    const r = b.id ? await SB.from('croissant_batches').update(rand).eq('id', b.id).select('id').single()
-      : await SB.from('croissant_batches').insert({ ...rand, created_by: SB_USER_ID }).select('id').single();
-    if (r.error) { console.error('Jurnal:', r.error); status('Nu s-a salvat. Verifică internetul.', true); return; }
-    if (!b.id) { b.id = r.data.id; DEMO.inlocuieste(null, '', `#/jurnal/${b.id}`); deseneaza(); }
-    status('Salvat ✓');
-  };
-  const programeaza = () => { status('Se salvează…'); clearTimeout(timer); timer = setTimeout(() => { zbor = zbor.then(salveaza); }, 700); };
-  const camp = ([k, et, unit, tip = 'num', ex]) => {
-    const v = b.data[k] ?? '';
-    if (tip === 'check') return `<label class="inline jc-check"><input type="checkbox" data-jc="${k}" ${v ? 'checked' : ''}> ${esc(et)}</label>`;
-    if (k === 'coacereDurataAbur' && !b.data.coacereAbur) return '';
-    if (tip === 'area') return `<label class="jc-lat">${esc(et)}<textarea class="field" data-jc="${k}" rows="3" placeholder="${esc(ex || '')}">${esc(v)}</textarea></label>`;
-    if (tip === 'select') return `<label>${esc(et)}<select class="field" data-jc="${k}">${ex.map(o => `<option value="${esc(o)}" ${o === v ? 'selected' : ''}>${o ? esc(o) : '—'}</option>`).join('')}</select></label>`;
-    return `<label>${esc(et)}<span class="pct"><input class="field" data-jc="${k}" ${tip === 'num' ? 'inputmode="decimal"' : ''} type="${tip === 'time' ? 'time' : 'text'}" value="${esc(v)}" placeholder="${esc(ex || '')}">${unit ? `<i>${esc(unit)}</i>` : ''}</span></label>`;
-  };
-  const rapoarte = () => { const r = jcRapoarte(b.data); return r.length ? `<table class="calc-tbl jc-rap"><tbody>${r.map(([n, v]) => `<tr><td>${esc(n)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table>` : '<p class="calc-nota" style="margin:0">Completează făina și ingredientele ca să vezi procentele de brutar.</p>'; };
-  const deseneaza = () => {
-    const s = JC[sec];
-    document.getElementById('jcTitlu').textContent = b.name || (b.id ? 'Batch fără nume' : 'Batch nou');
-    box.innerHTML = `<div class="jc-cap">
-        <label class="jc-nume"><span class="eyebrow">Numele batch-ului</span><input class="field" data-jcn="name" value="${esc(b.name)}" placeholder="ex.: Batch 12 · T65 + unt 84%"></label>
-        <label><span class="eyebrow">Data</span><input class="field" type="date" data-jcn="day" value="${esc(b.day)}"></label>
-        <p class="pl-status" id="jcStare">${esc(stare)}</p></div>
-      <nav class="jc-pasi" aria-label="Etapele batch-ului">${JC.map((x, i) => `<button type="button" class="${i === sec ? 'on' : ''}" data-sec="${i}"><span>${String(i + 1).padStart(2, '0')}</span>${esc(x.t)}</button>`).join('')}</nav>
-      <div class="${s.id === 'reteta' ? 'calc' : ''} jc-corp">
-        <form class="calc-form" autocomplete="off" onsubmit="return false">
-          <h2 class="jc-h2"><span>${String(sec + 1).padStart(2, '0')}</span>${esc(s.t)}</h2>
-          ${s.id === 'rezultat' ? `<fieldset><legend>Scorul batch-ului</legend><div class="jc-scoruri">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button type="button" class="${b.score === n ? 'on' : ''}" data-scor="${n}">${n}</button>`).join('')}</div>
-            <p class="calc-nota">1 = de aruncat · 5 = vandabil, cu defecte · 8 = standardul Madame · 10 = fără nimic de reproșat</p></fieldset>` : ''}
-          ${s.grupuri.map(([titlu, campuri]) => `<fieldset><legend>${esc(titlu)}</legend><div class="calc-grid">${campuri.map(camp).join('')}</div></fieldset>`).join('')}
-        </form>
-        ${s.id === 'reteta' ? `<div class="calc-rez"><div class="calc-card"><span class="eyebrow">Procente de brutar</span><div id="jcRap">${rapoarte()}</div></div></div>` : ''}
-      </div>
-      <div class="jc-jos">${sec > 0 ? `<button class="btn ghost" type="button" data-sec="${sec - 1}">← ${esc(JC[sec - 1].t)}</button>` : '<span></span>'}
-        ${sec < JC.length - 1 ? `<button class="btn" type="button" data-sec="${sec + 1}">${esc(JC[sec + 1].t)} →</button>` : `<a class="btn" href="#/jurnal">Gata · înapoi la jurnal</a>`}</div>
-      ${b.id ? `<div class="jc-act"><a class="btn ghost sm" href="#/jurnal/nou?din=${b.id}">Batch nou pornind de la acesta</a><button class="btn ghost sm" type="button" onclick="window.print()">Printează</button>
-        ${b.created_by === SB_USER_ID || ME.admin ? '<button class="btn danger sm" type="button" data-sterge-batch>Șterge batch-ul</button>' : ''}</div>` : ''}`;
-    // pe telefon, etapa deschisă rămâne la vedere în bara de etape
-    const nav = box.querySelector('.jc-pasi'), on = nav && nav.querySelector('.on');
-    if (on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
-  };
-  deseneaza();
-  box.addEventListener('input', e => {
-    const el = e.target;
-    if (el.dataset.jc) {
-      b.data[el.dataset.jc] = el.type === 'checkbox' ? el.checked : el.value;
-      if (el.dataset.jc === 'coacereAbur') deseneaza();
-      const rap = document.getElementById('jcRap'); if (rap) rap.innerHTML = rapoarte();
-      programeaza();
-    } else if (el.dataset.jcn) {
-      b[el.dataset.jcn] = el.value;
-      if (el.dataset.jcn === 'name') document.getElementById('jcTitlu').textContent = el.value || 'Batch nou';
-      programeaza();
-    }
-  });
-  box.addEventListener('click', async e => {
-    const s = e.target.closest('[data-sec]'), sc = e.target.closest('[data-scor]');
-    if (s) { sec = +s.dataset.sec; deseneaza(); window.scrollTo({ top: box.offsetTop - 120, behavior: 'smooth' }); }
-    else if (sc) { b.score = +sc.dataset.scor; deseneaza(); programeaza(); }
-    else if (e.target.closest('[data-sterge-batch]')) {
-      if (!confirm('Ștergi definitiv batch-ul din jurnal?')) return;
-      clearTimeout(timer); await zbor;
-      const { error } = await SB.from('croissant_batches').delete().eq('id', b.id);
-      if (error) toast('Batch-ul nu s-a putut șterge.', true); else { toast('Batch șters.'); location.hash = '#/jurnal'; }
-    }
-  });
-}
+// Un batch (#/jurnal/<id>): src/batch.js, pașii în src/batch-motor.js.
 
 // ---------- Căutare ----------
 let INDEX = [];
@@ -12176,8 +11994,8 @@ function viewFabrica(params) {
 async function fbIncarca() {
   clearTimeout(fbIncarca.h); if (!document.getElementById('fb')) return; const f = FB, nr = f.nr || 0;
   try {
-    const [d, dif] = await Promise.all([cuTimp(clCheama('fabrica_ecran', { p_sectie: f.sectie })), typeof LG_AM !== 'undefined' && LG_AM ? SB.rpc('log_diferente_deschise', {}).then(r => (r.data || []).filter(x => x.pot_lamuri).length, () => 0) : 0]);
-    if (f !== FB) return; if (!f.coada.length && nr === (f.nr || 0)) { f.d = fbCurat(d); f.dif = dif; f.veche = false; }      // altfel lista e mai veche decât ultima apăsare
+    const [d, dif, batch] = await Promise.all([cuTimp(clCheama('fabrica_ecran', { p_sectie: f.sectie })), typeof LG_AM !== 'undefined' && LG_AM ? SB.rpc('log_diferente_deschise', {}).then(r => (r.data || []).filter(x => x.pot_lamuri).length, () => 0) : 0, btPeEcran(f.sectie) ? btDeschise() : []]);
+    if (f !== FB) return; if (!f.coada.length && nr === (f.nr || 0)) { f.d = fbCurat(d); f.dif = dif; f.batch = batch; f.veche = false; }      // altfel lista e mai veche decât ultima apăsare
   } catch (e) { console.warn('Fabrica:', e.message || e); if (f !== FB) return; f.veche = true; if (!f.d) { const c = document.getElementById('fbCorp'); if (c) c.innerHTML = `<div class="ac-card"><p class="ac-text">${esc(faraSemnal(e) ? 'Semnalul e slab și secția nu s-a încărcat încă.' : e.message)}</p><button class="ac-btn" type="button" data-fb="reia">Încearcă din nou</button></div>`; } }
   fbDeseneaza(); if (!f.coada.length) fbIncarca.h = setTimeout(fbIncarca, 60000);
 }
@@ -12232,6 +12050,7 @@ function fbTabHtml(k, d) {
       corp: () => (s.detaliu ? `<p class="fb-nota">${esc(s.detaliu)}</p>` : '') + (s.gata_la ? (d.pot_apasa && s.pot_anula ? fbInapoiBtn('anuleaza', '') : '') : pot ? fbDone(d) : fbNuPot(d)) });
     for (const s of d.date_o_data) R.push({ id: 'o' + s.id, t: s.titlu, s: s.termen ? 'până ' + ziUman(s.termen) : '', corp: () => (s.detaliu ? `<p class="fb-nota">${esc(s.detaliu)}</p>` : '') + (d.pot_apasa ? '<button class="ac-btn" type="button" data-fb="done">Done</button>' : '') });
     if (!d.sarcini.length) jos = gol('Sarcinile secției nu sunt scrise încă.');
+    if (btPeEcran(d.sectie)) jos += btRanduri(FB.batch);
   }
   if (k === 'stoc') {
     for (const s of d.semifabricate) R.push({ id: s.cod, t: s.nume, rau: s.stare === 'rosu', v: s.cantitate === null ? 'nescris' : `${fbScrie(s.cantitate)} ${s.unitate}`, s: [s.minim === null ? 'minim de stabilit' : s.stare === 'rosu' ? `sub minimul de ${fbScrie(s.minim)} ${s.unitate}` : `minim ${fbScrie(s.minim)} ${s.unitate}`, s.numarat_la ? 'numărat ' + fbCand(s.numarat_la) : ''].filter(Boolean).join(' · '),
@@ -14000,10 +13819,10 @@ async function dcPoza(cale) { const f = acFoaie('Documentul', '<p class="ac-text
 // ----- O foaie pas cu pas: o întrebare, Done, următoarea. Ciorna stă în telefon până pleacă. „def” aduce pașii: pasi, intreb, camp, citeste, lipsa, leg, fa, trimite -----
 let DR = null;      // { def, v, pas, poza, doc, f, ult, er }
 const drCui = x => String(x || '').replace(/\D/g, ''), drLista = () => DR.def.pasi(DR.v, DR), drCheie = (fel, id) => `mm-${fel}-${SB_USER_ID}${id ? '-' + id : ''}`;
-const drTine = () => { if (DR.def.cheie) try { localStorage.setItem(DR.def.cheie, JSON.stringify({ zi: dpAzi(), v: DR.v, pas: DR.pas, doc: DR.doc })); } catch (e) {} }, drUita = s => { try { localStorage.removeItem(s.def.cheie); } catch (e) {} };
+const drTine = () => { if (DR.def.tine) DR.def.tine(DR.v); if (DR.def.cheie) try { localStorage.setItem(DR.def.cheie, JSON.stringify({ zi: dpAzi(), v: DR.v, pas: DR.pas, doc: DR.doc })); } catch (e) {} }, drUita = s => { try { localStorage.removeItem(s.def.cheie); } catch (e) {} };
 function drIncepe(def) {
   let c = null; try { c = def.cheie ? JSON.parse(localStorage.getItem(def.cheie)) : null; } catch (e) {} if (c && (!c.v || def.azi && c.zi !== dpAzi())) c = null; const v = { ...def.v0, ...(c && c.v) }; if (def.v0.q) v.q = { ...def.v0.q, ...v.q };
-  DR = { def, v, pas: c && c.pas, doc: c && c.doc || null, poza: null, ult: -1, er: '' }; const L = drLista(); if (!L.includes(DR.pas)) DR.pas = L[0];
+  DR = { def, v, pas: c ? c.pas : def.pas, doc: c && c.doc || null, poza: null, ult: -1, er: '' }; const L = drLista(); if (!L.includes(DR.pas)) DR.pas = L[0];
   { const t = document.getElementById('toast'); if (t && !t.querySelector('button')) t.hidden = true; }      // anunțul de dinainte ar sta peste Done
   const f = DR.f = acFoaie(def.titlu, '<p class="dr-sus" id="drSus"></p><div id="dr"></div>'), x = f.el, ia = t => { if (!t.name || t.name === 'poza') return; def.citeste(t, DR.v, DR.pas); drTine(); drViu(); };
   x.addEventListener('submit', e => { e.preventDefault(); drDone(); });
@@ -14018,13 +13837,13 @@ const drRadio = (nume, L, ales, doi) => `<div class="lg-alege ${doi === 1 ? 'dp-
 const drUn = (nume, val, x) => `<input class="field" name="${nume}" aria-labelledby="drTitlu" aria-describedby="drAjutor" value="${esc(val || '')}" ${x}>`;
 function drArata(muta) {
   const el = document.getElementById('dr'), D = DR.def, p = DR.pas, L = drLista(), i = L.indexOf(p), [titlu, aj] = D.intreb(p, DR.v), sens = i < DR.ult ? -1 : 1; DR.ult = i; if (!el) return;
-  document.getElementById('drSus').textContent = `${D.unde} · ${dpZi(dpAzi())} · pasul ${i + 1} din ${L.length}`; const leg = ([k, t]) => `<button class="iz-leg" type="button" data-dr="${k}">${t}</button>`;
-  mvPune(el, `<form class="ps dr" id="drForm" data-pas="${p}" data-mv="dr" data-mv-h data-mv-v="${p}" novalidate autocomplete="off">${i ? leg(['inapoi', 'Înapoi']) : ''}<h2 id="drTitlu" tabindex="-1">${esc(titlu)}</h2>${D.camp(p, DR.v)}${aj ? `<small id="drAjutor">${esc(aj)}</small>` : ''}<p class="kt-err" role="alert" ${DR.er ? '' : 'hidden'}>${esc(DR.er)}</p><button class="ac-btn" type="submit">Done</button>${D.leg(p, DR.v).map(leg).join('')}</form>`, sens, el);
+  document.getElementById('drSus').textContent = `${D.unde} · ${dpZi(D.zi || dpAzi())} · pasul ${i + 1} din ${L.length}`; const leg = ([k, t]) => `<button class="iz-leg" type="button" data-dr="${k}">${t}</button>`;
+  mvPune(el, `<form class="ps dr" id="drForm" data-pas="${p}" data-mv="dr" data-mv-h data-mv-v="${p}" novalidate autocomplete="off">${i ? leg(['inapoi', 'Înapoi']) : ''}<h2 id="drTitlu" tabindex="-1">${esc(titlu)}</h2>${D.camp(p, DR.v)}${aj ? `<small id="drAjutor">${esc(aj)}</small>` : ''}<p class="kt-err" role="alert" ${DR.er ? '' : 'hidden'}>${esc(DR.er)}</p><button class="ac-btn" type="submit">Done</button>${D.leg(p, DR.v).map(leg).join('')}${D.jos ? D.jos(p, DR.v) : ''}</form>`, sens, el);
   DR.f.form = document.getElementById('drForm'); { const x = document.getElementById('drViu'); if (x) { x.dataset.t = drViuHtml(); x.innerHTML = x.dataset.t; } } if (muta) { (el.querySelector('.q-n, input.field:not([type=date])') || document.getElementById('drTitlu')).focus({ preventScroll: true }); DR.f.el.firstElementChild.scrollTop = 0; }
 }
 const drGresit = m => { DR.er = m; const e = DR.f.form.querySelector('.kt-err'); if (e) { e.textContent = m; e.hidden = !m; } if (m) vibreaza([40, 60, 40]); }, drMergi = p => { DR.pas = p; DR.er = ''; drTine(); drArata(true); };
 async function drDone() {
-  const s = DR, er = s.def.lipsa(s.pas, s.v); if (er) return drGresit(er); const L = drLista(), i = L.indexOf(s.pas); if (i < L.length - 1) return drMergi(L[i + 1]);
+  const s = DR, er = s.def.lipsa(s.pas, s.v); if (er) return drGresit(er); if (s.def.inainte && !await s.def.inainte(s)) return; const L = drLista(), i = L.indexOf(s.pas); if (i < L.length - 1) return drMergi(L[i + 1]);
   const gol = L.find(p => s.def.lipsa(p, s.v)); if (gol) return drMergi(gol);
   if (await s.def.trimite(s)) drUita(s); else if (DR === s && s.f.el.isConnected) drArata();
 }
@@ -14689,6 +14508,275 @@ function boGhid(r0) {
 const boInchidere = l => { const ban = x => t => (n => n == null || Number.isNaN(n))(izSuma(t)) ? 'Scrie numai cifre. Pentru nicio diferență, scrie 0.' : '', F = [['fond', 'Fondul de casă'], ['toleranta', 'Ce diferență se acceptă fără proces-verbal?'], ['prag_inversiune', 'Cât pot să difere sumele la o inversare?']];
   boFoaie({ titlu: l.nume, unde: 'Reguli la închidere', ce: true, v0: { pornit: l.activ_de ? 'da' : 'nu', vanzator: l.inchide_vanzator ? 'da' : 'nu', ...Object.fromEntries(F.map(([k]) => [k, izCamp(l[k])])) }, C: [boDa('pornit', 'Închiderea se face în portal?', { et: 'Închiderea în portal' }), ...F.map(([n, t]) => ({ n, t, et: { fond: 'Fondul de casă', toleranta: 'Diferența acceptată', prag_inversiune: 'Diferența la o inversare' }[n], aj: 'În lei.', fel: 'nr', arata: x => izLei(izBani(izNr(izSuma(x)))), cere: 'Scrie suma. Pentru nicio diferență, scrie 0.', bun: ban() })), boDa('vanzator', 'Poate închide și vânzătorul de pe tură?', { et: 'Vânzătorul de pe tură' })],
     trimite: s => foSalveaza(s, () => clCheama('inchidere_setari_pune', { p_space: l.space_id, p: { ...Object.fromEntries(F.map(([k]) => [k, izNr(izSuma(s.v[k]))])), inchide_vanzator: s.v.vanzator === 'da', pornit: s.v.pornit === 'da' } }), 'Regulile sunt salvate.', izIncarca) }); };
+
+// ---------- Batch-ul de croissant: etapele, câmpurile și pașii ----------
+// Funcții pure, fără pagină și fără rețea: node tools/banc/test_batch.js. Un câmp = un singur lucru pe ecran.
+// Câmpul: [cheie, etichetă, unitate, fel (num | text | select | area | time | check | scor | zi | fisa | lista | bife), variante sau exemplu]
+const JC = [
+  { id: 'reteta', t: 'Rețeta', grupuri: [
+    ['Batch-ul', [['fisa', 'Ce batch faci', '', 'fisa'], ['name', 'Numele batch-ului', '', 'text', 'T65 + unt 84%'], ['day', 'Data', '', 'zi']]],
+    ['Condițiile de lucru', [['tempAmbient', 'Temperatura în laborator', '°C', 'num'], ['umiditateMediu', 'Umiditatea', '%', 'num']]],
+    ['Ingredientele détrempe-ului', [['cantitati', 'Cantitățile din fișă', '', 'lista'], ['schimbate', 'Ce ai schimbat', '', 'bife'], ['flourType', 'Tipul făinii', '', 'text', 'T65, T55, amestec'], ['flourWeight', 'Făină', 'g', 'num'],
+      ['milkWeight', 'Lapte', 'g', 'num'], ['waterWeight', 'Apă', 'g', 'num'], ['eggWeight', 'Ouă', 'g', 'num'], ['levainWeight', 'Maia', 'g', 'num'], ['maiaHranita', 'Acum câte ore a fost hrănită maiaua', 'ore', 'num'], ['pateWeight', 'Pâte fermentée', 'g', 'num'],
+      ['sugarWeight', 'Zahăr', 'g', 'num'], ['saltWeight', 'Sare', 'g', 'num'],
+      ['yeastWeight', 'Drojdie', 'g', 'num'], ['yeastType', 'Tipul drojdiei', '', 'select', ['proaspătă', 'instant', 'uscată activă']],
+      ['butterWeight', 'Unt în aluat', 'g', 'num'], ['butterType', 'Tipul untului din aluat', '', 'text', '82% grăsime']]],
+    ['Untul de laminare', [['butterTourageWeight', 'Unt de tourage', 'g', 'num'], ['butterTourageType', 'Tipul untului de tourage', '', 'text', 'foi 84%']]],
+  ] },
+  { id: 'detrempe', t: 'Détrempe', grupuri: [
+    ['Frământarea', [['detrempeMethod', 'Metoda', '', 'select', ['spirală', 'planetară', 'manuală', 'autoliză + frământare']],
+      ['detrempeMixTime', 'Timp de frământare', 'min', 'num'], ['detrempeV1', 'Viteza 1', 'min', 'num'], ['detrempeV2', 'Viteza 2', 'min', 'num'], ['detrempeTempFinala', 'Temperatura finală a aluatului', '°C', 'num'],
+      ['testFoita', 'Testul foiță a ieșit', '', 'check'], ['detrempeConsistenta', 'Consistența aluatului', '', 'area', 'neted, elastic, ușor lipicios']]],
+    ['Fermentarea la temperatura camerei', [['detrempeFermentareTimpAmb', 'Durata', 'min', 'num'], ['detrempeFermentareTempAmb', 'Temperatura', '°C', 'num']]],
+    ['Blast chiller', [['blast', 'Aluatul a stat în blast chiller', '', 'check'], ['blastTimp', 'Durata', 'ore', 'num'], ['blastTemp', 'Temperatura', '°C', 'num']]],
+    ['Odihna la frigider', [['detrempeFermentareTimpFrig', 'Durata', 'ore', 'num'], ['detrempeFermentareTempFrig', 'Temperatura', '°C', 'num']]],
+  ] },
+  { id: 'tourage', t: 'Tourage', grupuri: [
+    ['Laminarea', [['tourageMethod', 'Metoda', '', 'select', ['simplu', 'dublu', 'mixt']],
+      ['tourageNrTururi', 'Tururile', '', 'select', ['3 simple', '2 simple', '1 dublu + 1 simplu', '2 duble', '2 simple + 1 dublu', 'altfel (scrie la observații)']],
+      ['tourageTempUntAmbalare', 'Temperatura untului la închidere', '°C', 'num'], ['tourageGrosimeUnt', 'Grosimea plăcii de unt', 'mm', 'num']]],
+    ['Turul 1', [['tourageTur1Timp', 'Ora', '', 'time'], ['tourageTur1TempAluat', 'Temperatura aluatului', '°C', 'num'],
+      ['tourageTur1Obs', 'Observații', '', 'area', 'untul s-a fisurat, aluatul trage înapoi'], ['touragePauza1', 'Pauza la frigider după tur', 'min', 'num']]],
+    ['Turul 2', [['tourageTur2Timp', 'Ora', '', 'time'], ['tourageTur2TempAluat', 'Temperatura aluatului', '°C', 'num'],
+      ['tourageTur2Obs', 'Observații', '', 'area', 'se simte untul prin aluat, straturi vizibile'], ['touragePauza2', 'Pauza la frigider după tur', 'min', 'num']]],
+    ['Turul 3', [['tourageTur3Timp', 'Ora', '', 'time'], ['tourageTur3TempAluat', 'Temperatura aluatului', '°C', 'num'],
+      ['tourageTur3Obs', 'Observații', '', 'area', 'aluat neted, straturi definite']]],
+  ] },
+  { id: 'modelare', t: 'Modelarea', grupuri: [
+    ['Laminarea finală și tăierea', [['grosimeLaminare', 'Grosimea finală', 'mm', 'num'], ['dimensiuneTriunghi', 'Triunghiul', '', 'text', '10 × 25 cm'],
+      ['greutatePerBuc', 'Greutatea pe bucată', 'g', 'num'], ['nrBucati', 'Bucăți obținute', 'buc', 'num'], ['rebutFormare', 'Rebut la formare', 'g', 'num'], ['rebutMotiv', 'De ce', '', 'text', 'margini tăiate, aluat rupt']]],
+    ['Congelatorul', [['congelat', 'Croissantele merg la congelator', '', 'check'], ['congelatZi', 'Puse la congelator', '', 'zi'], ['congelatOra', 'Ora intrării în congelator', '', 'time']]],
+  ] },
+  { id: 'dospire', t: 'Dospirea', grupuri: [
+    ['Decongelarea', [['scosZi', 'Scoase din congelator', '', 'zi'], ['decongelareTimp', 'Durata la frigider', 'ore', 'num']]],
+    ['Dospitorul', [['dospireTempCam', 'Temperatura', '°C', 'num'], ['dospireUmiditate', 'Umiditatea', '%', 'num'], ['dospireDurata', 'Durata', 'min', 'num'],
+      ['dospireAspect', 'Cum arată la final', '', 'area', 'volum dublu, tremură la atingere, straturi vizibile']]],
+  ] },
+  { id: 'coacere', t: 'Coacerea', grupuri: [
+    ['Cuptorul', [['coacereTempCuptor', 'Temperatura', '°C', 'num'], ['coacereDurata', 'Durata', 'min', 'num'],
+      ['coacereAbur', 'Abur la început', '', 'check'], ['coacereDurataAbur', 'Durata aburului', 'sec', 'num'],
+      ['coacereEggWash', 'Dorura', '', 'select', ['ou + lapte', 'ou întreg', 'gălbenuș + smântână', 'doar gălbenuș', 'fără', 'alta']]]],
+    ['Scoaterea din cuptor', [['pozaCuptor', 'Poza tăvii', '', 'poza']]],
+  ] },
+  { id: 'rezultat', t: 'Rezultatul', grupuri: [
+    ['Cum a ieșit', [['score', 'Scorul batch-ului', '', 'scor'], ['rezultatCuloare', 'Culoarea', '', 'select', ['prea deschisă', 'aurie deschisă', 'aurie, corectă', 'aurie închisă', 'prea închisă']],
+      ['rezultatVolum', 'Volumul', '', 'select', ['subdezvoltat', 'acceptabil', 'bun', 'excelent', 'excesiv']],
+      ['rezultatStraturi', 'Straturile', '', 'select', ['inexistente', 'puțin vizibile', 'vizibile', 'bine definite', 'excepționale']],
+      ['rezultatTextura', 'Interiorul (fagurele)', '', 'select', ['dens, neaerisit', 'parțial aerisit', 'aerisit uniform', 'fagure corect', 'goluri mari']],
+      ['rezultatGust', 'Gustul', '', 'area', 'echilibru dulce-sărat, gust de unt, aromă de fermentare']]],
+  ] },
+  { id: 'note', t: 'Concluzii', grupuri: [
+    ['Ce reții din batch', [['notes', 'Note generale', '', 'area', ''],
+      ['probleme', 'Ce nu a mers', '', 'area', 'untul a ieșit prin aluat la turul 2, dospire insuficientă'],
+      ['imbunatatiri', 'Ce schimbi data viitoare', '', 'area', 'aluatul cu 2 °C mai rece, pauza dintre tururi mai lungă']]],
+  ] },
+];
+// Ce apare numai dacă alt răspuns o cere, ce poate fi „Nu pun” și ce se socotește pe loc, cât scrii greutatea.
+const jcTururi = v => /^(2 simple|1 dublu \+ 1 simplu|2 duble)$/.test(v.tourageNrTururi || '') ? 2 : 3;
+const JC_DACA = { yeastType: v => jcNr(v.yeastWeight) > 0 || !jcGol(v.yeastType) && jcGol(v.yeastWeight), butterType: v => jcNr(v.butterWeight) > 0 || !jcGol(v.butterType) && jcGol(v.butterWeight), coacereDurataAbur: v => v.coacereAbur === 'da',
+  maiaHranita: v => jcNr(v.levainWeight) > 0, detrempeMixTime: v => v.detrempeMethod === 'manuală' || !jcGol(v.detrempeMixTime), detrempeV1: v => v.detrempeMethod !== 'manuală', detrempeV2: v => v.detrempeMethod !== 'manuală', testFoita: v => !!jcFisa(v), blastTimp: v => v.blast === 'da', blastTemp: v => v.blast === 'da', congelatZi: v => v.congelat === 'da', congelatOra: v => v.congelat === 'da', rebutMotiv: v => jcNr(v.rebutFormare) > 0, scosZi: v => v.congelat === 'da', decongelareTimp: v => v.congelat === 'da',
+  fisa: v => !jcGol(v.fisa) || jcGol(v.flourWeight) && jcFiseleDeAles().length > 0, cantitati: v => !!jcFisa(v), schimbate: v => !!jcFisa(v) && v.cantitati === 'nu' };
+const JC_ZERO = ['milkWeight', 'waterWeight', 'eggWeight', 'levainWeight', 'pateWeight', 'sugarWeight', 'saltWeight', 'yeastWeight', 'butterWeight'];
+const JC_VIU = { milkWeight: 'Hidratare', waterWeight: 'Hidratare', eggWeight: 'Hidratare', sugarWeight: 'Zahăr', saltWeight: 'Sare', yeastWeight: 'Drojdie', butterTourageWeight: 'Unt de tourage / făină' };
+const jcGol = x => x === undefined || x === null || x === '';
+const jcNr = v => { const x = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
+const jcProc = x => (Math.round(x * 10) / 10).toLocaleString('ro-RO') + '%';
+// Rapoartele de brutar ale rețetei: hidratarea, untul de laminare față de făină și de détrempe. Ce se adună dintr-o greutate nescrisă nu se arată: lipsa nu este zero.
+function jcRapoarte(d) {
+  const f = jcNr(d.flourWeight), fisa = jcFisa(d), stiu = (...L) => L.every(k => !jcGol(d[k]) || fisa && !(k in fisa.cantitati)); if (!f) return [];
+  const lichid = jcNr(d.milkWeight) + jcNr(d.waterWeight) + jcNr(d.eggWeight);
+  const detrempe = f + lichid + jcNr(d.sugarWeight) + jcNr(d.saltWeight) + jcNr(d.yeastWeight) + jcNr(d.butterWeight) + jcNr(d.levainWeight) + jcNr(d.pateWeight);
+  const t = jcNr(d.butterTourageWeight), out = [];
+  if (lichid && stiu('milkWeight', 'waterWeight', 'eggWeight')) out.push(['Hidratare (lichide / făină)', jcProc(lichid / f * 100)]);
+  if (jcNr(d.sugarWeight)) out.push(['Zahăr', jcProc(jcNr(d.sugarWeight) / f * 100)]);
+  if (jcNr(d.saltWeight)) out.push(['Sare', jcProc(jcNr(d.saltWeight) / f * 100)]);
+  if (jcNr(d.yeastWeight)) out.push(['Drojdie', jcProc(jcNr(d.yeastWeight) / f * 100)]);
+  if (t) out.push(['Unt de tourage / făină', jcProc(t / f * 100)]);
+  if (!stiu(...JC_ZERO)) return out; if (t) out.push(['Unt de tourage / détrempe', jcProc(t / detrempe * 100)]);
+  out.push(['Détrempe total', Math.round(detrempe).toLocaleString('ro-RO') + ' g']);
+  if (t) out.push(['Aluat laminat total', Math.round(detrempe + t).toLocaleString('ro-RO') + ' g']);
+  return out;
+}
+
+// ----- Fișa de lucru (tabela croissant_fise, migrarea 0105): cantități, repere și limite. Stă numai în bază; fără ea, batch-ul se scrie liber. -----
+// O fișă: { id, nume, activa, termene: { cheie: zile, din prod_semi }, data: { marimi: [{ id, nume, cantitati: { cheie: valoare }, repere }], temperaturi: { cheie: text }, repere: { cheie: { t, min, max, semi } }, dinFisa: { cheie: valoare }, fara: [chei], cum: { grupa: text } } }. În batch rămâne „id:mărime”.
+let JC_FISE = []; const jcPuneFise = L => { JC_FISE = L || []; }, jcFiseleDeAles = () => JC_FISE.filter(f => f.activa).flatMap(f => f.data.marimi.map(m => [f.id + ':' + m.id, m.nume]));
+function jcFisa(v) { const [id, m] = String(v.fisa || '').split(':'), f = m && JC_FISE.find(x => x.id === id), x = f && f.data.marimi.find(y => y.id === m); return x ? { ...f.data, termene: f.termene || {}, nume: x.nume, cantitati: x.cantitati, repere: { ...f.data.repere, ...x.repere } } : null; }
+const jcDinFisa = (v, k) => { const f = jcFisa(v); return f ? (f.dinFisa || {})[k] : undefined; };
+const jcReper = (k, v) => { const f = jcFisa(v), r = f && (f.repere || {})[k]; return !r ? null : r.semi ? { ...r, zile: f.termene[k] || null, t: f.termene[k] ? `cel mult ${f.termene[k]} zile la congelator.` : 'termenul este de stabilit.' } : r; };
+// Ce e în afara fișei se spune, nu se blochează: se scrie ce s-a măsurat.
+function jcPeste(k, v) {
+  const r = jcReper(k, v), c = jcCamp(k); if (!r || jcGol(v[k])) return ''; if (r.semi) { if (!r.zile || jcGol(v.congelatZi)) return ''; const z = (Date.parse(v[k]) - Date.parse(v.congelatZi)) / 864e5; return z > r.zile ? `${z} zile la congelator; fișa spune cel mult ${r.zile}.` : ''; }
+  const n = jcNumar(v[k], c.unit === '°C'); if (n === null || Number.isNaN(n)) return ''; const u = c.unit === '°C' ? '°C' : ' ' + c.unit, s = x => String(x).replace('.', ',') + u; return r.max !== undefined && n > r.max ? `Peste fișă: cel mult ${s(r.max)}.` : r.min !== undefined && n < r.min ? `Sub fișă: cel puțin ${s(r.min)}.` : '';
+}
+// După Done la mărime, la „Exact ca în fișă” sau la ce s-a schimbat: cantitățile din fișă intră singure, cele schimbate se întreabă.
+function jcAplica(k, v) {
+  const f = jcFisa(v); if (!['fisa', 'cantitati', 'schimbate'].includes(k)) return;
+  if (k === 'fisa') { if (v.fisa_pusa === v.fisa) return; if (v.fisa_pusa && v.fisa_pusa !== 'alta') for (const c of JC_TOATE) if (c.etapa === 'reteta' && !['fisa', 'name', 'day', 'tempAmbient', 'umiditateMediu', 'maiaHranita'].includes(c.k)) v[c.k] = ''; v.fisa_pusa = v.fisa; if (f && (jcGol(v.name) || /^Batch [SML]$/.test(v.name))) v.name = 'Batch ' + v.fisa.split(':')[1]; return; }
+  if (!f || jcGol(v.cantitati) || v.cantitati === 'nu' && !(v.schimbate || []).length) return; const S = v.cantitati === 'nu' ? v.schimbate : []; if (v.cantitati === 'da') v.schimbate = [];
+  for (const [q, x] of Object.entries(f.cantitati)) if (!S.includes(q)) v[q] = String(x); else if (String(v[q]) === String(x)) v[q] = '';
+}
+
+const JC_TOATE = JC.flatMap(e => e.grupuri.flatMap(([grup, L]) => L.map(([k, et, unit, fel, x]) => ({ k, et, unit, fel, x, grup, etapa: e.id }))));
+const jcCamp = k => JC_TOATE.find(c => c.k === k), jcAre = (v, n, k) => (v[n] || []).includes(k);
+const jcIngredient = c => ['Ingredientele détrempe-ului', 'Untul de laminare'].includes(c.grup) && !['cantitati', 'schimbate', 'maiaHranita'].includes(c.k);      // cu fișă, rețeta vine numai din ea
+const jcSeVede = (c, v) => { const f = jcFisa(v); return f && ((f.fara || []).includes(c.k) && jcGol(v[c.k]) || jcIngredient(c) && jcGol(v[c.k]) && !(v.cantitati === 'nu' && jcAre(v, 'schimbate', c.k))) ? false : jcSeCere(c, v); };
+const jcSeCere = (c, v) => JC_DACA[c.k] ? JC_DACA[c.k](v) : /^tourageTur3/.test(c.k) ? jcTururi(v) >= 3 || !jcGol(v[c.k]) : true;
+const jcVede = (etapa, v) => JC_TOATE.filter(c => c.etapa === etapa && jcSeVede(c, v));
+const jcLipseste = (c, v) => (jcGol(v[c.k]) || Array.isArray(v[c.k]) && !v[c.k].length) && !jcAre(v, 'sarite', c.k), jcDeScris = (etapa, v) => jcVede(etapa, v).filter(c => jcLipseste(c, v)).map(c => c.k);
+// Pașii unei reluări: ce e scris la început rămâne cu „Înapoi”, apoi numai ce lipsește. Lista se hotărăște la deschidere, ca pasul să nu dispară cât scrii.
+function jcPasi(etapa, v0, v) {
+  const gol = jcDeScris(etapa, v0), A = jcVede(etapa, v0).map(c => c.k), inainte = A.slice(0, A.indexOf(gol[0])), vechi = new Set(A);
+  const f = jcFisa(v), dinFisa = k => f && (k === 'name' || jcIngredient(jcCamp(k)) && !jcAre(v, 'schimbate', k));      // ce vine din fișă nu se întreabă
+  return jcVede(etapa, v).map(c => c.k).filter(k => inainte.includes(k) || !dinFisa(k) && (gol.includes(k) || !vechi.has(k)));
+}
+// O corectură: numai câmpul ales și ce apare din cauza lui.
+const jcPasiUnul = (k, v0, v) => { const e = jcCamp(k).etapa, era = new Set(jcVede(e, v0).map(c => c.k)); const f = jcFisa(v), dinFisa = x => f && jcIngredient(jcCamp(x)) && !jcAre(v, 'schimbate', x); return [k, ...jcVede(e, v).map(c => c.k).filter(x => x !== k && !dinFisa(x) && (k === 'cantitati' && jcAre(v, 'schimbate', x) || !era.has(x) && jcLipseste(jcCamp(x), v0)))]; };
+const jcStare = (etapa, v) => { const V = jcVede(etapa, v), scris = V.filter(c => !jcLipseste(c, v)).length - (etapa === 'reteta' ? 1 : 0); return !jcDeScris(etapa, v).length ? 'gata' : scris > 0 ? 'inceputa' : 'nou'; };
+const jcUrmeaza = v => (JC.find(e => jcDeScris(e.id, v).length) || {}).id || null;
+// 1.000 înseamnă o mie, 7,5 și 7.5 înseamnă șapte și jumătate. Gol = null, greșit = NaN. Numai temperatura poate fi sub zero.
+function jcNumar(t, minus) {
+  let s = String(jcGol(t) ? '' : t).trim().replace(/\s/g, '').replace('−', '-'); if (!s) return null; if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '');
+  s = s.replace(',', '.'); return (minus ? /^-?\d+(\.\d+)?$/ : /^\d+(\.\d+)?$/).test(s) ? +s : NaN;
+}
+const jcGresit = (c, x) => { if (c.fel !== 'num') return ''; const n = jcNumar(x, c.unit === '°C'); return Number.isNaN(n) ? `Scrie un număr${c.unit ? ', în ' + c.unit : ''}.` : c.unit === '%' && n > 100 ? 'Umiditatea este cel mult 100%.' : ''; };
+const JC_CERE = { num: 'Scrie valoarea', text: 'Scrie răspunsul', area: 'Scrie răspunsul', select: 'Alege un răspuns', check: 'Alege un răspuns', scor: 'Alege scorul', time: 'Scrie ora', zi: 'Alege data', poza: 'Fă poza' };
+const jcSar = c => c.k === 'name' ? 'Fără nume' : c.fel === 'poza' ? 'Nu am poza' : c.etapa === 'note' ? 'Nimic de scris' : 'Nu știu acum';
+const jcLipsa = (k, v) => { const c = jcCamp(k); return ['fisa', 'cantitati', 'schimbate'].includes(k) ? !jcLipseste(c, v) ? '' : { fisa: 'Alege batch-ul.', cantitati: 'Alege un răspuns.', schimbate: 'Alege ce ai schimbat.' }[k] : k === 'day' ? jcGol(v.day) ? 'Alege data.' : '' : jcLipseste(c, v) ? `${JC_CERE[c.fel]} sau apasă „${jcSar(c)}”.` : jcGresit(c, v[k]); };
+const jcArata = (c, v) => { const x = v[c.k]; if (jcGol(x)) return jcAre(v, 'sarite', c.k) ? c.etapa === 'note' ? 'nimic' : c.k === 'name' ? 'fără nume' : c.fel === 'poza' ? 'nu am poza' : 'nu știu' : jcGol((v.copiate || {})[c.k]) ? '' : jcArata(c, { [c.k]: v.copiate[c.k] }) + ', de confirmat'; return c.fel === 'poza' ? 'făcută' : c.fel === 'fisa' ? x === 'alta' ? 'altă rețetă' : (jcFisa(v) || { nume: 'după fișă' }).nume : c.fel === 'lista' ? x === 'da' ? 'exact ca în fișă' : 'cu schimbări' : c.fel === 'bife' ? x.map(k => jcCamp(k).et.toLowerCase()).join(', ') : c.fel === 'zi' ? x.slice(8, 10) + '.' + x.slice(5, 7) : c.fel === 'check' ? (x === 'da' ? 'da' : 'nu') : c.fel === 'scor' ? x + ' din 10' : c.fel === 'num' ? (c.unit === 'g' ? jcNr(x).toLocaleString('ro-RO') : String(x).replace('.', ',')) + (c.unit === '%' ? '%' : ' ' + c.unit) : String(x); };
+const jcViu = (k, v) => { const r = JC_VIU[k] && !jcGol(v[k]) && !jcGresit(jcCamp(k), v[k]) && jcRapoarte(jcIes(v)).find(x => x[0].startsWith(JC_VIU[k])); return r ? `${r[0]}: ${r[1]}` : ''; };
+// Din rândul bazei în foaie și înapoi. Un număr pe jumătate scris nu pleacă: rămâne cel dinainte.
+const jcIntra = b => { const v = { ...b.data, name: b.name || '', day: b.day, score: b.score ? String(b.score) : '' }; for (const c of JC_TOATE) if (c.fel === 'check' && typeof v[c.k] === 'boolean') v[c.k] = v[c.k] ? 'da' : 'nu'; return v; };
+function jcIes(v) {
+  const o = {}; for (const c of JC_TOATE) { const x = v[c.k]; if (c.fel === 'num') { const n = jcNumar(x, c.unit === '°C'); if (!Number.isNaN(n)) o[c.k] = n === null ? '' : String(n); } else if (c.fel === 'check') { if (!jcGol(x)) o[c.k] = x === 'da'; } else o[c.k] = c.fel === 'scor' ? jcGol(x) ? null : +x : typeof x === 'string' ? x.trim() : jcGol(x) ? '' : x; }
+  o.fisa_pusa = v.fisa_pusa || ''; o.sarite = (v.sarite || []).filter(k => jcGol(v[k])); o.copiate = Object.fromEntries(Object.entries(v.copiate || {}).filter(([k]) => jcLipseste(jcCamp(k), v))); return o;
+}
+// Ce s-a schimbat față de ultima dată; numai atât pleacă, ca doi oameni pe același batch să nu se șteargă unul pe altul.
+const jcSchimbat = (inainte, acum) => Object.fromEntries(Object.entries(acum).filter(([k, x]) => JSON.stringify(x) !== JSON.stringify(inainte[k]) && !(jcGol(x) && jcGol(inainte[k])) && !(x && typeof x === 'object' && !Object.keys(x).length && !inainte[k])));
+function jcRand(b, camp) { const { name, day, score, ...d } = camp, data = { ...b.data, ...d }; for (const k of Object.keys(data)) if (jcGol(data[k]) || typeof data[k] === 'object' && !Object.keys(data[k]).length) delete data[k]; return { day: day || b.day, name: name === undefined ? b.name || '' : name, score: score === undefined ? b.score || null : score, data }; }
+// Un batch pornit de la altul: rețeta se păstrează; temperaturile și timpii se propun și se confirmă pe rând, pentru că sunt ale zilei. Observațiile și rezultatul nu trec.
+function jcDin(vechi, zi) {
+  const v = { name: '', day: zi, score: '', copiate: {} }, d = jcIntra({ data: vechi || {} });
+  for (const c of JC_TOATE) if (!jcGol(d[c.k]) && !['name', 'day', 'score'].includes(c.k) && !['rezultat', 'note'].includes(c.etapa) && !['area', 'time', 'zi', 'poza'].includes(c.fel) && !['maiaHranita', 'nrBucati', 'rebutFormare', 'rebutMotiv', 'congelat'].includes(c.k)) { if (c.etapa === 'reteta' && !/^(tempAmbient|umiditateMediu)$/.test(c.k)) v[c.k] = d[c.k]; else v.copiate[c.k] = d[c.k]; }
+  if (v.fisa) v.fisa_pusa = v.fisa; return v;
+}
+if (typeof module !== 'undefined') module.exports = { JC, JC_TOATE, jcCamp, jcVede, jcDeScris, jcPasi, jcPasiUnul, jcStare, jcUrmeaza, jcNumar, jcLipsa, jcArata, jcViu, jcIntra, jcIes, jcSchimbat, jcRand, jcDin, jcRapoarte, jcPuneFise, jcAplica, jcPeste, jcReper, jcFisa };
+
+// ---------- Batch-ul de croissant (#/jurnal/<id>): un lucru pe ecran. Pașii și etapele: src/batch-motor.js; foaia: drIncepe din src/dep.js ----------
+// Un batch ține ore: fiecare răspuns se salvează singur, iar „Continuă” duce la primul lucru nescris. Ce nu a ajuns în bază stă în telefon și pleacă la semnal.
+let BT = null;      // { b: rândul din bază, v: ce e pe ecran, ies: ultima formă pusă la salvat, pend: ce nu a ajuns încă, stare, desc: etapa deschisă }
+const btCheie = id => `mm-batch-${SB_USER_ID}-${id || 'nou'}`, btCiorna = id => { try { const c = JSON.parse(localStorage.getItem(btCheie(id))); return c && Object.keys(c).length ? c : null; } catch (e) { return null; } };
+const btTine = s => { try { if (Object.keys(s.pend).length) localStorage.setItem(btCheie(s.b.id), JSON.stringify(s.pend)); else localStorage.removeItem(btCheie(s.b.id)); } catch (e) {} };
+
+// Fișele de lucru se citesc o dată; fără migrarea 0105 sau fără semnal, batch-ul se scrie liber.
+async function btFise() { if (btFise.om === SB_USER_ID) return; const r = await SB.rpc('batch_fise', {}).then(r => r, () => ({})); if (r.data) { jcPuneFise(r.data); btFise.om = SB_USER_ID; } }
+
+function viewBatch(id) {
+  setTimeout(() => btIncarca(id), 0);
+  return jurnalBand('batch', '<span id="jcTitlu">Batch</span>', '<span id="jcSub"></span>', '') + '<section class="block jc"><div class="wrap jb" id="batchBody"><p class="muted">Se încarcă…</p></div></section>';
+}
+async function btIncarca(id) {
+  const box = document.getElementById('batchBody'), { params } = parseHash(), nou = id === 'nou', c = btCiorna(nou ? null : id); if (!box) return; let b; await btFise();
+  if (nou) {
+    b = { id: null, day: ziLocala(), name: '', score: null, data: {}, created_by: SB_USER_ID };
+    if (!c && params.din) { const r = await SB.from('croissant_batches').select('data').eq('id', +params.din).maybeSingle(); if (r.data) b.din = jcDin(r.data.data, b.day); else toast('Batch-ul de la care porneai nu s-a încărcat. Începi unul gol.', true); }
+  } else {
+    const r = await SB.from('croissant_batches').select('*').eq('id', +id).maybeSingle();
+    if (r.error) { box.innerHTML = '<p class="ac-text">Batch-ul nu s-a încărcat, semnalul e slab.</p><button class="btn" type="button" data-bt="reia">Încearcă din nou</button>'; return; }
+    if (!r.data) { box.innerHTML = '<p class="ac-text">Batch-ul nu mai este în jurnal.</p><a class="btn" href="#/jurnal">Înapoi la jurnal</a>'; return; }
+    b = r.data;
+  }
+  if (!box.isConnected) return;
+  const s = BT = { b, v: b.din || jcIntra(c ? { ...b, ...jcRand(b, c) } : b), pend: c || {}, stare: '', desc: null, incercat: !!(c && c.cheie), zbor: Promise.resolve() }; s.ies = b.din ? {} : jcIes(s.v); btArata(s);
+  if (c) btSalveaza(s); if (nou) btFoaie(s, jcUrmeaza(s.v));
+}
+
+// ----- Salvarea: în spate, pe rând, numai ce s-a schimbat -----
+function btScrie(s, v) {
+  s.v = { ...v }; const o = jcIes(v), d = jcSchimbat(s.ies, o); if (!Object.keys(d).length) return;
+  Object.assign(s.pend, d); s.ies = { ...s.ies, ...o }; btTine(s); s.stare = 'salveaza'; clearTimeout(s.timer); s.timer = setTimeout(() => btSalveaza(s), 700);
+}
+const btSalveaza = s => { clearTimeout(s.timer); return s.zbor = s.zbor.then(() => btTrimite(s)); };
+async function btTrimite(s) {
+  if (!Object.keys(s.pend).length) return true; const P = { ...s.pend }, T = () => SB.from('croissant_batches'); let er = null;
+  try {
+    if (!navigator.onLine) throw new Error('network');
+    if (!s.b.id) {      // un răspuns pierdut pe drum nu face un al doilea batch: cheia îl regăsește
+      if (!s.b.cheie) s.b.cheie = P.cheie || fbCheie(); s.pend.cheie = P.cheie = s.b.cheie; btTine(s);
+      const e = s.incercat ? await cuTimp(foSb(T().select('id,data,name,day,score').eq('data->>cheie', s.b.cheie).maybeSingle())) : null; s.incercat = true;
+      const r = e || await cuTimp(foSb(T().insert({ ...jcRand(s.b, P), created_by: SB_USER_ID }).select('id').single())), era = btCheie(null), aici = BT === s && location.hash.startsWith('#/jurnal/nou');
+      Object.assign(s.b, e || jcRand(s.b, P), { id: r.id }); try { localStorage.removeItem(era); } catch (x) {} if (aici) DEMO.inlocuieste(null, '', `#/jurnal/${r.id}`);
+      if (e) { s.stare = 'salveaza'; btTine(s); return btTrimite(s); }
+    } else {
+      const a = await cuTimp(foSb(T().select('day,name,score,data').eq('id', s.b.id).maybeSingle())); if (!a) throw new Error('Batch-ul a fost șters din jurnal.');
+      const r = jcRand(a, P); await cuTimp(foSb(T().update(r).eq('id', s.b.id).select('id').single())); Object.assign(s.b, r);
+    }
+    for (const k of Object.keys(P)) if (JSON.stringify(s.pend[k]) === JSON.stringify(P[k])) delete s.pend[k]; btTine(s);
+    if (!document.querySelector('.ac-voal') && !Object.keys(s.pend).length) { s.v = jcIntra(s.b); s.ies = jcIes(s.v); }      // ce a scris între timp un coleg
+  } catch (e) { er = e; console[faraSemnal(e) ? 'warn' : 'error']('Jurnal:', e); }
+  s.stare = er ? faraSemnal(er) ? 'semnal' : er.message || 'eroare' : Object.keys(s.pend).length ? 'salveaza' : 'salvat'; btArata(s); return !er;
+}
+window.addEventListener('online', () => { if (BT && Object.keys(BT.pend).length) btSalveaza(BT); });
+
+// ----- Foaia: etapa de la primul lucru nescris sau, la o corectură, numai câmpul ales -----
+function btFoaie(s, etapa, unul) {
+  const v0 = { ...s.v }, e = JC.find(x => x.id === (unul ? jcCamp(unul).etapa : etapa)); if (!e) return;
+  const prop = (k, v) => !jcGol(v[k]) ? v[k] : v.copiate && !jcGol(v.copiate[k]) ? v.copiate[k] : ['congelatZi', 'scosZi'].includes(k) ? ziLocala() : jcDinFisa(v, k);      // propus; se scrie numai după Done
+  drIncepe({ titlu: e.t, get unde() { return jcCamp(DR.pas).grup; }, get zi() { return DR.v.day; }, pas: unul || jcDeScris(e.id, v0)[0], v0, pasi: v => unul ? jcPasiUnul(unul, v0, v) : jcPasi(e.id, v0, v),
+    intreb: k => { const c = jcCamp(k); const r = jcReper(k, DR.v); return [['check', 'fisa', 'bife'].includes(c.fel) ? c.et + '?' : c.et, r && r.t ? 'Fișa: ' + r.t : k === 'score' ? '1 = de aruncat, 5 = vandabil, cu defecte, 8 = standardul Madame, 10 = fără nimic de reproșat' : typeof c.x === 'string' && c.x ? 'De exemplu: ' + c.x : '']; },
+    camp: (k, v) => { const c = jcCamp(k), x = prop(k, v); return (c.fel === 'poza' ? lgPozaPas(x ? 'Fă altă poză' : 'Fă o poză') : c.fel === 'fisa' ? drRadio(k, [...jcFiseleDeAles(), ['alta', 'Altă rețetă']], x, 1) : c.fel === 'lista' ? btLista(v) + drRadio(k, [['da', 'Exact ca în fișă'], ['nu', 'Am schimbat ceva']], x, 1) : c.fel === 'bife' ? foBife(k, Object.keys(jcFisa(v).cantitati).map(q => [q, jcCamp(q).et, jcArata(jcCamp(q), { [q]: jcFisa(v).cantitati[q] })]), x) : c.fel === 'select' ? drRadio(k, c.x.map(o => [o, o]), x, 1) : c.fel === 'check' ? drRadio(k, [['da', 'Da'], ['nu', 'Nu']], x, 2) : c.fel === 'scor' ? `<div class="jb-scor">${drRadio(k, Array.from({ length: 10 }, (_, i) => [String(i + 1), String(i + 1)]), String(x || ''), 0)}</div>` : c.fel === 'area' ? foText(k, x) : c.fel === 'time' ? foOra(k, x) : c.fel === 'zi' ? drUn(k, x, `type="date" ${k === 'scosZi' && v.congelatZi ? `min="${v.congelatZi}"` : ''} max="${ziLocala()}"`)
+      : c.fel === 'num' ? `<span class="pct jb-nr">${drUn(k, jcGol(x) ? '' : String(x).replace('.', ','), 'inputmode="decimal" maxlength="9" enterkeyhint="done"')}<i>${c.unit}</i></span>` : drUn(k, x, 'maxlength="80" enterkeyhint="done"')) + (JC_VIU[k] || jcReper(k, v) ? '<div id="drViu" class="dr-viu" aria-live="polite"></div>' : ''); },
+    citeste: (t, v) => { if (t.type === 'checkbox') { v[t.name] = dpAlese(t.form.elements, t.name); return; } v[t.name] = t.value; if (!jcGol(t.value)) v.sarite = (v.sarite || []).filter(k => k !== t.name); },
+    viu: (k, v) => { const p = jcPeste(k, v); return esc(jcViu(k, v)) + (p ? mvSemafor('rosu', esc(p)) : ''); }, jos: (k, v) => { const f = jcFisa(v), t = f && (f.cum || {})[jcCamp(k).grup]; return t ? `<details class="jb-cum"><summary>Cum se face</summary><p>${esc(t)}</p></details>` : ''; },
+    bt: s, inainte: S => jcCamp(S.pas).fel === 'poza' ? btPoza(s, S) : true,
+    lipsa: (k, v) => { if (jcCamp(k).fel === 'poza' && DR.poza) return ''; if (k === DR.pas) { const x = prop(k, v); if (jcLipseste(jcCamp(k), v) && !jcGol(x)) v[k] = String(x); if (!jcLipsa(k, v)) jcAplica(k, v); } return jcLipsa(k, v); },
+    leg: k => [...(JC_ZERO.includes(k) ? [['zero', 'Nu pun']] : k === 'rebutFormare' ? [['zero', 'Nu am rebut']] : []), ...(jcCamp(k).fel === 'poza' && DR.v[k] ? [['vezi', 'Vezi poza']] : []), ...(jcCamp(k).fel === 'time' ? [['acum', `Acum, ${oraLocala(new Date())}`]] : []), ...(['day', 'fisa', 'cantitati', 'schimbate'].includes(k) ? [] : [['sar', jcSar(jcCamp(k))]])],
+    fa: (ce, v, k) => { if (ce === 'vezi') { stdArataPoza(v[k]); return false; } if (ce === 'sar') { if (jcCamp(k).fel === 'poza') DR.poza = null; v[k] = ''; v.sarite = [...(v.sarite || []).filter(x => x !== k), k]; } else { v[k] = ce === 'zero' ? '0' : oraLocala(new Date()); v.sarite = (v.sarite || []).filter(x => x !== k); } return true; },
+    tine: v => btScrie(s, v), trimite: async S => { btScrie(s, S.v); S.f.inchide(); s.desc = unul ? e.id : null; btArata(s); btSalveaza(s); return true; } });
+}
+
+// Poza pleacă la Done, în același loc privat ca pozele de la standarde. Fără semnal, rămâne aleasă și se trimite la următorul Done.
+async function btPoza(s, S) {
+  if (!S.poza) return true; const k = S.pas, b = S.f.form.querySelector('[type=submit]'); if (b.disabled) return false; b.disabled = true; b.textContent = 'Se salvează poza'; const f = S.poza;
+  try {
+    const cale = await stdUrca(f, 'batch', fbCheie()); if (S.poza === f) S.poza = null; for (const x of new Set([S, DR])) if (x && x.def.bt === s) { x.v[k] = cale; x.v.sarite = (x.v.sarite || []).filter(q => q !== k); }
+    btScrie(s, { ...s.v, [k]: cale, sarite: (s.v.sarite || []).filter(q => q !== k) }); btArata(s); return DR === S && S.pas === k && S.f.el.isConnected;
+  } catch (e) { console[faraSemnal(e) ? 'warn' : 'error']('Poza batch-ului:', e); b.disabled = false; b.textContent = 'Done'; if (DR === S && S.pas === k) drGresit('Poza încă nu s-a salvat. Apasă Done din nou.'); return false; }
+}
+
+// Cantitățile din fișă, cu temperatura la care se pregătesc.
+const btLista = v => { const f = jcFisa(v); return `<table class="jb-lista"><tbody>${Object.entries(f.cantitati).filter(([k]) => jcCamp(k).fel === 'num').map(([k, x]) => `<tr><th scope="row">${esc(jcCamp(k).et)}</th><td>${esc(jcArata(jcCamp(k), { [k]: x }))}</td><td>${esc((f.temperaturi || {})[k] || '')}</td></tr>`).join('')}</tbody></table>`; };
+
+// ----- Pagina: cele opt etape ca reper, procentele de brutar, ce e scris se atinge și se corectează -----
+function btArata(s) {
+  const box = document.getElementById('batchBody'); if (!box || BT !== s) return; const v = s.v, b = s.b, urm = jcUrmeaza(v), rap = jcRapoarte(jcIes(v)), e = JC.find(x => x.id === urm), act = document.activeElement, foc = box.contains(act) && ['btEt', 'btK', 'bt'].map(k => act.dataset[k] && `[data-${k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}="${act.dataset[k]}"]`).find(Boolean);
+  document.getElementById('jcTitlu').textContent = v.name || (b.id ? 'Batch fără nume' : 'Batch nou'); document.getElementById('jcSub').textContent = ziUman(v.day);
+  const nesalvat = s.stare && !['salveaza', 'salvat'].includes(s.stare), etapa = (x, i) => { const st = jcStare(x.id, v), on = s.desc === x.id;
+    return `<div class="jb-et ${on ? 'on' : ''}"><button type="button" class="ac-rand" data-bt-et="${x.id}" ${st === 'nou' ? '' : `aria-expanded="${on}"`}><i>${i + 1}</i><b>${esc(x.t)}</b>${st === 'nou' ? '' : `<span class="dp-st ${st}">${st === 'gata' ? 'făcut' : 'începută'}</span>`}</button>
+      ${st === 'nou' ? '' : `<div class="jb-corp">${x.grupuri.map(([g]) => [g, jcVede(x.id, v).filter(c => c.grup === g)]).filter(([, L]) => L.length).map(([g, L]) => `<h3>${esc(g)}</h3>${L.map(c => `<button type="button" class="ac-rand" data-bt-k="${c.k}"><b>${esc(c.et)}${jcPeste(c.k, v) ? `<small class="fb-rau">${esc(jcPeste(c.k, v))}</small>` : ''}</b><span>${esc(c.k === 'day' ? ziUman(v.day) : jcArata(c, v))}</span></button>`).join('')}`).join('')}${st === 'gata' ? '' : `<button type="button" class="ac-btn2" data-bt-cont="${x.id}">Continuă</button>`}</div>`}</div>`; };
+  box.innerHTML = `${nesalvat ? `<div class="ac-bloc jb-er" role="alert"><p>${s.stare === 'semnal' ? 'Încă nu s-a salvat, semnalul e slab. Ce ai scris stă în telefon.' : 'Încă nu s-a salvat. Ce ai scris stă în telefon.'}</p><button class="iz-leg" type="button" data-bt="salveaza">Salvează acum</button></div>` : ''}
+    ${e ? `<button class="ac-btn jb-urm" type="button" data-bt-cont="${e.id}">${b.id || Object.keys(s.pend).length ? 'Continuă' : 'Începe'}: ${esc(e.t)}</button>` : ''}
+    <div class="jb-doi"><section class="ac-bloc" aria-label="Etapele">${JC.map(etapa).join('')}</section>${rap.length ? `<section class="ac-bloc jb-rap"><h2>Procente de brutar</h2><table class="calc-tbl jc-rap"><tbody>${rap.map(([n, x]) => `<tr><td>${esc(n)}</td><td>${esc(x)}</td></tr>`).join('')}</tbody></table></section>` : ''}</div>
+    ${b.id ? `<div class="jc-act"><a class="btn ghost sm" href="#/jurnal/nou?din=${b.id}">Batch nou pornind de la acesta</a><button class="btn ghost sm" type="button" data-bt="tipar">Printează</button>${b.created_by === SB_USER_ID || ME.admin ? '<button class="btn danger sm" type="button" data-bt="sterge">Șterge batch-ul</button>' : ''}</div>` : ''}`;
+  if (foc) { const x = box.querySelector(foc); if (x) x.focus({ preventScroll: true }); }
+}
+document.addEventListener('click', async ev => {
+  const x = ev.target.closest && ev.target.closest('#batchBody button'); if (!x) return; const d = x.dataset, s = BT;
+  if (d.bt === 'reia') return btIncarca(parseHash().parts[1]); if (!s) return;
+  if (d.btCont) return btFoaie(s, d.btCont); if (d.btK) return btFoaie(s, null, d.btK);
+  if (d.btEt) { if (jcStare(d.btEt, s.v) === 'nou') return btFoaie(s, d.btEt); s.desc = s.desc === d.btEt ? null : d.btEt; return btArata(s); }
+  if (d.bt === 'salveaza') { x.disabled = true; x.textContent = 'Se salvează'; return btSalveaza(s); }
+  if (d.bt === 'tipar') return window.print();
+  if (d.bt === 'sterge') {
+    if (!confirm('Ștergi definitiv batch-ul din jurnal?')) return; clearTimeout(s.timer); await s.zbor; const { error } = await SB.from('croissant_batches').delete().eq('id', s.b.id);
+    if (error) return toast('Batch-ul nu s-a șters. Apasă din nou.', true); s.pend = {}; btTine(s); BT = null; toast('Batch șters.'); location.hash = '#/jurnal';
+  }
+});
+
+// ----- Pe ecranul secției Patiserie (#/fabrica): batch-ul neterminat și „Batch nou”. Același formular, fără a doua copie. -----
+const btPeEcran = sectie => sectie === 'patiserie' && poateJurnal();
+async function btDeschise() { await btFise(); const r = await SB.from('croissant_batches').select('id,day,name,data').is('score', null).gte('day', plusZile(ziLocala(), -2)).order('id', { ascending: false }).limit(2).then(r => r, () => ({})); return r.data || []; }
+const btRanduri = L => `${(L || []).map(b => { const u = JC.find(e => e.id === jcUrmeaza(jcIntra(b))); return `<a class="ac-rand" href="#/jurnal/${b.id}"><b>Continuă: ${esc(b.name || 'batch fără nume')}<small>${esc([ziUman(b.day), u && u.t].filter(Boolean).join(' · '))}</small></b></a>`; }).join('')}<a class="ac-rand" href="#/jurnal/nou"><b>Batch nou<small>Jurnalul de croissant</small></b></a>`;
 
 // ---------- Contabilitatea: partea fără pagină (probe: node tools/banc/test_conta.js) ----------
 // Baza hotărăște cine vede, ce lipsește și ce e gata (conta_ecran); aici numai se aranjează. Nicio cifră nu se calculează.
