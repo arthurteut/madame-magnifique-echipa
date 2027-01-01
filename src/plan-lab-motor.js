@@ -2,7 +2,7 @@
 // Ordinea, stocul, capacitatea și propunerile le socotește baza (0099). Aici se alege numai ce i se arată șefului de secție acum. null = de stabilit, niciodată 0 și niciodată „încape”.
 const lpNumar = n => String(Math.round(+n * 100) / 100).replace('.', ','), lpCat = (n, u) => `${lpNumar(n)} ${u}`;
 const lpClasa = x => ({ 1: `${x.b2b ? 'B2B' : 'client'}, livrare în 24 de ore`, 2: `${x.b2b ? 'B2B' : 'client'}, livrare mai târziu`, 3: 'eveniment', 4: 'magazine', 5: 'magazine, se poate muta' })[x.clasa] || '';
-const lpSingur = x => ['lipsa', 'bon', 'eveniment'].includes(x.conflict);      // aici se hotărăște pe rând, cu motiv; „nu știm” se verifică dintr-o dată, pe raft
+const lpSingur = x => ['lipsa', 'bon', 'eveniment', 'zi', 'maia'].includes(x.conflict);      // aici se hotărăște pe rând, cu motiv; „nu știm” se verifică dintr-o dată, pe raft
 // Ce are de hotărât șeful, în ordine. Comanda târzie nu ține planul: se răspunde în Comenzi și intră când are răspuns.
 function lpPasi(plan) {
   const cap = (plan.capacitate || []).filter(c => c.peste !== null && c.peste !== undefined).map(c => ({ fel: 'peste', c, gata: c.lasat })), unul = plan.sarje.filter(lpSingur).map(x => ({ fel: 'unul', x, gata: x.raspuns !== null })), R = plan.sarje.filter(x => x.conflict === 'necunoscut'), rest = R.filter(x => x.raspuns === null);
@@ -11,7 +11,7 @@ function lpPasi(plan) {
   return !plan.sarje.some(lpIntra) ? { fel: 'nimic', nr: 0, din: 0 } : { fel: ok ? 'acceptat' : 'accept', nr: n, din: n };
 }
 const lpIntra = x => x.conflict === null || x.raspuns === 'true';
-const lpStare = x => x.conflict === 'tarzie' ? 'comandă târzie, răspunde în Comenzi' : x.raspuns === 'false' ? 'scoasă din plan' : x.conflict === null ? '' : x.raspuns === 'true' ? (x.conflict === 'necunoscut' ? 'stoc verificat pe raft' : 'intră în plan, cu motiv') : ({ lipsa: 'nu ajunge materialul', bon: 'bon de corecție deschis', eveniment: 'eveniment neverificat', necunoscut: 'stoc: de stabilit' })[x.conflict];
+const lpStare = x => x.conflict === 'tarzie' ? 'comandă târzie, răspunde în Comenzi' : x.raspuns === 'false' ? 'scoasă din plan' : x.conflict === null ? '' : x.raspuns === 'true' ? (x.conflict === 'necunoscut' ? 'stoc verificat pe raft' : 'intră în plan, cu motiv') : ({ zi: 'nu se face în ziua asta', maia: 'maiaua nu e gata', lipsa: 'nu ajunge materialul', bon: 'bon de corecție deschis', eveniment: 'eveniment neverificat', necunoscut: 'stoc: de stabilit' })[x.conflict];
 const lpObservat = (o, u) => o ? `În ultimele 6 săptămâni: de obicei ${lpCat(o.obisnuit, u)}, cel mult ${lpNumar(o.maxim)}.` : '';
 // Ce nu poate spune planificatorul, în cuvinte. Fără rând = se știe.
 function lpNestiut(d) {
