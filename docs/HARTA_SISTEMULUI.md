@@ -130,7 +130,7 @@ Roluri care lucrează în ecranele de mai sus: `BRT`, `PBR`, `PPT`, `PCF` în se
 | Planul zilei, magazine și clienți | `SP` | `[azi: manual]` | `[țintă: automatizat]` fără dublare; pagina Plan este `[live]`, comenzile magazinelor intră în ea din decizia `RL` `[gata de pornire]`; ora-limită B2B `[în lucru]` și evenimentele ca a treia sursă `[urmează]`, vezi 2.8 |
 | Sarcinile secției, Done | oricine e în tură | `[azi: manual]` | `[live]`; rămâne scris cine a apăsat |
 | Realizat față de plan | secția | nu se înregistrează | `[live]`; fără date apare gri |
-| Semifabricate și minime | secția | nu se înregistrează | `[live]`; lista și minimele sunt `de_stabilit` |
+| Semifabricate și minime | secția | nu se înregistrează | `[live]`; lista și minimele sunt `de_stabilit`; termenul fiecărui semifabricat, într-un singur loc și arătat pe pagina Stoc a secției, `[în lucru]`, draft, neaplicat, [PR 41](https://github.com/arthurteut/madame-magnifique-echipa/pull/41), migrarea 0104; primul termen l-a hotărât `GM` la 1 ianuarie 2027, cele lipsă rămân `de_stabilit`, iar valorile stau numai în bază |
 | Lista de creme, cumpărături și fișa artizanului | `SP`, `PP + B` | modul oprit `[gata de pornire]` | pornire cel devreme pe 11 ianuarie 2027; șarjele din 31 decembrie (pentru 4 ianuarie) și din 4 ianuarie (pentru 5–6 ianuarie) sunt deja scrise în bază; termenul de păstrare al cremelor este `de_stabilit` |
 | Rebut, pe loc | cine îl constată | modul `[live]`, nefolosit | cost în P&L: `[legătură lipsă]` `rebut` → `rez` |
 
