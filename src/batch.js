@@ -65,7 +65,7 @@ function btFoaie(s, etapa, unul) {
     citeste: (t, v) => { if (t.type === 'checkbox') { v[t.name] = dpAlese(t.form.elements, t.name); return; } v[t.name] = t.value; if (!jcGol(t.value)) v.sarite = (v.sarite || []).filter(k => k !== t.name); },
     viu: (k, v) => { const p = jcPeste(k, v); return esc(jcViu(k, v)) + (p ? mvSemafor('rosu', esc(p)) : ''); }, jos: (k, v) => { const f = jcFisa(v), t = f && (f.cum || {})[jcCamp(k).grup]; return t ? `<details class="jb-cum"><summary>Cum se face</summary><p>${esc(t)}</p></details>` : ''; },
     lipsa: (k, v) => { if (k === DR.pas) { const x = prop(k, v); if (jcLipseste(jcCamp(k), v) && !jcGol(x)) v[k] = String(x); if (!jcLipsa(k, v)) jcAplica(k, v); } return jcLipsa(k, v); },
-    leg: k => [...(JC_ZERO.includes(k) ? [['zero', 'Nu pun']] : []), ...(jcCamp(k).fel === 'time' ? [['acum', `Acum, ${oraLocala(new Date())}`]] : []), ...(['day', 'fisa', 'cantitati', 'schimbate'].includes(k) ? [] : [['sar', jcSar(jcCamp(k))]])],
+    leg: k => [...(JC_ZERO.includes(k) ? [['zero', 'Nu pun']] : k === 'rebutFormare' ? [['zero', 'Nu am rebut']] : []), ...(jcCamp(k).fel === 'time' ? [['acum', `Acum, ${oraLocala(new Date())}`]] : []), ...(['day', 'fisa', 'cantitati', 'schimbate'].includes(k) ? [] : [['sar', jcSar(jcCamp(k))]])],
     fa: (ce, v, k) => { if (ce === 'sar') { v[k] = ''; v.sarite = [...(v.sarite || []).filter(x => x !== k), k]; } else { v[k] = ce === 'zero' ? '0' : oraLocala(new Date()); v.sarite = (v.sarite || []).filter(x => x !== k); } return true; },
     tine: v => btScrie(s, v), trimite: async S => { btScrie(s, S.v); S.f.inchide(); s.desc = unul ? e.id : null; btArata(s); btSalveaza(s); return true; } });
 }

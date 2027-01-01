@@ -33,8 +33,8 @@ const JC = [
   ] },
   { id: 'modelare', t: 'Modelarea', grupuri: [
     ['Laminarea finală și tăierea', [['grosimeLaminare', 'Grosimea finală', 'mm', 'num'], ['dimensiuneTriunghi', 'Triunghiul', '', 'text', '10 × 25 cm'],
-      ['greutatePerBuc', 'Greutatea pe bucată', 'g', 'num'], ['nrBucati', 'Bucăți obținute', 'buc', 'num']]],
-    ['Congelatorul', [['congelat', 'Croissantele merg la congelator', '', 'check'], ['congelatZi', 'Puse la congelator', '', 'zi']]],
+      ['greutatePerBuc', 'Greutatea pe bucată', 'g', 'num'], ['nrBucati', 'Bucăți obținute', 'buc', 'num'], ['rebutFormare', 'Rebut la formare', 'g', 'num'], ['rebutMotiv', 'De ce', '', 'text', 'margini tăiate, aluat rupt']]],
+    ['Congelatorul', [['congelat', 'Croissantele merg la congelator', '', 'check'], ['congelatZi', 'Puse la congelator', '', 'zi'], ['congelatOra', 'Ora intrării în congelator', '', 'time']]],
   ] },
   { id: 'dospire', t: 'Dospirea', grupuri: [
     ['Decongelarea', [['scosZi', 'Scoase din congelator', '', 'zi'], ['decongelareTimp', 'Durata la frigider', 'ore', 'num']]],
@@ -62,7 +62,7 @@ const JC = [
 // Ce apare numai dacă alt răspuns o cere, ce poate fi „Nu pun” și ce se socotește pe loc, cât scrii greutatea.
 const jcTururi = v => /^(2 simple|1 dublu \+ 1 simplu|2 duble)$/.test(v.tourageNrTururi || '') ? 2 : 3;
 const JC_DACA = { yeastType: v => jcNr(v.yeastWeight) > 0 || !jcGol(v.yeastType) && jcGol(v.yeastWeight), butterType: v => jcNr(v.butterWeight) > 0 || !jcGol(v.butterType) && jcGol(v.butterWeight), coacereDurataAbur: v => v.coacereAbur === 'da',
-  maiaHranita: v => jcNr(v.levainWeight) > 0, detrempeMixTime: v => v.detrempeMethod === 'manuală' || !jcGol(v.detrempeMixTime), detrempeV1: v => v.detrempeMethod !== 'manuală', detrempeV2: v => v.detrempeMethod !== 'manuală', testFoita: v => !!jcFisa(v), blastTimp: v => v.blast === 'da', blastTemp: v => v.blast === 'da', congelatZi: v => v.congelat === 'da', scosZi: v => v.congelat === 'da', decongelareTimp: v => v.congelat === 'da',
+  maiaHranita: v => jcNr(v.levainWeight) > 0, detrempeMixTime: v => v.detrempeMethod === 'manuală' || !jcGol(v.detrempeMixTime), detrempeV1: v => v.detrempeMethod !== 'manuală', detrempeV2: v => v.detrempeMethod !== 'manuală', testFoita: v => !!jcFisa(v), blastTimp: v => v.blast === 'da', blastTemp: v => v.blast === 'da', congelatZi: v => v.congelat === 'da', congelatOra: v => v.congelat === 'da', rebutMotiv: v => jcNr(v.rebutFormare) > 0, scosZi: v => v.congelat === 'da', decongelareTimp: v => v.congelat === 'da',
   fisa: v => !jcGol(v.fisa) || jcGol(v.flourWeight) && jcFiseleDeAles().length > 0, cantitati: v => !!jcFisa(v), schimbate: v => !!jcFisa(v) && v.cantitati === 'nu' };
 const JC_ZERO = ['milkWeight', 'waterWeight', 'eggWeight', 'levainWeight', 'pateWeight', 'sugarWeight', 'saltWeight', 'yeastWeight', 'butterWeight'];
 const JC_VIU = { milkWeight: 'Hidratare', waterWeight: 'Hidratare', eggWeight: 'Hidratare', sugarWeight: 'Zahăr', saltWeight: 'Sare', yeastWeight: 'Drojdie', butterTourageWeight: 'Unt de tourage / făină' };
@@ -145,7 +145,7 @@ function jcRand(b, camp) { const { name, day, score, ...d } = camp, data = { ...
 // Un batch pornit de la altul: rețeta se păstrează; temperaturile și timpii se propun și se confirmă pe rând, pentru că sunt ale zilei. Observațiile și rezultatul nu trec.
 function jcDin(vechi, zi) {
   const v = { name: '', day: zi, score: '', copiate: {} }, d = jcIntra({ data: vechi || {} });
-  for (const c of JC_TOATE) if (!jcGol(d[c.k]) && !['name', 'day', 'score'].includes(c.k) && !['rezultat', 'note'].includes(c.etapa) && !['area', 'time', 'zi'].includes(c.fel) && !['maiaHranita'].includes(c.k)) { if (c.etapa === 'reteta' && !/^(tempAmbient|umiditateMediu)$/.test(c.k)) v[c.k] = d[c.k]; else v.copiate[c.k] = d[c.k]; }
+  for (const c of JC_TOATE) if (!jcGol(d[c.k]) && !['name', 'day', 'score'].includes(c.k) && !['rezultat', 'note'].includes(c.etapa) && !['area', 'time', 'zi'].includes(c.fel) && !['maiaHranita', 'nrBucati', 'rebutFormare', 'rebutMotiv', 'congelat'].includes(c.k)) { if (c.etapa === 'reteta' && !/^(tempAmbient|umiditateMediu)$/.test(c.k)) v[c.k] = d[c.k]; else v.copiate[c.k] = d[c.k]; }
   if (v.fisa) v.fisa_pusa = v.fisa; return v;
 }
 if (typeof module !== 'undefined') module.exports = { JC, JC_TOATE, jcCamp, jcVede, jcDeScris, jcPasi, jcPasiUnul, jcStare, jcUrmeaza, jcNumar, jcLipsa, jcArata, jcViu, jcIntra, jcIes, jcSchimbat, jcRand, jcDin, jcRapoarte, jcPuneFise, jcAplica, jcPeste, jcReper, jcFisa };
