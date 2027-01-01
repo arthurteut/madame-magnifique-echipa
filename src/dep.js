@@ -72,10 +72,10 @@ async function dcPoza(cale) { const f = acFoaie('Documentul', '<p class="ac-text
 // ----- O foaie pas cu pas: o întrebare, Done, următoarea. Ciorna stă în telefon până pleacă. „def” aduce pașii: pasi, intreb, camp, citeste, lipsa, leg, fa, trimite -----
 let DR = null;      // { def, v, pas, poza, doc, f, ult, er }
 const drCui = x => String(x || '').replace(/\D/g, ''), drLista = () => DR.def.pasi(DR.v, DR), drCheie = (fel, id) => `mm-${fel}-${SB_USER_ID}${id ? '-' + id : ''}`;
-const drTine = () => { if (DR.def.cheie) try { localStorage.setItem(DR.def.cheie, JSON.stringify({ zi: dpAzi(), v: DR.v, pas: DR.pas, doc: DR.doc })); } catch (e) {} }, drUita = s => { try { localStorage.removeItem(s.def.cheie); } catch (e) {} };
+const drTine = () => { if (DR.def.tine) DR.def.tine(DR.v); if (DR.def.cheie) try { localStorage.setItem(DR.def.cheie, JSON.stringify({ zi: dpAzi(), v: DR.v, pas: DR.pas, doc: DR.doc })); } catch (e) {} }, drUita = s => { try { localStorage.removeItem(s.def.cheie); } catch (e) {} };
 function drIncepe(def) {
   let c = null; try { c = def.cheie ? JSON.parse(localStorage.getItem(def.cheie)) : null; } catch (e) {} if (c && (!c.v || def.azi && c.zi !== dpAzi())) c = null; const v = { ...def.v0, ...(c && c.v) }; if (def.v0.q) v.q = { ...def.v0.q, ...v.q };
-  DR = { def, v, pas: c && c.pas, doc: c && c.doc || null, poza: null, ult: -1, er: '' }; const L = drLista(); if (!L.includes(DR.pas)) DR.pas = L[0];
+  DR = { def, v, pas: c ? c.pas : def.pas, doc: c && c.doc || null, poza: null, ult: -1, er: '' }; const L = drLista(); if (!L.includes(DR.pas)) DR.pas = L[0];
   { const t = document.getElementById('toast'); if (t && !t.querySelector('button')) t.hidden = true; }      // anunțul de dinainte ar sta peste Done
   const f = DR.f = acFoaie(def.titlu, '<p class="dr-sus" id="drSus"></p><div id="dr"></div>'), x = f.el, ia = t => { if (!t.name || t.name === 'poza') return; def.citeste(t, DR.v, DR.pas); drTine(); drViu(); };
   x.addEventListener('submit', e => { e.preventDefault(); drDone(); });
@@ -90,7 +90,7 @@ const drRadio = (nume, L, ales, doi) => `<div class="lg-alege ${doi === 1 ? 'dp-
 const drUn = (nume, val, x) => `<input class="field" name="${nume}" aria-labelledby="drTitlu" aria-describedby="drAjutor" value="${esc(val || '')}" ${x}>`;
 function drArata(muta) {
   const el = document.getElementById('dr'), D = DR.def, p = DR.pas, L = drLista(), i = L.indexOf(p), [titlu, aj] = D.intreb(p, DR.v), sens = i < DR.ult ? -1 : 1; DR.ult = i; if (!el) return;
-  document.getElementById('drSus').textContent = `${D.unde} · ${dpZi(dpAzi())} · pasul ${i + 1} din ${L.length}`; const leg = ([k, t]) => `<button class="iz-leg" type="button" data-dr="${k}">${t}</button>`;
+  document.getElementById('drSus').textContent = `${D.unde} · ${dpZi(D.zi || dpAzi())} · pasul ${i + 1} din ${L.length}`; const leg = ([k, t]) => `<button class="iz-leg" type="button" data-dr="${k}">${t}</button>`;
   mvPune(el, `<form class="ps dr" id="drForm" data-pas="${p}" data-mv="dr" data-mv-h data-mv-v="${p}" novalidate autocomplete="off">${i ? leg(['inapoi', 'Înapoi']) : ''}<h2 id="drTitlu" tabindex="-1">${esc(titlu)}</h2>${D.camp(p, DR.v)}${aj ? `<small id="drAjutor">${esc(aj)}</small>` : ''}<p class="kt-err" role="alert" ${DR.er ? '' : 'hidden'}>${esc(DR.er)}</p><button class="ac-btn" type="submit">Done</button>${D.leg(p, DR.v).map(leg).join('')}</form>`, sens, el);
   DR.f.form = document.getElementById('drForm'); { const x = document.getElementById('drViu'); if (x) { x.dataset.t = drViuHtml(); x.innerHTML = x.dataset.t; } } if (muta) { (el.querySelector('.q-n, input.field:not([type=date])') || document.getElementById('drTitlu')).focus({ preventScroll: true }); DR.f.el.firstElementChild.scrollTop = 0; }
 }
