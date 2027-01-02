@@ -260,3 +260,10 @@
   @media print { .jb-urm, .jb .jc-act, .jb-er, .jb-corp .ac-btn2 { display: none !important; } .jb-corp { display: block; } .jb-et .ac-rand::after { content: none !important; } .jb-et .ac-rand { min-height: 0; padding-block: 3px; } }
   .jb-lista { width: 100%; border-collapse: collapse; font-size: .98rem; } .jb-lista :is(th, td) { padding: 7px 0; border-top: 1px solid #e4e4e7; font-weight: 400; text-align: left; } .jb-lista tr:first-child > * { border-top: 0; } .jb-lista td { padding-left: 10px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } .jb-lista td:last-child { color: var(--muted); } .jb-lista td:nth-child(2) { font-weight: 500; }
   .jb-cum summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 4px; font: 500 1rem 'Montserrat', sans-serif; } .jb-cum summary::-webkit-details-marker { display: none; } .jb-cum p { white-space: pre-line; }
+  /* Prima dată pe un ecran (src/primul.js): conturul pe locul de apăsat și căsuța cu o propoziție */
+  .gp { position: fixed; z-index: 94; left: 12px; top: 12px; box-sizing: border-box; width: min(340px, calc(100vw - 24px)); padding: 14px 16px 8px; border-radius: 18px; background: var(--negru, #0a0a0b); color: #fff; box-shadow: 0 0 0 2px #fff, 0 10px 30px rgba(0, 0, 0, .35); text-align: left; }
+  .gp small { display: block; margin: 0 0 4px; color: #a1a1a8; font-size: .85rem; } .gp p { margin: 0; color: #fff; font-size: 1.06rem; line-height: 1.4; }
+  .gp div { display: flex; gap: 8px; margin: 6px -8px 0; } .gp button { min-height: 48px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: #fff; font: 600 1rem 'Montserrat', sans-serif; cursor: pointer; } .gp button + button { margin-left: auto; color: #c9c9ce; font-weight: 400; }
+  .gp button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+  .gp-inel { position: fixed; z-index: 93; box-sizing: border-box; border: 3px solid var(--negru, #0a0a0b); border-radius: 18px; box-shadow: 0 0 0 3px #fff; pointer-events: none; }
+  @media print { .gp, .gp-inel { display: none; } }

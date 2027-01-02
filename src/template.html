@@ -1846,9 +1846,9 @@ function deschideToate() {
     ${doar ? '' : `<div class="toate-cauta" id="toateCauta"><input class="field" type="search" id="topSearch" placeholder="Caută: casă, torturi, HACCP…" aria-label="Caută în ghid"></div>`}
     ${L.length > 1 && !doar ? `<label class="toate-loc">Lucrezi în<select class="field" id="toateLoc">${L.map(x => `<option value="${esc(x.id)}" ${x.id === loc ? 'selected' : ''}>${esc(numeLoc(x.id))}</option>`).join('')}</select></label>` : ''}
     ${G.map(g => grup(...g)).join('')}${grup('Ghidul', ghid)}
-    <div class="ac-lista"><button type="button" class="ac-rand" data-iesi><b>Ieși din cont</b></button></div>`, { clasa: 'toate' });
+    <div class="ac-lista">${gpRand()}<button type="button" class="ac-rand" data-iesi><b>Ieși din cont</b></button></div>`, { clasa: 'toate' });
   const q = f.el.querySelector('#topSearch'); if (q) wireSearch(q, f.el.querySelector('#toateCauta'));
-  f.el.addEventListener('click', e => { if (e.target.closest('[data-iesi]')) { f.inchide(); document.getElementById('logout').click(); } else if (e.target.closest('a[href]')) f.inchide(); });
+  f.el.addEventListener('click', e => { if (e.target.closest('[data-gp-reia]')) { f.inchide(); gpReia(); } else if (e.target.closest('[data-iesi]')) { f.inchide(); document.getElementById('logout').click(); } else if (e.target.closest('a[href]')) f.inchide(); });
   return f;
 }
 document.addEventListener('click', e => {
@@ -8103,6 +8103,8 @@ function wireView() {
 /*INCLUDE conta.js*/
 /*INCLUDE inchidere-motor.js*/
 /*INCLUDE inchidere.js*/
+/*INCLUDE primul-motor.js*/
+/*INCLUDE primul.js*/
 </script>
 </body>
 </html>

@@ -8,7 +8,7 @@ const COD = /(?<![\p{L}\d_.&-])(RL|SP|DEP|GD|LOG|EC|ADM|CB2B|GM|AE|DP|PPT|PCF|PB
 (async () => {
   const b = await chromium.launch(), rau = new Map();
   const c0 = await b.newContext(), p0 = await c0.newPage(); await c0.route('**/*', r => r.request().url() === 'http://demo.test/' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: H }) : r.abort()); await p0.goto('http://demo.test/');
-  const roluri = await p0.evaluate(() => [...document.querySelector('#demoRol').options].map(o => o.value).filter(v => !['prima', 'slab', 'acces', 'reia'].includes(v))); await c0.close();
+  const roluri = await p0.evaluate(() => [...document.querySelector('#demoRol').options].map(o => o.value).filter(v => !['prima', 'slab', 'acces', 'primul', 'reia'].includes(v))); await c0.close();
   await Promise.all(roluri.map(async rol => {
     const c = await b.newContext({ viewport: { width: 1280, height: 900 }, locale: 'ro-RO' }), p = await c.newPage(); p.setDefaultTimeout(15000);
     await c.route('**/*', r => r.request().url() === 'http://demo.test/' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: H }) : r.abort()); await p.goto('http://demo.test/');
