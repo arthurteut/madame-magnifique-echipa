@@ -46,7 +46,6 @@ begin
 end $function$;
 
 alter policy "vânzările de referință: echipa locației" on public.bonus_vanzari using (public.vede_bonus(space_id));
-alter policy "regulile bonusului: echipa locației" on public.bonus_setari using (public.vede_bonus(space_id));
 alter policy "clienții: echipa" on public.cmd_clienti using (public.is_member() and not public.liv_sofer());
 alter policy "adresele: echipa" on public.cmd_adrese using (public.is_member());
 update public.notifications n set body = a.body from horeca.notificari_ascunse_0107 a where a.id = n.id;

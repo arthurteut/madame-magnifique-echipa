@@ -18,9 +18,9 @@ do $$ declare k text; d jsonb; begin
   foreach k in array array['01','02','03','04'] loop perform pg_temp.ca(k); d := public.zi_locatie('porumbescu', '2026-03-10');
     insert into rez values ('ziua locației vine fără încasări, cu nota și stocul, contul ' || k, d -> 'incasari' = 'null' and d -> 'incasari_ieri' = 'null' and d -> 'incasari_sapt' = 'null' and d ? 'nota' and jsonb_typeof(d -> 'stoc') = 'array'); end loop;
   foreach k in array array['01','03'] loop perform pg_temp.ca(k); d := public.bonus_calcul('porumbescu', '2026-03-01');
-    insert into rez values ('bonusul fără lei din vânzări, contul ' || k, not d::text ~ 'medie_zilnica|bonuri_zi|bon_mediu|medie_necesara|plafon|management' and not (d -> 'vanzari' -> 'acum') ? 'vanzari');
+    insert into rez values ('bonusul fără lei din vânzări, contul ' || k, not d::text ~ 'medie_zilnica|bonuri_zi|bon_mediu|medie_necesara' and not d ? 'plafon' and not d ? 'management' and not (d -> 'vanzari' -> 'acum') ? 'vanzari');
     insert into rez values ('creșterea, treapta și fondul rămân, contul ' || k, (d #>> '{vanzari,crestere}')::numeric = 15 and (d #>> '{vanzari,fond}')::numeric = 1000 and (d #>> '{vanzari,repere,0,fond}')::numeric = 1000 and (d #>> '{vanzari,an_trecut,an}')::int = 2025);
-    insert into rez values ('tabelele bonusului închise, contul ' || k, (select count(*) from public.bonus_vanzari) = 0 and (select count(*) from public.bonus_setari) = 0); end loop;
+    insert into rez values ('vânzările lunare nu se citesc din tabel, pragul notei da, contul ' || k, (select count(*) from public.bonus_vanzari) = 0 and exists (select 1 from public.bonus_setari where space_id = 'porumbescu' and calitate_prag is not null)); end loop;
   foreach k in array array['02','05'] loop perform pg_temp.ca(k); d := public.bonus_calcul('porumbescu', '2026-03-01');
     insert into rez values ('responsabilul magazinului și conducerea văd cifrele, contul ' || k, (d #>> '{vanzari,acum,medie_zilnica}')::numeric = 1150 and (d #>> '{vanzari,repere,0,medie_necesara}')::numeric = 1100); end loop;
   perform pg_temp.ca('05'); insert into rez values ('conducerea citește tabelele bonusului', (select count(*) from public.bonus_vanzari) > 1 and (select count(*) from public.bonus_setari) > 0);

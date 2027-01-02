@@ -38,8 +38,8 @@ begin
     -- ceilalți oameni: doar cine sunt și ce fac; fără sume, aport sau prima lor
     r := jsonb_set(r, '{oameni}', (select coalesce(jsonb_agg(case when o ->> 'user_id' = auth.uid()::text then o
             else jsonb_build_object('user_id', o -> 'user_id', 'nume', o -> 'nume', 'rol', o -> 'rol', 'fel', o -> 'fel', 'manager', o -> 'manager') end), '[]')
-          from jsonb_array_elements(r -> 'oameni') o)) - 'plafon' #- '{setari,plafon_procent}';
-    if coalesce((eu ->> 'manager')::boolean, false) is not true then r := (r - 'management') #- '{setari,management_suma}' #- '{setari,management_criterii}'; end if;
+          from jsonb_array_elements(r -> 'oameni') o)) - 'plafon';
+    if coalesce((eu ->> 'manager')::boolean, false) is not true then r := r - 'management'; end if;
     if not (public.my_role() = 'RL' and public.conduce_locul(p_space)) then
       -- anul rămâne, ca pagina să poată spune cu ce se compară; cifrele în lei, bonurile și media necesară nu pleacă
       r := jsonb_set(r, '{vanzari}', (r -> 'vanzari') || jsonb_build_object(
@@ -57,9 +57,8 @@ begin
              from (select date_trunc('month', azi)::date - (k || ' months')::interval as m from generate_series(0, 5) k) y));
 end $function$;
 
--- Tabelele din spatele bonusului se citesc direct numai de conducere; ceilalți trec prin bonus_calcul.
+-- Vânzările lunare se citesc direct numai de conducere; ceilalți trec prin bonus_calcul. Regulile bonusului (bonus_setari) rămân la echipă: nota vitrinei își ia pragul de acolo, cu drepturile omului.
 alter policy "vânzările de referință: echipa locației" on public.bonus_vanzari using (public.sees_all());
-alter policy "regulile bonusului: echipa locației" on public.bonus_setari using (public.sees_all());
 
 -- 3. Lista clienților B2B și adresele lor: biroul. Secțiile, magazinele și șoferii primesc clientul din comandă și din livrare, ca până acum.
 alter policy "clienții: echipa" on public.cmd_clienti using (public.cmd_birou());
