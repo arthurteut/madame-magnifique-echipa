@@ -7659,18 +7659,18 @@ function bnCriterii(lista, prefix, dovada) {
       ${k.nota ? `<p class="semn-rasp">${esc(k.nota)}</p>` : ''}</div>`; }).join('');
 }
 function bnMagazin(c) {
-  const v = c.vanzari, t = v.an_trecut, a = v.acum, stiut = v.crestere !== null && v.crestere !== undefined, prima = v.repere[0];
+  const v = c.vanzari, t = v.an_trecut, a = v.acum, stiut = v.crestere !== null && v.crestere !== undefined, prima = v.repere[0], are = x => x && x.medie_zilnica != null, cuLei = v.repere.some(r => r.medie_necesara);   // vânzările în lei vin numai la conducere și la responsabil (0107)
   return `<section class="bn-mag ${stiut && v.declin ? 'declin' : ''}">
     <span class="eyebrow">${esc(numeLoc(c.space_id))} · ${esc(lunaUman(c.luna))}${c.inchisa ? ' · lună închisă' : ''}</span>
     ${stiut ? `<div class="bn-cifra"><b>${v.crestere > 0 ? '+' : v.crestere < 0 ? '−' : ''}${nota1(Math.abs(v.crestere))}%</b><span>față de ${lunaDoar(c.luna)} ${t.an}</span></div>
-        <p>Media zilnică de vânzări: <b>${lei(a.medie_zilnica)} lei</b>, față de ${lei(t.medie_zilnica)} lei anul trecut.</p>
+        ${are(a) && are(t) ? `<p>Media zilnică de vânzări: <b>${lei(a.medie_zilnica)} lei</b>, față de ${lei(t.medie_zilnica)} lei anul trecut.</p>` : ''}
         <p class="bn-verdict">${v.declin ? 'Magazin în declin: luna asta nu se plătește nimic din sistemul magazinului.'
           : v.fond > 0 ? `Treapta de ${nota1(v.treapta.prag)}% e atinsă: fondul magazinului e <b>${leiB(v.fond)} lei</b>.`
           : `Creștere sub prima treaptă${prima ? ` (${nota1(prima.prag)}%)` : ''}: fără fond de magazin. Conformitatea se poate plăti în continuare.`}</p>`
       : `<h2>Creșterea se calculează la sfârșitul lunii</h2>
-        <p>Se compară media zilnică de vânzări a lunii cu ${t ? `cea din ${lunaDoar(c.luna)} ${t.an}: <b>${lei(t.medie_zilnica)} lei pe zi</b>` : 'cea din aceeași lună a anului trecut (lipsește încă din referințe)'}. Sub 0%, magazinul e în declin și nu se plătește nimic din sistem.</p>`}
-    ${v.repere.length ? `<table class="bn-trepte"><thead><tr><th>Creștere</th><th>Media zilnică necesară</th><th>Fondul magazinului</th></tr></thead>
-      <tbody>${v.repere.map(r => `<tr class="${v.treapta && +v.treapta.prag === +r.prag ? 'atins' : ''}"><td>de la ${nota1(r.prag)}%</td><td>${r.medie_necesara ? lei(r.medie_necesara) + ' lei' : '—'}</td><td>${leiB(r.fond)} lei</td></tr>`).join('')}</tbody></table>
+        <p>Se compară media zilnică de vânzări a lunii cu ${t ? `cea din ${lunaDoar(c.luna)} ${t.an}${are(t) ? `: <b>${lei(t.medie_zilnica)} lei pe zi</b>` : ''}` : 'cea din aceeași lună a anului trecut (lipsește încă din referințe)'}. Sub 0%, magazinul e în declin și nu se plătește nimic din sistem.</p>`}
+    ${v.repere.length ? `<table class="bn-trepte"><thead><tr><th>Creștere</th>${cuLei ? '<th>Media zilnică necesară</th>' : ''}<th>Fondul magazinului</th></tr></thead>
+      <tbody>${v.repere.map(r => `<tr class="${v.treapta && +v.treapta.prag === +r.prag ? 'atins' : ''}"><td>de la ${nota1(r.prag)}%</td>${cuLei ? `<td>${r.medie_necesara ? lei(r.medie_necesara) + ' lei' : '—'}</td>` : ''}<td>${leiB(r.fond)} lei</td></tr>`).join('')}</tbody></table>
       <p class="mic">Fondul se împarte: ${nota1(c.setari.procent_vanzare)}% celor care vând, după aportul fiecăruia la vânzările lunii, și ${nota1(c.setari.procent_coacere)}% celui care coace.</p>` : ''}
     ${t && (t.bonuri_zi || t.bon_mediu) ? `<p class="mic">Reperul din ${lunaDoar(c.luna)} ${t.an}: ${t.bonuri_zi ? lei(t.bonuri_zi) + ' bonuri pe zi' : ''}${t.bonuri_zi && t.bon_mediu ? ' · ' : ''}${t.bon_mediu ? 'bon mediu ' + lei(t.bon_mediu) + ' lei' : ''}.</p>` : ''}
   </section>`;
