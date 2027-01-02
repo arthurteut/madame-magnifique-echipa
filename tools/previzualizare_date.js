@@ -282,6 +282,22 @@
   const ctLoc = l => CTM.cer.filter(c => c.activ && ctSeCere(c.ritm, l)).flatMap(c => (c.pe === 'cont' ? CTM.conturi.filter(b => b.din <= l).map(b => ({ cont: b.id, magazin: null, eticheta: ctPot(c.fel) ? `${b.banca} · ${b.ultimele4} · ${b.valuta}` : '' })) : c.pe === 'magazin' ? MAGAZINE.map(m => ({ cont: null, magazin: m.id, eticheta: m.nume })) : [{ cont: null, magazin: null, eticheta: '' }]).map(x => {
     const k = CTM.doc.filter(y => y.luna === l && y.fel === c.fel && y.cont === x.cont && y.magazin === x.magazin && CT_ORD.includes(y.stare)).sort((a, b) => CT_ORD.indexOf(a.stare) - CT_ORD.indexOf(b.stare))[0], p = ctPot(c.fel); return { ...c, ...x, acces: p, document: k && p ? k.id : null, stare: k ? k.stare : 'lipseste', termen: CTM.termene[c.fel + '|' + l] || 'de_stabilit', confirmat: false }; }));
   const ctGk = l => { const b = CTM.bonuri.filter(x => x.luna === l), n = CTM.neclar.filter(x => x.luna === l); return { linii: n.length, bonuri: b.length, documente: 0, stare: b.length + n.length ? 'deschis' : 'nerulat', de_lamurit: n, lista_bonuri: b }; };
+  // ----- Validarea datelor: aceleași reguli ca în migrarea 0095, pe înregistrări inventate -----
+  const VLM = { bonuri: [
+      { id: 71, fel: 'transfer', ce: 'Transferuri', unitate: 'Magazin Centru', zi: -1, randuri: ['Transfer T-104, Aluat Demo: plecat 20 buc, primit 18 buc', 'Transfer T-105, Cremă Demo: fără numărul bonului'], ore: -5 },
+      { id: 72, fel: 'inventar', ce: 'Inventar', unitate: 'Magazin Parc', zi: -3, randuri: ['Făină Demo: numărat 4, stoc teoretic 5 kg'], ore: -60 },
+      { id: 73, fel: 'plata_casa', ce: 'Plăți din casă', unitate: 'Magazin Gară', zi: -1, randuri: ['Plată din casă: lipsește poza bonului'], ore: -4 }],
+    scadente: [{ id: U(71), titlu: 'Factura F-222, Furnizor Demo, scadentă poimâine' }], jurnal: [] };
+  const vlRol = () => rol === 'GM' || rol === 'EC' ? rol : null, vlCer = ec => { if (!vlRol()) throw { message: 'Validarea o văd numai contabilitatea și conducerea.' }; if (ec && rol !== 'EC') throw { message: 'Bonurile le închide contabilitatea.' }; };
+  const validareRpc = {
+    verif_am: () => vlRol(),
+    verif_ecran: () => { vlCer(); const h = n => iso(new Date(+acum() + n * 36e5)); return JSON.parse(JSON.stringify({ drept: rol, azi: zi(0), citit_la: h(-1), bonuri: VLM.bonuri.map(({ zi: z, ore, ...b }) => ({ ...b, de_la: zi(z), pana_la: zi(z), inca: 0, din_validare: true, deschis_la: h(ore), termen: h(ore + 48) })), scadente: VLM.scadente.map(s => ({ ...s, termen: h(48), depasit: false })),
+      de_stabilit: [{ ce: 'Rebut', motiv: 'produsul nu are rețetă cu versiune: costul nu se știe', n: 4 }, { ce: 'Costuri', motiv: 'contul nu are centru de cost', n: 1 }], surse: [{ ce: 'Vânzări', stare: 'merge', pana_la: zi(-1) }, { ce: 'Transferuri', stare: 'merge', pana_la: zi(-1) }, { ce: 'Facturi și scadențe', stare: 'merge', pana_la: zi(-2) }, { ce: 'Salarii', stare: 'lipseste', text: 'Statul de plată din SoftPro nu ajunge încă automat.' }, { ce: 'Extrase bancare', stare: 'lipseste', text: 'Liniile din extrase nu ajung încă automat.' }] })); },
+    // La prima apăsare sursa arată încă la fel; la a doua este corectată.
+    verif_bon_gata: ({ p_id }) => { vlCer(1); const b = VLM.bonuri.find(x => x.id === p_id); if (b && !b.semnalat_la) { b.semnalat_la = iso(acum()); return { inchis: false }; } VLM.bonuri = VLM.bonuri.filter(x => x !== b); return { inchis: true }; },
+    verif_bon_accepta: ({ p_id, p_motiv, p_randuri }) => { vlCer(1); const b = VLM.bonuri.find(x => x.id === p_id); if ((p_motiv || '').trim().length < 5) throw { message: 'Scrie de ce rămâne diferența.' }; if (JSON.stringify(b.randuri) !== JSON.stringify(p_randuri)) throw { message: 'Bonul s-a schimbat între timp. Uită-te din nou.' }; if (b.fel === 'plata_casa') throw { message: 'Plata din casă nu trece fără poza bonului.' }; VLM.bonuri = VLM.bonuri.filter(x => x !== b); return { inchis: true }; },
+    verif_factura_platita: ({ p_id, p_data }) => { vlCer(1); if (!p_data || p_data > zi(0)) throw { message: 'Data plății trebuie să fie între data facturii și azi.' }; VLM.scadente = VLM.scadente.filter(s => s.id !== p_id); return null; },
+  };
   const contaRpc = {
     conta_am: () => ctRol(),
     conta_ecran: ({ p_luna }) => { ctCer(); const l = p_luna || CTD, P = CTM.pasi[l] || {}, L = ctLoc(l), pc = ctPot('extras'); return JSON.parse(JSON.stringify({ drept: ctRol(), luna: l, azi: zi(0), inchisa: P.inchisa || null, pasi: ['balanta', 'extrase', 'salarii', 'inventare', 'inchisa'].map(p => { const q = L.filter(z => z.pas === p); return { pas: p, gata: !!P[p], gata_la: null, cer: q.length, validate: q.filter(z => z.stare === 'validat').length, acces: CTM.cer.filter(c => c.activ && c.pas === p).every(c => ctPot(c.fel)) }; }),
@@ -523,7 +539,7 @@
     fabrica_productie_inapoi: ({ p_sectie, p_produs }) => { const p = FAB[p_sectie].productie.find(x => x.produs === p_produs), n = p.pasi && p.pasi.pop(); p.realizat = p.realizat - (n || p.realizat) || null; return null; },
     fabrica_rebut: ({ p_sectie, p_nume, p_unitate, p_cantitate, p_motiv, p_om, p_cheie }) => { FAB[p_sectie].rebut.unshift({ nume: p_nume, unitate: p_unitate, cantitate: p_cantitate, motiv: p_motiv, de: fbOm(p_sectie, p_om), la: iso(acum()), cheie: p_cheie }); return null; }, fabrica_rebut_inapoi: ({ p_cheie }) => { for (const f of Object.values(FAB)) f.rebut = f.rebut.filter(r => r.cheie !== p_cheie); return null; },
     fabrica_preda: ({ p_sectie, p_destinatie, p_bon, p_om }) => { const de = fbOm(p_sectie, p_om), v = Object.values(FAB).flatMap(f => f.predari).find(p => p.bon === p_bon); if (v) eroare(`Bonul ${p_bon} a fost deja predat la ${v.destinatie}.`); const id = ++nr; FAB[p_sectie].predari.unshift({ id, destinatie: p_destinatie, bon: p_bon, de, la: iso(acum()), preluat_la: null, primit_la: null, pot_anula: true }); return id; }, fabrica_predare_inapoi: ({ p_id }) => { for (const f of Object.values(FAB)) f.predari = f.predari.filter(p => p.id !== p_id); return null; },
-    ...contaRpc, ...casaRpc,
+    ...contaRpc, ...casaRpc, ...validareRpc,
     cifre_drept: () => cfRol(), cifre_date: () => cfDate(), gm_azi: () => rol === 'GM' ? gmDate() : eroare('Nu ai acces.'),
     cifre_gesto: () => rol === 'GM' ? gsDate() : eroare('Nu ai acces.'), academie_conducere: () => rol === 'GM' ? azDate() : eroare('Nu ai acces.'), academie_intrare: ({ p_lectie }) => { (window.__academie = window.__academie || []).push(p_lectie); return null; },
     mesaje_importante: () => miDate(), mesajele_mele: () => miMesaje(), anunt_oameni: () => rol === 'GM' ? miOameni().filter(o => o.id !== eu()) : eroare('Mesajele importante le trimite conducerea.'),
@@ -621,7 +637,7 @@
     mergi(h) { if (location.hash !== h) location.hash = h; },
     inlocuieste(a, b, h) { try { history.replaceState(a, b, h); } catch (e) { D.mergi(h); } },
     pagina() {
-      const a = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]; if (!a || PAGINI.has(a)) return false;
+      const a = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]; if (!a || PAGINI.has(a) || a === 'validare') return false;
       acInchideFoaia(); 
       document.getElementById('view').innerHTML = '<section class="ac"><article class="ac-card"><span class="ac-et">Previzualizare</span><h1 class="ac-titlu" tabindex="-1">Pagina aceasta este doar în portal</h1><p class="ac-text">Aici se pot încerca Acum, Azi, Comenzi, Calendarul, Academia și prima pagină, din logo.</p><a class="ac-btn" href="#/acum">Înapoi la Acum</a></article></section>';
       document.getElementById('baraJosLoc').innerHTML = baraJos(''); document.body.classList.add('are-bara-jos'); document.querySelectorAll('#nav a').forEach(x => x.classList.remove('on')); return true;

@@ -85,3 +85,8 @@
 - Nu se repetă ce se vede deja (locul, etapa, ora), nu se explică un buton, nu se adaugă sfaturi, exemple sau reguli lângă un pas. Rămân avertismentele, notele, cantitățile și motivul unei greșeli.
 - Un text nou se justifică; scoaterea lui, nu.
 - O singură căsuță pe „Acum” (`.ac-bloc`): pasul sus, apoi rânduri egale despărțite de o linie. Un lucru nou e un rând în ea, nu încă o căsuță.
+
+## Validarea datelor
+
+- **Validarea datelor** (`#/validare`, migrarea 0095, pornește cu `validare_pornita`): fiecare înregistrare din Gesto, SoftPro, SPV, bancă și plăți din casă trece prin funcția fluxului ei (`horeca.verif_<flux>`), care spune trece, bon de corecție, carantină sau de stabilit. Nu corectează și nu presupune. O sursă nouă intră ca flux acolo, nu cu altă verificare. Un bon are cel mult trei rânduri; contabilitatea corectează la sursă și apasă Done, iar baza verifică din nou înainte să închidă bonul. „Diferența rămâne” cere motiv. Un P&L nu devine „verificat” peste bonuri deschise (`horeca.verif_poarta`). Intră numai EC și conducerea (numai citește); fără sume pe ecran. Termenele și mementourile stau în urmărire, nu aici. Cuvintele: `src/validare-motor.js` (`node tools/banc/test_validare.js`), ecranul: `node tools/banc/test_validare_ecran.js`, baza: `supabase/tests/95_validarea_datelor.sql`.
+- **Planificarea întreabă, nu verifică singură**: un stoc intră în plan numai dacă `horeca.validare_stoc` spune „bun”, o comandă numai dacă `horeca.validare_comenzi` nu spune „bon_deschis”. „de_stabilit” se arată cu motivul, niciodată 0. Un rebut are cost numai din rețetă cu versiune, valabilă în ziua lui.

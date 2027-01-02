@@ -3,8 +3,8 @@
 // Fișierul merge direct în spațiul privat „contabilitate”; se deschide numai după ce deschiderea a intrat în jurnal, cu un link de 60 de secunde.
 let CT = null, CT_ROL = null;
 const CT_LUCRU = {}, CT_ERORI = {}, CT_DESCHISE = new Set();   // ce se salvează, ce n-a mers și ce rând e deschis
-const ctVerifica = async () => { CT = null; for (const o of [CT_LUCRU, CT_ERORI]) for (const k in o) delete o[k]; CT_DESCHISE.clear(); CT_ROL = areRol('GM', 'EC', 'ADM') ? await SB.rpc('conta_am').then(r => r.error ? null : r.data || null, () => null) : null; };
-const ctMeniu = a => CT_ROL ? [['Contabilitate', '#/contabilitate', a === 'contabilitate']] : [];
+const ctVerifica = async () => { const vl = vlVerifica(); CT = null; for (const o of [CT_LUCRU, CT_ERORI]) for (const k in o) delete o[k]; CT_DESCHISE.clear(); CT_ROL = areRol('GM', 'EC', 'ADM') ? await SB.rpc('conta_am').then(r => r.error ? null : r.data || null, () => null) : null; await vl; };
+const ctMeniu = a => [...(CT_ROL ? [['Contabilitate', '#/contabilitate', a === 'contabilitate']] : []), ...vlMeniu(a)];
 const ctUrl = o => '#/contabilitate?' + Object.entries(o).filter(([, v]) => v).map(([k, v]) => `${k}=${enc(v)}`).join('&');
 const ctTab = () => (document.getElementById('ct') || { dataset: {} }).dataset;
 
@@ -61,7 +61,7 @@ const ctBonuri = () => (CT.gatekeeper.lista_bonuri || []).map(b => `<details cla
 const ctNeclar = () => (CT.gatekeeper.de_lamurit || []).map(z => `<div class="kt-doc"><div class="kt-r">${ctSemn('gol')}<span class="kt-ce"><b>${esc((x => x[0].toUpperCase() + x.slice(1))(z.ce || z.categorie))}, ${esc(z.unitate)}</b><small>${esc([z.stare === 'de_stabilit' ? 'de stabilit' : z.stare === 'lipsa_sursa' ? 'lipsește sursa' : z.stare.replace(/_/g, ' '), z.comentariu].filter(Boolean).join(': '))}</small></span></div></div>`).join('');
 const ctFacturi = () => typeof dcVede === 'function' && dcVede() ? `<a class="ac-rand" href="#/documente"><b>Facturi și avize de verificat</b>${CT.gatekeeper.documente ? `<span>${CT.gatekeeper.documente}</span>` : ''}</a>` : '';
 function ctAzi() {
-  const T = ctTermene(CT), clar = ctBonuri() + ctNeclar();
+  const T = ctTermene(CT), nB = (CT.gatekeeper.lista_bonuri || []).length, clar = (VL_ROL ? nB ? `<a class="ac-rand" href="#/validare"><b>Bonuri de corecție</b><span>${nB}</span></a>` : '' : ctBonuri()) + ctNeclar();
   return `<h2 class="kt-lunaT">${ctLuna(CT.luna)}</h2>${ctGrup('De lămurit', clar || `<div class="kt-doc"><div class="kt-r"><span class="kt-ce"><b>${ctNeclare(CT) ? 'Sunt facturi neverificate' : 'Nimic de lămurit'}</b></span></div></div>`)}${ctFacturi() || izRandEc() ? `<div class="ac-bloc">${ctFacturi()}${izRandEc()}</div>` : ''}
     ${ctGrup('Termene', T.map(t => `<div class="kt-doc"><div class="kt-r"><span class="kt-ce"><b>${esc(t.nume)}</b><small class="${t.tarziu ? 'rau' : ''}">${t.termen ? `${t.tarziu ? 'termen trecut' : 'până pe'} ${ctZi(t.termen)}` : 'termen de stabilit'}</small></span>${ctBtn('termen', 't-' + t.fel, t.termen ? 'Schimbă' : 'Alege data', `data-fel="${t.fel}"`)}</div></div>`).join(''))}${ctContinua()}`;
 }

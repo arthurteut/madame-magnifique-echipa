@@ -1672,6 +1672,7 @@ function route() {
   else if (a === 'inchidere' && IZ_ROL) { html = viewInchidere(params); nav = IZ_ROL === 'RL' ? 'acum' : 'tablou'; }
   else if (['depozit', 'necesar', 'documente', 'inchidere', 'limita-b2b', 'planificator', 'calitate', 'fise-magazin'].includes(a) && ME && !doarBrutar()) { location.replace('#/acum'); return; }      // legătura din notificare, la cine nu are pagina
   else if (a === 'contabilitate' && CT_ROL) { html = viewConta(params); nav = 'tablou'; }
+  else if (a === 'validare' && VL_ROL) { html = viewValidare(); nav = 'tablou'; }
   else if (a === 'livrari') { html = viewLivrari(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'zi') { html = viewZi(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'standarde') { html = viewStandarde(params); nav = areTura() ? 'tura' : 'echipa'; }
@@ -8101,6 +8102,8 @@ function wireView() {
 /*INCLUDE batch.js*/
 /*INCLUDE conta-motor.js*/
 /*INCLUDE conta.js*/
+/*INCLUDE validare-motor.js*/
+/*INCLUDE validare.js*/
 /*INCLUDE inchidere-motor.js*/
 /*INCLUDE inchidere.js*/
 </script>

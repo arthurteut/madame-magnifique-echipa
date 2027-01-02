@@ -1563,6 +1563,9 @@
   .kt-jos { display: flex; padding: 10px 0 2px; } .kt-doc > .kt-jos { padding-left: 38px; } .kt-doc > .kt-cu { margin: 8px 0 0 38px; } .kt-jos:not(.kt-mic) .kt-b { background: var(--ink); color: #fff; } .kt-jos:not(.kt-mic) .kt-b:is(:disabled, .ocupat) { border-color: transparent; background: #e3e3e6; color: #55555b; } .kt-mic { padding-top: 0; } .kt-mic .kt-b { padding: 0; border: 0; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
   .kt-err { margin: 10px 0 4px; padding: 10px 14px; border-radius: 14px; background: var(--rosu-fond); color: var(--rosu); font-weight: 500; } .kt-d summary { display: flex; align-items: center; min-height: 60px; padding: 8px 20px; box-sizing: border-box; cursor: pointer; list-style: none; } .kt-d summary::-webkit-details-marker { display: none; } .kt-d summary::after { content: '+'; font-size: 1.4rem; color: var(--muted); } .kt-d[open] > summary::after { content: '–'; } .kt-d summary:focus-visible, .kt-pas:focus-visible { outline-offset: -4px; }
   .kt-doc + .kt-err { margin: -2px 20px 12px; } .kt-d > :is(.kt-cu, .kt-form, .kt-jos, .kt-err, p, ol) { margin: 0 20px 12px; } .kt-d > ol { padding-left: 18px; } .kt-d > ol li { margin: 0 0 8px; overflow-wrap: anywhere; } .kt-form { display: grid; gap: 14px; } .kt-grup .kt-form { padding: 16px 20px 0; } .kt-grup .ac-bloc > .kt-jos { padding: 12px 20px 16px; } .kt-grup .ac-bloc > .kt-err { margin: 0 20px 16px; }
+  /* Validarea datelor (#/validare); suprafețele sunt ale contabilității (kt-) */
+  .vl-r { margin: 0; padding-left: 20px; } .vl-r li { margin: 0 0 6px; overflow-wrap: anywhere; } .vl-leg { justify-self: center; min-height: 48px; padding: 0 12px; border: 0; background: none; color: var(--muted); font: 500 .92rem 'Montserrat', sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  @media (min-width: 1100px) { #vl .kt-corp { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } #vl .kt-corp > :not([data-vl-bon]) { grid-column: 1 / -1; } }
   .kt .ac-btn { display: flex; align-items: center; justify-content: center; width: 100%; margin: 0; text-align: center; text-decoration: none; } .kt .ac-btn:disabled { background: #e3e3e6; color: #55555b; opacity: 1; } .kt .ac-btn2 { margin: 0; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); }
   @media (min-width: 1100px) { .kt-taburi, .kt-corp { max-width: none; padding-left: 28px; padding-right: 28px; } .iz .kt-corp { max-width: 760px; margin-inline: auto; } .kt [data-ct-loc]:hover { background: #fafafb; } }
   /* Închiderea zilei (#/inchidere); suprafețele sunt ale contabilității (kt-) */
@@ -2164,6 +2167,7 @@ function route() {
   else if (a === 'inchidere' && IZ_ROL) { html = viewInchidere(params); nav = IZ_ROL === 'RL' ? 'acum' : 'tablou'; }
   else if (['depozit', 'necesar', 'documente', 'inchidere', 'limita-b2b', 'planificator', 'calitate', 'fise-magazin'].includes(a) && ME && !doarBrutar()) { location.replace('#/acum'); return; }      // legătura din notificare, la cine nu are pagina
   else if (a === 'contabilitate' && CT_ROL) { html = viewConta(params); nav = 'tablou'; }
+  else if (a === 'validare' && VL_ROL) { html = viewValidare(); nav = 'tablou'; }
   else if (a === 'livrari') { html = viewLivrari(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'zi') { html = viewZi(params); nav = areTura() ? 'tura' : 'echipa'; }
   else if (a === 'standarde') { html = viewStandarde(params); nav = areTura() ? 'tura' : 'echipa'; }
@@ -14298,8 +14302,8 @@ if (typeof module !== 'undefined') module.exports = { ctLuna, ctZi, ctLunaBuna, 
 // Fișierul merge direct în spațiul privat „contabilitate”; se deschide numai după ce deschiderea a intrat în jurnal, cu un link de 60 de secunde.
 let CT = null, CT_ROL = null;
 const CT_LUCRU = {}, CT_ERORI = {}, CT_DESCHISE = new Set();   // ce se salvează, ce n-a mers și ce rând e deschis
-const ctVerifica = async () => { CT = null; for (const o of [CT_LUCRU, CT_ERORI]) for (const k in o) delete o[k]; CT_DESCHISE.clear(); CT_ROL = areRol('GM', 'EC', 'ADM') ? await SB.rpc('conta_am').then(r => r.error ? null : r.data || null, () => null) : null; };
-const ctMeniu = a => CT_ROL ? [['Contabilitate', '#/contabilitate', a === 'contabilitate']] : [];
+const ctVerifica = async () => { const vl = vlVerifica(); CT = null; for (const o of [CT_LUCRU, CT_ERORI]) for (const k in o) delete o[k]; CT_DESCHISE.clear(); CT_ROL = areRol('GM', 'EC', 'ADM') ? await SB.rpc('conta_am').then(r => r.error ? null : r.data || null, () => null) : null; await vl; };
+const ctMeniu = a => [...(CT_ROL ? [['Contabilitate', '#/contabilitate', a === 'contabilitate']] : []), ...vlMeniu(a)];
 const ctUrl = o => '#/contabilitate?' + Object.entries(o).filter(([, v]) => v).map(([k, v]) => `${k}=${enc(v)}`).join('&');
 const ctTab = () => (document.getElementById('ct') || { dataset: {} }).dataset;
 
@@ -14356,7 +14360,7 @@ const ctBonuri = () => (CT.gatekeeper.lista_bonuri || []).map(b => `<details cla
 const ctNeclar = () => (CT.gatekeeper.de_lamurit || []).map(z => `<div class="kt-doc"><div class="kt-r">${ctSemn('gol')}<span class="kt-ce"><b>${esc((x => x[0].toUpperCase() + x.slice(1))(z.ce || z.categorie))}, ${esc(z.unitate)}</b><small>${esc([z.stare === 'de_stabilit' ? 'de stabilit' : z.stare === 'lipsa_sursa' ? 'lipsește sursa' : z.stare.replace(/_/g, ' '), z.comentariu].filter(Boolean).join(': '))}</small></span></div></div>`).join('');
 const ctFacturi = () => typeof dcVede === 'function' && dcVede() ? `<a class="ac-rand" href="#/documente"><b>Facturi și avize de verificat</b>${CT.gatekeeper.documente ? `<span>${CT.gatekeeper.documente}</span>` : ''}</a>` : '';
 function ctAzi() {
-  const T = ctTermene(CT), clar = ctBonuri() + ctNeclar();
+  const T = ctTermene(CT), nB = (CT.gatekeeper.lista_bonuri || []).length, clar = (VL_ROL ? nB ? `<a class="ac-rand" href="#/validare"><b>Bonuri de corecție</b><span>${nB}</span></a>` : '' : ctBonuri()) + ctNeclar();
   return `<h2 class="kt-lunaT">${ctLuna(CT.luna)}</h2>${ctGrup('De lămurit', clar || `<div class="kt-doc"><div class="kt-r"><span class="kt-ce"><b>${ctNeclare(CT) ? 'Sunt facturi neverificate' : 'Nimic de lămurit'}</b></span></div></div>`)}${ctFacturi() || izRandEc() ? `<div class="ac-bloc">${ctFacturi()}${izRandEc()}</div>` : ''}
     ${ctGrup('Termene', T.map(t => `<div class="kt-doc"><div class="kt-r"><span class="kt-ce"><b>${esc(t.nume)}</b><small class="${t.tarziu ? 'rau' : ''}">${t.termen ? `${t.tarziu ? 'termen trecut' : 'până pe'} ${ctZi(t.termen)}` : 'termen de stabilit'}</small></span>${ctBtn('termen', 't-' + t.fel, t.termen ? 'Schimbă' : 'Alege data', `data-fel="${t.fel}"`)}</div></div>`).join(''))}${ctContinua()}`;
 }
@@ -14440,6 +14444,75 @@ document.addEventListener('change', e => {
 // Pe calculator, fișierul se poate trage direct pe rândul lui.
 for (const n of ['dragover', 'drop']) document.addEventListener(n, e => { const z = e.target.closest && e.target.closest('#ct [data-ct-loc]'); if (!document.getElementById('ct') || !(e.dataTransfer && [...e.dataTransfer.types].includes('Files'))) return; e.preventDefault(); if (n === 'drop' && z && e.dataTransfer.files[0]) ctUrca(z.dataset.ctLoc, e.dataTransfer.files[0]); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('ct') && !Object.keys(CT_LUCRU).length) ctIncarca(); });
+
+// ---------- Validarea datelor: partea fără pagină (probe: node tools/banc/test_validare.js) ----------
+// Baza hotărăște ce trece (horeca.verif_*, migrarea 0095); aici numai se aleg cuvintele și ordinea. Nicio cifră nu se calculează.
+const VL_LUNI = ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const vlZi = z => `${+z.slice(8, 10)} ${VL_LUNI[+z.slice(5, 7) - 1]}`;
+const vlPerioada = b => !b.de_la ? '' : !b.pana_la || b.pana_la === b.de_la ? vlZi(b.de_la) : `${vlZi(b.de_la)} – ${vlZi(b.pana_la)}`;
+const vlRand = r => typeof r === 'string' ? r : (r && (r.text || r.ce)) || '';
+// Ce poate face omul cu un bon: Done numai contabilitatea; „Diferența rămâne” nu există la fișiere și la plata din casă fără poză.
+function vlBon(b, d, acum) {
+  const ec = d.drept === 'EC', t = b.termen && b.termen !== 'de_stabilit' ? Date.parse(b.termen) : NaN;
+  return { id: b.id, titlu: [b.ce, b.unitate].filter(Boolean).join(', '), cand: vlPerioada(b), randuri: (b.randuri || []).map(vlRand).filter(Boolean).slice(0, 3), brut: b.randuri,
+    inca: b.inca ? (b.inca === 1 ? 'Mai este unul după acestea.' : `Mai sunt ${b.inca} după acestea.`) : '', tarziu: t <= acum, semnalat: !!b.semnalat_la, nota: b.nota || '',
+    done: ec, ramane: ec && b.din_validare && b.fel !== 'plata_casa' };
+}
+// Întâi ce a depășit termenul, apoi ce așteaptă o corectură, la urmă ce a fost deja semnalat.
+const vlBonuri = (d, acum) => (d.bonuri || []).map((b, i) => [vlBon(b, d, acum), i]).sort(([a, i], [b, j]) => (b.tarziu - a.tarziu) || (a.semnalat - b.semnalat) || i - j).map(x => x[0]);
+const vlStabilit = d => (d.de_stabilit || []).map(x => ({ titlu: x.ce, text: `${x.motiv} · ${x.n === 1 ? 'o înregistrare' : `${x.n} înregistrări`}` }));
+const vlSurse = d => (d.surse || []).map(s => ({ titlu: s.ce, semn: s.stare === 'merge' ? 'gata' : s.stare === 'eroare' ? 'inceput' : 'gol', text: s.stare === 'merge' ? `până pe ${vlZi(s.pana_la)}` : s.text, rau: s.stare === 'eroare' }));
+// „Nimic de corectat” se spune numai când verificarea a rulat; altfel nu se știe.
+const vlGol = d => !d.citit_la ? 'Verificarea nu a pornit încă' : (d.surse || []).some(s => s.stare === 'eroare') ? 'O verificare nu a mers' : 'Nimic de corectat';
+const vlRest = d => (d.surse || []).filter(s => s.stare === 'lipseste').length;
+if (typeof module !== 'undefined') module.exports = { vlZi, vlPerioada, vlBon, vlBonuri, vlStabilit, vlSurse, vlGol, vlRest };
+
+// ---------- Validarea datelor (#/validare): bonurile de corecție, scadențele, ce e de stabilit ----------
+// Contabilitatea corectează la sursă (SoftPro, Gesto) și apasă Done; baza verifică pe loc și închide bonul numai dacă sursa arată bine. Conducerea numai citește.
+let VL = null, VL_ROL = null;
+const VL_LUCRU = {}, VL_ERORI = {}, VL_DESCHISE = new Set();
+const vlVerifica = async () => { VL = null; for (const o of [VL_LUCRU, VL_ERORI]) for (const k in o) delete o[k]; VL_DESCHISE.clear(); VL_ROL = areRol('GM', 'EC') ? await SB.rpc('verif_am').then(r => r.error ? null : r.data || null, () => null) : null; };
+MENIU_PAGINI.add('validare');
+const vlMeniu = a => VL_ROL ? [['Bonuri de corecție', '#/validare', a === 'validare']] : [];
+function viewValidare() {
+  setTimeout(vlIncarca, 0);
+  return `<div class="kt" id="vl"><section class="band kt-band"><div class="wrap"><h1>Bonuri de corecție</h1></div></section><div class="kt-corp" id="vlCorp"><p>Se încarcă…</p></div></div>`;
+}
+async function vlIncarca() {
+  if (!document.getElementById('vl')) return; const uid = SB_USER_ID, bun = () => VL && VL.uid === uid; if (bun()) vlDeseneaza();
+  let d = null; try { d = await cuTimp(clCheama('verif_ecran', {})); } catch (e) { console.error('Validarea:', e); }
+  const c = document.getElementById('vlCorp'); if (!c || uid !== SB_USER_ID) return;
+  if (d) VL = { ...d, uid }; else if (!bun()) { c.innerHTML = `<article class="ac-bloc kt-card"><h2>Pagina nu s-a putut încărca</h2><p>Verifică internetul și încearcă din nou.</p></article><button class="ac-btn" type="button" data-vl="reia">Încearcă din nou</button>`; return; } else toast('Fără legătură; vezi ce s-a citit ultima dată.', true);
+  vlDeseneaza();
+}
+const vlEr = k => VL_ERORI[k] ? `<p class="kt-err" role="alert">${esc(VL_ERORI[k])}</p>` : '';
+const vlCard = b => { const k = 'b' + b.id, o = VL_LUCRU[k]; return `<article class="ac-bloc kt-card" data-vl-bon="${b.id}"><div class="kt-ce"><h2>${esc(b.titlu)}</h2><small>${esc(b.cand)}${b.tarziu ? '<span class="rau"> · termen depășit</span>' : ''}</small></div><ol class="vl-r">${b.randuri.map(r => `<li>${esc(r)}</li>`).join('')}</ol>${b.inca ? `<p>${b.inca}</p>` : ''}${b.semnalat ? `<p class="kt-galben">Semnalat${b.nota ? ': ' + esc(b.nota) : ''}. Sursa arată încă la fel.</p>` : ''}
+  ${b.done ? `<button class="ac-btn" type="button" data-vl="gata" data-id="${b.id}" ${o ? 'disabled' : ''}>${o || 'Done'}</button>` : ''}${b.ramane ? `<button class="vl-leg" type="button" data-vl="ramane" data-id="${b.id}" ${o ? 'disabled' : ''}>Diferența rămâne</button>` : ''}${vlEr(k)}</article>`; };
+const vlPliat = (k, t, L) => L.length ? `<details class="kt-d ac-bloc" data-vl-d="${k}" ${VL_DESCHISE.has(k) ? 'open' : ''}><summary><span class="kt-ce"><b>${t}</b></span></summary>${L.map(x => `<div class="kt-doc"><div class="kt-r">${x.semn ? ctSemn(x.semn) : ''}<span class="kt-ce"><b>${esc(x.titlu)}</b><small class="${x.rau ? 'rau' : ''}">${esc(x.text || '')}</small></span></div></div>`).join('')}</details>` : '';
+function vlDeseneaza() {
+  const c = document.getElementById('vlCorp'); if (!c || !VL) return; c.querySelectorAll('details[data-vl-d]').forEach(x => VL_DESCHISE[x.open ? 'add' : 'delete'](x.dataset.vlD));
+  const B = vlBonuri(VL, Date.now()), S = VL.scadente || [], n = vlRest(VL);
+  c.innerHTML = (B.length ? B.map(vlCard).join('') : `<article class="ac-bloc kt-card"><h2>${vlGol(VL)}</h2></article>`)
+    + ctGrup('Scadențe', S.map(s => { const k = 's' + s.id; return `<div class="kt-doc"><div class="kt-r"><span class="kt-ce"><b>${esc(s.titlu)}</b>${s.depasit ? '<small class="rau">termen depășit</small>' : ''}</span>${VL.drept === 'EC' ? `<button class="kt-b" type="button" data-vl="platita" data-id="${esc(s.id)}" ${VL_LUCRU[k] ? 'disabled' : ''}>${VL_LUCRU[k] || 'Plătită'}</button>` : ''}</div>${vlEr(k)}</div>`; }).join(''))
+    + vlPliat('st', 'De stabilit', vlStabilit(VL)) + vlPliat('su', n ? `Surse: ${n} nu ajung încă` : 'Surse', vlSurse(VL));
+}
+async function vlFa(k, fa) {
+  if (VL_LUCRU[k]) return; VL_LUCRU[k] = 'Se verifică…'; delete VL_ERORI[k]; vibreaza(); vlDeseneaza(); let r = null, slab = false;
+  try { r = await fa() || {}; } catch (e) { slab = faraSemnal(e); VL_ERORI[k] = textEroare(e); }
+  delete VL_LUCRU[k]; if (slab) vlDeseneaza(); else await vlIncarca(); return r;
+}
+// O foaie cu un singur câmp: motivul diferenței sau data plății.
+function vlFoaie(titlu, camp, buton, fa) {
+  const f = acFoaie(titlu, `${camp}<p class="kt-err" role="alert" hidden></p><button class="ac-btn" type="button">${buton}</button>`), b = f.el.querySelector('.ac-btn'), e = f.el.querySelector('.kt-err');
+  b.onclick = async () => { b.disabled = true; e.hidden = true; try { const r = await fa(f.el.querySelector('.field').value); f.inchide(); toast(r && r.inchis === false ? 'Salvat. Mai sunt rânduri pe bonul acesta.' : 'Salvat.'); vlIncarca(); } catch (x) { e.textContent = textEroare(x); e.hidden = false; b.disabled = false; } };
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#vl [data-vl]'); if (!b) return; const { vl, id } = b.dataset; if (vl === 'reia') return vlIncarca();
+  if (vl === 'gata') return vlFa('b' + id, () => cuTimp(clCheama('verif_bon_gata', { p_id: +id }))).then(r => { if (r) toast(r.inchis ? 'Done. Bonul este închis.' : 'Sursa arată încă la fel. Bonul rămâne deschis.', !r.inchis); });
+  if (vl === 'ramane') { const x = VL.bonuri.find(y => y.id === +id); return vlFoaie('Diferența rămâne', '<label class="kt-cu">De ce<input class="field" maxlength="300" autocomplete="off"></label>', 'Salvează', m => cuTimp(clCheama('verif_bon_accepta', { p_id: x.id, p_motiv: m, p_randuri: x.randuri }))); }
+  if (vl === 'platita') return vlFoaie('Factură plătită', `<label class="kt-cu">Data plății<input class="field" type="date" max="${VL.azi}" value="${VL.azi}"></label>`, 'Salvează', z => cuTimp(acRpc('verif_factura_platita', { p_id: id, p_data: z || null })));
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('vl') && !Object.keys(VL_LUCRU).length) vlIncarca(); });
 
 // ---------- Închiderea zilei: partea fără pagină (probe: node tools/banc/test_inchidere.js) ----------
 // Baza socotește și hotărăște starea; aici se citesc sumele scrise de om (în bani, numere întregi), se alege pasul și se aleg cuvintele.
