@@ -31,10 +31,8 @@ set role authenticated;
 -- 1. Încasările
 select pg_temp.ca('c1');
 select public.incasari_pune('porumbescu', (select azi from t), 3200, 80, 'zi bună') \g /dev/null
-insert into rez select 'Vânzătoarea scrie încasările zilei, iar media bonului se calculează', (public.zi_locatie('porumbescu', (select azi from t)) -> 'incasari' ->> 'medie')::numeric = 40
-  and public.zi_locatie('porumbescu', (select azi from t)) -> 'incasari' ->> 'de' like 'Vera V%';
+insert into rez select 'Ziua locației nu trimite încasările (0107)', (public.zi_locatie('porumbescu', (select azi from t)) -> 'incasari') = 'null';
 select public.incasari_pune('porumbescu', (select azi from t), 3300, 82, '') \g /dev/null
-insert into rez select 'Încasările se pot corecta', (public.zi_locatie('porumbescu', (select azi from t)) -> 'incasari' ->> 'incasari')::numeric = 3300;
 insert into rez select 'Vânzătoarea nu scrie pentru alt magazin', pg_temp.pica(format('select public.incasari_pune(''fructus'', %L, 100, 2)', (select azi from t)));
 insert into rez select 'Nu se scriu încasări pentru mâine', pg_temp.pica(format('select public.incasari_pune(''porumbescu'', %L, 100, 2)', (select azi + 1 from t)));
 insert into rez select 'Vânzătoarea nu scrie pentru zile mai vechi de ieri', pg_temp.pica(format('select public.incasari_pune(''porumbescu'', %L, 100, 2)', (select azi - 3 from t)));
@@ -46,8 +44,7 @@ insert into rez select 'Vânzătoarea nu vede panoul șefilor', pg_temp.pica('se
 select pg_temp.ca('c2');
 select public.nota_zilei_pune('porumbescu', (select azi from t), 'Coadă la 8, a lipsit pâinea cu semințe.') \g /dev/null
 select public.incasari_pune('porumbescu', (select azi - 7 from t), 2800, 70, '') \g /dev/null
-insert into rez select 'Responsabila scrie nota zilei și poate completa o zi veche', public.zi_locatie('porumbescu', (select azi from t)) -> 'nota' ->> 'text' like 'Coadă la 8%'
-  and (public.zi_locatie('porumbescu', (select azi from t)) -> 'incasari_sapt' ->> 'bonuri')::int = 70;
+insert into rez select 'Responsabila scrie nota zilei și poate completa o zi veche', public.zi_locatie('porumbescu', (select azi from t)) -> 'nota' ->> 'text' like 'Coadă la 8%';
 insert into rez select 'Nota zilei fără text e refuzată', pg_temp.pica(format('select public.nota_zilei_pune(''porumbescu'', %L, '' '')', (select azi from t)));
 insert into rez select 'Responsabila nu scrie pentru alt magazin', pg_temp.pica(format('select public.nota_zilei_pune(''fructus'', %L, ''Text'')', (select azi from t)));
 insert into rez select 'Responsabila vede în panou doar magazinul ei', jsonb_array_length(public.panou_sefi()) = 1 and pg_temp.loc('porumbescu') is not null;

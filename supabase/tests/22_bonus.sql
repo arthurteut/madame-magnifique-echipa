@@ -63,8 +63,8 @@ do $$ begin
 exception when others then insert into rez values ('Altă locație nu vede bonusul magazinului', true); end $$;
 insert into rez select 'Altă locație nu vede regulile și vânzările magazinului', (select count(*) from public.bonus_setari) = 0 and (select count(*) from public.bonus_vanzari) = 0;
 select pg_temp.ca('81');
-insert into rez select 'Vânzătoarea vede regulile magazinului ei, rândul ei din echipă și nimic din fotografia lunii',
-  (select count(*) from public.bonus_setari) = 1 and (select count(*) from public.bonus_oameni) = 1 and (select count(*) from public.bonus_luni) = 0;
+insert into rez select 'Vânzătoarea vede rândul ei din echipă; regulile și fotografia lunii nu se citesc direct (0107)',
+  (select count(*) from public.bonus_setari) = 0 and (select count(*) from public.bonus_oameni) = 1 and (select count(*) from public.bonus_luni) = 0;
 update public.bonus_setari set conformitate_suma = 9999;
 update public.bonus_oameni set prima_calitate = true, aport = 99999;
 do $$ begin
