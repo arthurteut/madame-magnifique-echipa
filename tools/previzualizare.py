@@ -58,6 +58,7 @@ def main():
     h = schimba(h, "const IMG = n => `assets/img/${n}.jpg`;", "const POZE_DEMO = " + json.dumps(poze) + ";\nconst IMG = n => POZE_DEMO[n];")
     h = schimba(h, "function route() {\n", "function route() {\n  if (DEMO.pagina()) return;\n")
     h = schimba(h, "async function scaneaza(ce) {", "async function scaneaza(ce) {\n  return DEMO.qr(ce);")
+    h = schimba(h, "const gpTace = () => ", "const gpTace = () => !window.DEMO.primul || ")   # ajutorul de la primul task pornește din lista de sus
     h = h.replace("location.replace('#", "DEMO.mergi('#").replace("history.replaceState(", "DEMO.inlocuieste(")
     h = h.replace("'serviceWorker' in navigator", "false")   # fără notificări și fără sw.js
     h = re.sub(r"<title>(.*?)</title>", r"<title>Previzualizare · date inventate</title>", h, count=1)

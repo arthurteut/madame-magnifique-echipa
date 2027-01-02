@@ -1595,6 +1595,13 @@
   @media print { .jb-urm, .jb .jc-act, .jb-er, .jb-corp .ac-btn2 { display: none !important; } .jb-corp { display: block; } .jb-et .ac-rand::after { content: none !important; } .jb-et .ac-rand { min-height: 0; padding-block: 3px; } }
   .jb-lista { width: 100%; border-collapse: collapse; font-size: .98rem; } .jb-lista :is(th, td) { padding: 7px 0; border-top: 1px solid #e4e4e7; font-weight: 400; text-align: left; } .jb-lista tr:first-child > * { border-top: 0; } .jb-lista td { padding-left: 10px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } .jb-lista td:last-child { color: var(--muted); } .jb-lista td:nth-child(2) { font-weight: 500; }
   .jb-cum summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 4px; font: 500 1rem 'Montserrat', sans-serif; } .jb-cum summary::-webkit-details-marker { display: none; } .jb-cum p { white-space: pre-line; }
+  /* Prima dată pe un ecran (src/primul.js): conturul pe locul de apăsat și căsuța cu o propoziție */
+  .gp { position: fixed; z-index: 94; left: 12px; top: 12px; box-sizing: border-box; width: min(340px, calc(100vw - 24px)); padding: 14px 16px 8px; border-radius: 18px; background: var(--negru, #0a0a0b); color: #fff; box-shadow: 0 0 0 2px #fff, 0 10px 30px rgba(0, 0, 0, .35); text-align: left; }
+  .gp small { display: block; margin: 0 0 4px; color: #a1a1a8; font-size: .85rem; } .gp p { margin: 0; color: #fff; font-size: 1.06rem; line-height: 1.4; }
+  .gp div { display: flex; gap: 8px; margin: 6px -8px 0; } .gp button { min-height: 48px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: #fff; font: 600 1rem 'Montserrat', sans-serif; cursor: pointer; } .gp button + button { margin-left: auto; color: #c9c9ce; font-weight: 400; }
+  .gp button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+  .gp-inel { position: fixed; z-index: 93; box-sizing: border-box; border: 3px solid var(--negru, #0a0a0b); border-radius: 18px; box-shadow: 0 0 0 3px #fff; pointer-events: none; }
+  @media print { .gp, .gp-inel { display: none; } }
 
   /* ---------- Suprafețele portalului: alb și negru (decembrie 2026) ----------
      Aceleași fonturi (Montserrat, Roboto) și același logo, pe două culori: negrul ține antetul, butonul și bara de jos, albul ține lucrul de făcut.
@@ -2510,8 +2517,8 @@ input.field::-webkit-date-and-time-value { min-height: 1.4em; }
   let proba = [];
   document.addEventListener('DOMContentLoaded', () => {
     acTelefon = () => proba[0] || ''; acTelefonApasa = async () => { proba.shift(); acDeseneaza(true); };
-    document.getElementById('demoRol').innerHTML = Object.entries(ROLURI).map(([k, [, n]]) => `<option value="${k}">${k === 'V' ? n + ' (deschide)' : n}</option>`).join('') + '<option value="prima">Prima intrare</option><option value="slab">Semnal slab: pornește</option><option value="acces">Documente sensibile: deschide (varianta 1)</option><option value="reia">De la capăt</option>';
-    document.getElementById('demoRol').addEventListener('change', e => { const v = e.target.value; e.target.blur(); if (v === 'slab') { SLAB = !SLAB; e.target.querySelector('[value=slab]').textContent = 'Semnal slab: ' + (SLAB ? 'oprește' : 'pornește'); e.target.value = rol; return toast(SLAB ? 'Semnal slab: salvările nu mai trec. Încearcă o bifă.' : 'Semnalul a revenit.'); } if (v === 'acces') { CTM.acces = !CTM.acces; e.target.querySelector('[value=acces]').textContent = CTM.acces ? 'Documente sensibile: închide' : 'Documente sensibile: deschide (varianta 1)'; e.target.value = rol; toast(CTM.acces ? 'EC deschide tot; ADM tot, fără salarii, D112 și extrase.' : 'Documentele sensibile sunt închise pentru EC și ADM.'); return ctIncarca(); } proba = v === 'prima' ? ['ios'] : []; if (v === 'prima') return D.schimba('V', true); D.schimba(v === 'reia' ? rol : v, v === 'reia'); });
+    document.getElementById('demoRol').innerHTML = Object.entries(ROLURI).map(([k, [, n]]) => `<option value="${k}">${k === 'V' ? n + ' (deschide)' : n}</option>`).join('') + '<option value="prima">Prima intrare</option><option value="slab">Semnal slab: pornește</option><option value="acces">Documente sensibile: deschide (varianta 1)</option><option value="primul">Ajutorul de la primul task: pornește</option><option value="reia">De la capăt</option>';
+    document.getElementById('demoRol').addEventListener('change', e => { const v = e.target.value; e.target.blur(); if (v === 'slab') { SLAB = !SLAB; e.target.querySelector('[value=slab]').textContent = 'Semnal slab: ' + (SLAB ? 'oprește' : 'pornește'); e.target.value = rol; return toast(SLAB ? 'Semnal slab: salvările nu mai trec. Încearcă o bifă.' : 'Semnalul a revenit.'); } if (v === 'primul') { const da = window.DEMO.primul = !window.DEMO.primul; GP_M = null; for (const [id] of Object.values(ROLURI)) localStorage.removeItem('mm-primul-' + id); e.target.querySelector('[value=primul]').textContent = 'Ajutorul de la primul task: ' + (da ? 'oprește' : 'pornește'); e.target.value = rol; return gpCurand(); } if (v === 'acces') { CTM.acces = !CTM.acces; e.target.querySelector('[value=acces]').textContent = CTM.acces ? 'Documente sensibile: închide' : 'Documente sensibile: deschide (varianta 1)'; e.target.value = rol; toast(CTM.acces ? 'EC deschide tot; ADM tot, fără salarii, D112 și extrase.' : 'Documentele sensibile sunt închise pentru EC și ADM.'); return ctIncarca(); } proba = v === 'prima' ? ['ios'] : []; if (v === 'prima') return D.schimba('V', true); D.schimba(v === 'reia' ? rol : v, v === 'reia'); });
     document.getElementById('demoOra').addEventListener('click', () => { const u = D.urmator(); if (!u) return; puneOra(u + 1000); AC.tine = null; AC.scris = 0; acDeseneaza(true); incarcaAcum(); D.bara(); });
     setInterval(D.bara, 300);
   });
@@ -3020,9 +3027,9 @@ function deschideToate() {
     ${doar ? '' : `<div class="toate-cauta" id="toateCauta"><input class="field" type="search" id="topSearch" placeholder="Caută: casă, torturi, HACCP…" aria-label="Caută în ghid"></div>`}
     ${L.length > 1 && !doar ? `<label class="toate-loc">Lucrezi în<select class="field" id="toateLoc">${L.map(x => `<option value="${esc(x.id)}" ${x.id === loc ? 'selected' : ''}>${esc(numeLoc(x.id))}</option>`).join('')}</select></label>` : ''}
     ${G.map(g => grup(...g)).join('')}${grup('Ghidul', ghid)}
-    <div class="ac-lista"><button type="button" class="ac-rand" data-iesi><b>Ieși din cont</b></button></div>`, { clasa: 'toate' });
+    <div class="ac-lista">${gpRand()}<button type="button" class="ac-rand" data-iesi><b>Ieși din cont</b></button></div>`, { clasa: 'toate' });
   const q = f.el.querySelector('#topSearch'); if (q) wireSearch(q, f.el.querySelector('#toateCauta'));
-  f.el.addEventListener('click', e => { if (e.target.closest('[data-iesi]')) { f.inchide(); document.getElementById('logout').click(); } else if (e.target.closest('a[href]')) f.inchide(); });
+  f.el.addEventListener('click', e => { if (e.target.closest('[data-gp-reia]')) { f.inchide(); gpReia(); } else if (e.target.closest('[data-iesi]')) { f.inchide(); document.getElementById('logout').click(); } else if (e.target.closest('a[href]')) f.inchide(); });
   return f;
 }
 document.addEventListener('click', e => {
@@ -15457,6 +15464,190 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target.dataset || !e.target.dataset.izC || !e.target.closest('#iz')) return; if (/^c:/.test(e.target.dataset.izC)) { e.preventDefault(); if (!e.repeat) izDoneBani(izPasul()); return; } const d = e.target.closest('.iz-om .iz-pas') && document.querySelector('#iz .iz-pas .ac-btn'); if (d) { e.preventDefault(); if (!e.repeat && !d.disabled) d.click(); return; } const L = [...document.querySelectorAll('#iz [data-iz-c]')], u = L[L.indexOf(e.target) + 1]; e.preventDefault(); if (u) { u.focus(); u.select(); } else e.target.blur(); });
 document.addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.izD; if (k) IZ_DESCHISE[e.target.open ? 'add' : 'delete'](k); }, true);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('iz') && !IZ_LUCRU) izIncarca(); });
+
+// ---------- Prima dată: ce se arată la primul task de un fel, pe ecranul lui. Funcții pure (probe: node tools/banc/test_primul.js) ----------
+// Un ghid = { cheie, cand(c), pasi: [[țintă, propoziție, 'sare'?]] }. Ținta e ceva ce se vede pe ecran. „sare”: dacă ținta nu e acolo, se trece mai departe; altfel ghidul tace până apare.
+// Aici stă numai drumul prin aplicație (unde apeși, cum te întorci). Ce are omul de făcut și cum se face rămâne în sarcini și în proceduri.
+const GP_ACASA = ['.bara-jos a[href="#/acum"], #nav a[data-nav="acum"]', 'Te-ai pierdut? „Acum” te aduce mereu înapoi la lucrul tău.'];
+const gpPag = (...p) => c => !c.foaie && p.includes(c.pag);
+// Foile care se deschid peste pagină: o propoziție la prima de felul ei. Cheia e cea a ciornei (drCheie).
+const GP_FOI = {
+  rec: 'Întâi numeri produsele, unul câte unul. Apoi scrii documentul, rând cu rând de pe hârtie.',
+  doc: 'Ține documentul lângă tine. Scrii câte un rând de pe el, iar la sfârșit îi faci poză.',
+  bon: 'Ține bonul lângă tine. Scrii câte un rând de pe el, iar la sfârșit îi faci poză.',
+  preda: 'Scrii cât pleacă din fiecare. Numărul bonului de transfer vine la sfârșit.',
+  dinstoc: 'Alegi unde merge, apoi ce și cât. Numărul bonului de transfer vine la sfârșit.',
+  numara: 'Câte un produs pe ecran. Te poți opri oricând: pleacă numai ce ai numărat.',
+  stoc: 'Câte un produs pe ecran. Te poți opri oricând: pleacă numai ce ai numărat.',
+  imparte: 'Alegi pentru fiecare produs de unde vine: de la furnizor sau cu șoferul.',
+  comanda: 'Alegi furnizorul, apoi verifici cantitățile, una câte una.',
+  aloca: 'Alegi ce se cumpără, apoi șoferul și ziua.',
+  cmd: 'Comanda se face pe rând. Pleacă abia după ultimul Done.',
+  semn: 'Spui pe rând ce s-a întâmplat. Semnalarea pleacă după ultimul Done.',
+  std: 'Te uiți la vitrină și răspunzi pe rând, pentru fiecare produs.',
+  tura: 'Alegi pe rând când începe, când termină și în ce zile.',
+  ridic: 'Fiecare loc are bonul lui. Scrii numărul de pe bonul de transfer.',
+  cumpar: 'Scrii cât ai cumpărat din fiecare. La sfârșit faci poza bonului.',
+  client: 'Scrii cine a primit, apoi faci poza predării.',
+  dif: 'Spui ce nu se potrivește: produsul, cât și de ce.',
+  trimit: 'Alegi unde merge marfa, apoi scrii numărul bonului de transfer.',
+  masina: 'Spui pe rând ce are mașina și dacă poți pleca cu ea.'
+};
+const GP = [
+  // Foile și formularele pas cu pas: felul în care se merge prin ele se spune o singură dată, la primul.
+  { cheie: 'pasi', cand: c => !!c.foaie || ['rebut', 'necesar', 'limita-b2b', 'fise-magazin'].includes(c.pag), pasi: [
+    ['#drTitlu, #psForm #psTitlu', 'Câte o întrebare pe ecran. Răspunzi, apoi apeși Done și vine următoarea.'],
+    ['#drForm [data-dr=inapoi], #psForm [data-ps=inapoi]', 'Ai greșit? „Înapoi” te duce la întrebarea dinainte. Ce ai scris rămâne.'],
+    ['.ac-foaie:has(#dr) [data-inchide]', 'X închide foaia și te întoarce unde erai.', 'sare']] },
+  ...Object.entries(GP_FOI).map(([k, t]) => ({ cheie: 'foaie-' + k, cand: c => c.foaie === k && (k !== 'client' || c.sofer), pasi: [['#drTitlu', t]] })),
+  { cheie: 'pontaj', cand: c => gpPag('acum')(c) && c.pas === 'intrare', pasi: [['#acCorp [data-ac=da]', 'Aici începe tura. Apasă și ține camera spre codul QR de la intrare.']] },
+  { cheie: 'iesire', cand: c => gpPag('acum')(c) && c.pas === 'iesire', pasi: [['#acCorp [data-ac=da]', 'Tura se încheie la fel: scanezi din nou codul QR de la intrare.']] },
+  { cheie: 'acum', cand: c => gpPag('acum')(c) && ['fisa', 'agenda', 'comanda', 'productie', 'vitrina', 'marfa'].includes(c.pas), pasi: [
+    ['#acCorp .ac-titlu', 'Aici stă un singur lucru: cel de făcut acum.'],
+    ['#acCorp .ac-proc', 'Nu știi cum? Pașii sunt aici, la „Cum se face”.', 'sare'],
+    ['#acCorp .ac-btn', 'Întâi faci lucrul, apoi apeși aici. Următorul apare singur.'],
+    ['#acZi summary', 'Restul zilei e aici, dacă vrei să te uiți înainte.', 'sare'],
+    GP_ACASA] },
+  { cheie: 'rebut', cand: c => gpPag('rebut')(c), pasi: [
+    ['#ps [data-ps=retrage]', 'E scris și a plecat. Dacă ai greșit, îl scoți de aici.'],
+    ['.bara-jos a[href="#/acum"], #nav a[data-nav="acum"]', 'Gata cu rebutul? „Acum” te duce înapoi la lucrul tău.']] },
+  { cheie: 'necesar', cand: gpPag('necesar'), pasi: [
+    ['#psForm[data-pas=trimite] .ac-btn', 'Cererea pleacă la depozit abia când apeși aici.'],
+    ['.bara-jos a[href="#/acum"], #nav a[data-nav="acum"]', 'Cererea a plecat? „Acum” te duce înapoi la lucrul tău.']] },
+  { cheie: 'inchidere', cand: gpPag('inchidere'), pasi: [
+    ['.iz-pas h2', 'Câte o sumă pe ecran. O copiezi de pe hârtie, apoi Done.'],
+    ['#izCorp [data-iz=sari]', 'Nu ai cifra acum? Treci mai departe de aici și o scrii mai târziu.', 'sare']] },
+  { cheie: 'fise-magazin', cand: c => gpPag('fise-magazin')(c) && !c.fel, pasi: [
+    ['#fm .ac-bloc', 'Atingi fișa pe care o completezi.'],
+    GP_ACASA] },
+  { cheie: 'curatenie', cand: c => gpPag('fise-magazin')(c) && c.fel === 'curatenie', pasi: [['#fm .ac-btn', 'Faci curățenia, apoi apeși aici. Zona următoare apare singură.']] },
+  { cheie: 'comenzi', cand: gpPag('comenzi'), pasi: [
+    ['.zb.on', 'Întâi alegi ziua pentru care comanzi.'],
+    ['[data-cmd-nou]', 'Apoi apeși aici și răspunzi pe rând.']] },
+  { cheie: 'marfa', cand: gpPag('marfa'), pasi: [
+    ['[data-mf=primesc]', 'Numeri marfa. Dacă se potrivește cu bonul, apeși Done.'],
+    ['[data-mf=dif]', 'Lipsește ceva sau e stricat? Apasă aici, nu Done.']] },
+  { cheie: 'scrie', cand: gpPag('scrie'), pasi: [
+    ['#mjText', 'Scrii aici ce s-a întâmplat, cu cuvintele tale.'],
+    ['#mjForm button[type=submit]', 'Apoi apeși aici. Vezi întâi cui pleacă mesajul.']] },
+  { cheie: 'semnalari', cand: gpPag('semnalari'), pasi: [['[data-nou]', 'De aici spui o problemă nouă.']] },
+  { cheie: 'standarde', cand: gpPag('standarde'), pasi: [['[data-std-fa]', 'Alegi grupa și te uiți la produsele din vitrină.']] },
+  { cheie: 'agenda', cand: gpPag('agenda'), pasi: [
+    ['[data-rl-tab=azi]', 'Aici e ce ai de făcut azi. Alături sunt săptămâna și luna.', 'sare'],
+    ['[data-rl-done]', 'Întâi faci lucrul, apoi apeși aici.']] },
+  { cheie: 'recomandari', cand: gpPag('recomandari'), pasi: [
+    ['[data-rc-stdone]', 'Întâi scrii câte sunt în magazin, un produs pe rând.'],
+    ['[data-rc-stsari]', 'Nu ai numărat? Alege „Nu știu acum”, nu scrie 0.']] },
+  { cheie: 'fabrica', cand: gpPag('fabrica'), pasi: [
+    ['[data-fb=tab][data-v=azi]', 'Aici sunt listele secției. Începi cu „Azi”.', 'sare'],
+    ['[data-fb=done]', 'Atingi un rând și se deschide. Faci lucrul, apoi apeși Done.'],
+    ['[data-fb=tab][data-v=rebut]', 'Ce se aruncă se scrie aici, pe loc.', 'sare'],
+    ['[data-fb=tab][data-v=predare]', 'Ce pleacă din secție se scrie aici, cu bonul de transfer.', 'sare']] },
+  { cheie: 'calitate', cand: gpPag('calitate'), pasi: [
+    ['#ps #psTitlu', 'Câte un punct de control pe rând.'],
+    ['#ps .ac-btn', 'Verifici, apoi apeși aici. Punctul următor apare singur.'],
+    ['#cq .lp-lista button[data-cq=rand]', 'Poți atinge alt punct din listă, dacă îl faci înainte.', 'sare']] },
+  { cheie: 'batch-nou', cand: c => gpPag('jurnal')(c) && !c.sub, pasi: [['a[href="#/jurnal/nou"]', 'Aici începi un batch nou.']] },
+  { cheie: 'batch', cand: c => gpPag('jurnal')(c) && !!c.sub, pasi: [
+    ['[data-bt-cont]', 'Butonul acesta te duce mereu la primul lucru nescris.'],
+    ['[data-bt-et]', 'Etapele sunt aici. Poți pleca oricând: fiecare răspuns se salvează singur.']] },
+  { cheie: 'planificator', cand: gpPag('planificator'), pasi: [['[data-lp=unul], [data-lp=accept]', 'Ordinea e propusă. De aici hotărăști tu.']] },
+  { cheie: 'depozit', cand: c => gpPag('acum')(c) && c.depozit, pasi: [
+    ['#dpCorp button.ac-rand', 'Fiecare rând e un lucru de făcut. Îl atingi și răspunzi pe rând.'],
+    ['#dpCorp .dp-rosu', 'Cele cu roșu se fac întâi.', 'sare'],
+    GP_ACASA] },
+  { cheie: 'sofer', cand: c => gpPag('acum')(c) && c.sofer, pasi: [
+    ['#lgCorp .ac-titlu', 'Aici stă oprirea de acum.'],
+    ['#lgCorp .ac-btn', 'Apeși Done când ai marfa în mașină sau ai predat-o.'],
+    ['#lgRand button.ac-rand', 'Celelalte opriri sunt aici. Atingi una ca să o faci înainte.', 'sare'],
+    GP_ACASA] },
+  { cheie: 'turele-echipei', cand: gpPag('turele-echipei'), pasi: [['[data-te=pune]', 'De aici pui turele, pe rând: omul, orele, zilele.']] },
+  { cheie: 'orar', cand: gpPag('orar'), pasi: [
+    ['.ot-zile', 'Întâi alegi ziua.'],
+    ['[data-ot-om], [data-ot-alt]', 'Apoi atingi omul căruia îi pui tura.'],
+    ['[data-ot-tura]', 'O tură pusă se schimbă dacă o atingi.']] },
+  { cheie: 'b2b', cand: gpPag('b2b'), pasi: [
+    ['#view .ac-btn', 'Sus stă comanda care te așteaptă acum.'],
+    ['#view a.ac-rand[href^="#/b2b?c="]', 'Celelalte comenzi sunt aici. Atingi una ca să o deschizi.']] },
+  { cheie: 'contabilitate', cand: gpPag('contabilitate'), pasi: [
+    ['.kt-taburi', 'Trei locuri: ce e de făcut azi, închiderea lunii și documentele.'],
+    ['#ctCorp a.ac-btn', 'Butonul acesta te duce la primul pas rămas.', 'sare']] },
+  { cheie: 'documente', cand: gpPag('documente'), pasi: [['[data-dc-b=doc]', 'Atingi un document ca să îl deschizi.']] }
+];
+// Ce se arată acum. stare: { cheie: pasul la care a rămas, sau 'gata' }; vede(țintă): se vede pe ecran?
+function gpAlege(c, stare, vede, L = GP) {
+  for (const g of L) {
+    if (stare[g.cheie] === 'gata' || !g.cand(c)) continue;
+    for (let i = stare[g.cheie] || 0; i < g.pasi.length; i++) { if (vede(g.pasi[i][0])) return { g, i }; if (g.pasi[i][2] !== 'sare') break; }
+  }
+  return null;
+}
+// După pasul i: următorul sau gata. Pașii de la coadă care pot lipsi nu țin ghidul deschis la nesfârșit.
+const gpDupa = (g, i) => i + 1 < g.pasi.length ? i + 1 : 'gata';
+// Omul a apăsat ceva: pasul cu ținta aceea e știut, cu tot ce era înaintea lui. La un titlu, orice buton principal înseamnă „am înțeles”.
+function gpApasat(g, i, e) { for (let k = g.pasi.length - 1; k >= i; k--) if (e(g.pasi[k][0])) return gpDupa(g, k); return null; }
+// Ghidurile ecranului deschis, pentru „Arată-mi pașii de aici”.
+const gpAici = (c, L = GP) => L.filter(g => g.cand(c)).map(g => g.cheie);
+// Felul foii, din cheia ciornei: mm-<fel>-<omul>[-…].
+const gpFel = (cheie, om) => { const s = String(cheie || ''), i = s.indexOf('-' + om); return s.startsWith('mm-') && i > 3 ? s.slice(3, i) : ''; };
+// Unde stă căsuța: sub țintă, deasupra ei, jos, sus sau alături; câștigă locul care acoperă cel mai puțin ținta și butoanele principale.
+function gpLoc(t, b, e, feri = []) {   // t: ținta, b: { w, h } căsuța, e: { s, j, l, d } marginile libere
+  const x = Math.max(e.l, Math.min((t.left + t.right) / 2 - b.w / 2, e.d - b.w)), sus = (y, x1 = x) => ({ x: x1, y });
+  const L = [sus(t.bottom + 12), sus(t.top - 12 - b.h), sus(e.j - b.h), sus(e.s), sus(Math.max(e.s, Math.min(t.top, e.j - b.h)), t.right + 16), sus(Math.max(e.s, Math.min(t.top, e.j - b.h)), t.left - 16 - b.w)].filter(p => p.y >= e.s - 1 && p.y + b.h <= e.j + 1 && p.x >= e.l - 1 && p.x + b.w <= e.d + 1);
+  const peste = (p, r) => Math.max(0, Math.min(p.x + b.w, r.right) - Math.max(p.x, r.left)) * Math.max(0, Math.min(p.y + b.h, r.bottom) - Math.max(p.y, r.top));
+  const cost = p => peste(p, t) * 20 + feri.reduce((s, r) => s + peste(p, r), 0); return (L.length ? L : [sus(e.s)]).reduce((a, p) => cost(p) < cost(a) ? p : a);
+}
+if (typeof module !== 'undefined') module.exports = { GP, GP_FOI, gpAlege, gpDupa, gpApasat, gpAici, gpFel, gpLoc };
+
+// ---------- Prima dată pe un ecran: un contur pe locul unde apeși și o propoziție. Ce se arată hotărăște src/primul-motor.js ----------
+// Nu blochează nimic: omul poate apăsa direct pe ce vede, iar ghidul merge cu el. O dată pe om și pe fel de task; se ține minte în telefon.
+let GP_M = null, GP_A = null, GP_T = 0, GP_SCRIE = false;      // GP_A: ce se vede acum { g, i, t }
+const gpCheie = () => 'mm-primul-' + SB_USER_ID;
+function gpStare() { if (!GP_M || GP_M.om !== SB_USER_ID) { let s = {}; try { s = JSON.parse(localStorage.getItem(gpCheie()) || '{}') || {}; } catch (e) {} GP_M = { om: SB_USER_ID, s }; } return GP_M.s; }
+function gpTine(x) { Object.assign(gpStare(), x); try { localStorage.setItem(gpCheie(), JSON.stringify(GP_M.s)); } catch (e) {} }
+function gpCtx() {
+  const { parts, params } = parseHash(), r = AC && AC.r && AC.r.curent, sub = parts[1] || '', f = document.querySelector('.ac-voal #drForm') && DR && DR.def;
+  return { pag: parts[0] || '', sub, fel: params.f || '', foaie: f ? gpFel(f.cheie, SB_USER_ID) || 'alta' : document.querySelector('.ac-voal') ? 'alta' : '', pas: document.getElementById('acCorp') && r ? r.fel === 'pontaj' ? r.ce : r.fel : '', sofer: !!document.getElementById('lg'), depozit: !!document.getElementById('dp') };
+}
+const gpTinta = s => { const v = document.querySelector('.ac-voal'); return [...document.querySelectorAll(s)].find(x => (!v || v.contains(x)) && !x.closest('[inert], .mv-umbra, #mvLoc') && x.getClientRects().length); };
+// Nu se pune peste altceva care cere atenție: scannerul, mesajul roșu necitit, o întrebare din toast. Conducerea nu face taskuri.
+const gpTace = () => !window.DEMO.primul || !ME || !D || areRol('GM') || doarBrutar() || GP_SCRIE || document.getElementById('app').classList.contains('hidden') || !!document.querySelector('.qr-modal, .pt-voal, #miAcum [data-mi-citit]') || !!document.querySelector('#toast:not([hidden]) button');
+function gpScoate() { GP_A = null; for (const id of ['gp', 'gpInel']) { const x = document.getElementById(id); if (x) x.remove(); } }
+function gpVezi() {
+  GP_T = 0; if (gpTace()) return gpScoate();
+  const a = gpAlege(gpCtx(), gpStare(), s => !!gpTinta(s)); if (!a) return gpScoate();
+  const t = gpTinta(a.g.pasi[a.i][0]), gazda = document.querySelector('.ac-voal') || document.body, box = document.getElementById('gp'), nou = !GP_A || GP_A.g !== a.g || GP_A.i !== a.i || !box || box.parentNode !== gazda; GP_A = { ...a, t };
+  if (nou) {
+    gpScoate(); GP_A = { ...a, t }; const n = a.g.pasi.length, ult = a.i === n - 1;
+    gazda.insertAdjacentHTML('beforeend', `<div class="gp-inel" id="gpInel" aria-hidden="true"></div><div class="gp" id="gp" role="status">${n > 1 ? `<small>${a.i + 1} din ${n}</small>` : ''}<p>${esc(a.g.pasi[a.i][1])}</p><div><button type="button" data-gp="da">Am înțeles</button>${ult ? '' : '<button type="button" data-gp="nu">Sar peste</button>'}</div></div>`);
+    const r = t.getBoundingClientRect(), H = innerHeight; if (r.top < 70 || r.bottom > H - 80) t.scrollIntoView({ block: 'center', behavior: 'instant' });
+    if (mvDa()) mvIntra(document.getElementById('gp'), 0, 8);
+  }
+  gpPune();
+}
+function gpPune() {
+  const b = document.getElementById('gp'), q = document.getElementById('gpInel'); if (!b || !GP_A) return; if (!GP_A.t.isConnected) return gpCurand();
+  const r = GP_A.t.getBoundingClientRect(), v = window.visualViewport || { offsetTop: 0, offsetLeft: 0, height: innerHeight, width: innerWidth }, foaie = !!b.closest('.ac-voal'), x = s => { const e = document.querySelector(s); return e && e.getClientRects().length ? e.getBoundingClientRect() : null; };
+  const cap = foaie ? null : x('header.top'), bara = foaie ? null : x('.bara-jos'), e = { s: Math.max(v.offsetTop, cap ? cap.bottom : 0) + 8, j: Math.min(v.offsetTop + v.height, bara ? bara.top : 1e6) - 8, l: v.offsetLeft + 12, d: v.offsetLeft + v.width - 12 };
+  const p = gpLoc(r, { w: b.offsetWidth, h: b.offsetHeight }, e, [...document.querySelectorAll(foaie ? '.ac-voal .ac-btn, .ac-voal .field, .ac-voal .q-n, .ac-voal label, .ac-voal .mj-chips button' : '#view .ac-btn, #view .field, #view .ac-rand, #view .mj-chips button, #view :is(.ac-titlu, h2)')].filter(y => y !== GP_A.t && y.getClientRects().length).map(y => y.getBoundingClientRect()));
+  Object.assign(b.style, { left: p.x + 'px', top: p.y + 'px' }); Object.assign(q.style, { left: r.left - 8 + 'px', top: r.top - 5 + 'px', width: r.width + 16 + 'px', height: r.height + 10 + 'px' });
+}
+const gpCurand = (ms = 260) => { if (!GP_T) GP_T = setTimeout(gpVezi, ms); };
+function gpReia() { const s = gpStare(); for (const k of gpAici(gpCtx())) delete s[k]; gpTine({}); gpCurand(60); }
+const gpRand = () => gpAici(gpCtx()).length && !areRol('GM') ? '<button type="button" class="ac-rand" data-gp-reia><b>Arată-mi pașii de aici</b></button>' : '';
+// Ecranul se schimbă: se caută din nou. Căsuța însăși nu contează ca schimbare.
+new MutationObserver(L => { if (L.some(m => !m.target.closest || !m.target.closest('#gp, #gpInel'))) gpCurand(); }).observe(document.body, { childList: true, subtree: true });
+for (const [x, ev] of [[window, 'scroll'], [window, 'resize'], [window.visualViewport, 'resize'], [window.visualViewport, 'scroll']]) if (x) x.addEventListener(ev, () => { if (GP_A) requestAnimationFrame(gpPune); }, { capture: true, passive: true });
+// Cât scrie omul, căsuța se dă la o parte.
+document.addEventListener('input', e => { if (GP_A && e.target.matches('input:not([type=radio]):not([type=checkbox]), textarea')) { const a = gpApasat(GP_A.g, GP_A.i, s => e.target.matches(s)); if (a !== null) gpTine({ [GP_A.g.cheie]: a }); GP_SCRIE = true; gpScoate(); } });
+document.addEventListener('focusout', () => { if (GP_SCRIE) { GP_SCRIE = false; gpCurand(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-gp]'); if (!GP_A) return;
+  if (b) { e.stopPropagation(); gpTine({ [GP_A.g.cheie]: b.dataset.gp === 'nu' ? 'gata' : gpDupa(GP_A.g, GP_A.i) }); gpScoate(); return gpCurand(40); }
+  const a = gpApasat(GP_A.g, GP_A.i, s => !!e.target.closest(s)), buton = e.target.closest('.ac-btn');
+  if (a === null && !buton) return;      // orice buton principal: a mers mai departe, deci pasul e știut
+  gpTine({ [GP_A.g.cheie]: a === null ? gpDupa(GP_A.g, GP_A.i) : a }); gpScoate(); gpCurand(500);
+}, true);
 
 </script>
 </body>
