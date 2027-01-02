@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harta sistemului</title>
+<meta name="claude:search" content="One connected system map for a bakery and patisserie business, in Romanian. Every role, document and outside source is drawn once and linked to the others, from order through production, depot, delivery and sales to accounting and management. Line colour shows whether a link runs by itself today, is done by a person, waits or is missing. Choosing a route highlights it from end to end.">
+<link rel="icon" href="brand/mark.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Bebas Neue";src:url("brand/bebas-neue-latin.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Bebas Neue";src:url("brand/bebas-neue-latin-ext.woff2") format("woff2");font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:"Nunito Sans";src:url("brand/nunito-sans-latin.woff2") format("woff2");font-weight:200 1000;font-display:swap}
+@font-face{font-family:"Nunito Sans";src:url("brand/nunito-sans-latin-ext.woff2") format("woff2");font-weight:200 1000;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
+:root{--paper:#F5F3EE;--sand:#E9E5DB;--ink:#141414;--soft:#5A5A5A;--green:#11883C;--deep:#0C662D;--dark:#0a4f23;--light:#FFE3B0;--red:#B3341A;--pad:clamp(16px,4vw,56px);--text:"Nunito Sans","Avenir Next",system-ui,sans-serif;--title:"Bebas Neue","Arial Narrow",sans-serif}
+*,::before,::after{box-sizing:border-box}*{min-width:0;margin:0}
+body{color-scheme:light;background:var(--paper);color:var(--ink);font:400 16px/1.45 var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased}
+ul,ol{list-style:none;padding:0}[hidden]{display:none!important}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+h1,h2{font:400 clamp(42px,5.6vw,76px)/.92 var(--title);text-wrap:balance}h2{font-size:clamp(32px,3.6vw,48px)}
+h3{font-weight:800;font-size:19px;line-height:1.25}
+.in{max-width:1280px;margin:auto}
+.s{flex:none;display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--deep);background:#fff}
+.s1{background:var(--deep)}.s2{background:radial-gradient(circle,var(--deep) 0 2.6px,#fff 3.1px)}.s3{background:linear-gradient(0deg,var(--deep) 50%,#fff 0)}.s4,.s6{border-color:#8b8b84}.s6{border-style:dashed}.s0{border-color:var(--red);background:var(--red)}.s5{border-color:var(--ink);background:var(--ink)}
+.all{margin-top:clamp(48px,6vw,80px)}.rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:30px clamp(24px,3vw,44px);margin-top:22px}
+.rooms section{border-top:1.5px solid var(--ink);padding-top:12px}.rooms li{display:flex;gap:10px;align-items:baseline;padding:6px 0;line-height:1.3}.rooms .s{translate:0 2px}
+.std{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 24px;margin:20px 0 34px}.std li{display:flex;gap:10px;align-items:baseline;line-height:1.35}.std .s{translate:0 2px}.std b{display:block;font-weight:800}
+.an{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.an i{font-style:normal;font-weight:800;color:var(--deep);text-align:right}.an.u{color:var(--red)}.an.u i{color:var(--red)}
+.mod{display:flex;gap:10px;align-items:baseline}.mod .s{translate:0 2px}.mod small,.rooms small{display:block;font-size:15px;color:var(--soft);line-height:1.3}.mod b,.rooms b{font-weight:700}
+.rol{margin-top:22px;border-top:1.5px solid var(--ink)}.rol button{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) minmax(0,1.2fr) minmax(0,2.2fr) minmax(0,1.3fr);gap:6px 20px;align-items:baseline;width:100%;min-height:52px;padding:12px 0;border:0;border-bottom:1px solid #d8d3c6;background:none;text-align:left;line-height:1.35}.rol b{font-weight:800}.rol .st{display:flex;gap:9px;font-weight:700;align-items:baseline}.rol .cap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) minmax(0,1.2fr) minmax(0,2.2fr) minmax(0,1.3fr);gap:20px;padding:10px 0;font-weight:700;color:var(--deep);border-bottom:1px solid #d8d3c6}.rol u{display:none;text-decoration:none;color:var(--deep);font-weight:700}
+.anunt ul{display:grid;grid-template-columns:1fr 1fr;gap:22px clamp(24px,3vw,44px);margin-top:22px}.anunt strong{display:block;font-weight:800}.anunt em{font-style:normal;color:var(--deep);font-weight:700;display:block}.anunt small{display:block;font-size:15px;color:var(--soft)}
+footer{padding:0 var(--pad) 40px}.fold{display:flex;font:400 clamp(17px,3vw,38px)/1 var(--title);color:#fff;white-space:nowrap;text-transform:uppercase}
+.fold span{background:var(--deep);padding:.24em .46em .16em}.fold span:first-child{background:var(--dark);transform:skewY(-9deg);transform-origin:100% 50%}.fold span:last-child{transform:skewY(3.6deg);transform-origin:0 50%}
+#stand section:last-child{grid-column:1/-1}#stand section:last-child ul{columns:3 280px;column-gap:clamp(24px,3vw,44px)}#stand section:last-child li{break-inside:avoid}
+#fisa .fr{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:28px clamp(24px,3vw,44px);margin-top:22px}#fisa h3,.anunt h3{margin-bottom:6px}#fisa .fr section,.anunt li{border-top:1.5px solid var(--ink);padding-top:12px}#fisa li{padding:6px 0;line-height:1.35}#fisa .aur{background:var(--light);border-radius:2px 28px 2px 2px;padding:18px 24px;margin-top:22px;font-weight:800;font-size:20px;line-height:1.3;max-width:none}#fisa .nota{color:var(--soft);margin-top:10px}
+header{background:var(--deep);color:#fff;padding:14px var(--pad)}header .in{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap}header img{filter:brightness(0) invert(1);display:block}
+.brand{display:flex;gap:10px}h1{font-size:40px;line-height:1;margin-right:auto}#data{font-weight:600;font-size:15px}
+.in{max-width:1480px}main{padding:16px var(--pad) 64px}
+.pick{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}.pick button{min-height:44px;padding:8px 11px;border:0;border-radius:2px 14px 2px 2px;background:#fff;box-shadow:inset 0 0 0 1.5px #c9c4b7;font-weight:700;line-height:1.15}.pick [aria-pressed=true]{background:var(--deep);color:#fff;box-shadow:none}
+.leg{display:flex;flex-wrap:wrap;gap:6px 24px;font-weight:700;font-size:15px;margin-bottom:12px}.leg span{display:flex;gap:9px;align-items:center}.leg svg{width:40px;height:12px}.leg i{width:22px;height:15px;border-radius:1px 5px 1px 1px}
+#map svg{display:block;width:100%;height:auto;max-width:1480px;margin:auto}#map text{font-family:var(--text);fill:var(--ink)}
+#map .z{font-family:var(--title);fill:var(--deep)}#map [role=button]{cursor:pointer}#map .cp{transition:stroke-width .15s}#map .c:hover .cp{stroke-width:3.5}
+#map .c:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.r .cp{fill:var(--deep);stroke:var(--deep)}#map .r text{fill:#fff}.d .cp{fill:#fff;stroke:var(--ink)}.f .cp{fill:#ddd7c8;stroke:#a39e90}.p .cp{fill:var(--light);stroke:#d9a94f}
+.leg .r{background:var(--deep)}.leg .d{background:#fff;box-shadow:inset 0 0 0 1.5px var(--ink)}.leg .f{background:#ddd7c8}.leg .p{background:var(--light);box-shadow:inset 0 0 0 1.5px #d9a94f}
+#map g.off{opacity:.13}#map g.c.off{opacity:.3}#map .e.on path{stroke-width:4}#map .e.on .u{stroke-width:0}
+#info{background:#fff;border-radius:2px 28px 2px 2px;padding:22px 26px;margin-top:20px;position:relative}#info p{margin-top:8px;max-width:80ch}#info ol,#info .leg2{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px 32px;margin-top:16px}
+#info li{display:grid;grid-template-columns:28px 1fr;gap:11px;line-height:1.35}#info li>b{width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;font:800 14.5px/28px var(--text);text-align:center}#info li>b.m{background:var(--ink)}#info li>b.w{background:#6b6b64}#info li>b.x{background:var(--red)}
+#info strong{display:block;font-weight:800}#info em{font-style:normal;display:block;color:var(--soft);font-size:15px}#info .h{font-style:normal;font-weight:700;color:var(--deep)}
+#info .fr li,#info .rooms li{display:block}#info .fr li.an{display:grid;grid-template-columns:1fr auto}#info .rooms li.mod{display:flex}
+.inchide{position:absolute;right:10px;top:10px;width:48px;height:48px;border:0;background:none;font-size:30px;line-height:1}
+details{margin-top:40px;border-top:1.5px solid var(--ink)}summary{font:400 32px/1 var(--title);padding:18px 0;cursor:pointer}
+#info{scroll-margin-top:12px}
+@media(max-width:860px){#fisa .fr{grid-template-columns:1fr}.rol .cap{display:none}.rol button{grid-template-columns:1fr}.rol u{display:inline}.anunt ul{grid-template-columns:1fr}.std{grid-template-columns:1fr 1fr}}
+@media(max-width:899px){#map svg{max-width:620px}}
+@media(max-width:700px){.std,.rooms{grid-template-columns:1fr}main{padding-inline:8px}h1{font-size:32px}.brand img+img{display:none}.leg{gap:5px 16px;font-size:14px}.leg svg{width:30px}
+.pick{flex-wrap:nowrap;overflow-x:auto;margin-inline:-8px;padding:3px 8px}.pick button{flex:none}#info{padding:18px 16px}#info ol{grid-template-columns:1fr}}
+@media print{.pick,details,footer{display:none}}
+</style>
+</head>
+<body>
+<header><div class="in"><div class="brand"><img src="brand/mark.svg" alt="" width="42" height="41"><img src="brand/word.svg" alt="Around the Corner" width="104" height="41"></div><h1>Harta sistemului</h1><span id="data"></span></div></header>
+<main><div class="in">
+  <div class="pick" id="pick" role="group" aria-label="Alege un traseu"></div>
+  <div class="leg" id="leg"></div>
+  <div id="map"></div>
+  <section id="info" aria-live="polite" hidden></section>
+  <details><summary>Detaliile din spatele hărții</summary>
+  <section class="all"><h2>Cine ce vede</h2><div class="rol" id="roluri"></div></section>
+  <section class="all"><h2>Pe cine anunț</h2><div class="anunt" id="anunt"></div></section>
+  <section class="all"><h2>Ce merge și ce nu</h2><ul class="std" id="std"></ul><div class="rooms" id="rooms"></div></section>
+  <section class="all"><h2>Standardele, propunere</h2><div class="rooms" id="stand"></div></section>
+  <section class="all"><h2>De stabilit</h2><div class="rooms" id="nest"></div></section>
+  <section class="all"><h2>Regula și realitatea</h2><div class="anunt" id="dif"></div></section>
+  </details>
+</div></main>
+<footer><div class="in"><p class="fold" lang="en"><span>A change</span><span>may be just around the corner</span></p></div></footer>
+<script src="harta.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),ST=['Legătură lipsă','Merge acum','Gata de pornire','În lucru','Urmează','Azi: manual','De stabilit'],FL=['Lipsește','Merge acum','În lucru sau așteaptă','O face un om'],COL=['#B3341A','#11883C','#8a867a','#141414'];
+const dot=k=>k==null?'':`<i class="s s${k}" role="img" aria-label="${ST[k]}"></i>`,cl=k=>['x','','w','m'][k],ORD=[1,3,2,0],COD={'live':1,'gata de pornire':2,'în lucru':3,'urmează':4,'legătură lipsă':0,'azi: manual':5};
+const N=H.casete,R=H.roluri,E=H.legaturi,T=H.trasee,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const zi=t=>t.replace(/\[(?:azi: )?manual\]/g,'manual').replace(/\[țintă: automatizat\](\s+(?=[^,;.\s]))?/g,(m,x)=>x?'automatizat: ':'automatizat').replace(/\s?\[([^\]]+)\]/g,(m,x)=>` (${x})`).replace(/([,;]) \(([^)]+)\)/g,'$1 $2').replace(/de_stabilit/g,'de stabilit').trim().replace(/^\(([^)]+)\)/,'$1');
+const cap=t=>(t=zi(t))&&t[0].toUpperCase()+t.slice(1);
+$('std').innerHTML=H.legenda.filter(x=>COD[x[0].slice(1,-1)]!==undefined).map(([t,d])=>{const k=COD[t.slice(1,-1)];return`<li>${dot(k)}<span><b>${ST[k]}</b>${cap(d)}</span></li>`}).join('');
+const fara=t=>cap(t.replace(/^\[[^\]]+\][,;]?\s*/,'')),mod=m=>`<li class="mod">${dot(m[0])}<span><b>${m[1]}</b>${fara(m[2])?`<small>${fara(m[2])}</small>`:''}</span></li>`;
+$('anunt').innerHTML=`<ul>${H.anunt.map(([d,a,c])=>`<li><strong>${d}</strong><em>${a}</em><small>${cap(c)}</small></li>`).join('')}</ul>`;
+$('dif').innerHTML=`<ul>${H.diferente.map(([a,b])=>`<li><strong>${a}</strong>${zi(b)}</li>`).join('')}</ul>`;
+const ST4=Object.entries(R).flatMap(([id,r])=>r.stare);
+$('rooms').innerHTML=[...ST4.map(s=>[s.titlu,s.module]),['Module comune',H.comune]].map(([t,m])=>`<section><h3>${t}</h3><ul>${m.map(mod).join('')}</ul></section>`).join('');
+$('stand').innerHTML=H.standarde.map(([t,m])=>`<section><h3>${t}</h3><ul>${m.map(mod).join('')}</ul></section>`).join('');
+$('nest').innerHTML=ST4.filter(s=>s.nestabilit.length).map(s=>`<section><h3>${s.titlu}</h3><ul>${s.nestabilit.map(x=>`<li>${dot(6)}<span>${cap(x)}</span></li>`).join('')}</ul></section>`).join('');
+const anu=t=>{const u=t.startsWith('URGENT:'),[a,b]=t.replace(/^URGENT:\s*/,'').split('→').map(x=>x.trim());return`<li class="an${u?' u':''}"><span>${u?'<b>Urgent.</b> ':''}${a}</span><i>${b}</i></li>`};
+$('roluri').innerHTML='<div class="cap"><span>Rol</span><span>Ce ține</span><span>P&amp;L</span><span>Ce vede în plus</span><span>Ecranul lui</span></div>'+Object.entries(R).flatMap(([id,r])=>r.randuri.map(x=>`<button type="button" data-n="${id}"><b>${x[1]}</b><span>${x[2]}</span><span><u>P&amp;L: </u>${x[3]}</span><span><u>Vede: </u>${zi(x[4])}</span><span class="st">${dot(x[0])}${ST[x[0]]}</span></button>`)).join('');
+const txt=e=>e[5].map(([h,t])=>(h?`<i class="h">${h}:</i> `:'')+zi(t)).join('<br>');
+const felul=k=>`fill="none" stroke="${COL[k]}" stroke-width="2.4" stroke-linejoin="round" ${k===2?'stroke-dasharray="7 6"':k===0?'stroke-dasharray="2 6" stroke-linecap="round"':''}`;
+$('data').textContent='Starea la '+H.data;
+$('pick').innerHTML='<button type="button" data-t="">Tot sistemul</button>'+Object.entries(T).map(([k,t])=>`<button type="button" data-t="${k}">${t[0]}</button>`).join('');
+$('leg').innerHTML=ORD.map(k=>`<span><svg viewBox="0 0 40 12" aria-hidden="true"><path d="M1,6H39" ${felul(k)}/></svg>${FL[k]}</span>`).join('')+[['r','Oameni'],['d','Ecrane și documente'],['p','Platforma'],['f','Din afară']].map(([c,t])=>`<span><i class="${c}"></i>${t}</span>`).join('');
+// o linie frântă cu colțuri rotunjite
+const drum=(p,r)=>p.reduce((s,[x,y],i)=>{if(!i)return`M${x},${y}`;const n=p[i+1];if(!n)return s+`L${x},${y}`;const [a,b]=p[i-1],q=Math.min(r,Math.hypot(x-a,y-b)/2,Math.hypot(n[0]-x,n[1]-y)/2),u=(c,d)=>[x+Math.sign(c-x)*q,y+Math.sign(d-y)*q];return s+`L${u(a,b)}Q${x},${y} ${u(...n)}`},'');
+const cx=document.createElement('canvas').getContext('2d'),lat=(t,f,w=700)=>{cx.font=`${w} ${f}px "Nunito Sans"`;return cx.measureText(t).width};
+const rupe=(t,w,f)=>{const o=[''];for(const c of t.split(' ')){const u=o[o.length-1],n=u?u+' '+c:c;if(u&&lat(n,f,800)>w)o.push(c);else o[o.length-1]=n}return o};
+let mare=null,ales='',caseta='';
+const deseneaza=()=>{const v=innerWidth>=900;if(v===mare)return;mare=v;const D=H.desen[v?'lat':'tel'],f=v?15.5:12,g=v?13.5:10.5,W=D.W;let s='';
+ D.zone.forEach((z,i)=>{s+=(i%2?'':`<rect x="0" y="${z[1]}" width="${W}" height="${z[2]-z[1]}" fill="#EBE7DC"/>`)});
+ let et='';
+ E.forEach((e,i)=>{const [p,l]=D.linii[i],k=e[3],n=p.length,[x,y]=p[n-1],[a,b]=p[n-2],dx=Math.sign(x-a),dy=Math.sign(y-b),q=v?8:6,z=[...p.slice(0,-1),[x-dx*q,y-dy*q]],d=drum(z,v?8:5),h=v?5:3.6;
+  s+=`<g class="e" data-e="${i}"><path d="${d}" ${felul(k)}/><path class="u" d="M${x},${y}L${x-dx*(q+1)-dy*h},${y-dy*(q+1)-dx*h}L${x-dx*(q+1)+dy*h},${y-dy*(q+1)+dx*h}Z" fill="${COL[k]}"/>${k===1&&!calm?`<circle r="${v?4.5:3.4}" fill="#FFE3B0" stroke="#0C662D" stroke-width="2"><animateMotion dur="${(2+Math.hypot(x-p[0][0],y-p[0][1])/160).toFixed(1)}s" begin="-${i%5*.6}s" repeatCount="indefinite" path="${d}"/></circle>`:''}</g>`;
+  if(l)et+=`<g class="e" data-e="${i}"><rect x="${l[0]}" y="${l[1]}" width="${l[2]}" height="${l[3]}" rx="${v?5:3}" fill="#fff" stroke="${COL[k]}" stroke-width="1"/><text x="${l[0]+l[2]/2}" y="${l[1]+l[3]/2+g*.34}" font-size="${g}" font-weight="700" text-anchor="middle" style="fill:${k===2?'#5A5A5A':COL[k]}">${e[2]}</text></g>`});
+ D.zone.forEach((z,i)=>{s+=`<text class="z" stroke="${i%2?'#F5F3EE':'#EBE7DC'}" stroke-width="5" stroke-linejoin="round" paint-order="stroke" x="${D.titlux}" y="${z[1]+(v?27:21)}" font-size="${v?25:19}">${i+1}. ${z[0]}</text>`});
+ s+=et;
+ for(const [id,[x,y,w,h]] of Object.entries(D.casete)){const n=N[id],c=n.fel,bara=h>200;let t='';const rand=(a,X,Y,F,g=800,m='middle')=>`<text x="${X}" y="${Y}" font-size="${F}" font-weight="${g}" text-anchor="${m}">${a}</text>`;
+  if(bara&&v){rupe(n.nume,w-8,15.5).forEach((a,j)=>t+=rand(a,x+w/2,y+26+j*18,15.5));D.zone.forEach((z,i)=>{if(n.trepte[i])rupe(n.trepte[i],w-10,13).forEach((a,j)=>t+=rand(a,x+w/2,(z[1]+z[2])/2+j*16,13,700))})}
+  else if(bara)[.08,.3,.52,.74,.94].forEach(k=>{const Y=y+h*k;t+=`<text transform="translate(${x+w/2+5},${Y})rotate(-90)" font-size="13" font-weight="800" text-anchor="middle">${n.nume}</text>`});
+  else{const mare=w>200,sub=n.sub&&(c==='r'||c==='p'||n.sub==='ANAF')?rupe(n.sub,w-8,mare&&!v?10.5:g-1.5):[],r=rupe(n.nume,w-6,f),F=mare&&v?18:f,all=[...r.map(a=>[a,F,800]),...sub.map(a=>[a,mare&&!v?10.5:g-1,600])],H0=all.reduce((q,a)=>q+a[1]*1.12,0);let Y=y+(h-H0)/2;all.forEach(([a,q,g])=>{Y+=q*1.12;t+=rand(a,x+w/2,Y-q*.24,q,g)})}
+  s+=`<g class="c ${c}" role="button" tabindex="0" data-n="${id}" aria-label="${n.nume}"><path d="M${x+2},${y}H${x+w-12}Q${x+w},${y} ${x+w},${y+12}V${y+h-2}Q${x+w},${y+h} ${x+w-2},${y+h}H${x+2}Q${x},${y+h} ${x},${y+h-2}V${y+2}Q${x},${y} ${x+2},${y}Z" class="cp"/>${t}</g>`}
+ s+='<g id="nr"></g>';
+ $('map').innerHTML=`<svg viewBox="0 -4 ${W} ${D.H+8}" role="group" aria-label="Harta sistemului">${s}</svg>`;arata()};
+const arata=()=>{const D=H.desen[mare?'lat':'tel'],on=ales?T[ales][1]:caseta?E.map((e,i)=>e[0]===caseta||e[1]===caseta?i:-1).filter(i=>i>=0):null,cas=on&&new Set(on.flatMap(i=>[E[i][0],E[i][1]]));
+ document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===ales&&!caseta));
+ document.querySelectorAll('#map .e').forEach(g=>{const y=on&&on.includes(+g.dataset.e);g.classList.toggle('off',!!on&&!y);g.classList.toggle('on',!!y)});
+ document.querySelectorAll('#map .c').forEach(g=>g.classList.toggle('off',!!on&&!cas.has(g.dataset.n)));
+ const q=mare?10:7.5;
+ $('nr').innerHTML=on?on.map((i,n)=>{const [p,l]=D.linii[i];let x,y;if(l){x=l[0]-q*.6;y=l[1]+l[3]/2}else{const k=p.length>>1;x=(p[k-1][0]+p[k][0])/2;y=(p[k-1][1]+p[k][1])/2}return`<circle cx="${x}" cy="${y}" r="${q}" fill="${COL[E[i][3]]}"/><text x="${x}" y="${y+q*.42}" font-size="${q*1.25}" font-weight="800" text-anchor="middle" style="fill:#fff">${n+1}</text>`}).join(''):'';
+ const I=$('info');I.hidden=!on;if(!on)return;
+ const pasi=`<ol>${on.map((i,n)=>{const e=E[i];return`<li><b class="${cl(e[3])}">${n+1}</b><span><strong>${N[e[0]].nume} → ${N[e[1]].nume}: ${e[2]}</strong><em>${txt(e)}</em></span></li>`}).join('')}</ol>`;
+ if(ales){I.innerHTML=`<button type="button" class="inchide" data-x aria-label="Închide">×</button><h2>${T[ales][0]}</h2>${pasi}`;return}
+ const n=N[caseta],r=R[caseta],l=x=>`<ul>${x.map(y=>`<li>${y}</li>`).join('')}</ul>`;
+ I.innerHTML=`<button type="button" class="inchide" data-x aria-label="Închide">×</button><h2>${n.nume}${r?'':''}</h2>`+(r?`<p>${r.randuri[0][2]}. P&amp;L: ${r.randuri[0][3]}.</p>`:`<p>${n.def}</p>${n.detaliu?`<p>${zi(n.detaliu.replace(/\.\./g,'.'))}</p>`:''}`)+pasi+
+ (r?`<div id="fisa"><p class="aur">„${r.raci[3]}”</p><div class="fr"><section><h3>Ce face</h3>${l(r.raci[0])}</section><section><h3>De ce răspunde</h3>${l(r.raci[1])}</section><section><h3>Pe cine anunță</h3><ul>${r.raci[2].map(anu).join('')}</ul></section></div><div class="rooms">${r.stare.map(s=>`<section><h3>${r.stare.length>1?s.titlu:'Unde suntem'}</h3><ul>${s.module.map(mod).join('')}</ul></section>`).join('')}</div></div>`:'')};
+const mergi=(t,c)=>{ales=t;caseta=c;history.replaceState(null,'',t?'#'+t:c?'#caseta-'+c:location.pathname+location.search);arata()};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-t]'),n=e.target.closest('[data-n]');
+ if(t)mergi(t.dataset.t,'');else if(n){mergi('',n.dataset.n===caseta?'':n.dataset.n);if(n.closest('details'))$('map').scrollIntoView()}else if(e.target.closest('[data-x]')||e.target.closest('#map')&&(ales||caseta))mergi('','')});
+document.addEventListener('keydown',e=>{const n=e.target.closest?.('#map [data-n]');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();mergi('',n.dataset.n)}else if(e.key==='Escape')mergi('','')});
+const h=location.hash.slice(1);if(T[h])ales=h;else if(N[h.replace('caseta-','')])caseta=h.replace('caseta-','');
+document.fonts.load('700 14px "Nunito Sans"').catch(()=>0).then(()=>document.fonts.ready).then(()=>{deseneaza();addEventListener('resize',deseneaza)});
+}
+</script>
+</body>
+</html>
