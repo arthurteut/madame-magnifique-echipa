@@ -144,8 +144,8 @@ toate criteriile și cu poză sau motiv; un criteriu picat cere explicație și 
 văd neconformitatea; decide doar un șef, cauza o scrie doar secția produsului; după decizie verificarea
 nu se mai schimbă; rezumatul pe magazine, pe secții și produsele care pică repetat. Ultimul rând: „27 din 27”.
 
-Ghidul rolului (`30_ghidul_rolului.sql`, după 0057–0070 și 0078; oameni și texte inventate): omul potrivit
-pentru locul și secția mea, roluri unite, cine citește și cine editează. Ultimul rând: „32 din 32”.
+Ghidul rolului (`30_ghidul_rolului.sql`, după 0057–0070, 0078 și 0089; oameni și texte inventate): omul potrivit
+pentru locul și secția mea, roluri unite, cine citește și cine editează, un singur GM. Ultimul rând: „40 din 40”.
 
 Ecranul depozitului (`32_ecranul_depozitului.sql`, după 0075 și 0077, cu sau fără 0076; date inventate): cererile magazinelor și
 secțiilor, împărțirea pe furnizor sau șofer fără dublări, recepția, documentele și verificarea lor, cumpărăturile, predarea cu bon,
